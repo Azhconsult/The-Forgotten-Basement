@@ -21,7 +21,18 @@
     "fullItemBudgetUnaffected": true,
     "dropPickupIdentityStable": true,
     "rerollOnePerOffer": true,
-    "copyNonrecursive": true
+    "copyNonrecursive": true,
+    "consumableGroupPolicy": "one timed buff per group offense/defense/utility, across potion and rune; same group replaces previous; shields separate shared cap; instant effects do not occupy buff group",
+    "globalLedgers": [
+      "vampire_heal_per_region",
+      "hp_to_mana_exchange_per_region",
+      "healing_artifact_uses_per_region",
+      "class_mana_discount_per_region",
+      "one_reroll_per_offer",
+      "resource_copy_per_origin"
+    ],
+    "noItemBudgetBypass": true,
+    "stageNote": "PT-001/002 describe existing base resource behavior; all other entries later."
   },
   "trinkets": [
     {
@@ -793,7 +804,7 @@
       "rarity": "common",
       "group": "instant",
       "designEffect": "+1 HP до максимума; немедленный ресурс",
-      "stage": "later",
+      "stage": "slice",
       "implementationStatus": "proposal",
       "pools": [
         "room_resource",
@@ -812,7 +823,7 @@
       "rarity": "common",
       "group": "instant",
       "designEffect": "+2 маны до максимума; немедленный ресурс",
-      "stage": "later",
+      "stage": "slice",
       "implementationStatus": "proposal",
       "pools": [
         "room_resource",
