@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "research-0.1",
+  "schemaVersion": "research-0.2",
   "status": "design_only_not_runtime",
-  "notes": "66 основных боссов + 10 мини-боссов; 14 паттернов. Названия, HP, фазы, бюджеты и режимы — кандидаты. Нет координат арены, runtime AI, проверенной проходимости и игровых тестов. Ротации A/B: режим A начинает фазу с первого паттерна, B — со второго; далее seeded выбор с ограничением повторов.",
+  "notes": "69 основных боссов + 10 мини-боссов; 16 паттернов, 25 паспортов арены. Первоначальные BS001…066 сохранены, добавлены BS067…069; BS031 уточнён. Названия, HP, фазы, бюджеты и режимы — кандидаты. Нет координат арены, runtime AI, проверенной проходимости и игровых тестов.",
   "patterns": [
     {
       "id": "BP01",
@@ -114,6 +114,22 @@
       "recoverySeconds": 1.1,
       "contract": "Два залпа с фиксированными углами и паузой, не накладывать без проверки геометрии",
       "damageHP": 1
+    },
+    {
+      "id": "BP15",
+      "name": "Навесной бросок",
+      "windupSeconds": 1,
+      "recoverySeconds": 1.15,
+      "damageHP": 1,
+      "contract": "Отмеченная область приземления, видимый полёт, один удар; высокие препятствия блокируют."
+    },
+    {
+      "id": "BP16",
+      "name": "Уязвимая печать",
+      "windupSeconds": 1.2,
+      "recoverySeconds": 1.4,
+      "damageHP": 0,
+      "contract": "Один временный объект с HP 3 D0, существует до 5 с, заранее отмечает один импульс BP05; уничтожение отменяет импульс. Не защищает босса от прямого урона; нет лута и рекурсии."
     }
   ],
   "bosses": [
@@ -1094,6 +1110,7 @@
           "enterAtHpFraction": 0.7,
           "patternIds": [
             "BP13",
+            "BP16",
             "BP07"
           ]
         },
@@ -1102,11 +1119,12 @@
           "enterAtHpFraction": 0.35,
           "patternIds": [
             "BP14",
-            "BP10"
+            "BP10",
+            "BP09"
           ]
         }
       ],
-      "concept": "Древний регулятор тепла; кольца механизма и открытое ядро",
+      "concept": "Живой регулятор тепла Сводостроителей; центральное доступное ядро, вращающиеся сегменты и временные уязвимые печати. Не humanoid; неуязвимости и обязательной смены стихии нет.",
       "weight": 1,
       "arenaPolicy": "single_existing_boss_room",
       "summon": {
@@ -2306,6 +2324,99 @@
         "B"
       ],
       "routeId": "N"
+    },
+    {
+      "id": "BS067",
+      "regionId": "S01",
+      "rank": 1,
+      "name": "Ворон Чёрной мельницы",
+      "kind": "regional",
+      "stage": "first_route",
+      "hpD0": 24,
+      "damageHP": 1,
+      "phases": [
+        {
+          "index": 1,
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP08",
+            "BP03"
+          ]
+        },
+        {
+          "index": 2,
+          "enterAtHpFraction": 0.5,
+          "patternIds": [
+            "BP15",
+            "BP14"
+          ]
+        }
+      ],
+      "concept": "Отмеченная посадка, перья и навесная атака; не летает вне зоны досягаемости.",
+      "weight": 1,
+      "arenaPolicy": "single_existing_boss_room"
+    },
+    {
+      "id": "BS068",
+      "regionId": "S02",
+      "rank": 1,
+      "name": "Караванный главарь",
+      "kind": "regional",
+      "stage": "world_expansion",
+      "hpD0": 24,
+      "damageHP": 1,
+      "phases": [
+        {
+          "index": 1,
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP03",
+            "BP15"
+          ]
+        },
+        {
+          "index": 2,
+          "enterAtHpFraction": 0.5,
+          "patternIds": [
+            "BP14",
+            "BP08"
+          ]
+        }
+      ],
+      "concept": "Пращник с перемещением между отмеченными позициями; серия камней.",
+      "weight": 1,
+      "arenaPolicy": "single_existing_boss_room"
+    },
+    {
+      "id": "BS069",
+      "regionId": "S03",
+      "rank": 1,
+      "name": "Сова Северной башни",
+      "kind": "regional",
+      "stage": "world_expansion",
+      "hpD0": 24,
+      "damageHP": 1,
+      "phases": [
+        {
+          "index": 1,
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP03",
+            "BP08"
+          ]
+        },
+        {
+          "index": 2,
+          "enterAtHpFraction": 0.5,
+          "patternIds": [
+            "BP15",
+            "BP04"
+          ]
+        }
+      ],
+      "concept": "Перья и отмеченная посадка; кольцевой залп с проходом.",
+      "weight": 1,
+      "arenaPolicy": "single_existing_boss_room"
     }
   ],
   "miniBosses": [
@@ -2527,7 +2638,8 @@
         "BS001",
         "BS002",
         "BS003",
-        "BS004"
+        "BS004",
+        "BS067"
       ],
       "selection": "seeded_weighted",
       "miniBossIds": []
@@ -2538,7 +2650,8 @@
         "BS005",
         "BS006",
         "BS007",
-        "BS008"
+        "BS008",
+        "BS068"
       ],
       "selection": "seeded_weighted",
       "miniBossIds": []
@@ -2549,7 +2662,8 @@
         "BS009",
         "BS010",
         "BS011",
-        "BS012"
+        "BS012",
+        "BS069"
       ],
       "selection": "seeded_weighted",
       "miniBossIds": []
@@ -2788,7 +2902,7 @@
     "technicalSlice": [
       "BS001"
     ],
-    "firstRouteBossCount": 14,
+    "firstRouteBossCount": 15,
     "regionBossCount": 1,
     "phaseTransitionSeconds": 0.8,
     "damageCarryAcrossThreshold": true,
@@ -2798,6 +2912,265 @@
     "optionalMinibossMaxPerRun": 1,
     "optionalMinibossChancePerEligibleRegion": 0.15,
     "finalRewards": "unlock_only_no_postrun_item",
-    "bossArenaDeadEnd": true
-  }
+    "bossArenaDeadEnd": true,
+    "phaseTransitionInvulnerability": false,
+    "skipIntermediateThresholdsOnLargeHit": true,
+    "finalRotation": "A first route clear attempt default; B available after route victory; fixed per encounter by independent seeded RNG; A starts each phase with first listed pattern, B with second, then deterministic valid pattern selection.",
+    "miniBossPlacement": "replace optional eligible normal combat composition, no additional room or full item, marked before entry, not required for route unlock; not in technical slice",
+    "maxBossSummonsAlive": 2,
+    "maxBossSummonsPerEncounter": 4,
+    "bossDeathCleanup": "cancel pending attacks and safely remove summons without kill reward; one room clear and boss reward or final unlock"
+  },
+  "arenas": [
+    {
+      "id": "AR-S01",
+      "regionId": "S01",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-S02",
+      "regionId": "S02",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-S03",
+      "regionId": "S03",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-S04",
+      "regionId": "S04",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-S05",
+      "regionId": "S05",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-S06",
+      "regionId": "S06",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-S07",
+      "regionId": "S07",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-F01",
+      "regionId": "F01",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-F02",
+      "regionId": "F02",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-F03",
+      "regionId": "F03",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-D01",
+      "regionId": "D01",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-D02",
+      "regionId": "D02",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-D03",
+      "regionId": "D03",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-W01",
+      "regionId": "W01",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-W02",
+      "regionId": "W02",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-W03",
+      "regionId": "W03",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-V01",
+      "regionId": "V01",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-V02",
+      "regionId": "V02",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-V03",
+      "regionId": "V03",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-A01",
+      "regionId": "A01",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-A02",
+      "regionId": "A02",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-A03",
+      "regionId": "A03",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-N01",
+      "regionId": "N01",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-N02",
+      "regionId": "N02",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    },
+    {
+      "id": "AR-N03",
+      "regionId": "N03",
+      "layoutStatus": "candidate_no_coordinates",
+      "oneExistingBossRoom": true,
+      "requiresSafeEntry": true,
+      "requiresReachableBoss": true,
+      "requiresEvasionPath": true,
+      "mayCreateAdjacentRooms": false
+    }
+  ]
 }
