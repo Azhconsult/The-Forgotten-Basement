@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "research-0.1",
+  "schemaVersion": "research-0.2",
   "status": "design_only_not_runtime",
-  "notes": "Все параметры — предложения. R-006 является нормативной проектной детализацией; JSON не заменяет правила транзакций, таймеров, сопротивлений и условий. Нет реального runtime EffectDef.",
+  "notes": "Все параметры — предложения. R-006 является нормативной проектной детализацией; JSON не заменяет правила транзакций, таймеров, сопротивлений и условий. Нет реального runtime EffectDef. R-008: источники ST05/ST06 добавлены как later-кандидаты, не runtime; IT-064 — модификатор chill.",
   "elements": [
     "fire",
     "cold",
@@ -463,6 +463,29 @@
       "kind": "shield",
       "statusId": "ST09",
       "value": 1
+    },
+    {
+      "itemId": "IT-061",
+      "kind": "apply",
+      "statusId": "ST05",
+      "value": 1,
+      "applyCooldown": 0.5,
+      "stage": "later"
+    },
+    {
+      "itemId": "IT-062",
+      "kind": "apply",
+      "statusId": "ST06",
+      "value": 1,
+      "applyCooldown": 0.5,
+      "stage": "later"
+    },
+    {
+      "itemId": "IT-064",
+      "kind": "duration_bonus",
+      "statusId": "ST02",
+      "value": 0.15,
+      "stage": "later"
     }
   ]
 }
