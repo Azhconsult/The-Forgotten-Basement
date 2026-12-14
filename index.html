@@ -976,6 +976,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       mid(win?(g.route===1?"Горнило погасло. Путь наверх свободен.":"Лёд треснул. За стеной забрезжил рассвет."):g.floors[g.zone]+" · Этаж "+g.floor,177,12,ivory);
       mid("Побеждено "+g.kills+"    Комнат "+g.visits+"    Тайников "+g.secrets,214,12,gold);
       mid("Время "+Math.floor(g.elapsed/60)+":"+String(Math.floor(g.elapsed%60)).padStart(2,"0")+"    Код "+g.seed,236,11,muted);
+      if(win&&g.prize!==undefined)mid("Награда · "+g.items[g.prize][0],260,12,mint);
       mid("Enter  /  R   ·   Новый забег",291,14,ivory);
     }
   }
@@ -1107,7 +1108,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       msg="F  "+what+(o.price?"  /  "+game.price(o)+" мон.":o.type==="chest"?"  /  1 ключ":"");
     }
     const deal={altar:"Дар за 1 сердце",curse:"Дар за проклятие до спуска",exchange:"Только один обмен",
-      choice:"Можно взять лишь один предмет",pact:p.maxHp?"Цена · 1 красный контейнер навсегда":"Цена · 2 временных сердца"}[g.room.type];
+      choice:"Выбери один дар · F",pact:p.maxHp?"Цена · 1 красный контейнер навсегда":"Цена · 2 временных сердца"}[g.room.type];
     if(deal&&!g.room.dealt)mid(g.room.type==="curse"&&g.curse?"Дар за смену проклятия до спуска":deal,122,12,gold);
     if(g.timer>0)msg=g.notice;
     else if(!msg&&g.room.type==="start"&&p.shards&&g.elapsed<12)msg="Q у стены · красный проход";
@@ -1307,18 +1308,18 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
   }
   // Item System. Each modifier adds to a stat or registers an event.
   const items=[
-    ["Чугунная печать","Урон +0,5",{damage:.5}],
-    ["Веретено","Скорострельность +30%",{rate:.3}],
+    ["Чугунная печать","Урон +0,24",{damage:.24}],
+    ["Веретено","Скорострельность +16%",{rate:.16}],
     ["Пружина","Скорость выстрела +90, дальность +150",{speed:90,range:150}],
-    ["Тяжёлая капля","Размер +3, урон +0,65, скорость −40",{size:3,damage:.65,speed:-40}],
-    ["Развилка","Два потока, урон −0,25",{count:1,damage:-.25}],
-    ["Северная игла","Выстрелы тянутся к врагам",{home:1}],
+    ["Тяжёлая капля","Размер +3, урон +0,35, скорость −40",{size:3,damage:.35,speed:-40}],
+    ["Развилка","Два потока, урон −0,2",{count:1,damage:-.2}],
+    ["Северная игла","Наведение, частота −12%",{home:1,rate:-.12}],
     ["Шило","Выстрел проходит сквозь врагов",{pierce:1}],
-    ["Жар-камень","Взрыв при попадании",{blast:1}],
-    ["Споры","Яд действует 3 секунды",{poison:1}],
+    ["Жар-камень","Взрыв при попадании, частота −10%",{blast:1,rate:-.1}],
+    ["Споры","Яд действует 2 секунды",{poison:1}],
     ["Иней","Холод замедляет врагов",{slow:1}],
     ["Зеркальный скол","Два отскока, дальность +300",{bounce:2,range:300}],
-    ["Световод","Луч пробивает цели, частота −20%",{laser:1,rate:-.2}],
+    ["Световод","Луч пробивает цели, частота −30%",{laser:1,rate:-.3}],
     ["Медная жила","Разряд на соседнюю цель",{chain:1}],
     ["Кольцо стража","Орбита блокирует пули и бьёт при касании",{orbit:1}],
     ["Ночной мотылёк","Спутник стреляет в ближайшего врага",{pet:1}],
@@ -1328,45 +1329,45 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     ["Алый ключ","Пробел у стены открывает красную комнату",{},4],
     ["Тихая заводь","Пробел лечит 1 красное сердце",{},4],
     ["Колокол","Пробел очищает поле от пуль и наносит 7 урона",{},2],
-    ["Лёгкий сплав","Частота +55%, урон −0,3",{rate:.55,damage:-.3}],
-    ["Дальний глаз","Дальность +260, урон +0,4",{range:260,damage:.4}],
+    ["Лёгкий сплав","Частота +35%, урон −0,2",{rate:.35,damage:-.2}],
+    ["Дальний глаз","Дальность +260, урон +0,16",{range:260,damage:.16}],
     ["Запасной фитиль","Ещё 2 бомбы, радиус +20",{bombs:2,radius:20}],
     ["Кошель","3 монеты и скидка в магазине",{coins:3,discount:1}],
     ["Настой корней","½ красного сердца за 6 зачисток",{regen:1}],
-    ["Теневая ткань","Неуязвимость после удара дольше на 0,6 с",{grace:.6}],
+    ["Теневая ткань","Неуязвимость после удара дольше на 0,25 с",{grace:.25}],
     ["Старая линза","Крупные быстрые выстрелы",{size:2,speed:70}],
     ["Латунный корпус","+1 заполненный контейнер, скорость −10",{move:-10,health:2,heal:2}],
     ["Горная соль","Яд и пробивание",{poison:1,pierce:1}],
     ["Потайной шов","Две орбиты, скорость ходьбы +15",{orbit:2,move:15}],
     ["Подземная река","Иней, отскок и дальность +250",{slow:1,bounce:1,range:250}],
     ["Багровая буря","Три разряда и самонаведение",{chain:3,home:1}],
-    ["Сердце кометы","Взрывные лучи, урон +1",{laser:1,blast:1,damage:1}],
+    ["Сердце кометы","Взрывные лучи, урон +0,55",{laser:1,blast:1,damage:.55}],
     ["Созвездие","Два спутника и две орбиты",{pet:2,orbit:2}],
     ["Кварцевая игла","Попадание даёт два осколка",{split:1}],
-    ["Возвратный крюк","Снаряды возвращаются и бьют повторно",{back:1}],
-    ["Змейка","Волнистый полёт, урон +0,45",{wave:1,damage:.45}],
+    ["Возвратный крюк","Возврат с повторным ударом, темп −15%",{back:1,rate:-.15}],
+    ["Змейка","Волнистый полёт, урон +0,25",{wave:1,damage:.25}],
     ["Маховик","Держи огонь для заряда, отпусти для выстрела",{wind:1}],
     ["Роза ветров","Круговой залп из восьми лучей, темп −30%",{ring:1,rate:-.3}],
     ["Стеклянный купол","Щит при подборе и после двух зачисток",{shield:1}],
     ["Кровавый янтарь","½ красного сердца за 16 убийств",{leech:1}],
     ["Счастливый обломок","20% на двойной урон",{crit:.2}],
-    ["Рваный плащ","За недостающее сердце +0,4 урона",{wound:.4}],
-    ["Гнев узника","После удара +1 урона на 5 с",{rage:1}],
-    ["Пепельные часы","После зачистки +0,6 урона на 6 с нового боя",{momentum:.6}],
+    ["Рваный плащ","За недостающее сердце +0,2 урона",{wound:.2}],
+    ["Гнев узника","После удара +0,5 урона на 5 с",{rage:.5}],
+    ["Пепельные часы","После зачистки +0,3 урона на 6 с нового боя",{momentum:.3}],
     ["Камертон","Метка у стен тайников",{sense:1}],
     ["Стая искр","Пробел призывает двух союзников на 12 с",{},3],
     ["Отмычка","Пробел открывает тайные ходы комнаты",{},2],
     ["Перегонный куб","Пробел превращает 2 монеты в бомбу и ключ",{},1],
     ["Огненная пыль","Разрывные осколки, частота −20%",{blast:1,split:1,rate:-.2}],
     ["Гибкий прут","Волна и возврат",{wave:1,back:1}],
-    ["Сверчок","Спутник и более частые выстрелы",{pet:1,rate:.2}],
+    ["Сверчок","Спутник и более частые выстрелы",{pet:1,rate:.12}],
     ["Витраж","Два щита, восстановление за 2 боя, скорость −15",{shield:2,move:-15}],
     ["Лиловый глаз","Наведение и 10% критических попаданий",{home:1,crit:.1}],
     ["Лунная дуга","Пробивающий бумеранг",{pierce:1,back:1}],
     ["Снегопад","Ледяная волна из двух потоков",{wave:1,count:1,slow:1}],
     ["Змеиный зуб","Ядовитые осколки",{poison:1,split:1}],
     ["Грозовой узел","Заряд и два разряда",{wind:1,chain:2}],
-    ["Золотой шов","На полном здоровье +0,8 урона",{full:.8}],
+    ["Золотой шов","На полном здоровье +0,4 урона",{full:.4}],
     ["Сапфир","Дольше неуязвимость, один щит",{grace:.3,shield:1}],
     ["Лавовый шар","Медленные крупные взрывные выстрелы",{size:3,speed:-50,blast:1}],
     ["Шестерня","Быстрые рикошеты",{speed:120,bounce:3,range:200}],
@@ -1379,7 +1380,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     ["Шип розы","Чем меньше здоровья, тем чаще огонь",{haste:.12}],
     ["Фонарь шахтёра","Метки тайников и 2 бомбы",{sense:1,bombs:2}],
     ["Улей","Спутник с осколками",{pet:1}],
-    ["Золотая лихорадка","Урон +0,06 за монету, до +1,2",{rich:.06}],
+    ["Золотая лихорадка","Урон +0,04 за монету, до +0,8",{rich:.04}],
     ["Обратный отсчёт","Пробел замедляет врагов на 6 с",{},2],
     ["Перо феникса","Пробел меняет ключ на 1 красное сердце",{},3],
     ["Зеркальный круг","Возвратный залп во все стороны",{ring:1,back:1}],
@@ -1393,7 +1394,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
   const rarity=items.map((it,i)=>{
     if(it[3])pools.active.push(i);
     if((i<29||i>=35&&i<75)&&![64,70,72].includes(i))pools.normal.push(i);
-    return pools.ULTRA_SECRET.includes(i)?3:pools.SECRET.includes(i)||i>=50?2:it[3]||i>=35?1:0;
+    return pools.ULTRA_SECRET.includes(i)?3:pools.SECRET.includes(i)||i>=50||[11,35,40,41,48].includes(i)?2:it[3]||i>=35?1:0;
   });
   const base={damage:1.08,rate:1,speed:245,range:385,size:4,count:1,move:135,grace:1,
     home:0,pierce:0,blast:0,poison:0,slow:0,bounce:0,laser:0,chain:0,orbit:0,pet:0,
@@ -1595,13 +1596,13 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     const pick=list=>list[roll(list.length)];
     function drawItem(pool){
       const ids=pool.filter(i=>!(i in gates)||g.unlocked.includes(gates[i]));
-      const weights=ids.map(i=>[8,5,3,2][rarity[i]]);
+      const weights=ids.map(i=>[12,5,g.floor===1?1:2,1][rarity[i]]);
       let k=roll(weights.reduce((a,b)=>a+b,0));
       return ids.find((id,j)=>(k-=weights[j])<0);
     }
     function drop(type,x=320,y=197,price=0,id=null){
       const o={type,x,y,price,id};
-      if(type==="chest")o.inside=pick(["coins","coins","bombs","shards","blue","blackHalf","item","half"]);
+      if(type==="chest")o.inside=r.type==="treasure"||roll(32)?pick(["coins","coins","bombs","shards","blue","blackHalf","half"]):"item";
       if(o.inside==="item")o.id=drawItem(hidden(r)?pools.SECRET:pools.normal);
       r.loot.push(o);
     }
@@ -1614,9 +1615,10 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
       case "curse":drop("item",320,197,0,drawItem(pools.normal));break;
       case "exchange":drop("swap",220);drop("trade",420);break;
       case "choice":
+        if(roll(4)){goods(["keys","bombs"]);break;}
         drop("item",220,197,0,drawItem(pools.normal));
         drop("item",420,197,0,drawItem(pools.normal.filter(i=>i!==r.loot[0].id)));break;
-      case "pact":drop("item",320,197,0,drawItem(pools.ULTRA_SECRET));break;
+      case "pact":drop("item",320,197,0,drawItem(g.floor===1&&roll(4)?pools.SECRET:pools.ULTRA_SECRET));break;
       case "shop":{
         const id=drawItem(roll(16)?pools.normal:pools.ULTRA_SECRET),active=drawItem(pools.active);
         drop("item",194,158,itemPrice(id),id);drop("item",316,158,itemPrice(active),active);
@@ -1624,14 +1626,18 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
         ["heart","bombs","keys"].forEach((v,i)=>drop(v,194+i*122,244,[4,3,4][i]));break;
       }
       case "treasure":drop("item",320,197,0,drawItem(pools.normal));if(!roll(3))drop("chest",415);break;
-      case "trial":drop("item",320,197,0,drawItem(pools.normal));drop("coins",245);break;
+      case "trial":
+        drop("coins",245);
+        if(!roll(8))drop("item",320,197,0,drawItem(pools.normal));
+        else drop(pick(["keys","bombs","half"]));
+        break;
       case "boss":if(roll(3))drop(pick(["half","half","blueHalf"]),268,146);
         drop("item",320,146,0,drawItem(pools.normal));break;
       case "SECRET":case "SUPER_SECRET":{
         const list=r.type==="SECRET"?["coins",pick(["bombs","keys","half","chest","shards","blackHalf"])]:
           pick([["heart","blueHalf"],["chest","keys"],["black","coins"],["half","shards"]]);
         goods(list);
-        if(!roll(6))drop("item",320,130,0,drawItem(pools.SECRET));
+        if(!roll(16))drop("item",320,130,0,drawItem(pools.SECRET));
         break;
       }
       case "ULTRA_SECRET":drop("item",320,197,0,drawItem(pools.ULTRA_SECRET));break;
@@ -1727,7 +1733,11 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     if(p.active!==null)p.charge=Math.min(items[p.active][3],p.charge+1);
     if(p.stats.regen&&g.clears%6===0)heal(1);
     if(r.type==="boss"){
-      if(g.floor===4)g.state="won";
+      if(g.floor===4){
+        const prize=r.loot.find(o=>o.type==="item");
+        if(prize){g.prize=prize.id;equip(prize.id);}
+        r.loot=[];r.rewardClaimed=true;g.state="won";
+      }
       else note("Спуск открыт · подойди к лестнице и нажми F",4);
     }
   }
@@ -1852,6 +1862,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
   }
   const tau=Math.PI*2;
   function volley(e,a,n=1,v=105,spread=0){
+    v*=1+.03*(g.floor-1);
     for(let i=0;i<n&&g.hostile.length<60;i++){
       const angle=a+(spread?(i-(n-1)/2)*spread:i*tau/n);
       g.hostile.push({x:e.x,y:e.y,vx:Math.cos(angle)*v,vy:Math.sin(angle)*v,r:4,life:5});
@@ -1896,6 +1907,10 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
   function bossAttack(e,a,phase){
     const t=e.turn++,hard=phase===2;
     e.cd=hard?1.22:1.75;
+    // Layer existing patterns without shortening the warning for a targeted zone.
+    if(g.floor>=2&&hard&&t%4===2)volley(e,a+.6,3,78);
+    if(g.floor>=3&&t%4===1)warn(e,"pool",p.x,p.y,24,1);
+    if(g.floor===4&&hard&&t%4===3)volley(e,a,2,112,.38);
     switch(e.variant){
       case 0:
         if(t%2)e.rush=.46;
@@ -1964,7 +1979,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     const ex=p.x-e.x,ey=p.y-e.y,d=Math.hypot(ex,ey)||1,a=Math.atan2(ey,ex);
     let angle=a,speed=e.speed;
     const hard=e.hp*2<=e.max;
-    e.cd-=dt;
+    e.cd-=dt*(1+.04*(g.floor-1));
     if(e.rush>0){e.rush-=dt;angle=e.angle;speed=315;}
     else if(e.air>0){
       const f=Math.min(1,dt/e.air);
@@ -1986,29 +2001,33 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
           break;
         case "shooter":case "fan":
           speed=d>165?30:d<95?-30:0;
-          if(e.cd<=0){volley(e,a,e.kind==="fan"?3:1,105,.3);e.cd=e.kind==="fan"?2.45:1.6;}
+          if(e.cd<=0){
+            const extra=g.floor>=2&&e.turn++%3===2;
+            volley(e,a,(e.kind==="fan"?3:1)+Number(extra),105,.3);e.cd=e.kind==="fan"?2.45:1.6;
+          }
           break;
         case "dart":
           if(e.cd<.48)speed=0;
           if(e.cd<=0){e.angle=a;e.rush=.45;e.cd=2.15;}break;
         case "sniper":
           speed=d<175?-21:0;
-          if(e.cd<=0){volley(e,a,1,206);e.cd=2.4;}break;
+          if(e.cd<=0){volley(e,a,1,206);if(g.floor>=3&&e.turn++%2)volley(e,a,2,122,.35);e.cd=2.4;}break;
         case "hopper":
           if(e.cd<=0){e.air=.64;e.tx=p.x;e.ty=p.y;e.cd=2.2;}break;
         case "bell":
           speed=d<120?-20:24;
           if(e.cd<=0){if(g.enemies.length<9)spawn("mite",e.x,e.y);e.cd=3.8;}break;
         case "wild":
-          if(e.cd<=0){e.angle=a+(rand()-.5)*3;e.cd=.78;}
+          if(e.cd<=0){e.angle=a+(rand()-.5)*3;if(g.floor===4&&e.turn++%4===3)volley(e,a,1,109);e.cd=.78;}
           angle=e.angle;break;
         case "wisp":angle+=Math.sin(e.age*5)*1.25;break;
         case "mine":if(e.cd<=0){volley(e,a,5,74);e.cd=3.2;}break;
         case "wheel":
           angle+=d<125?1.6:.85;
-          if(e.cd<=0){volley(e,e.age,4,103);e.cd=1.85;}break;
+          if(e.cd<=0){volley(e,e.age,4,103);if(g.floor===4&&e.turn++%2)volley(e,a,1,125);e.cd=1.85;}break;
       }
     }
+    speed*=1+.04*(g.floor-1);
     e.x+=Math.cos(angle)*speed*dt;e.y+=Math.sin(angle)*speed*dt;contain(e);
     if(!e.boss&&!["wisp","wild","mite","hopper"].includes(e.kind))resolve(e);
     if(e.air<=0&&dist2(e,p)<(e.r+p.r)**2)hurt();
@@ -2075,17 +2094,17 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     if(s.split&&!b.child&&!b.split){
       b.split=true;
       for(const side of [-1,1])if(g.bullets.length<100)g.bullets.push({...b,child:true,
-        life:155,bounce:0,angle:b.angle+side*.64,hit:new Set([e]),damage:b.damage*.55,r:3});
+        life:155,bounce:0,angle:b.angle+side*.64,hit:new Set([e]),damage:b.damage*.4,r:3});
     }
 sparks(b,b.color,3);
-    if(s.poison){e.toxin=.55*Math.min(2,s.poison);e.poison=3;}
-    if(s.slow)e.slow=2.2;
-    if(s.blast)burst(b,42,b.damage*.38*Math.min(s.blast,2));
+    if(s.poison){e.toxin=.32*Math.min(2,s.poison);e.poison=2;}
+    if(s.slow)e.slow=1.35;
+    if(s.blast)burst(b,42,b.damage*.28*Math.min(s.blast,2));
     if(s.chain){
       const seen=new Set([e]);let last=e;
       for(let i=0;i<s.chain;i++){
         const next=nearest(last,seen,180**2);if(!next)break;
-        hit(next,b.damage*.6);line(last,next,"#9fddff");seen.add(next);last=next;
+        hit(next,b.damage*.45);line(last,next,"#9fddff");seen.add(next);last=next;
       }
     }
     if(!s.pierce&&!s.laser&&!s.back)b.life=0;
@@ -2130,12 +2149,12 @@ sparks(b,b.color,3);
   function fire(o,a,power=1){
     const s=p.stats,n=s.ring?Math.min(12,7+s.count):Math.min(7,s.count);
     const dmg=s.damage+s.wound*(p.maxHp-p.hp)/2+(p.maxHp&&p.hp===p.maxHp?s.full:0)+
-      (p.fury>0?s.rage:0)+(p.boost>0?s.momentum:0)+Math.min(1.2,s.rich*p.coins);
+      (p.fury>0?s.rage:0)+(p.boost>0?s.momentum:0)+Math.min(.8,s.rich*p.coins);
     const color=s.poison?"#b5f369":s.slow?"#84eaff":s.blast?"#ffb554":s.home?"#e9adff":"#6cffe2";
     for(let i=0;i<n&&g.bullets.length<100;i++){
       const b={x:o.x,y:o.y,angle:a+(s.ring?i*tau/n:(i-(n-1)/2)*.135),r:Math.min(11,s.size+power-1),bounce:Math.min(s.bounce,5),
         hit:new Set(),life:Math.min(1200,s.range),half:Math.min(1200,s.range)/2,color,
-        damage:Math.max(.45,dmg)*power*(s.ring?.68:1/Math.sqrt(1+.36*(n-1)))};
+        damage:Math.max(.45,dmg)*power*(s.ring?.55:1/Math.sqrt(1+.65*(n-1)))};
       if(s.laser){
         let start={x:b.x,y:b.y};
         for(let j=1;b.life>0&&j<=240;j++){
@@ -2206,7 +2225,7 @@ sparks(b,b.color,3);
       if(!s.wind||p.windup>=1)shoot();
     }else if(p.windup&&!dx&&!dy)shoot();
     function shoot(){
-      fire(p,p.aim,1+p.windup*2.6);p.windup=0;
+      fire(p,p.aim,1+p.windup*2.2);p.windup=0;
       p.cd+=shotInterval/clamp(s.rate+(p.maxHp-p.hp)*s.haste/2,.42,2.7);
     }
     if((s.pet||p.allies)&&g.enemies.length&&p.petCd<=0){
@@ -2223,7 +2242,7 @@ sparks(b,b.color,3);
     hazards(dt);projectiles(dt);deaths();
     if(g.state!=="playing")return;
     const o=closest();
-    if(o&&!o.price&&o.type!=="trade"&&o.type!=="swap"&&o.type!=="item"&&o.type!=="chest"&&dist2(p,o)<18**2&&
+    if(o&&g.room.type!=="choice"&&!o.price&&o.type!=="trade"&&o.type!=="swap"&&o.type!=="item"&&o.type!=="chest"&&dist2(p,o)<18**2&&
        (!hearts[o.type]||canTake(o.type)))interact();
   }
   // Only runtime data is persisted. Rebuild grid methods and projectile hit references on load.

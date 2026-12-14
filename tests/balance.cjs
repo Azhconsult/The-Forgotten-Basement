@@ -48,3 +48,46 @@ for(const id of [14,34,47,52,71,77]){
   assert(!g.bullets.length&&!e.poison&&!e.slow);
 }
 console.log("Hero stats, independent pets and allies, isolated secondary hits, orbital cooldown and blocking OK");
+// Count obtainable rewards, not both sides of a mutually exclusive choice.
+let items=0,trial=0,rare=0,fights=0,chestItems=0,above=0;
+for(let seed=1;seed<=2000;seed++){
+  const a=make(seed,0,[0,6,8,14,15]),{g}=a;
+  let free=0;
+  for(const r of Object.values(g.map.rooms)){
+    const full=r.loot.filter(o=>o.type==="item");
+    const nested=r.loot.filter(o=>o.inside==="item");
+    if(["treasure","boss"].includes(r.type)){
+      assert.equal(full.length,1);assert(!nested.length);assert.equal(full[0].price,0);
+      if(g.rarity[full[0].id]>=2)rare++;
+    }
+    if(r.type==="fight"){fights++;assert(!full.length);chestItems+=nested.length;}
+    if(r.type==="trial"){assert(r.loot.some(o=>o.type==="coins"));trial+=full.length;}
+    if(r.type==="choice")assert(full.length===0||full.length===2);
+    if(["treasure","trial","boss","fight","choice"].includes(r.type))
+      free+=r.type==="choice"?Number(full.length>0):full.length+nested.length;
+  }
+  items+=free;if(free>2)above++;
+}
+assert(trial>190&&trial<310&&rare>0&&rare<400&&chestItems/fights<.01);
+assert(items/2000<2.3&&above<500);
+console.log("2000 first floors", {items,trial,rare,fights,chestItems,above});
+let last={speed:0,velocity:0,cd:0,hp:0,boss:0};
+for(let floor=1;floor<=4;floor++){
+  const a=make(5),{g}=a;a.newFloor(floor,floor>2?1:0);
+  a.spawn("chaser",100,195);
+  const e=g.enemies[0],cd=e.cd;
+  a.updateEnemy(e,.01);a.volley(e,0);
+  const step={speed:e.x-100,velocity:g.hostile[0].vx,cd:cd-e.cd,hp:e.max,
+    boss:Math.min(...g.guardians[g.zone].map(id=>g.bosses[id][1]))};
+  for(const k of Object.keys(last))assert(step[k]>last[k],k);
+  last=step;
+  strong.forEach(a.equip);a.spawn("chaser",100,195);close(g.enemies[1].max,e.max);
+  for(const id of g.guardians[g.zone]){
+    g.bossId=id;a.spawn("boss",200,195);
+    const boss=g.enemies.at(-1);close(boss.max,g.bosses[id][1]);
+    boss.hp=boss.max*.45;boss.turn=1;boss.cd=0;g.hazards.length=0;
+    a.updateEnemy(boss,.01);
+    if(floor>=3)assert(g.hazards.some(z=>z.kind==='pool'&&z.delay===1));
+  }
+}
+console.log("Floor attack progression and health independent of player upgrades OK");

@@ -15,6 +15,7 @@ function run(seed,route,stop){
       const e=g.enemies.slice().sort((x,y)=>dist(p,x)-dist(p,y))[0];
       if(e.boss)phases.add(g.zone*2+Number(e.hp<=e.max/2));
       const x=e.x-p.x,y=e.y-p.y;
+      if(p.charge&&([20,47,73].includes(p.active)||[19,74].includes(p.active)&&p.hp<p.maxHp))a.use("Space");
       k[Math.abs(x)>Math.abs(y)?(x>0?'ArrowRight':'ArrowLeft'):(y>0?'ArrowDown':'ArrowUp')]=true;
       if(steps%5===1){
         let max=-Infinity;
@@ -24,7 +25,17 @@ function run(seed,route,stop){
           let score=-Math.abs(u-320)*.013-Math.abs(v-197)*.02;
           for(const o of g.room.blocks)score-=Math.max(0,39-Math.max(Math.abs(o.x-u),Math.abs(o.y-v)))*2;
           score-=Math.min(Math.abs(e.x-u),Math.abs(e.y-v))*.8+Math.abs(Math.hypot(e.x-u,e.y-v)-145)*.27;
-          for(const j of g.enemies)score-=Math.max(0,90-Math.hypot(u-j.x,v-j.y))*1.6;
+          // Avoid the announced landing point and move out of telegraphed beams and pools.
+          for(const j of g.enemies){
+            const reach=j.rush>0?60:0;
+            const tx=j.air>0?j.tx:j.x+Math.cos(j.angle)*reach,ty=j.air>0?j.ty:j.y+Math.sin(j.angle)*reach;
+            score-=Math.max(0,80+j.r-Math.hypot(u-tx,v-ty))*1.8;
+          }
+          for(const z of g.hazards){
+            const x=z.x-z.sx,y=z.y-z.sy;
+            const t=z.kind==="beam"?Math.min(1,Math.max(0,((u-z.sx)*x+(v-z.sy)*y)/(x*x+y*y))):1;
+            score-=Math.max(0,z.r+34-Math.hypot(u-z.sx-t*x,v-z.sy-t*y))*3;
+          }
           for(const b of g.hostile)for(const t of [.4,.8,1.3]){
             const d=Math.hypot(p.x+(u-p.x)*t-b.x-b.vx*t*.26,p.y+(v-p.y)*t-b.y-b.vy*t*.26);
             score-=Math.max(0,28-d)*5;
@@ -38,21 +49,26 @@ function run(seed,route,stop){
       if(prev!==r){
         prev=r;
         const queue=[[r.id]],seen=new Set();
+        const treasure=m.main.find(i=>m.rooms[i].type==='treasure'&&!m.rooms[i].visited);
+        const destination=stop?97:treasure??m.boss;
         for(const path of queue){
           const j=path.at(-1);
-          if(j===(stop?97:m.boss)){next=path[1];break;}
+          if(j===destination){next=path[1];break;}
           seen.add(j);
           for(const i of m.rooms[j].doors)if(!seen.has(i))queue.push([...path,i]);
         }
       }
-      goal=['pact','curse','altar'].includes(r.type)?null:r.loot.find(o=>!o.price&&(g.hearts[o.type]&&(g.hearts[o.type][0]!=='red'||p.hp<p.maxHp)||o.type==='item'&&!g.items[o.id][3]));
+      goal=['pact','curse','altar'].includes(r.type)?null:r.loot.find(o=>!o.price&&(g.hearts[o.type]&&(g.hearts[o.type][0]!=='red'||p.hp<p.maxHp)||o.type==='item'&&(!g.items[o.id][3]||p.active===null)));
       if(goal&&dist(p,goal)<19){a.use('KeyF');goal=null;}
       if(!goal&&r.type==='boss'){
         goal=a.stairs()[g.floor===2?route-1:0];
         if(dist(p,goal)<20){a.use('KeyF');continue;}
       }
       if(!goal)goal=g.walls.find(w=>w.d===next-r.id);
-      go(goal.x-p.x,goal.y-p.y,k);
+      // Cross the free centre lane before turning toward an exit.
+      if(r.blocks.length&&Math.abs(goal.y-197)>40&&Math.abs(p.x-320)>36&&Math.abs(p.y-197)<32)go(320-p.x,197-p.y,k);
+      else if(r.blocks.length&&Math.abs(goal.x-320)>100&&Math.abs(p.y-197)>36&&Math.abs(p.x-320)<32)go(320-p.x,197-p.y,k);
+      else go(goal.x-p.x,goal.y-p.y,k);
     }
     a.step(1/60,k);
   }

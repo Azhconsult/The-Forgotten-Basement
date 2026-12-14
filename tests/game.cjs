@@ -78,6 +78,7 @@ for(const route of [1,2]){
     if(f<4){place(g.p,a.stairs()[f===2?route-1:0]);a.use('KeyF');}
   }
   assert.equal(g.state,'won');assert.equal(g.route,route);
+  assert(g.seen.includes(g.prize)&&g.room.rewardClaimed&&!g.room.loot.length);
 }
 {
   const a=make(8),{g}=a,{p}=g;
