@@ -1,5 +1,5 @@
-# Fantasy GDD / ТЗ — черновик 0.5
-Дата: 2026-12-14. Основание: [R-001](research/R-001-foundations.md), [R-002](research/R-002-world-atlas.md), [R-003](research/R-003-character-codex.md), [R-004](research/R-004-weapon-equipment.md), [R-005](research/R-005-items-economy.md).
+# Fantasy GDD / ТЗ — черновик 0.6
+Дата: 2026-12-14. Основание: [R-001](research/R-001-foundations.md), [R-002](research/R-002-world-atlas.md), [R-003](research/R-003-character-codex.md), [R-004](research/R-004-weapon-equipment.md), [R-005](research/R-005-items-economy.md), [R-006](research/R-006-magic-elemental.md).
 Статус: концептуальные требования и предложения, не команда на реализацию. Перед разработкой — утверждение спорных решений и аудит движка.
 
 ## Видение
@@ -40,6 +40,10 @@ ClassDef: id, name, statFactors, hpBase, manaCapacity, startWeaponId, passiveEff
 RaceDef: id, name, lore, spriteRigId, paletteIds, cosmeticSlots, unlockConditionId, optionalPassiveEffectIds.
 HeroDef: id, classId, raceId, appearancePresetId.
 ActiveAbilityDef: id, manaCost, targeting, effectIds, duration, maxInstances, cancellationRules, originPolicy, cooldownIfAny.
+ElementDef: id, label, iconId, visualToken, defaultStatusId.
+StatusDef: id, elementId, stackRule, maxStacks, duration, tickInterval, applyCooldown, refreshPolicy, allowedOrigins, bossPolicy, expirePolicy.
+ReactionDef: id, unorderedStatusPair, priority, targetCooldown, consumeRules, targeting, damageBudget, outputStatusIds, originPolicy.
+ManaState: current, capacity, claimedRoomClearIds, activeArtifactId, classActiveId, cooldowns, regionUseCounters.
 ItemDef: id, name, rarity, tags, visualSlot, spriteId, weaponProfileId?, effects[], pools[], weights, stackRule.
 WeaponProfile: id, category, visualId, animationSetId, anchorId, defaultDeliveryKind, defaultShapeId, damageFactor, fireRateFactor, rangeFactor, shotSpeedFactor, defaultEmission, defaultMotion.
 EquipmentState: weaponItemInstanceId, weaponProfileId, visibleSlots, acquiredEffects, acquisitionOrder, consumedPickupIds.
@@ -72,3 +76,6 @@ BossDef: id, arena, phaseGraph, attackPatterns, rewardPool.
 
 ## Уточнение каталога и экономики (R-005)
 [Каталог 60 предметов](data/items-draft.json): шесть категорий по десять, 16 кандидатов среза, стабильные ID IT-001…060, редкость, теги, пулы, визуальные слоты, текст эффекта. Это дизайн-реестр, не готовая runtime-конфигурация. Предлагаемая двухступенчатая выдача: выбор редкости по источнику среди непустых тиров, затем взвешенный предмет внутри тира; классовый множитель x1.2, региональный x1.25, однократно за совпадение тегов. Все текущие ID уникальны за забег. Одновременные предложения резервируются, повторный вход не обновляет ассортимент, конечный fallback при исчерпании. Экономика: 5 сокровищниц + 4 награды промежуточных боссов + максимум 5 дополнительных слотов = до 14 предметов за полный базовый забег; финальный босс открывает контент. Обычные комнаты дают расходники, не полноценные предметы. Это уточнение R-001 по финальной награде и экспериментальный предел, подлежащий тестированию; не утверждённые параметры. Один слот активного артефакта, замена без накопления старого актива; R-006 уточнит. Требования ITM-02…08, ECO-01…08 и критерии: [R-005](research/R-005-items-economy.md). Детализация ITM-01, BAL-02, CHR-04, WPN-02/03. Структура каталога проверена, игровые тесты, симуляция и аудит не выполнены.
+
+## Уточнение магии и ресурсов (R-006)
+Шесть основных стихий (fire/cold/storm/poison/light/shadow) и четыре школы (arcane/nature/space/time). Прямой урон, статус и реакция — независимые каналы; элементальные зачарования сосуществуют, не дублируют прямой урон. Девять статусов и восемь реакций, срез: fire+cold, термический раскол, щит и мана. Пробно RX01 = 0.35 D0 дополнительного урона, расходует chill, общий cooldown реакции 2с на цель, максимум 1 на hit; no proc/crit/split/chain. Статусы имеют общие ICD, детерминированные тики, ограничения контроля боссов и не наследуются обычными питомцами. Предпочтительная модель: 1 классовый актив + 1 артефакт на общей мане; атака бесплатна, старт 4/5, первая зачистка +1, синее зелье +2, красное +1 HP, портал не пополняет; восстановление ограничивается максимумом, а не обязательно заполняет запас. Пробно IT-051: 3 маны за 1 HP, не более 2 раз за регион. Временные щиты и статусы очищаются на переходе, HP/мана и пассивы сохраняются — уточнение R-002, требует утверждения. [R-006](research/R-006-magic-elemental.md) содержит 18 требований MAG-01…10, MAN-01…08 и критерии приёмки; [magic-draft.json](data/magic-draft.json) — структурированный проектный реестр, не runtime. Детализация RES-01/02, SYN-01/02, PET-01, CHR-06/08, ITM-04. Числа, реакции, лимиты и слоты экспериментальны; код и тесты не изменены.
