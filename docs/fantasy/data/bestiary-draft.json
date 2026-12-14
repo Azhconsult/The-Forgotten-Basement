@@ -1,7 +1,7 @@
 {
   "schemaVersion": "research-0.2",
   "status": "design_only_not_runtime",
-  "notes": "HP в единицах фиксированного D0, скорость в S0. Урон игроку в HP, не D0. Числа и паттерны кандидаты; только S01 в срезе. Комнаты — наборы врагов, не координатные layout и не подтверждённая проходимость. Призывы требуют отдельного резерва угрозы, не входят в базовый threatBudget. R-009A: 212 местных типов, 15 паттернов, все 25 регионов. Исходные 20 ID и параметры сохранены; 192 новые позиции — later. Параметры новых типов базируются на архетипах и требуют индивидуальной калибровки.",
+  "notes": "HP в единицах фиксированного D0, скорость в S0. Урон игроку в HP, не D0. Числа и паттерны кандидаты; только S01 в срезе. Комнаты — наборы врагов, не координатные layout и не подтверждённая проходимость. Призывы требуют отдельного резерва угрозы, не входят в базовый threatBudget. R-009A: 212 местных типов, 15 паттернов, все 25 регионов. Исходные 20 ID и параметры сохранены; 192 новые позиции — later. Параметры новых типов базируются на архетипах и требуют индивидуальной калибровки. R-009A: 268 compositions including 15 preserved; 253 generated design candidates, coverage of every local species checked; 10 same-rank guest links optional. Not validated geometry or combat.",
   "patterns": [
     {
       "id": "P01",
@@ -4085,6 +4085,5825 @@
       ],
       "threatBudget": 19,
       "stage": "later"
+    },
+    {
+      "id": "RC016",
+      "name": "Вересковые рубежи — состав 04",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN022",
+          "count": 1
+        },
+        {
+          "enemyId": "EN023",
+          "count": 1
+        },
+        {
+          "enemyId": "EN024",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC017",
+      "name": "Вересковые рубежи — состав 05",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN021",
+          "count": 1
+        },
+        {
+          "enemyId": "EN025",
+          "count": 1
+        },
+        {
+          "enemyId": "EN026",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC018",
+      "name": "Вересковые рубежи — состав 06",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN01",
+          "count": 1
+        },
+        {
+          "enemyId": "EN027",
+          "count": 1
+        },
+        {
+          "enemyId": "EN028",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC019",
+      "name": "Вересковые рубежи — состав 07",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN022",
+          "count": 1
+        },
+        {
+          "enemyId": "EN023",
+          "count": 1
+        },
+        {
+          "enemyId": "EN024",
+          "count": 2
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC020",
+      "name": "Вересковые рубежи — состав 08",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN03",
+          "count": 1
+        },
+        {
+          "enemyId": "EN04",
+          "count": 1
+        },
+        {
+          "enemyId": "EN026",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC021",
+      "name": "Вересковые рубежи — состав 09",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN021",
+          "count": 1
+        },
+        {
+          "enemyId": "EN025",
+          "count": 1
+        },
+        {
+          "enemyId": "EN028",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC022",
+      "name": "Вересковые рубежи — состав 10",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN01",
+          "count": 1
+        },
+        {
+          "enemyId": "EN023",
+          "count": 1
+        },
+        {
+          "enemyId": "EN027",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC023",
+      "name": "Вересковые рубежи — состав 11",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN03",
+          "count": 1
+        },
+        {
+          "enemyId": "EN022",
+          "count": 1
+        },
+        {
+          "enemyId": "EN024",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC024",
+      "name": "Вересковые рубежи — состав 12",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN021",
+          "count": 1
+        },
+        {
+          "enemyId": "EN025",
+          "count": 1
+        },
+        {
+          "enemyId": "EN026",
+          "count": 2
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC025",
+      "name": "Вересковые рубежи — состав 13",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN01",
+          "count": 1
+        },
+        {
+          "enemyId": "EN04",
+          "count": 1
+        },
+        {
+          "enemyId": "EN027",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC026",
+      "name": "Вересковые рубежи — состав 14",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN021",
+          "count": 1
+        },
+        {
+          "enemyId": "EN022",
+          "count": 1
+        },
+        {
+          "enemyId": "EN028",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC027",
+      "name": "Вересковые рубежи — состав 15",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN02",
+          "count": 2
+        },
+        {
+          "enemyId": "EN03",
+          "count": 1
+        },
+        {
+          "enemyId": "EN04",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC028",
+      "name": "Вересковые рубежи — состав 16",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN023",
+          "count": 1
+        },
+        {
+          "enemyId": "EN024",
+          "count": 1
+        },
+        {
+          "enemyId": "EN025",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC029",
+      "name": "Медные холмы — состав 01",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN029",
+          "count": 1
+        },
+        {
+          "enemyId": "EN031",
+          "count": 1
+        },
+        {
+          "enemyId": "EN032",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC030",
+      "name": "Медные холмы — состав 02",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN033",
+          "count": 1
+        },
+        {
+          "enemyId": "EN034",
+          "count": 1
+        },
+        {
+          "enemyId": "EN036",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC031",
+      "name": "Медные холмы — состав 03",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN037",
+          "count": 1
+        },
+        {
+          "enemyId": "EN039",
+          "count": 1
+        },
+        {
+          "enemyId": "EN040",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC032",
+      "name": "Медные холмы — состав 04",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN029",
+          "count": 1
+        },
+        {
+          "enemyId": "EN030",
+          "count": 1
+        },
+        {
+          "enemyId": "EN038",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC033",
+      "name": "Медные холмы — состав 05",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN031",
+          "count": 1
+        },
+        {
+          "enemyId": "EN032",
+          "count": 1
+        },
+        {
+          "enemyId": "EN035",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC034",
+      "name": "Медные холмы — состав 06",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN033",
+          "count": 1
+        },
+        {
+          "enemyId": "EN034",
+          "count": 1
+        },
+        {
+          "enemyId": "EN037",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC035",
+      "name": "Медные холмы — состав 07",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN036",
+          "count": 1
+        },
+        {
+          "enemyId": "EN039",
+          "count": 1
+        },
+        {
+          "enemyId": "EN040",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC036",
+      "name": "Медные холмы — состав 08",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN029",
+          "count": 1
+        },
+        {
+          "enemyId": "EN035",
+          "count": 1
+        },
+        {
+          "enemyId": "EN038",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC037",
+      "name": "Медные холмы — состав 09",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN030",
+          "count": 1
+        },
+        {
+          "enemyId": "EN031",
+          "count": 1
+        },
+        {
+          "enemyId": "EN032",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC038",
+      "name": "Медные холмы — состав 10",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN033",
+          "count": 1
+        },
+        {
+          "enemyId": "EN034",
+          "count": 1
+        },
+        {
+          "enemyId": "EN039",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC039",
+      "name": "Медные холмы — состав 11",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN036",
+          "count": 1
+        },
+        {
+          "enemyId": "EN037",
+          "count": 1
+        },
+        {
+          "enemyId": "EN040",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC040",
+      "name": "Медные холмы — состав 12",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN030",
+          "count": 1
+        },
+        {
+          "enemyId": "EN031",
+          "count": 1
+        },
+        {
+          "enemyId": "EN038",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC041",
+      "name": "Медные холмы — состав 13",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN029",
+          "count": 1
+        },
+        {
+          "enemyId": "EN032",
+          "count": 1
+        },
+        {
+          "enemyId": "EN035",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC042",
+      "name": "Медные холмы — состав 14",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN033",
+          "count": 1
+        },
+        {
+          "enemyId": "EN034",
+          "count": 2
+        },
+        {
+          "enemyId": "EN036",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC043",
+      "name": "Медные холмы — состав 15",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN030",
+          "count": 1
+        },
+        {
+          "enemyId": "EN037",
+          "count": 1
+        },
+        {
+          "enemyId": "EN038",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC044",
+      "name": "Медные холмы — состав 16",
+      "regionId": "S02",
+      "groups": [
+        {
+          "enemyId": "EN029",
+          "count": 1
+        },
+        {
+          "enemyId": "EN039",
+          "count": 1
+        },
+        {
+          "enemyId": "EN040",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC045",
+      "name": "Инейные тракты — состав 01",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN042",
+          "count": 1
+        },
+        {
+          "enemyId": "EN043",
+          "count": 1
+        },
+        {
+          "enemyId": "EN044",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC046",
+      "name": "Инейные тракты — состав 02",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN045",
+          "count": 1
+        },
+        {
+          "enemyId": "EN046",
+          "count": 1
+        },
+        {
+          "enemyId": "EN048",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC047",
+      "name": "Инейные тракты — состав 03",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN049",
+          "count": 1
+        },
+        {
+          "enemyId": "EN050",
+          "count": 1
+        },
+        {
+          "enemyId": "EN051",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC048",
+      "name": "Инейные тракты — состав 04",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN041",
+          "count": 1
+        },
+        {
+          "enemyId": "EN042",
+          "count": 1
+        },
+        {
+          "enemyId": "EN043",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC049",
+      "name": "Инейные тракты — состав 05",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN045",
+          "count": 1
+        },
+        {
+          "enemyId": "EN046",
+          "count": 1
+        },
+        {
+          "enemyId": "EN047",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC050",
+      "name": "Инейные тракты — состав 06",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN048",
+          "count": 1
+        },
+        {
+          "enemyId": "EN049",
+          "count": 1
+        },
+        {
+          "enemyId": "EN052",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC051",
+      "name": "Инейные тракты — состав 07",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN043",
+          "count": 1
+        },
+        {
+          "enemyId": "EN044",
+          "count": 1
+        },
+        {
+          "enemyId": "EN050",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC052",
+      "name": "Инейные тракты — состав 08",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN042",
+          "count": 1
+        },
+        {
+          "enemyId": "EN046",
+          "count": 1
+        },
+        {
+          "enemyId": "EN051",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC053",
+      "name": "Инейные тракты — состав 09",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN041",
+          "count": 1
+        },
+        {
+          "enemyId": "EN045",
+          "count": 1
+        },
+        {
+          "enemyId": "EN048",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC054",
+      "name": "Инейные тракты — состав 10",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN047",
+          "count": 1
+        },
+        {
+          "enemyId": "EN049",
+          "count": 1
+        },
+        {
+          "enemyId": "EN050",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC055",
+      "name": "Инейные тракты — состав 11",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN042",
+          "count": 1
+        },
+        {
+          "enemyId": "EN043",
+          "count": 1
+        },
+        {
+          "enemyId": "EN052",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC056",
+      "name": "Инейные тракты — состав 12",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN044",
+          "count": 1
+        },
+        {
+          "enemyId": "EN045",
+          "count": 1
+        },
+        {
+          "enemyId": "EN046",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC057",
+      "name": "Инейные тракты — состав 13",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN048",
+          "count": 1
+        },
+        {
+          "enemyId": "EN049",
+          "count": 1
+        },
+        {
+          "enemyId": "EN051",
+          "count": 1
+        }
+      ],
+      "threatBudget": 6,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC058",
+      "name": "Инейные тракты — состав 14",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN041",
+          "count": 1
+        },
+        {
+          "enemyId": "EN043",
+          "count": 1
+        },
+        {
+          "enemyId": "EN050",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC059",
+      "name": "Инейные тракты — состав 15",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN042",
+          "count": 1
+        },
+        {
+          "enemyId": "EN046",
+          "count": 1
+        },
+        {
+          "enemyId": "EN047",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC060",
+      "name": "Инейные тракты — состав 16",
+      "regionId": "S03",
+      "groups": [
+        {
+          "enemyId": "EN045",
+          "count": 1
+        },
+        {
+          "enemyId": "EN048",
+          "count": 1
+        },
+        {
+          "enemyId": "EN052",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "later",
+      "minCombatRoomsCleared": 2,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC061",
+      "name": "Затопленные руины — состав 04",
+      "regionId": "S04",
+      "groups": [
+        {
+          "enemyId": "EN053",
+          "count": 1
+        },
+        {
+          "enemyId": "EN054",
+          "count": 1
+        },
+        {
+          "enemyId": "EN055",
+          "count": 1
+        }
+      ],
+      "threatBudget": 8,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC062",
+      "name": "Затопленные руины — состав 05",
+      "regionId": "S04",
+      "groups": [
+        {
+          "enemyId": "EN053",
+          "count": 1
+        },
+        {
+          "enemyId": "EN054",
+          "count": 1
+        },
+        {
+          "enemyId": "EN056",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC063",
+      "name": "Затопленные руины — состав 06",
+      "regionId": "S04",
+      "groups": [
+        {
+          "enemyId": "EN07",
+          "count": 1
+        },
+        {
+          "enemyId": "EN055",
+          "count": 1
+        },
+        {
+          "enemyId": "EN056",
+          "count": 1
+        }
+      ],
+      "threatBudget": 8,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC064",
+      "name": "Затопленные руины — состав 07",
+      "regionId": "S04",
+      "groups": [
+        {
+          "enemyId": "EN05",
+          "count": 1
+        },
+        {
+          "enemyId": "EN06",
+          "count": 1
+        },
+        {
+          "enemyId": "EN07",
+          "count": 1
+        }
+      ],
+      "threatBudget": 8,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC065",
+      "name": "Затопленные руины — состав 08",
+      "regionId": "S04",
+      "groups": [
+        {
+          "enemyId": "EN053",
+          "count": 1
+        },
+        {
+          "enemyId": "EN055",
+          "count": 1
+        },
+        {
+          "enemyId": "EN056",
+          "count": 1
+        }
+      ],
+      "threatBudget": 8,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC066",
+      "name": "Затопленные руины — состав 09",
+      "regionId": "S04",
+      "groups": [
+        {
+          "enemyId": "EN08",
+          "count": 1
+        },
+        {
+          "enemyId": "EN054",
+          "count": 1
+        },
+        {
+          "enemyId": "EN055",
+          "count": 1
+        }
+      ],
+      "threatBudget": 8,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC067",
+      "name": "Затопленные руины — состав 10",
+      "regionId": "S04",
+      "groups": [
+        {
+          "enemyId": "EN05",
+          "count": 1
+        },
+        {
+          "enemyId": "EN06",
+          "count": 1
+        },
+        {
+          "enemyId": "EN08",
+          "count": 1
+        }
+      ],
+      "threatBudget": 8,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC068",
+      "name": "Долина сломанных знамён — состав 01",
+      "regionId": "S05",
+      "groups": [
+        {
+          "enemyId": "EN057",
+          "count": 1
+        },
+        {
+          "enemyId": "EN058",
+          "count": 1
+        },
+        {
+          "enemyId": "EN059",
+          "count": 1
+        }
+      ],
+      "threatBudget": 8,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC069",
+      "name": "Долина сломанных знамён — состав 02",
+      "regionId": "S05",
+      "groups": [
+        {
+          "enemyId": "EN061",
+          "count": 1
+        },
+        {
+          "enemyId": "EN062",
+          "count": 1
+        },
+        {
+          "enemyId": "EN063",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC070",
+      "name": "Долина сломанных знамён — состав 03",
+      "regionId": "S05",
+      "groups": [
+        {
+          "enemyId": "EN057",
+          "count": 1
+        },
+        {
+          "enemyId": "EN060",
+          "count": 1
+        },
+        {
+          "enemyId": "EN064",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC071",
+      "name": "Долина сломанных знамён — состав 04",
+      "regionId": "S05",
+      "groups": [
+        {
+          "enemyId": "EN058",
+          "count": 1
+        },
+        {
+          "enemyId": "EN059",
+          "count": 1
+        },
+        {
+          "enemyId": "EN061",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC072",
+      "name": "Долина сломанных знамён — состав 05",
+      "regionId": "S05",
+      "groups": [
+        {
+          "enemyId": "EN062",
+          "count": 1
+        },
+        {
+          "enemyId": "EN063",
+          "count": 1
+        },
+        {
+          "enemyId": "EN064",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC073",
+      "name": "Долина сломанных знамён — состав 06",
+      "regionId": "S05",
+      "groups": [
+        {
+          "enemyId": "EN057",
+          "count": 1
+        },
+        {
+          "enemyId": "EN058",
+          "count": 1
+        },
+        {
+          "enemyId": "EN060",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC074",
+      "name": "Долина сломанных знамён — состав 07",
+      "regionId": "S05",
+      "groups": [
+        {
+          "enemyId": "EN059",
+          "count": 1
+        },
+        {
+          "enemyId": "EN061",
+          "count": 1
+        },
+        {
+          "enemyId": "EN062",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC075",
+      "name": "Долина сломанных знамён — состав 08",
+      "regionId": "S05",
+      "groups": [
+        {
+          "enemyId": "EN057",
+          "count": 1
+        },
+        {
+          "enemyId": "EN060",
+          "count": 1
+        },
+        {
+          "enemyId": "EN063",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC076",
+      "name": "Долина сломанных знамён — состав 09",
+      "regionId": "S05",
+      "groups": [
+        {
+          "enemyId": "EN058",
+          "count": 1
+        },
+        {
+          "enemyId": "EN059",
+          "count": 1
+        },
+        {
+          "enemyId": "EN064",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC077",
+      "name": "Долина сломанных знамён — состав 10",
+      "regionId": "S05",
+      "groups": [
+        {
+          "enemyId": "EN061",
+          "count": 1
+        },
+        {
+          "enemyId": "EN062",
+          "count": 1
+        },
+        {
+          "enemyId": "EN064",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC078",
+      "name": "Солёное побережье — состав 01",
+      "regionId": "S06",
+      "groups": [
+        {
+          "enemyId": "EN065",
+          "count": 1
+        },
+        {
+          "enemyId": "EN066",
+          "count": 1
+        },
+        {
+          "enemyId": "EN070",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC079",
+      "name": "Солёное побережье — состав 02",
+      "regionId": "S06",
+      "groups": [
+        {
+          "enemyId": "EN067",
+          "count": 1
+        },
+        {
+          "enemyId": "EN068",
+          "count": 1
+        },
+        {
+          "enemyId": "EN069",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC080",
+      "name": "Солёное побережье — состав 03",
+      "regionId": "S06",
+      "groups": [
+        {
+          "enemyId": "EN066",
+          "count": 1
+        },
+        {
+          "enemyId": "EN071",
+          "count": 1
+        },
+        {
+          "enemyId": "EN072",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC081",
+      "name": "Солёное побережье — состав 04",
+      "regionId": "S06",
+      "groups": [
+        {
+          "enemyId": "EN065",
+          "count": 1
+        },
+        {
+          "enemyId": "EN067",
+          "count": 1
+        },
+        {
+          "enemyId": "EN070",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC082",
+      "name": "Солёное побережье — состав 05",
+      "regionId": "S06",
+      "groups": [
+        {
+          "enemyId": "EN068",
+          "count": 1
+        },
+        {
+          "enemyId": "EN069",
+          "count": 1
+        },
+        {
+          "enemyId": "EN071",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC083",
+      "name": "Солёное побережье — состав 06",
+      "regionId": "S06",
+      "groups": [
+        {
+          "enemyId": "EN065",
+          "count": 1
+        },
+        {
+          "enemyId": "EN070",
+          "count": 1
+        },
+        {
+          "enemyId": "EN072",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC084",
+      "name": "Солёное побережье — состав 07",
+      "regionId": "S06",
+      "groups": [
+        {
+          "enemyId": "EN066",
+          "count": 1
+        },
+        {
+          "enemyId": "EN067",
+          "count": 1
+        },
+        {
+          "enemyId": "EN068",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC085",
+      "name": "Солёное побережье — состав 08",
+      "regionId": "S06",
+      "groups": [
+        {
+          "enemyId": "EN069",
+          "count": 1
+        },
+        {
+          "enemyId": "EN071",
+          "count": 1
+        },
+        {
+          "enemyId": "EN072",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC086",
+      "name": "Солёное побережье — состав 09",
+      "regionId": "S06",
+      "groups": [
+        {
+          "enemyId": "EN065",
+          "count": 1
+        },
+        {
+          "enemyId": "EN068",
+          "count": 1
+        },
+        {
+          "enemyId": "EN070",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC087",
+      "name": "Солёное побережье — состав 10",
+      "regionId": "S06",
+      "groups": [
+        {
+          "enemyId": "EN066",
+          "count": 1
+        },
+        {
+          "enemyId": "EN067",
+          "count": 1
+        },
+        {
+          "enemyId": "EN069",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC088",
+      "name": "Лес длинных теней — состав 01",
+      "regionId": "S07",
+      "groups": [
+        {
+          "enemyId": "EN073",
+          "count": 1
+        },
+        {
+          "enemyId": "EN074",
+          "count": 1
+        },
+        {
+          "enemyId": "EN075",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC089",
+      "name": "Лес длинных теней — состав 02",
+      "regionId": "S07",
+      "groups": [
+        {
+          "enemyId": "EN076",
+          "count": 1
+        },
+        {
+          "enemyId": "EN077",
+          "count": 1
+        },
+        {
+          "enemyId": "EN078",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC090",
+      "name": "Лес длинных теней — состав 03",
+      "regionId": "S07",
+      "groups": [
+        {
+          "enemyId": "EN073",
+          "count": 1
+        },
+        {
+          "enemyId": "EN079",
+          "count": 1
+        },
+        {
+          "enemyId": "EN080",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC091",
+      "name": "Лес длинных теней — состав 04",
+      "regionId": "S07",
+      "groups": [
+        {
+          "enemyId": "EN074",
+          "count": 1
+        },
+        {
+          "enemyId": "EN075",
+          "count": 1
+        },
+        {
+          "enemyId": "EN076",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC092",
+      "name": "Лес длинных теней — состав 05",
+      "regionId": "S07",
+      "groups": [
+        {
+          "enemyId": "EN077",
+          "count": 1
+        },
+        {
+          "enemyId": "EN078",
+          "count": 1
+        },
+        {
+          "enemyId": "EN079",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC093",
+      "name": "Лес длинных теней — состав 06",
+      "regionId": "S07",
+      "groups": [
+        {
+          "enemyId": "EN073",
+          "count": 1
+        },
+        {
+          "enemyId": "EN074",
+          "count": 1
+        },
+        {
+          "enemyId": "EN080",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC094",
+      "name": "Лес длинных теней — состав 07",
+      "regionId": "S07",
+      "groups": [
+        {
+          "enemyId": "EN075",
+          "count": 1
+        },
+        {
+          "enemyId": "EN076",
+          "count": 1
+        },
+        {
+          "enemyId": "EN077",
+          "count": 1
+        }
+      ],
+      "threatBudget": 8,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC095",
+      "name": "Лес длинных теней — состав 08",
+      "regionId": "S07",
+      "groups": [
+        {
+          "enemyId": "EN075",
+          "count": 1
+        },
+        {
+          "enemyId": "EN079",
+          "count": 1
+        },
+        {
+          "enemyId": "EN080",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC096",
+      "name": "Лес длинных теней — состав 09",
+      "regionId": "S07",
+      "groups": [
+        {
+          "enemyId": "EN073",
+          "count": 1
+        },
+        {
+          "enemyId": "EN077",
+          "count": 1
+        },
+        {
+          "enemyId": "EN078",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC097",
+      "name": "Лес длинных теней — состав 10",
+      "regionId": "S07",
+      "groups": [
+        {
+          "enemyId": "EN073",
+          "count": 1
+        },
+        {
+          "enemyId": "EN074",
+          "count": 1
+        },
+        {
+          "enemyId": "EN076",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC098",
+      "name": "Стеклянные пустоши — состав 04",
+      "regionId": "F01",
+      "groups": [
+        {
+          "enemyId": "EN081",
+          "count": 1
+        },
+        {
+          "enemyId": "EN082",
+          "count": 1
+        },
+        {
+          "enemyId": "EN083",
+          "count": 2
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC099",
+      "name": "Стеклянные пустоши — состав 05",
+      "regionId": "F01",
+      "groups": [
+        {
+          "enemyId": "EN081",
+          "count": 1
+        },
+        {
+          "enemyId": "EN082",
+          "count": 1
+        },
+        {
+          "enemyId": "EN084",
+          "count": 2
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC100",
+      "name": "Стеклянные пустоши — состав 06",
+      "regionId": "F01",
+      "groups": [
+        {
+          "enemyId": "EN11",
+          "count": 2
+        },
+        {
+          "enemyId": "EN083",
+          "count": 1
+        },
+        {
+          "enemyId": "EN084",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC101",
+      "name": "Стеклянные пустоши — состав 07",
+      "regionId": "F01",
+      "groups": [
+        {
+          "enemyId": "EN09",
+          "count": 2
+        },
+        {
+          "enemyId": "EN081",
+          "count": 1
+        },
+        {
+          "enemyId": "EN082",
+          "count": 1
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC102",
+      "name": "Стеклянные пустоши — состав 08",
+      "regionId": "F01",
+      "groups": [
+        {
+          "enemyId": "EN12",
+          "count": 2
+        },
+        {
+          "enemyId": "EN083",
+          "count": 1
+        },
+        {
+          "enemyId": "EN084",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC103",
+      "name": "Стеклянные пустоши — состав 09",
+      "regionId": "F01",
+      "groups": [
+        {
+          "enemyId": "EN10",
+          "count": 1
+        },
+        {
+          "enemyId": "EN11",
+          "count": 2
+        },
+        {
+          "enemyId": "EN081",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC104",
+      "name": "Стеклянные пустоши — состав 10",
+      "regionId": "F01",
+      "groups": [
+        {
+          "enemyId": "EN09",
+          "count": 2
+        },
+        {
+          "enemyId": "EN082",
+          "count": 1
+        },
+        {
+          "enemyId": "EN083",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC105",
+      "name": "Цитадель Горна — состав 04",
+      "regionId": "F02",
+      "groups": [
+        {
+          "enemyId": "EN085",
+          "count": 1
+        },
+        {
+          "enemyId": "EN086",
+          "count": 1
+        },
+        {
+          "enemyId": "EN087",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC106",
+      "name": "Цитадель Горна — состав 05",
+      "regionId": "F02",
+      "groups": [
+        {
+          "enemyId": "EN085",
+          "count": 1
+        },
+        {
+          "enemyId": "EN086",
+          "count": 1
+        },
+        {
+          "enemyId": "EN088",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC107",
+      "name": "Цитадель Горна — состав 06",
+      "regionId": "F02",
+      "groups": [
+        {
+          "enemyId": "EN085",
+          "count": 1
+        },
+        {
+          "enemyId": "EN087",
+          "count": 1
+        },
+        {
+          "enemyId": "EN088",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC108",
+      "name": "Цитадель Горна — состав 07",
+      "regionId": "F02",
+      "groups": [
+        {
+          "enemyId": "EN086",
+          "count": 1
+        },
+        {
+          "enemyId": "EN087",
+          "count": 1
+        },
+        {
+          "enemyId": "EN088",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC109",
+      "name": "Цитадель Горна — состав 08",
+      "regionId": "F02",
+      "groups": [
+        {
+          "enemyId": "EN13",
+          "count": 1
+        },
+        {
+          "enemyId": "EN14",
+          "count": 1
+        },
+        {
+          "enemyId": "EN15",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC110",
+      "name": "Цитадель Горна — состав 09",
+      "regionId": "F02",
+      "groups": [
+        {
+          "enemyId": "EN16",
+          "count": 1
+        },
+        {
+          "enemyId": "EN085",
+          "count": 1
+        },
+        {
+          "enemyId": "EN086",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC111",
+      "name": "Цитадель Горна — состав 10",
+      "regionId": "F02",
+      "groups": [
+        {
+          "enemyId": "EN14",
+          "count": 1
+        },
+        {
+          "enemyId": "EN087",
+          "count": 1
+        },
+        {
+          "enemyId": "EN088",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC112",
+      "name": "Подземная печь — состав 04",
+      "regionId": "F03",
+      "groups": [
+        {
+          "enemyId": "EN089",
+          "count": 1
+        },
+        {
+          "enemyId": "EN090",
+          "count": 1
+        },
+        {
+          "enemyId": "EN091",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC113",
+      "name": "Подземная печь — состав 05",
+      "regionId": "F03",
+      "groups": [
+        {
+          "enemyId": "EN089",
+          "count": 1
+        },
+        {
+          "enemyId": "EN090",
+          "count": 1
+        },
+        {
+          "enemyId": "EN092",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC114",
+      "name": "Подземная печь — состав 06",
+      "regionId": "F03",
+      "groups": [
+        {
+          "enemyId": "EN20",
+          "count": 1
+        },
+        {
+          "enemyId": "EN091",
+          "count": 1
+        },
+        {
+          "enemyId": "EN092",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC115",
+      "name": "Подземная печь — состав 07",
+      "regionId": "F03",
+      "groups": [
+        {
+          "enemyId": "EN19",
+          "count": 1
+        },
+        {
+          "enemyId": "EN089",
+          "count": 1
+        },
+        {
+          "enemyId": "EN090",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC116",
+      "name": "Подземная печь — состав 08",
+      "regionId": "F03",
+      "groups": [
+        {
+          "enemyId": "EN17",
+          "count": 1
+        },
+        {
+          "enemyId": "EN091",
+          "count": 1
+        },
+        {
+          "enemyId": "EN092",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC117",
+      "name": "Подземная печь — состав 09",
+      "regionId": "F03",
+      "groups": [
+        {
+          "enemyId": "EN20",
+          "count": 1
+        },
+        {
+          "enemyId": "EN089",
+          "count": 1
+        },
+        {
+          "enemyId": "EN090",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC118",
+      "name": "Подземная печь — состав 10",
+      "regionId": "F03",
+      "groups": [
+        {
+          "enemyId": "EN17",
+          "count": 1
+        },
+        {
+          "enemyId": "EN18",
+          "count": 1
+        },
+        {
+          "enemyId": "EN091",
+          "count": 1
+        }
+      ],
+      "threatBudget": 14,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC119",
+      "name": "Долина колоколов — состав 01",
+      "regionId": "D01",
+      "groups": [
+        {
+          "enemyId": "EN093",
+          "count": 1
+        },
+        {
+          "enemyId": "EN094",
+          "count": 1
+        },
+        {
+          "enemyId": "EN096",
+          "count": 2
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC120",
+      "name": "Долина колоколов — состав 02",
+      "regionId": "D01",
+      "groups": [
+        {
+          "enemyId": "EN095",
+          "count": 1
+        },
+        {
+          "enemyId": "EN097",
+          "count": 1
+        },
+        {
+          "enemyId": "EN098",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC121",
+      "name": "Долина колоколов — состав 03",
+      "regionId": "D01",
+      "groups": [
+        {
+          "enemyId": "EN093",
+          "count": 1
+        },
+        {
+          "enemyId": "EN099",
+          "count": 1
+        },
+        {
+          "enemyId": "EN100",
+          "count": 2
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC122",
+      "name": "Долина колоколов — состав 04",
+      "regionId": "D01",
+      "groups": [
+        {
+          "enemyId": "EN094",
+          "count": 1
+        },
+        {
+          "enemyId": "EN095",
+          "count": 1
+        },
+        {
+          "enemyId": "EN096",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC123",
+      "name": "Долина колоколов — состав 05",
+      "regionId": "D01",
+      "groups": [
+        {
+          "enemyId": "EN097",
+          "count": 1
+        },
+        {
+          "enemyId": "EN098",
+          "count": 1
+        },
+        {
+          "enemyId": "EN099",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC124",
+      "name": "Долина колоколов — состав 06",
+      "regionId": "D01",
+      "groups": [
+        {
+          "enemyId": "EN093",
+          "count": 1
+        },
+        {
+          "enemyId": "EN094",
+          "count": 1
+        },
+        {
+          "enemyId": "EN100",
+          "count": 2
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC125",
+      "name": "Долина колоколов — состав 07",
+      "regionId": "D01",
+      "groups": [
+        {
+          "enemyId": "EN095",
+          "count": 1
+        },
+        {
+          "enemyId": "EN096",
+          "count": 1
+        },
+        {
+          "enemyId": "EN097",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC126",
+      "name": "Долина колоколов — состав 08",
+      "regionId": "D01",
+      "groups": [
+        {
+          "enemyId": "EN093",
+          "count": 1
+        },
+        {
+          "enemyId": "EN098",
+          "count": 2
+        },
+        {
+          "enemyId": "EN099",
+          "count": 1
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC127",
+      "name": "Долина колоколов — состав 09",
+      "regionId": "D01",
+      "groups": [
+        {
+          "enemyId": "EN094",
+          "count": 1
+        },
+        {
+          "enemyId": "EN095",
+          "count": 1
+        },
+        {
+          "enemyId": "EN100",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC128",
+      "name": "Долина колоколов — состав 10",
+      "regionId": "D01",
+      "groups": [
+        {
+          "enemyId": "EN096",
+          "count": 1
+        },
+        {
+          "enemyId": "EN097",
+          "count": 1
+        },
+        {
+          "enemyId": "EN098",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC129",
+      "name": "Город без имён — состав 01",
+      "regionId": "D02",
+      "groups": [
+        {
+          "enemyId": "EN101",
+          "count": 1
+        },
+        {
+          "enemyId": "EN102",
+          "count": 1
+        },
+        {
+          "enemyId": "EN103",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC130",
+      "name": "Город без имён — состав 02",
+      "regionId": "D02",
+      "groups": [
+        {
+          "enemyId": "EN104",
+          "count": 1
+        },
+        {
+          "enemyId": "EN105",
+          "count": 1
+        },
+        {
+          "enemyId": "EN106",
+          "count": 2
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC131",
+      "name": "Город без имён — состав 03",
+      "regionId": "D02",
+      "groups": [
+        {
+          "enemyId": "EN101",
+          "count": 1
+        },
+        {
+          "enemyId": "EN107",
+          "count": 1
+        },
+        {
+          "enemyId": "EN108",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC132",
+      "name": "Город без имён — состав 04",
+      "regionId": "D02",
+      "groups": [
+        {
+          "enemyId": "EN102",
+          "count": 1
+        },
+        {
+          "enemyId": "EN103",
+          "count": 1
+        },
+        {
+          "enemyId": "EN104",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC133",
+      "name": "Город без имён — состав 05",
+      "regionId": "D02",
+      "groups": [
+        {
+          "enemyId": "EN105",
+          "count": 1
+        },
+        {
+          "enemyId": "EN106",
+          "count": 1
+        },
+        {
+          "enemyId": "EN108",
+          "count": 2
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC134",
+      "name": "Город без имён — состав 06",
+      "regionId": "D02",
+      "groups": [
+        {
+          "enemyId": "EN101",
+          "count": 1
+        },
+        {
+          "enemyId": "EN102",
+          "count": 1
+        },
+        {
+          "enemyId": "EN107",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC135",
+      "name": "Город без имён — состав 07",
+      "regionId": "D02",
+      "groups": [
+        {
+          "enemyId": "EN103",
+          "count": 1
+        },
+        {
+          "enemyId": "EN104",
+          "count": 1
+        },
+        {
+          "enemyId": "EN105",
+          "count": 2
+        }
+      ],
+      "threatBudget": 14,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC136",
+      "name": "Город без имён — состав 08",
+      "regionId": "D02",
+      "groups": [
+        {
+          "enemyId": "EN106",
+          "count": 1
+        },
+        {
+          "enemyId": "EN107",
+          "count": 1
+        },
+        {
+          "enemyId": "EN108",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC137",
+      "name": "Город без имён — состав 09",
+      "regionId": "D02",
+      "groups": [
+        {
+          "enemyId": "EN101",
+          "count": 1
+        },
+        {
+          "enemyId": "EN102",
+          "count": 1
+        },
+        {
+          "enemyId": "EN104",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC138",
+      "name": "Город без имён — состав 10",
+      "regionId": "D02",
+      "groups": [
+        {
+          "enemyId": "EN103",
+          "count": 1
+        },
+        {
+          "enemyId": "EN105",
+          "count": 1
+        },
+        {
+          "enemyId": "EN106",
+          "count": 2
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC139",
+      "name": "Хранилище последнего вздоха — состав 01",
+      "regionId": "D03",
+      "groups": [
+        {
+          "enemyId": "EN109",
+          "count": 1
+        },
+        {
+          "enemyId": "EN110",
+          "count": 1
+        },
+        {
+          "enemyId": "EN111",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC140",
+      "name": "Хранилище последнего вздоха — состав 02",
+      "regionId": "D03",
+      "groups": [
+        {
+          "enemyId": "EN112",
+          "count": 1
+        },
+        {
+          "enemyId": "EN113",
+          "count": 1
+        },
+        {
+          "enemyId": "EN114",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC141",
+      "name": "Хранилище последнего вздоха — состав 03",
+      "regionId": "D03",
+      "groups": [
+        {
+          "enemyId": "EN109",
+          "count": 1
+        },
+        {
+          "enemyId": "EN115",
+          "count": 1
+        },
+        {
+          "enemyId": "EN116",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC142",
+      "name": "Хранилище последнего вздоха — состав 04",
+      "regionId": "D03",
+      "groups": [
+        {
+          "enemyId": "EN110",
+          "count": 1
+        },
+        {
+          "enemyId": "EN111",
+          "count": 1
+        },
+        {
+          "enemyId": "EN112",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC143",
+      "name": "Хранилище последнего вздоха — состав 05",
+      "regionId": "D03",
+      "groups": [
+        {
+          "enemyId": "EN113",
+          "count": 1
+        },
+        {
+          "enemyId": "EN114",
+          "count": 1
+        },
+        {
+          "enemyId": "EN115",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC144",
+      "name": "Хранилище последнего вздоха — состав 06",
+      "regionId": "D03",
+      "groups": [
+        {
+          "enemyId": "EN109",
+          "count": 1
+        },
+        {
+          "enemyId": "EN111",
+          "count": 1
+        },
+        {
+          "enemyId": "EN116",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC145",
+      "name": "Хранилище последнего вздоха — состав 07",
+      "regionId": "D03",
+      "groups": [
+        {
+          "enemyId": "EN110",
+          "count": 1
+        },
+        {
+          "enemyId": "EN112",
+          "count": 1
+        },
+        {
+          "enemyId": "EN114",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC146",
+      "name": "Хранилище последнего вздоха — состав 08",
+      "regionId": "D03",
+      "groups": [
+        {
+          "enemyId": "EN113",
+          "count": 1
+        },
+        {
+          "enemyId": "EN115",
+          "count": 1
+        },
+        {
+          "enemyId": "EN116",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC147",
+      "name": "Хранилище последнего вздоха — состав 09",
+      "regionId": "D03",
+      "groups": [
+        {
+          "enemyId": "EN109",
+          "count": 1
+        },
+        {
+          "enemyId": "EN110",
+          "count": 1
+        },
+        {
+          "enemyId": "EN112",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC148",
+      "name": "Хранилище последнего вздоха — состав 10",
+      "regionId": "D03",
+      "groups": [
+        {
+          "enemyId": "EN111",
+          "count": 1
+        },
+        {
+          "enemyId": "EN113",
+          "count": 1
+        },
+        {
+          "enemyId": "EN114",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC149",
+      "name": "Хребет гремящих скал — состав 01",
+      "regionId": "W01",
+      "groups": [
+        {
+          "enemyId": "EN117",
+          "count": 1
+        },
+        {
+          "enemyId": "EN118",
+          "count": 1
+        },
+        {
+          "enemyId": "EN120",
+          "count": 2
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC150",
+      "name": "Хребет гремящих скал — состав 02",
+      "regionId": "W01",
+      "groups": [
+        {
+          "enemyId": "EN119",
+          "count": 1
+        },
+        {
+          "enemyId": "EN121",
+          "count": 1
+        },
+        {
+          "enemyId": "EN122",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC151",
+      "name": "Хребет гремящих скал — состав 03",
+      "regionId": "W01",
+      "groups": [
+        {
+          "enemyId": "EN118",
+          "count": 1
+        },
+        {
+          "enemyId": "EN123",
+          "count": 1
+        },
+        {
+          "enemyId": "EN124",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC152",
+      "name": "Хребет гремящих скал — состав 04",
+      "regionId": "W01",
+      "groups": [
+        {
+          "enemyId": "EN117",
+          "count": 1
+        },
+        {
+          "enemyId": "EN119",
+          "count": 1
+        },
+        {
+          "enemyId": "EN120",
+          "count": 2
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC153",
+      "name": "Хребет гремящих скал — состав 05",
+      "regionId": "W01",
+      "groups": [
+        {
+          "enemyId": "EN121",
+          "count": 1
+        },
+        {
+          "enemyId": "EN122",
+          "count": 1
+        },
+        {
+          "enemyId": "EN123",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC154",
+      "name": "Хребет гремящих скал — состав 06",
+      "regionId": "W01",
+      "groups": [
+        {
+          "enemyId": "EN117",
+          "count": 1
+        },
+        {
+          "enemyId": "EN118",
+          "count": 1
+        },
+        {
+          "enemyId": "EN124",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC155",
+      "name": "Хребет гремящих скал — состав 07",
+      "regionId": "W01",
+      "groups": [
+        {
+          "enemyId": "EN119",
+          "count": 1
+        },
+        {
+          "enemyId": "EN120",
+          "count": 1
+        },
+        {
+          "enemyId": "EN124",
+          "count": 2
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC156",
+      "name": "Хребет гремящих скал — состав 08",
+      "regionId": "W01",
+      "groups": [
+        {
+          "enemyId": "EN117",
+          "count": 1
+        },
+        {
+          "enemyId": "EN121",
+          "count": 1
+        },
+        {
+          "enemyId": "EN122",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC157",
+      "name": "Хребет гремящих скал — состав 09",
+      "regionId": "W01",
+      "groups": [
+        {
+          "enemyId": "EN118",
+          "count": 1
+        },
+        {
+          "enemyId": "EN120",
+          "count": 1
+        },
+        {
+          "enemyId": "EN123",
+          "count": 2
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC158",
+      "name": "Хребет гремящих скал — состав 10",
+      "regionId": "W01",
+      "groups": [
+        {
+          "enemyId": "EN119",
+          "count": 1
+        },
+        {
+          "enemyId": "EN121",
+          "count": 1
+        },
+        {
+          "enemyId": "EN123",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC159",
+      "name": "Зеркальные гнездовья — состав 01",
+      "regionId": "W02",
+      "groups": [
+        {
+          "enemyId": "EN125",
+          "count": 1
+        },
+        {
+          "enemyId": "EN126",
+          "count": 1
+        },
+        {
+          "enemyId": "EN127",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC160",
+      "name": "Зеркальные гнездовья — состав 02",
+      "regionId": "W02",
+      "groups": [
+        {
+          "enemyId": "EN128",
+          "count": 1
+        },
+        {
+          "enemyId": "EN129",
+          "count": 1
+        },
+        {
+          "enemyId": "EN130",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC161",
+      "name": "Зеркальные гнездовья — состав 03",
+      "regionId": "W02",
+      "groups": [
+        {
+          "enemyId": "EN125",
+          "count": 1
+        },
+        {
+          "enemyId": "EN131",
+          "count": 1
+        },
+        {
+          "enemyId": "EN132",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC162",
+      "name": "Зеркальные гнездовья — состав 04",
+      "regionId": "W02",
+      "groups": [
+        {
+          "enemyId": "EN126",
+          "count": 1
+        },
+        {
+          "enemyId": "EN127",
+          "count": 1
+        },
+        {
+          "enemyId": "EN128",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC163",
+      "name": "Зеркальные гнездовья — состав 05",
+      "regionId": "W02",
+      "groups": [
+        {
+          "enemyId": "EN129",
+          "count": 1
+        },
+        {
+          "enemyId": "EN130",
+          "count": 1
+        },
+        {
+          "enemyId": "EN131",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC164",
+      "name": "Зеркальные гнездовья — состав 06",
+      "regionId": "W02",
+      "groups": [
+        {
+          "enemyId": "EN125",
+          "count": 1
+        },
+        {
+          "enemyId": "EN126",
+          "count": 1
+        },
+        {
+          "enemyId": "EN132",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC165",
+      "name": "Зеркальные гнездовья — состав 07",
+      "regionId": "W02",
+      "groups": [
+        {
+          "enemyId": "EN127",
+          "count": 1
+        },
+        {
+          "enemyId": "EN128",
+          "count": 1
+        },
+        {
+          "enemyId": "EN129",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC166",
+      "name": "Зеркальные гнездовья — состав 08",
+      "regionId": "W02",
+      "groups": [
+        {
+          "enemyId": "EN130",
+          "count": 1
+        },
+        {
+          "enemyId": "EN131",
+          "count": 1
+        },
+        {
+          "enemyId": "EN132",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC167",
+      "name": "Зеркальные гнездовья — состав 09",
+      "regionId": "W02",
+      "groups": [
+        {
+          "enemyId": "EN125",
+          "count": 1
+        },
+        {
+          "enemyId": "EN126",
+          "count": 1
+        },
+        {
+          "enemyId": "EN128",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC168",
+      "name": "Зеркальные гнездовья — состав 10",
+      "regionId": "W02",
+      "groups": [
+        {
+          "enemyId": "EN127",
+          "count": 1
+        },
+        {
+          "enemyId": "EN129",
+          "count": 1
+        },
+        {
+          "enemyId": "EN130",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC169",
+      "name": "Облачный венец — состав 01",
+      "regionId": "W03",
+      "groups": [
+        {
+          "enemyId": "EN133",
+          "count": 1
+        },
+        {
+          "enemyId": "EN134",
+          "count": 1
+        },
+        {
+          "enemyId": "EN135",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC170",
+      "name": "Облачный венец — состав 02",
+      "regionId": "W03",
+      "groups": [
+        {
+          "enemyId": "EN136",
+          "count": 1
+        },
+        {
+          "enemyId": "EN137",
+          "count": 1
+        },
+        {
+          "enemyId": "EN139",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC171",
+      "name": "Облачный венец — состав 03",
+      "regionId": "W03",
+      "groups": [
+        {
+          "enemyId": "EN133",
+          "count": 1
+        },
+        {
+          "enemyId": "EN138",
+          "count": 1
+        },
+        {
+          "enemyId": "EN140",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC172",
+      "name": "Облачный венец — состав 04",
+      "regionId": "W03",
+      "groups": [
+        {
+          "enemyId": "EN134",
+          "count": 1
+        },
+        {
+          "enemyId": "EN135",
+          "count": 1
+        },
+        {
+          "enemyId": "EN136",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC173",
+      "name": "Облачный венец — состав 05",
+      "regionId": "W03",
+      "groups": [
+        {
+          "enemyId": "EN137",
+          "count": 1
+        },
+        {
+          "enemyId": "EN138",
+          "count": 1
+        },
+        {
+          "enemyId": "EN139",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC174",
+      "name": "Облачный венец — состав 06",
+      "regionId": "W03",
+      "groups": [
+        {
+          "enemyId": "EN133",
+          "count": 1
+        },
+        {
+          "enemyId": "EN134",
+          "count": 1
+        },
+        {
+          "enemyId": "EN140",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC175",
+      "name": "Облачный венец — состав 07",
+      "regionId": "W03",
+      "groups": [
+        {
+          "enemyId": "EN135",
+          "count": 1
+        },
+        {
+          "enemyId": "EN136",
+          "count": 1
+        },
+        {
+          "enemyId": "EN137",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC176",
+      "name": "Облачный венец — состав 08",
+      "regionId": "W03",
+      "groups": [
+        {
+          "enemyId": "EN138",
+          "count": 1
+        },
+        {
+          "enemyId": "EN139",
+          "count": 1
+        },
+        {
+          "enemyId": "EN140",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC177",
+      "name": "Облачный венец — состав 09",
+      "regionId": "W03",
+      "groups": [
+        {
+          "enemyId": "EN133",
+          "count": 1
+        },
+        {
+          "enemyId": "EN134",
+          "count": 1
+        },
+        {
+          "enemyId": "EN136",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC178",
+      "name": "Облачный венец — состав 10",
+      "regionId": "W03",
+      "groups": [
+        {
+          "enemyId": "EN135",
+          "count": 1
+        },
+        {
+          "enemyId": "EN137",
+          "count": 1
+        },
+        {
+          "enemyId": "EN138",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC179",
+      "name": "Трещины сумерек — состав 01",
+      "regionId": "V01",
+      "groups": [
+        {
+          "enemyId": "EN141",
+          "count": 1
+        },
+        {
+          "enemyId": "EN142",
+          "count": 1
+        },
+        {
+          "enemyId": "EN143",
+          "count": 2
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC180",
+      "name": "Трещины сумерек — состав 02",
+      "regionId": "V01",
+      "groups": [
+        {
+          "enemyId": "EN144",
+          "count": 1
+        },
+        {
+          "enemyId": "EN145",
+          "count": 1
+        },
+        {
+          "enemyId": "EN146",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC181",
+      "name": "Трещины сумерек — состав 03",
+      "regionId": "V01",
+      "groups": [
+        {
+          "enemyId": "EN141",
+          "count": 2
+        },
+        {
+          "enemyId": "EN147",
+          "count": 1
+        },
+        {
+          "enemyId": "EN148",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC182",
+      "name": "Трещины сумерек — состав 04",
+      "regionId": "V01",
+      "groups": [
+        {
+          "enemyId": "EN142",
+          "count": 1
+        },
+        {
+          "enemyId": "EN143",
+          "count": 1
+        },
+        {
+          "enemyId": "EN145",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC183",
+      "name": "Трещины сумерек — состав 05",
+      "regionId": "V01",
+      "groups": [
+        {
+          "enemyId": "EN144",
+          "count": 1
+        },
+        {
+          "enemyId": "EN146",
+          "count": 1
+        },
+        {
+          "enemyId": "EN147",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC184",
+      "name": "Трещины сумерек — состав 06",
+      "regionId": "V01",
+      "groups": [
+        {
+          "enemyId": "EN141",
+          "count": 1
+        },
+        {
+          "enemyId": "EN142",
+          "count": 2
+        },
+        {
+          "enemyId": "EN148",
+          "count": 1
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC185",
+      "name": "Трещины сумерек — состав 07",
+      "regionId": "V01",
+      "groups": [
+        {
+          "enemyId": "EN143",
+          "count": 1
+        },
+        {
+          "enemyId": "EN144",
+          "count": 1
+        },
+        {
+          "enemyId": "EN145",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC186",
+      "name": "Трещины сумерек — состав 08",
+      "regionId": "V01",
+      "groups": [
+        {
+          "enemyId": "EN146",
+          "count": 1
+        },
+        {
+          "enemyId": "EN147",
+          "count": 1
+        },
+        {
+          "enemyId": "EN148",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC187",
+      "name": "Трещины сумерек — состав 09",
+      "regionId": "V01",
+      "groups": [
+        {
+          "enemyId": "EN141",
+          "count": 1
+        },
+        {
+          "enemyId": "EN142",
+          "count": 1
+        },
+        {
+          "enemyId": "EN144",
+          "count": 2
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC188",
+      "name": "Трещины сумерек — состав 10",
+      "regionId": "V01",
+      "groups": [
+        {
+          "enemyId": "EN143",
+          "count": 1
+        },
+        {
+          "enemyId": "EN145",
+          "count": 1
+        },
+        {
+          "enemyId": "EN146",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC189",
+      "name": "Лабиринт обратных врат — состав 01",
+      "regionId": "V02",
+      "groups": [
+        {
+          "enemyId": "EN149",
+          "count": 1
+        },
+        {
+          "enemyId": "EN150",
+          "count": 1
+        },
+        {
+          "enemyId": "EN151",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC190",
+      "name": "Лабиринт обратных врат — состав 02",
+      "regionId": "V02",
+      "groups": [
+        {
+          "enemyId": "EN152",
+          "count": 1
+        },
+        {
+          "enemyId": "EN153",
+          "count": 1
+        },
+        {
+          "enemyId": "EN154",
+          "count": 2
+        }
+      ],
+      "threatBudget": 14,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC191",
+      "name": "Лабиринт обратных врат — состав 03",
+      "regionId": "V02",
+      "groups": [
+        {
+          "enemyId": "EN149",
+          "count": 1
+        },
+        {
+          "enemyId": "EN155",
+          "count": 1
+        },
+        {
+          "enemyId": "EN156",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC192",
+      "name": "Лабиринт обратных врат — состав 04",
+      "regionId": "V02",
+      "groups": [
+        {
+          "enemyId": "EN150",
+          "count": 1
+        },
+        {
+          "enemyId": "EN151",
+          "count": 1
+        },
+        {
+          "enemyId": "EN152",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC193",
+      "name": "Лабиринт обратных врат — состав 05",
+      "regionId": "V02",
+      "groups": [
+        {
+          "enemyId": "EN153",
+          "count": 1
+        },
+        {
+          "enemyId": "EN154",
+          "count": 1
+        },
+        {
+          "enemyId": "EN155",
+          "count": 2
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC194",
+      "name": "Лабиринт обратных врат — состав 06",
+      "regionId": "V02",
+      "groups": [
+        {
+          "enemyId": "EN149",
+          "count": 1
+        },
+        {
+          "enemyId": "EN150",
+          "count": 1
+        },
+        {
+          "enemyId": "EN156",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC195",
+      "name": "Лабиринт обратных врат — состав 07",
+      "regionId": "V02",
+      "groups": [
+        {
+          "enemyId": "EN151",
+          "count": 1
+        },
+        {
+          "enemyId": "EN152",
+          "count": 1
+        },
+        {
+          "enemyId": "EN153",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC196",
+      "name": "Лабиринт обратных врат — состав 08",
+      "regionId": "V02",
+      "groups": [
+        {
+          "enemyId": "EN154",
+          "count": 2
+        },
+        {
+          "enemyId": "EN155",
+          "count": 1
+        },
+        {
+          "enemyId": "EN156",
+          "count": 1
+        }
+      ],
+      "threatBudget": 14,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC197",
+      "name": "Лабиринт обратных врат — состав 09",
+      "regionId": "V02",
+      "groups": [
+        {
+          "enemyId": "EN149",
+          "count": 1
+        },
+        {
+          "enemyId": "EN150",
+          "count": 1
+        },
+        {
+          "enemyId": "EN152",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC198",
+      "name": "Лабиринт обратных врат — состав 10",
+      "regionId": "V02",
+      "groups": [
+        {
+          "enemyId": "EN151",
+          "count": 1
+        },
+        {
+          "enemyId": "EN153",
+          "count": 1
+        },
+        {
+          "enemyId": "EN154",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC199",
+      "name": "Изнанка мира — состав 01",
+      "regionId": "V03",
+      "groups": [
+        {
+          "enemyId": "EN157",
+          "count": 1
+        },
+        {
+          "enemyId": "EN158",
+          "count": 1
+        },
+        {
+          "enemyId": "EN159",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC200",
+      "name": "Изнанка мира — состав 02",
+      "regionId": "V03",
+      "groups": [
+        {
+          "enemyId": "EN160",
+          "count": 1
+        },
+        {
+          "enemyId": "EN161",
+          "count": 1
+        },
+        {
+          "enemyId": "EN162",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC201",
+      "name": "Изнанка мира — состав 03",
+      "regionId": "V03",
+      "groups": [
+        {
+          "enemyId": "EN157",
+          "count": 1
+        },
+        {
+          "enemyId": "EN163",
+          "count": 1
+        },
+        {
+          "enemyId": "EN164",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC202",
+      "name": "Изнанка мира — состав 04",
+      "regionId": "V03",
+      "groups": [
+        {
+          "enemyId": "EN158",
+          "count": 1
+        },
+        {
+          "enemyId": "EN159",
+          "count": 1
+        },
+        {
+          "enemyId": "EN160",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC203",
+      "name": "Изнанка мира — состав 05",
+      "regionId": "V03",
+      "groups": [
+        {
+          "enemyId": "EN161",
+          "count": 1
+        },
+        {
+          "enemyId": "EN162",
+          "count": 1
+        },
+        {
+          "enemyId": "EN163",
+          "count": 1
+        }
+      ],
+      "threatBudget": 14,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC204",
+      "name": "Изнанка мира — состав 06",
+      "regionId": "V03",
+      "groups": [
+        {
+          "enemyId": "EN157",
+          "count": 1
+        },
+        {
+          "enemyId": "EN158",
+          "count": 1
+        },
+        {
+          "enemyId": "EN164",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC205",
+      "name": "Изнанка мира — состав 07",
+      "regionId": "V03",
+      "groups": [
+        {
+          "enemyId": "EN159",
+          "count": 1
+        },
+        {
+          "enemyId": "EN160",
+          "count": 1
+        },
+        {
+          "enemyId": "EN161",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC206",
+      "name": "Изнанка мира — состав 08",
+      "regionId": "V03",
+      "groups": [
+        {
+          "enemyId": "EN162",
+          "count": 1
+        },
+        {
+          "enemyId": "EN163",
+          "count": 1
+        },
+        {
+          "enemyId": "EN164",
+          "count": 1
+        }
+      ],
+      "threatBudget": 14,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC207",
+      "name": "Изнанка мира — состав 09",
+      "regionId": "V03",
+      "groups": [
+        {
+          "enemyId": "EN157",
+          "count": 1
+        },
+        {
+          "enemyId": "EN158",
+          "count": 1
+        },
+        {
+          "enemyId": "EN160",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC208",
+      "name": "Изнанка мира — состав 10",
+      "regionId": "V03",
+      "groups": [
+        {
+          "enemyId": "EN159",
+          "count": 1
+        },
+        {
+          "enemyId": "EN161",
+          "count": 1
+        },
+        {
+          "enemyId": "EN162",
+          "count": 1
+        }
+      ],
+      "threatBudget": 14,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC209",
+      "name": "Пески забытых часов — состав 01",
+      "regionId": "A01",
+      "groups": [
+        {
+          "enemyId": "EN165",
+          "count": 1
+        },
+        {
+          "enemyId": "EN166",
+          "count": 1
+        },
+        {
+          "enemyId": "EN167",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC210",
+      "name": "Пески забытых часов — состав 02",
+      "regionId": "A01",
+      "groups": [
+        {
+          "enemyId": "EN168",
+          "count": 1
+        },
+        {
+          "enemyId": "EN169",
+          "count": 1
+        },
+        {
+          "enemyId": "EN170",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC211",
+      "name": "Пески забытых часов — состав 03",
+      "regionId": "A01",
+      "groups": [
+        {
+          "enemyId": "EN165",
+          "count": 1
+        },
+        {
+          "enemyId": "EN171",
+          "count": 1
+        },
+        {
+          "enemyId": "EN172",
+          "count": 2
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC212",
+      "name": "Пески забытых часов — состав 04",
+      "regionId": "A01",
+      "groups": [
+        {
+          "enemyId": "EN166",
+          "count": 1
+        },
+        {
+          "enemyId": "EN167",
+          "count": 1
+        },
+        {
+          "enemyId": "EN168",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC213",
+      "name": "Пески забытых часов — состав 05",
+      "regionId": "A01",
+      "groups": [
+        {
+          "enemyId": "EN169",
+          "count": 1
+        },
+        {
+          "enemyId": "EN170",
+          "count": 2
+        },
+        {
+          "enemyId": "EN171",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC214",
+      "name": "Пески забытых часов — состав 06",
+      "regionId": "A01",
+      "groups": [
+        {
+          "enemyId": "EN165",
+          "count": 1
+        },
+        {
+          "enemyId": "EN166",
+          "count": 1
+        },
+        {
+          "enemyId": "EN172",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC215",
+      "name": "Пески забытых часов — состав 07",
+      "regionId": "A01",
+      "groups": [
+        {
+          "enemyId": "EN167",
+          "count": 1
+        },
+        {
+          "enemyId": "EN168",
+          "count": 1
+        },
+        {
+          "enemyId": "EN170",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC216",
+      "name": "Пески забытых часов — состав 08",
+      "regionId": "A01",
+      "groups": [
+        {
+          "enemyId": "EN169",
+          "count": 1
+        },
+        {
+          "enemyId": "EN171",
+          "count": 1
+        },
+        {
+          "enemyId": "EN172",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC217",
+      "name": "Пески забытых часов — состав 09",
+      "regionId": "A01",
+      "groups": [
+        {
+          "enemyId": "EN165",
+          "count": 1
+        },
+        {
+          "enemyId": "EN166",
+          "count": 1
+        },
+        {
+          "enemyId": "EN168",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC218",
+      "name": "Пески забытых часов — состав 10",
+      "regionId": "A01",
+      "groups": [
+        {
+          "enemyId": "EN167",
+          "count": 1
+        },
+        {
+          "enemyId": "EN169",
+          "count": 1
+        },
+        {
+          "enemyId": "EN170",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC219",
+      "name": "Подземный солнечный город — состав 01",
+      "regionId": "A02",
+      "groups": [
+        {
+          "enemyId": "EN173",
+          "count": 1
+        },
+        {
+          "enemyId": "EN174",
+          "count": 1
+        },
+        {
+          "enemyId": "EN175",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC220",
+      "name": "Подземный солнечный город — состав 02",
+      "regionId": "A02",
+      "groups": [
+        {
+          "enemyId": "EN176",
+          "count": 1
+        },
+        {
+          "enemyId": "EN177",
+          "count": 1
+        },
+        {
+          "enemyId": "EN179",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC221",
+      "name": "Подземный солнечный город — состав 03",
+      "regionId": "A02",
+      "groups": [
+        {
+          "enemyId": "EN173",
+          "count": 1
+        },
+        {
+          "enemyId": "EN178",
+          "count": 1
+        },
+        {
+          "enemyId": "EN180",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC222",
+      "name": "Подземный солнечный город — состав 04",
+      "regionId": "A02",
+      "groups": [
+        {
+          "enemyId": "EN174",
+          "count": 1
+        },
+        {
+          "enemyId": "EN175",
+          "count": 1
+        },
+        {
+          "enemyId": "EN176",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC223",
+      "name": "Подземный солнечный город — состав 05",
+      "regionId": "A02",
+      "groups": [
+        {
+          "enemyId": "EN177",
+          "count": 1
+        },
+        {
+          "enemyId": "EN178",
+          "count": 1
+        },
+        {
+          "enemyId": "EN179",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC224",
+      "name": "Подземный солнечный город — состав 06",
+      "regionId": "A02",
+      "groups": [
+        {
+          "enemyId": "EN173",
+          "count": 1
+        },
+        {
+          "enemyId": "EN174",
+          "count": 1
+        },
+        {
+          "enemyId": "EN180",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC225",
+      "name": "Подземный солнечный город — состав 07",
+      "regionId": "A02",
+      "groups": [
+        {
+          "enemyId": "EN175",
+          "count": 1
+        },
+        {
+          "enemyId": "EN176",
+          "count": 1
+        },
+        {
+          "enemyId": "EN179",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC226",
+      "name": "Подземный солнечный город — состав 08",
+      "regionId": "A02",
+      "groups": [
+        {
+          "enemyId": "EN177",
+          "count": 1
+        },
+        {
+          "enemyId": "EN178",
+          "count": 1
+        },
+        {
+          "enemyId": "EN180",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC227",
+      "name": "Подземный солнечный город — состав 09",
+      "regionId": "A02",
+      "groups": [
+        {
+          "enemyId": "EN173",
+          "count": 1
+        },
+        {
+          "enemyId": "EN174",
+          "count": 1
+        },
+        {
+          "enemyId": "EN176",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC228",
+      "name": "Подземный солнечный город — состав 10",
+      "regionId": "A02",
+      "groups": [
+        {
+          "enemyId": "EN175",
+          "count": 1
+        },
+        {
+          "enemyId": "EN177",
+          "count": 1
+        },
+        {
+          "enemyId": "EN179",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC229",
+      "name": "Зал остановленного дня — состав 01",
+      "regionId": "A03",
+      "groups": [
+        {
+          "enemyId": "EN181",
+          "count": 1
+        },
+        {
+          "enemyId": "EN182",
+          "count": 1
+        },
+        {
+          "enemyId": "EN183",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC230",
+      "name": "Зал остановленного дня — состав 02",
+      "regionId": "A03",
+      "groups": [
+        {
+          "enemyId": "EN184",
+          "count": 1
+        },
+        {
+          "enemyId": "EN185",
+          "count": 1
+        },
+        {
+          "enemyId": "EN186",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC231",
+      "name": "Зал остановленного дня — состав 03",
+      "regionId": "A03",
+      "groups": [
+        {
+          "enemyId": "EN181",
+          "count": 1
+        },
+        {
+          "enemyId": "EN187",
+          "count": 1
+        },
+        {
+          "enemyId": "EN188",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC232",
+      "name": "Зал остановленного дня — состав 04",
+      "regionId": "A03",
+      "groups": [
+        {
+          "enemyId": "EN182",
+          "count": 1
+        },
+        {
+          "enemyId": "EN183",
+          "count": 1
+        },
+        {
+          "enemyId": "EN184",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC233",
+      "name": "Зал остановленного дня — состав 05",
+      "regionId": "A03",
+      "groups": [
+        {
+          "enemyId": "EN185",
+          "count": 1
+        },
+        {
+          "enemyId": "EN186",
+          "count": 1
+        },
+        {
+          "enemyId": "EN187",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC234",
+      "name": "Зал остановленного дня — состав 06",
+      "regionId": "A03",
+      "groups": [
+        {
+          "enemyId": "EN181",
+          "count": 1
+        },
+        {
+          "enemyId": "EN182",
+          "count": 1
+        },
+        {
+          "enemyId": "EN188",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC235",
+      "name": "Зал остановленного дня — состав 07",
+      "regionId": "A03",
+      "groups": [
+        {
+          "enemyId": "EN183",
+          "count": 1
+        },
+        {
+          "enemyId": "EN184",
+          "count": 1
+        },
+        {
+          "enemyId": "EN185",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC236",
+      "name": "Зал остановленного дня — состав 08",
+      "regionId": "A03",
+      "groups": [
+        {
+          "enemyId": "EN186",
+          "count": 1
+        },
+        {
+          "enemyId": "EN187",
+          "count": 1
+        },
+        {
+          "enemyId": "EN188",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC237",
+      "name": "Зал остановленного дня — состав 09",
+      "regionId": "A03",
+      "groups": [
+        {
+          "enemyId": "EN181",
+          "count": 1
+        },
+        {
+          "enemyId": "EN182",
+          "count": 1
+        },
+        {
+          "enemyId": "EN184",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC238",
+      "name": "Зал остановленного дня — состав 10",
+      "regionId": "A03",
+      "groups": [
+        {
+          "enemyId": "EN183",
+          "count": 1
+        },
+        {
+          "enemyId": "EN185",
+          "count": 1
+        },
+        {
+          "enemyId": "EN186",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC239",
+      "name": "Грибные чащи — состав 01",
+      "regionId": "N01",
+      "groups": [
+        {
+          "enemyId": "EN189",
+          "count": 1
+        },
+        {
+          "enemyId": "EN190",
+          "count": 1
+        },
+        {
+          "enemyId": "EN191",
+          "count": 2
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC240",
+      "name": "Грибные чащи — состав 02",
+      "regionId": "N01",
+      "groups": [
+        {
+          "enemyId": "EN192",
+          "count": 1
+        },
+        {
+          "enemyId": "EN193",
+          "count": 1
+        },
+        {
+          "enemyId": "EN196",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC241",
+      "name": "Грибные чащи — состав 03",
+      "regionId": "N01",
+      "groups": [
+        {
+          "enemyId": "EN189",
+          "count": 2
+        },
+        {
+          "enemyId": "EN194",
+          "count": 1
+        },
+        {
+          "enemyId": "EN195",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC242",
+      "name": "Грибные чащи — состав 04",
+      "regionId": "N01",
+      "groups": [
+        {
+          "enemyId": "EN190",
+          "count": 1
+        },
+        {
+          "enemyId": "EN191",
+          "count": 1
+        },
+        {
+          "enemyId": "EN192",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC243",
+      "name": "Грибные чащи — состав 05",
+      "regionId": "N01",
+      "groups": [
+        {
+          "enemyId": "EN193",
+          "count": 1
+        },
+        {
+          "enemyId": "EN194",
+          "count": 1
+        },
+        {
+          "enemyId": "EN196",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC244",
+      "name": "Грибные чащи — состав 06",
+      "regionId": "N01",
+      "groups": [
+        {
+          "enemyId": "EN189",
+          "count": 1
+        },
+        {
+          "enemyId": "EN190",
+          "count": 1
+        },
+        {
+          "enemyId": "EN195",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC245",
+      "name": "Грибные чащи — состав 07",
+      "regionId": "N01",
+      "groups": [
+        {
+          "enemyId": "EN191",
+          "count": 1
+        },
+        {
+          "enemyId": "EN192",
+          "count": 1
+        },
+        {
+          "enemyId": "EN193",
+          "count": 2
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC246",
+      "name": "Грибные чащи — состав 08",
+      "regionId": "N01",
+      "groups": [
+        {
+          "enemyId": "EN194",
+          "count": 1
+        },
+        {
+          "enemyId": "EN195",
+          "count": 1
+        },
+        {
+          "enemyId": "EN196",
+          "count": 2
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC247",
+      "name": "Грибные чащи — состав 09",
+      "regionId": "N01",
+      "groups": [
+        {
+          "enemyId": "EN189",
+          "count": 1
+        },
+        {
+          "enemyId": "EN190",
+          "count": 1
+        },
+        {
+          "enemyId": "EN192",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC248",
+      "name": "Грибные чащи — состав 10",
+      "regionId": "N01",
+      "groups": [
+        {
+          "enemyId": "EN191",
+          "count": 1
+        },
+        {
+          "enemyId": "EN193",
+          "count": 1
+        },
+        {
+          "enemyId": "EN194",
+          "count": 2
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC249",
+      "name": "Лес переплетённых корней — состав 01",
+      "regionId": "N02",
+      "groups": [
+        {
+          "enemyId": "EN197",
+          "count": 1
+        },
+        {
+          "enemyId": "EN198",
+          "count": 1
+        },
+        {
+          "enemyId": "EN199",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC250",
+      "name": "Лес переплетённых корней — состав 02",
+      "regionId": "N02",
+      "groups": [
+        {
+          "enemyId": "EN200",
+          "count": 1
+        },
+        {
+          "enemyId": "EN201",
+          "count": 1
+        },
+        {
+          "enemyId": "EN202",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC251",
+      "name": "Лес переплетённых корней — состав 03",
+      "regionId": "N02",
+      "groups": [
+        {
+          "enemyId": "EN197",
+          "count": 1
+        },
+        {
+          "enemyId": "EN203",
+          "count": 1
+        },
+        {
+          "enemyId": "EN204",
+          "count": 2
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC252",
+      "name": "Лес переплетённых корней — состав 04",
+      "regionId": "N02",
+      "groups": [
+        {
+          "enemyId": "EN198",
+          "count": 1
+        },
+        {
+          "enemyId": "EN199",
+          "count": 1
+        },
+        {
+          "enemyId": "EN200",
+          "count": 1
+        }
+      ],
+      "threatBudget": 13,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC253",
+      "name": "Лес переплетённых корней — состав 05",
+      "regionId": "N02",
+      "groups": [
+        {
+          "enemyId": "EN201",
+          "count": 1
+        },
+        {
+          "enemyId": "EN202",
+          "count": 1
+        },
+        {
+          "enemyId": "EN204",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC254",
+      "name": "Лес переплетённых корней — состав 06",
+      "regionId": "N02",
+      "groups": [
+        {
+          "enemyId": "EN197",
+          "count": 1
+        },
+        {
+          "enemyId": "EN198",
+          "count": 1
+        },
+        {
+          "enemyId": "EN203",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC255",
+      "name": "Лес переплетённых корней — состав 07",
+      "regionId": "N02",
+      "groups": [
+        {
+          "enemyId": "EN199",
+          "count": 1
+        },
+        {
+          "enemyId": "EN200",
+          "count": 1
+        },
+        {
+          "enemyId": "EN201",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC256",
+      "name": "Лес переплетённых корней — состав 08",
+      "regionId": "N02",
+      "groups": [
+        {
+          "enemyId": "EN202",
+          "count": 1
+        },
+        {
+          "enemyId": "EN203",
+          "count": 1
+        },
+        {
+          "enemyId": "EN204",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC257",
+      "name": "Лес переплетённых корней — состав 09",
+      "regionId": "N02",
+      "groups": [
+        {
+          "enemyId": "EN197",
+          "count": 1
+        },
+        {
+          "enemyId": "EN198",
+          "count": 1
+        },
+        {
+          "enemyId": "EN200",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC258",
+      "name": "Лес переплетённых корней — состав 10",
+      "regionId": "N02",
+      "groups": [
+        {
+          "enemyId": "EN199",
+          "count": 1
+        },
+        {
+          "enemyId": "EN201",
+          "count": 1
+        },
+        {
+          "enemyId": "EN202",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC259",
+      "name": "Сад первого семени — состав 01",
+      "regionId": "N03",
+      "groups": [
+        {
+          "enemyId": "EN205",
+          "count": 1
+        },
+        {
+          "enemyId": "EN206",
+          "count": 1
+        },
+        {
+          "enemyId": "EN207",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC260",
+      "name": "Сад первого семени — состав 02",
+      "regionId": "N03",
+      "groups": [
+        {
+          "enemyId": "EN208",
+          "count": 1
+        },
+        {
+          "enemyId": "EN209",
+          "count": 1
+        },
+        {
+          "enemyId": "EN210",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC261",
+      "name": "Сад первого семени — состав 03",
+      "regionId": "N03",
+      "groups": [
+        {
+          "enemyId": "EN205",
+          "count": 1
+        },
+        {
+          "enemyId": "EN211",
+          "count": 1
+        },
+        {
+          "enemyId": "EN212",
+          "count": 1
+        }
+      ],
+      "threatBudget": 14,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC262",
+      "name": "Сад первого семени — состав 04",
+      "regionId": "N03",
+      "groups": [
+        {
+          "enemyId": "EN206",
+          "count": 1
+        },
+        {
+          "enemyId": "EN207",
+          "count": 1
+        },
+        {
+          "enemyId": "EN208",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC263",
+      "name": "Сад первого семени — состав 05",
+      "regionId": "N03",
+      "groups": [
+        {
+          "enemyId": "EN209",
+          "count": 1
+        },
+        {
+          "enemyId": "EN210",
+          "count": 1
+        },
+        {
+          "enemyId": "EN211",
+          "count": 1
+        }
+      ],
+      "threatBudget": 14,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC264",
+      "name": "Сад первого семени — состав 06",
+      "regionId": "N03",
+      "groups": [
+        {
+          "enemyId": "EN205",
+          "count": 1
+        },
+        {
+          "enemyId": "EN206",
+          "count": 1
+        },
+        {
+          "enemyId": "EN212",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC265",
+      "name": "Сад первого семени — состав 07",
+      "regionId": "N03",
+      "groups": [
+        {
+          "enemyId": "EN207",
+          "count": 1
+        },
+        {
+          "enemyId": "EN208",
+          "count": 1
+        },
+        {
+          "enemyId": "EN209",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC266",
+      "name": "Сад первого семени — состав 08",
+      "regionId": "N03",
+      "groups": [
+        {
+          "enemyId": "EN210",
+          "count": 1
+        },
+        {
+          "enemyId": "EN211",
+          "count": 1
+        },
+        {
+          "enemyId": "EN212",
+          "count": 1
+        }
+      ],
+      "threatBudget": 14,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC267",
+      "name": "Сад первого семени — состав 09",
+      "regionId": "N03",
+      "groups": [
+        {
+          "enemyId": "EN205",
+          "count": 1
+        },
+        {
+          "enemyId": "EN206",
+          "count": 1
+        },
+        {
+          "enemyId": "EN208",
+          "count": 1
+        }
+      ],
+      "threatBudget": 16,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
+    },
+    {
+      "id": "RC268",
+      "name": "Сад первого семени — состав 10",
+      "regionId": "N03",
+      "groups": [
+        {
+          "enemyId": "EN207",
+          "count": 1
+        },
+        {
+          "enemyId": "EN209",
+          "count": 1
+        },
+        {
+          "enemyId": "EN210",
+          "count": 1
+        }
+      ],
+      "threatBudget": 15,
+      "stage": "later",
+      "minCombatRoomsCleared": 0,
+      "source": "generated_design_candidate"
     }
   ],
   "regionBudgets": {
@@ -4213,7 +10032,12 @@
       "rank1GuestRoomTargetChance": 0.1,
       "repeatRoomCompositionPolicy": "without_replacement_until_exhausted_when_geometry_permits",
       "rank1AdvancedEncounterAfterCombatRooms": 2,
-      "seedDeterministic": true
+      "seedDeterministic": true,
+      "roomCompositionTargets": {
+        "rank1": 16,
+        "other": 10
+      },
+      "guestPolicy": "Optional same-rank substitution, after first two new combat clears, at most one guest per room, revalidate budget, pattern caps and geometry; local fallback; no additional loot."
     }
   },
   "regions": [
@@ -4603,6 +10427,78 @@
         "EN211",
         "EN212"
       ]
+    }
+  ],
+  "guestCandidates": [
+    {
+      "regionId": "S01",
+      "enemyId": "EN034",
+      "homeRegionId": "S02",
+      "weight": 1,
+      "stage": "later"
+    },
+    {
+      "regionId": "S01",
+      "enemyId": "EN041",
+      "homeRegionId": "S03",
+      "weight": 1,
+      "stage": "later"
+    },
+    {
+      "regionId": "S02",
+      "enemyId": "EN024",
+      "homeRegionId": "S01",
+      "weight": 1,
+      "stage": "later"
+    },
+    {
+      "regionId": "S02",
+      "enemyId": "EN046",
+      "homeRegionId": "S03",
+      "weight": 1,
+      "stage": "later"
+    },
+    {
+      "regionId": "S03",
+      "enemyId": "EN02",
+      "homeRegionId": "S01",
+      "weight": 1,
+      "stage": "later"
+    },
+    {
+      "regionId": "S03",
+      "enemyId": "EN035",
+      "homeRegionId": "S02",
+      "weight": 1,
+      "stage": "later"
+    },
+    {
+      "regionId": "S04",
+      "enemyId": "EN069",
+      "homeRegionId": "S06",
+      "weight": 1,
+      "stage": "later"
+    },
+    {
+      "regionId": "S06",
+      "enemyId": "EN053",
+      "homeRegionId": "S04",
+      "weight": 1,
+      "stage": "later"
+    },
+    {
+      "regionId": "S05",
+      "enemyId": "EN073",
+      "homeRegionId": "S07",
+      "weight": 1,
+      "stage": "later"
+    },
+    {
+      "regionId": "S07",
+      "enemyId": "EN064",
+      "homeRegionId": "S05",
+      "weight": 1,
+      "stage": "later"
     }
   ]
 }
