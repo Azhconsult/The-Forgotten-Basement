@@ -19,11 +19,14 @@ function check(quality,fps,blocked){
   el.quality.value=String(quality);el.quality.onchange();
   el.fps.value=String(fps);el.fps.onchange();
   frame(20);assert.equal(env.game.g.elapsed,0);assert.equal(el.game.width,quality);
+  assert(!el.menuBar.hidden);
+  el.settings.open=true;key('Escape');assert(!el.settings.open);
   el.seed.value="1";key('Enter');const {g}=env.game;
+  assert(el.menuBar.hidden&&el.menuNav.hidden);
   draws=0;key('KeyD',60);assert(Math.abs(draws-fps)<=1);
   assert(g.p.x>450&&g.p.shards===1);
   key('ArrowRight',15);assert(g.bullets.length);
-  key('Escape');const old=g.elapsed;frame(20);assert.equal(g.elapsed,old);
+  key('Escape');assert(!el.menuBar.hidden&&!el.menuNav.hidden);const old=g.elapsed;frame(20);assert.equal(g.elapsed,old);
   key('Escape');events.blur();frame(15);assert(g.elapsed<old+.03);
   key('Escape');doc.hidden=true;events.visibilitychange();const before=g.elapsed;frame(30);
   assert.equal(g.elapsed,before);doc.hidden=false;events.visibilitychange();

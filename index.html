@@ -6,10 +6,10 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{background:#090c15;color:#d4deed;font:14px 'Segoe UI',sans-serif;color-scheme:dark}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 46%,#1d2b41,transparent 71%)}
-main{width:min(96vw,1180px,calc((100vh - 168px)*1.7778));min-width:min(96vw,640px);padding:10px 0}
+main{width:min(96vw,1180px,calc((100vh - 126px)*1.7778));min-width:min(96vw,640px);padding:10px 0}
 header,footer,label,button,.brand,footer span{display:flex;align-items:center}
 header,footer{gap:14px;flex-wrap:wrap}
-header{margin-bottom:13px;font-size:13px;color:#93a6c1}
+header{position:relative;margin-bottom:13px;font-size:13px;color:#93a6c1}
 .brand{font:bold 14px monospace;letter-spacing:1.6px;color:#eee3c7;margin-right:auto;gap:12px}
 .brand b{color:#7f96b3;font-size:11px;letter-spacing:0}
 i{display:inline-block;width:12px;height:12px;background:#60e2cd;box-shadow:inset -4px -4px #25888c,inset 3px 3px #befae0;transform:rotate(45deg);margin:0 3px}
@@ -18,21 +18,28 @@ button,input,select{background:#141c2b;color:#d9e3ee;border:1px solid #2a384e;bo
 button,select{cursor:pointer}button:hover,select:hover{border-color:#59c3bd;color:#98efdd}
 input{width:105px}input::placeholder{color:#afbed3}
 canvas{display:block;width:100%;height:auto;image-rendering:pixelated;outline:1px solid #38445a;box-shadow:0 10px 28px #06071080}
-footer{justify-content:space-between;margin-top:18px;gap:10px;color:#a6b5c9;font-size:13px}
+details summary{cursor:pointer;list-style:none;border:1px solid #426075;color:#94ebda;background:#151f32;padding:7px 12px;border-radius:4px}
+details[open] summary{background:#243950}
+.settings{position:absolute;z-index:2;right:0;top:calc(100% + 10px);width:min(440px,96vw);padding:20px;background:#101929;border:1px solid #4b667e;box-shadow:0 12px 30px #040814aa}
+.settings div{display:flex;gap:20px;color:#fff0cb}
+footer{display:grid;grid-template-columns:repeat(2,1fr);margin:16px 0;padding-top:14px;border-top:1px solid #33425a;gap:10px;color:#a6b5c9;font-size:13px}
 footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid #35435b;border-bottom-width:3px;padding:4px 7px;border-radius:4px;background:#192337}
 @media(max-width:850px){header,footer{justify-content:center;gap:8px}.brand{width:100%;justify-content:center}footer{margin-top:10px}}
 </style></head>
 <body><main>
-<header>
+<header id="menuBar">
 <div class="brand"><i></i>THE FORGOTTEN BASEMENT <b>v0.2</b></div>
-<label>Код <input id="seed" inputmode="numeric" maxlength="10" placeholder="Случайный" title="Код следующего забега от 0 до 4294967295"></label>
-<label>Графика <select id="quality"><option value="480">480×270</option><option value="640" selected>640×360</option><option value="960">960×540</option></select></label>
+<label>Код нового забега <input id="seed" inputmode="numeric" maxlength="10" placeholder="Случайный" title="Код следующего забега от 0 до 4294967295"></label>
+<button id="restart">Новый забег</button>
+<details id="settings"><summary id="toggleSettings">Настройки</summary>
+<section class="settings"><div><label>Разрешение <select id="quality"><option value="480">480×270</option><option value="640" selected>640×360</option><option value="960">960×540</option></select></label>
 <label>FPS <select id="fps"><option>30</option><option selected>60</option></select></label>
-<button id="restart">↻ Заново</button>
+</div>
+<footer><span><kbd>WASD</kbd> Движение</span><span><kbd>← ↑ ↓ →</kbd> Огонь</span><span><kbd>F</kbd> Действие</span><span><kbd>E</kbd> Бомба</span><span><kbd>Q</kbd> Осколок</span><span><kbd>Пробел</kbd> Предмет</span><span><kbd>Tab</kbd> Карта</span><span><kbd>Esc</kbd> Пауза</span><span><kbd>I</kbd> Предметы</span><span><kbd>H</kbd> Достижения</span><span><kbd>R</kbd> Заново</span><span><kbd>F8</kbd> Диагностика</span></footer>
+<button id="closeSettings">Готово</button></section></details>
 </header>
 <canvas id="game" width="640" height="360" aria-label="Игра. Enter — начать, Escape — пауза и карта"></canvas>
-<footer><span><kbd>WASD</kbd> Движение</span><span><kbd>← ↑ ↓ →</kbd> Огонь</span><span><kbd>F</kbd> Действие</span><span><kbd>E</kbd> Бомба</span><span><kbd>Q</kbd> Осколок</span><span><kbd>Пробел</kbd> Предмет</span><span><kbd>Tab</kbd> Карта</span><span><kbd>Esc</kbd> Пауза</span></footer>
-<nav style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px">
+<nav id="menuNav" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px">
 <button id="resume" hidden>Продолжить · C</button><button id="book">Предметы · I</button>
 <button id="records">Достижения · H</button><span id="status" style="color:#9fbbd1;font:12px monospace;margin-left:auto"></span>
 </nav>
@@ -42,6 +49,17 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   const canvas=document.getElementById("game"),c=canvas.getContext("2d",{alpha:false});
   const keys=Object.create(null),fps=document.getElementById("fps"),quality=document.getElementById("quality");
   const field=document.getElementById("seed"),restart=document.getElementById("restart");
+  const bar=document.getElementById("menuBar"),nav=document.getElementById("menuNav");
+  const settings=document.getElementById("settings"),toggle=document.getElementById("toggleSettings");
+  const closeSettings=document.getElementById("closeSettings");
+  function closeOptions(){settings.open=false;closeSettings.blur();toggle.blur();}
+  closeSettings.onclick=closeOptions;
+  settings.ontoggle=()=>{if(!settings.open)toggle.blur();};
+  function showMenuUI(){
+    const hidden=!menu&&!paused&&game.g.state==="playing";
+    bar.hidden=nav.hidden=hidden;
+    if(hidden)settings.open=false;
+  }
   // Save System. File origins can disable localStorage.
   const runKey="tfb.run.02",saveKey="tfb.01",stats={seen:[],badges:[],kills:0,wins:0,deaths:0,best:0,quality:"640",fps:"60"};
   try{
@@ -88,7 +106,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     stats.badges.push(...ids);stats.seen=[...new Set([...stats.seen,...g.seen])];
     stats.kills+=g.kills;stats[g.state==="won"?"wins":"deaths"]++;
     stats.best=Math.max(stats.best,g.kills);
-    discard();save();
+    discard();save();showMenuUI();
     message(g.assisted?"F8 · без достижений":ids.length?"Новые достижения · "+ids.length+"   [H]":"Забег окончен");
   }
   function continueRun(){
@@ -97,6 +115,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     paused=true;debug=false;panel="";flush();resume.blur();checkpoint();
   }
   function showPanel(name){
+    closeOptions();
     if(debug)return;
     panel=panel===name?"":name;sheet=0;
     if(!menu&&game.g.state==="playing"){paused=true;checkpoint();}
@@ -119,14 +138,16 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   }
   field.onfocus=()=>{if(!menu)clearKeys();};
   field.oninput=()=>{field.value=field.value.replace(/\D/g,"");};
-  function flush(){sample=last;frames=0;for(const k of Object.keys(keys))delete keys[k];acc=0;dirty=true;}
+  function flush(){showMenuUI();sample=last;frames=0;for(const k of Object.keys(keys))delete keys[k];acc=0;dirty=true;}
   function reset(){
+    closeOptions();
     seed=field.value===""?(Date.now()^Math.imul(seed,0x45d9f3b))>>>0:Math.min(4294967295,Number(field.value))>>>0;
     game=makeGame(seed,selected,stats.badges);panel="";discard();debug=paused=menu=recorded=false;page=0;flush();field.blur();restart.blur();checkpoint();
   }
   restart.onclick=reset;
   canvas.onclick=e=>{
     const box=canvas.getBoundingClientRect(),x=(e.clientX-box.left)*640/box.width,y=(e.clientY-box.top)*360/box.height;
+    if(settings.open){closeOptions();return;}
     if(panel){
       if(y>305&&Math.abs(x-320)>85)turnPage(x>320?1:-1);
       else {panel="";flush();}
@@ -143,6 +164,8 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     "Escape","KeyR","Enter","Space","KeyQ","KeyE","KeyF"]);
   window.addEventListener("keydown",e=>{
     if(!controls.has(e.code)||e.ctrlKey||e.altKey||e.metaKey)return;
+    if(settings.open&&e.code==="Escape"){e.preventDefault();closeOptions();return;}
+    if(settings.open&&e.target!==field||e.target===toggle||e.target===closeSettings)return;
     if(e.target===field){if(e.code==="Enter"&&!e.repeat)reset();else if(e.code==="Escape")field.blur();return;}
     if([fps,quality,restart,resume,book,records].includes(e.target)){
       if(e.code==="Escape")e.target.blur();
@@ -182,7 +205,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     keys[e.code]=true;game.use(e.code);
   });
   window.addEventListener("keyup",e=>{delete keys[e.code];});
-  function clearKeys(){checkpoint();flush();if(!menu&&game.g.state==="playing")paused=true;}
+  function clearKeys(){checkpoint();if(!menu&&game.g.state==="playing")paused=true;flush();}
   window.addEventListener("blur",clearKeys);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)clearKeys();last=0;});
   // Rendering. Scenery is cached at the chosen resolution.
@@ -418,10 +441,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
         rect(199+j*4,107+j*4,243-j*8,2,brick);
         rect(199+j*4,285-j*4,243-j*8,2,brick);
       }
-      label("W A S D",162,194,14,muted,"center");label("Движение",162,211,10,muted,"center");
-      label("← ↑ ↓ →",478,194,15,muted,"center");label("Стрельба",478,211,10,muted,"center");
-      mid("Пройди через открытую дверь",141,12,ivory);
-      mid("E  •  Бомба у стены      Q  •  Алый осколок",263,10,muted);
+      for(const y of [114,278])gem(320,y,6,trim);
     }
   }
   function doors(g){
@@ -722,7 +742,6 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       }else rect(v.x,v.y,3,3,v.color);
     }
     if(g.curse)label(g.curses[g.curse],39,355,10,"#edccff");
-    if(g.assisted)label("F8 · без достижений",590,355,10,red,"right");
     if(g.flash>0)rect(0,0,640,360,"#ff253e45");
     hud(g);
     const o=game.closest();
