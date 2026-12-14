@@ -67,3 +67,15 @@ for(let seed=1;seed<=500;seed++){
 }
 assert.deepEqual([...prices].sort(),[15,20,25]);
 console.log("500 shops OK, average coins from first-floor fight and trial rooms",coinTotals.reduce((s,n)=>s+n,0)/coinTotals.length);
+for(const id of [19,74]){
+  const a=make(3),p=a.g.p;a.equip(id);take(a,"blue");
+  a.use("Space");assert(p.charge);assert.equal(p.keys,1);
+  p.hp=1;a.use("Space");assert.equal(p.hp,3);assert.equal(p.temp[0].hp,2);
+  assert.equal(p.keys,id===74?0:1);assert.equal(p.charge,0);
+}
+{
+  const a=make(4),p=a.g.p;a.spawn("chaser",10,10);
+  take(a,"black");assert(take(a,"item","altar"));
+  assert.equal(p.hp,6);assert.equal(p.temp.length,0);assert.equal(a.g.enemies[0].hp,3);
+}
+console.log("Active healing, key cost and sacrifice priority OK");

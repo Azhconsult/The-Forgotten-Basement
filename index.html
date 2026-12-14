@@ -381,11 +381,334 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     bombs:["....22.","...1..2","..111..",".12111.",".11111.","..111.."],
     keys:[".111...","1...1..","1...1..",".1111..","....11.",".....11","....1.1"],
     shards:["...1...","..121..",".12211.",".12111.","..111..","..11...","..1...."],
-    chest:[".11111.","1222221","1111111","2221222","1111111"],
-    item:["..111..",".12221.","1212121","1221221","1212121",".12221.","..111.."]
+    chest:[".11111.","1222221","1111111","2221222","1111111"]
   };
   const colors={heart:red,coins:gold,keys:"#d6e5e9",bombs:"#a5b4ce",shards:"#ff527c",chest:"#af6944"};
   const tint=id=>[mint,gold,"#8acaff","#de98ff","#fa8b6a"][id%5];
+  // Each inventory id owns one 16×16 tile. Rasterize once at native resolution.
+  const itemAtlas=document.createElement("canvas");
+  itemAtlas.width=160;itemAtlas.height=128;
+  const rarityColors=[ivory,mint,"#d4abff",gold];
+  function paintTile(id){
+    const c=itemAtlas.getContext("2d"),ox=id%10*16,oy=(id/10|0)*16;
+    const K="#111323",W="#fff6da",S="#a8cbe2",D="#506080",G="#ffcc58",O="#d77b32",
+      R="#df3756",P="#ff8892",B="#4c83e7",C="#74edff",M="#44cf99",V="#ae71f2",
+      A="#6857a3",H="#884545",Y="#c2ef68",T="#167977";
+    function box(x,y,w,h,color){
+      if(x<0||y<0||x+w>16||y+h>16)throw Error("Sprite "+id);
+      c.fillStyle=color;c.fillRect(ox+x,oy+y,w,h);
+    }
+    const dot=(x,y,col)=>box(x,y,1,1,col);
+    function line(col,x,y,...path){
+      for(let j=0;j<path.length;j+=2){
+        const dx=path[j]-x,dy=path[j+1]-y,n=Math.max(Math.abs(dx),Math.abs(dy),1);
+        for(let i=0;i<=n;i++)dot(x+Math.round(i*dx/n),y+Math.round(i*dy/n),col);
+        x+=dx;y+=dy;
+      }
+    }
+    function disk(x,y,r,col){
+      for(let i=-r;i<=r;i++){
+        const w=Math.floor(Math.sqrt(r*(r+.65)-i*i));
+        box(x-w,y+i,w*2+1,1,col);
+      }
+    }
+    function ring(x,y,r,col,inner=K){disk(x,y,r,col);disk(x,y,r-2,inner);}
+    function star(x,y,col){box(x-1,y,3,1,col);box(x,y-1,1,3,col);dot(x,y,W);}
+    function jewel(x,y,r,col,hi){
+      for(let i=0;i<=r;i++)box(x-i,y-r+i,i*2+1,2*(r-i)+1,col);
+      line(hi,x-r+1,y,x,y-r+1,x,y);dot(x-1,y,W);
+    }
+    function wings(x,y,col){
+      for(const s of [-1,1]){
+        line(col,x,y,x+3*s,y-2,x+3*s,y,x+s,y+1,x+2*s,y+2);
+        dot(x+2*s,y-1,W);
+      }
+      box(x,y-1,1,4,G);
+    }
+    function bolt(x,y,col){
+      line(col,x+2,y-5,x-2,y,x+2,y,x-2,y+5);
+      line(col,x+1,y-5,x-3,y,x+1,y,x-3,y+5);
+    }
+    function drop(x,y,col,hi){
+      disk(x,y+2,4,col);for(let i=0;i<4;i++)box(x-i,y-5+i*2,1+i*2,2,col);
+      line(hi,x-2,y+3,x-2,y,x,y-3);dot(x-2,y+1,W);
+    }
+    function flask(col,hi){
+      disk(8,10,5,S);disk(8,10,4,col);box(6,3,5,5,S);box(7,4,3,4,K);
+      box(5,2,7,2,O);box(6,1,5,1,G);box(5,9,7,1,hi);dot(6,11,W);
+    }
+    switch(id){
+      case 0: // seal
+        disk(8,4,3,D);box(6,2,3,2,S);box(6,6,5,4,D);box(3,9,11,4,D);
+        box(4,9,9,1,W);box(2,12,13,2,S);box(4,14,9,1,R);break;
+      case 1:
+        line(G,8,1,8,14);box(6,3,5,8,H);box(5,5,7,5,O);
+        for(let y=5;y<=10;y+=2)line(W,5,y+1,11,y-1);line(S,11,5,14,9,12,13);break;
+      case 2:
+        for(let y=3;y<=12;y+=3){line(D,4,y,11,y-2,12,y,5,y+2);line(C,3,y,4,y+1,12,y-1);}
+        break;
+      case 3:drop(8,7,D,S);line(W,8,3,7,6);box(3,14,11,1,D);break;
+      case 4:
+        box(7,8,3,7,O);line(W,8,9,3,4,3,1);line(G,8,9,13,4,13,1);
+        line(S,7,10,2,5,2,2);line(O,9,10,14,5,14,2);break;
+      case 5:
+        ring(7,8,6,D);line(C,3,12,12,3,9,9,3,12);line(W,7,9,12,3);dot(7,8,R);star(12,2,C);break;
+      case 6:
+        line(S,3,12,14,1);line(W,6,11,13,4);line(H,2,12,6,8);line(O,3,13,7,9);line(G,5,8,8,11);break;
+      case 7:
+        disk(8,10,5,H);jewel(8,9,5,R,O);line(O,4,9,3,4,7,7,9,1,10,7,13,4,12,10);
+        jewel(8,9,3,G,W);break;
+      case 8:
+        for(const [x,y,r] of [[5,9,4],[10,5,3],[12,12,2]]){disk(x,y,r,T);disk(x-1,y-1,r-1,M);dot(x-1,y-1,Y);}
+        dot(3,2,Y);dot(8,14,Y);break;
+      case 9:
+        line(C,8,1,8,14);line(C,2,5,14,11);line(C,2,11,14,5);
+        for(const y of [2,13])line(S,6,y,8,y===2?4:11,10,y);
+        for(const x of [3,13])box(x,5,1,7,B);jewel(8,8,3,C,W);break;
+      case 10:
+        for(let i=0;i<10;i++)box(3+Math.floor(i*.25),3+i,10-i,1,i<5?C:B);
+        line(W,3,3,13,1,6,13,3,3);line(S,5,8,10,3);star(12,11,C);break;
+      case 11:
+        box(3,4,6,8,D);box(4,5,4,6,B);box(1,6,2,4,S);box(8,4,2,8,S);
+        box(5,7,11,2,C);box(9,7,7,1,W);star(12,4,C);break;
+      case 12:
+        for(let i=0;i<3;i++)line([O,G,H][i],1,11+i,5,7+i,9,8+i,14,2+i);
+        bolt(8,8,G);dot(7,8,W);break;
+      case 13:
+        ring(8,8,5,O);line(G,4,6,7,3,10,3);jewel(8,4,3,C,W);star(13,11,G);break;
+      case 14:
+        for(const d of [-1,1]){
+          disk(8+d*4,6,3,A);disk(8+d*4,6,2,V);disk(8+d*3,11,2,B);dot(8+d*5,5,W);
+          line(S,8,5,8+d*2,2);
+        }
+        box(7,5,2,7,G);break;
+      case 15:
+        disk(8,10,5,T);for(let j=3;j<=12;j+=3){disk(j,8-j%4,2,M);dot(j,6-j%4,Y);box(j,9,1,3+j%3,M);}
+        star(9,5,Y);break;
+      case 16:
+        for(let j=0;j<=1;j++){
+          const x=2+j*6,y=4-j*2;box(x,y,4,8,T);box(x,y+6,7,4,M);
+          box(x,y,5,2,W);box(x,y+9,7,1,G);box(x+1,y+3,2,1,S);
+        }
+        break;
+      case 17:
+        for(let i=-6;i<=6;i++)line(i%3===0?G:i<0?R:P,8,13,8+i,2+Math.floor(i*i/8));
+        box(7,12,3,3,O);dot(8,13,W);break;
+      case 18:
+        line(R,3,13,10,6);line(P,2,12,9,5);ring(11,4,4,R);line(P,8,3,10,1,12,1);
+        line(R,3,12,5,14);line(R,5,10,7,12);break;
+      case 19:
+        for(let y=9;y<15;y+=2)line(y===11?C:B,1,y,5,y-1,9,y,14,y-1);
+        disk(8,6,2,C);box(8,2,1,4,S);dot(7,5,W);break;
+      case 20:
+        ring(8,3,2,O);disk(8,13,2,G);disk(8,8,5,O);box(3,8,11,4,O);
+        box(2,11,13,2,G);line(W,5,9,5,6,7,4);break;
+      case 21:
+        for(let i=0;i<5;i++)box(2+i,11-i,9,3,i<2?D:S);
+        line(W,4,10,7,7,14,7);line(C,1,6,5,6);line(C,4,3,9,3);break;
+      case 22:
+        disk(8,8,5,S);box(1,7,14,3,W);disk(8,8,4,W);disk(8,8,3,M);disk(8,8,2,K);dot(7,7,W);
+        line(G,2,5,7,2,13,5);break;
+      case 23:
+        ring(6,10,4,H);ring(6,10,3,O);line(G,8,8,10,4,13,4);
+        star(13,4,G);dot(12,1,P);dot(15,6,R);break;
+      case 24:
+        disk(8,10,5,H);box(5,2,7,4,O);box(4,5,9,2,G);disk(8,10,3,O);disk(8,10,2,G);
+        box(8,9,1,3,H);break;
+      case 25:
+        flask(T,Y);line(Y,8,9,8,12,6,14);line(M,8,11,11,13);disk(3,4,2,M);break;
+      case 26:
+        for(let i=0;i<10;i++)box(2+i%3,3+i,10,1,i%3===0?V:A);
+        line(S,3,3,11,3,13,5);line(K,7,5,6,9,10,11);break;
+      case 27:
+        line(H,8,8,14,14);line(O,9,8,15,14);ring(6,6,5,G,T);disk(6,6,3,C);
+        line(W,3,6,6,3);line(B,6,8,8,6);break;
+      case 28:
+        box(3,3,11,8,O);box(5,11,7,3,H);box(6,2,5,3,K);line(G,2,6,3,3,8,7,13,3,14,6);
+        box(5,9,7,1,G);box(5,12,7,1,G);break;
+      case 29:
+        for(const [x,y,r] of [[5,9,4],[11,10,3],[9,5,4]])jewel(x,y,r,S,W);
+        dot(2,13,W);dot(13,4,C);break;
+      case 30:
+        line(V,2,3,13,12);line(A,2,5,13,14);
+        for(let i=3;i<13;i+=3)line(W,i-1,i+2,i+2,i-1);line(S,8,7,13,1);break;
+      case 31:
+        for(let x=3;x<=9;x+=2)line(x===5?W:x===7?C:B,x,1,x+3,5,x-1,10,x+2,14);
+        disk(3,4,2,D);disk(13,12,2,D);break;
+      case 32:
+        disk(4,6,3,H);disk(8,4,4,R);disk(12,6,3,H);box(3,6,10,3,R);
+        bolt(8,9,P);dot(8,8,W);break;
+      case 33:
+        for(let i=0;i<4;i++)line(i%2?P:O,3+i,10+i,11+i,1+i);
+        disk(6,10,5,R);jewel(6,10,4,G,W);break;
+      case 34:
+        line(B,2,6,6,2,9,10,13,5);line(B,9,10,4,13);
+        for(const [x,y] of [[2,6],[6,2],[9,10],[13,5],[4,13]])star(x,y,G);break;
+      case 35:
+        line(V,2,14,13,2);line(C,3,14,14,2);jewel(11,5,4,A,C);line(W,3,13,10,6);star(4,5,V);break;
+      case 36:
+        line(S,11,1,11,10,8,13,5,13,2,10,2,7);
+        line(C,10,2,10,10,8,12,5,12,3,10,3,8,5,9);ring(11,3,2,G);break;
+      case 37:
+        for(let x=1;x<15;x++){
+          const y=Math.round(8+Math.sin(x*.65)*4);
+          box(x,y-1,1,4,T);box(x,y-1,1,2,Y);
+        }
+        disk(13,8,2,M);dot(14,7,K);break;
+      case 38:
+        ring(8,8,6,S);for(const [x,y] of [[8,1],[2,11],[14,11]])line(O,8,8,x,y);
+        disk(8,8,2,G);dot(8,8,W);break;
+      case 39:
+        for(let i=0;i<8;i++){
+          const a=i*Math.PI/4;
+          line(i%2?S:G,8,8,8+Math.round(7*Math.cos(a)),8+Math.round(7*Math.sin(a)));
+        }
+        jewel(8,8,4,R,G);break;
+      case 40:
+        disk(8,9,6,C);disk(8,9,5,B);box(1,10,14,6,K);box(1,10,14,2,S);
+        line(W,4,8,5,6,7,5);star(12,4,W);break;
+      case 41:
+        jewel(8,8,7,O,G);disk(8,9,4,H);disk(8,9,3,R);box(8,4,1,5,R);
+        dot(7,8,P);dot(9,11,G);break;
+      case 42:
+        for(const [x,y] of [[5,5],[10,5],[5,10],[10,10]]){disk(x,y,3,T);disk(x,y,2,M);dot(x-1,y-1,Y);}
+        line(G,7,8,13,14);star(7,7,Y);break;
+      case 43:
+        for(let x=2;x<14;x++)box(x,3+Math.abs(8-x)%3,1,9-(x*2%5),x<7?R:H);
+        line(P,3,5,7,3,11,5);jewel(8,4,2,O,G);line(K,6,12,8,7);break;
+      case 44:
+        for(let x=3;x<13;x+=3)box(x,3+(x%3),2,7,P);
+        box(3,8,10,4,R);box(5,12,6,3,H);line(G,2,6,5,10,8,8);box(5,12,6,1,S);break;
+      case 45:
+        line(S,4,3,11,12);line(S,11,3,4,12);box(3,1,10,2,D);box(3,13,10,2,S);
+        box(5,4,6,1,O);line(G,5,12,8,10,10,12);dot(8,8,R);break;
+      case 46:
+        for(const x of [4,11]){box(x,1,2,8,S);box(x,1,1,7,W);}
+        line(S,4,8,8,11,12,8);box(7,10,2,5,G);box(1,3,1,4,C);box(14,3,1,4,C);break;
+      case 47:
+        wings(4,4,C);wings(11,7,V);wings(5,12,P);star(12,2,G);break;
+      case 48:
+        line(S,1,13,5,13,13,5,13,2,10,2);line(G,2,10,5,7,9,7,14,12);
+        box(1,11,5,2,H);box(12,11,3,3,O);break;
+      case 49:
+        box(2,5,12,8,O);line(G,2,5,8,2,13,5,8,8,2,5);
+        line(H,8,8,8,14);box(4,8,2,3,G);box(10,8,2,3,C);break;
+      case 50:
+        for(let j=0;j<20;j++)dot(2+(j*7)%12,1+j*j%13,[P,R,G][j%3]);
+        star(4,5,O);star(10,10,G);star(12,3,R);break;
+      case 51:
+        line(Y,2,14,4,6,8,2,12,2,14,6,13,9,9,11);
+        line(T,3,14,5,6,9,3,12,3);jewel(9,11,2,M,W);break;
+      case 52:
+        line(M,1,13,5,5,10,13,14,13);line(Y,4,12,7,5,13,12);
+        disk(10,7,3,T);disk(12,5,2,Y);dot(12,5,K);line(M,11,4,8,1);break;
+      case 53:
+        box(3,6,10,9,G);disk(8,6,5,G);box(4,6,8,8,A);disk(8,6,4,B);
+        jewel(8,7,4,V,P);box(7,2,1,12,G);box(3,8,10,1,G);break;
+      case 54:
+        for(let j=0;j<5;j++)box(1+j,8-j,14-2*j,2*j+1,A);
+        disk(8,8,4,V);box(7,5,2,7,K);star(10,6,W);break;
+      case 55:
+        disk(8,8,7,S);disk(9,6,6,K);line(C,2,7,4,12,8,14,12,13);star(10,6,G);break;
+      case 56:
+        for(const [x,y] of [[3,3],[8,7],[12,3],[3,12],[12,12]])star(x,y,C);
+        line(S,0,9,3,7,5,9);line(B,6,14,9,11,13,14);break;
+      case 57:
+        for(let j=0;j<10;j++)box(4+j%2+Math.floor(j/3),3+j,7-Math.floor(j*.65),1,j<4?S:W);
+        line(M,4,4,8,9,8,12);disk(8,14,1,Y);break;
+      case 58:
+        ring(5,8,4,A);ring(11,8,4,B);line(V,1,8,5,4,11,12,15,8);bolt(8,8,G);break;
+      case 59:
+        box(2,4,12,8,H);line(O,2,7,14,7);
+        for(let x=3;x<=12;x+=3)line(G,x,5,x+1,9);star(11,4,W);break;
+      case 60:
+        jewel(8,8,7,B,C);line(S,2,8,14,8);line(W,5,7,8,2,11,7);
+        line(D,4,9,8,14,11,9);star(11,5,W);break;
+      case 61:
+        disk(8,8,7,H);disk(8,8,6,R);line(O,4,3,7,6,5,10,9,14);
+        line(G,13,5,7,6,9,10,13,11);dot(6,5,W);dot(3,9,G);break;
+      case 62:
+        for(let i=0;i<8;i++){
+          const a=i*Math.PI/4;
+          box(6+Math.round(6*Math.cos(a)),6+Math.round(6*Math.sin(a)),3,3,O);
+        }
+        ring(7,7,5,G,H);ring(7,7,3,O);star(4,4,W);break;
+      case 63:
+        box(2,5,12,8,H);box(3,4,10,8,O);box(3,5,10,2,G);box(5,3,2,10,W);
+        box(10,3,2,10,S);box(7,8,3,2,H);break;
+      case 64:
+        for(const [x,y] of [[4,11],[11,7],[5,4]]){
+          disk(x,y,2,S);for(let i=-1;i<=1;i++)dot(x+i*2,y-3,D);
+        }
+        break;
+      case 65:
+        ring(8,8,6,O);ring(8,8,4,T);for(let i=0;i<12;i++){
+          const a=i*Math.PI/6;disk(8+Math.round(5*Math.cos(a)),8+Math.round(5*Math.sin(a)),1,i%2?M:G);
+        }
+        break;
+      case 66:
+        disk(8,7,6,A);disk(8,8,5,K);box(5,6,2,2,P);box(9,6,2,2,P);
+        line(R,5,9,8,12,11,9);box(6,10,1,3,W);box(10,10,1,3,W);break;
+      case 67:
+        disk(8,9,6,B);disk(8,9,3,K);box(2,1,4,9,R);box(11,1,4,9,B);
+        box(2,1,4,3,S);box(11,1,4,3,S);star(8,5,G);break;
+      case 68:
+        disk(5,8,4,A);disk(5,8,3,V);line(P,5,8,14,3);line(B,5,8,14,13);
+        box(5,7,11,2,W);star(4,7,C);break;
+      case 69:
+        line(M,5,14,10,5);line(Y,7,10,4,8,6,12);line(T,8,10,12,9,6,13);
+        disk(9,5,4,H);disk(9,5,3,R);line(P,7,5,10,3,11,6,9,6);break;
+      case 70:
+        ring(8,4,3,O);box(3,5,11,9,H);box(5,6,7,6,G);
+        box(7,7,3,4,W);box(3,4,11,2,S);box(2,13,13,2,O);break;
+      case 71:
+        for(let i=0;i<5;i++){box(6-i,3+i*2,4+i*2,2,i%2?O:G);}
+        disk(8,11,2,H);star(3,4,Y);break;
+      case 72:
+        for(const [x,y] of [[1,10],[3,7],[8,11],[7,4]]){
+          box(x,y,7,3,O);box(x,y,7,1,G);dot(x+1,y+1,W);
+        }
+        star(4,3,G);break;
+      case 73:
+        ring(8,9,6,C,D);box(6,1,5,2,S);line(W,8,5,8,9,11,10);
+        line(R,1,6,2,2,5,4);dot(8,9,G);break;
+      case 74:
+        for(let i=0;i<10;i++){
+          line(i%2?R:O,3+i,12-i,2+i,Math.max(1,8-i));
+          if(i%3)line(G,3+i,12-i,Math.min(14,7+i),12-i);
+        }
+        line(W,1,14,13,2);break;
+      case 75:
+        ring(8,8,6,B);ring(8,8,4,C,T);line(W,3,10,10,3);line(S,7,13,13,7);star(12,4,W);break;
+      case 76:
+        for(let i=0;i<8;i++){
+          const a=i*Math.PI/4;
+          line(V,8,8,8+Math.round(7*Math.cos(a)),8+Math.round(7*Math.sin(a)));
+        }
+        ring(8,8,5,P);jewel(8,8,3,A,V);dot(8,8,K);break;
+      case 77:
+        wings(4,5,R);wings(11,11,P);line(R,1,9,4,12,6,12);line(P,9,3,11,3,14,6);
+        bolt(8,8,R);break;
+      case 78:
+        for(let i=0;i<12;i++){
+          const a=i*Math.PI/6;
+          line(G,8,8,8+Math.round(7*Math.cos(a)),8+Math.round(7*Math.sin(a)));
+        }
+        ring(8,8,5,O,H);jewel(8,8,3,G,W);break;
+      case 79:
+        for(let i=0;i<5;i++)box(2+i,4+i,12-2*i,9-i,i%2?O:G);
+        box(2,9,12,4,G);box(3,11,10,1,H);jewel(8,6,4,V,C);jewel(8,11,2,R,P);
+        star(2,3,G);star(13,3,G);break;
+    }
+  }
+  for(let id=0;id<game.g.items.length;id++)paintTile(id);
+  function itemSprite(id,x,y,size){
+    const l=Math.round(x-size/2),t=Math.round(y-size/2);
+    rect(l-2,t-2,size+4,size+4,rarityColors[game.g.rarity[id]]);
+    rect(l-1,t-1,size+2,size+2,ink);
+    c.imageSmoothingEnabled=false;
+    c.drawImage(itemAtlas,id%10*16,(id/10|0)*16,16,16,l,t,size,size);
+  }
   function drawHeart(type,hp,x,y,k){
     const fill=type==="black"?"#23172f":type==="blue"?"#489dff":red;
     const glint=type==="black"?"#e3b0ff":type==="blue"?"#bfedff":"#ffc4ac";
@@ -396,15 +719,19 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       const u=Math.round(j*k),v=Math.round(i*k);
       rect(left+u,top+v,Math.round((j+1)*k)-u,Math.round((i+1)*k)-v,
         active?n==="2"?glint:fill:"#513c51");
-      if(active&&type==="black"&&(icons.heart[i-1]?.[j]!=="1"||j===0||j===6||i===5))
-        rect(left+u,top+v,Math.ceil(k),1,"#e3b0ff");
+      if(active&&type==="black"){
+        const right=Math.round((j+1)*k),bottom=Math.round((i+1)*k);
+        if(!i||icons.heart[i-1][j]===".")rect(left+u,top+v,right-u,1,glint);
+        if(i===5||icons.heart[i+1][j]===".")rect(left+u,top+bottom-1,right-u,1,glint);
+        if(!j||icons.heart[i][j-1]===".")rect(left+u,top+v,1,bottom-v,glint);
+        if(j===6||icons.heart[i][j+1]===".")rect(left+right-1,top+v,1,bottom-v,glint);
+      }
     }
   }
   function icon(type,x,y,k,id){
     if(game.g.hearts[type])return drawHeart(...game.g.hearts[type],x,y,k);
     const color=colors[type]||tint(id);
     sprite(icons[type],x,y,k,[ink,color,type==="chest"?gold:ivory]);
-    if(type==="item")gem(x,y,k+1,ink);
   }
   function stone(g){
     const r=g.room,[dark,body,brick,rim,trim]=palettes[r.type==="red"||r.type==="ULTRA_SECRET"?6:g.zone];
@@ -627,11 +954,13 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       label("◆ Сокровище   $ Лавка   ! Испытание",151,277,10,muted,"center");
       label("Ж Босс   ? Тайник   S Убежище   Ω Алтарь",151,294,10,muted,"center");
       label("ПРЕДМЕТЫ   "+p.bag.length+(p.bag.length>7?"   ← "+(page+1)+" →":""),296,63,12,gold);
-      label(p.active===null?"Активного предмета нет":g.items[p.active][0]+"  "+p.charge+"/"+g.items[p.active][3],296,84,11,mint);
-      if(p.active!==null)label(g.items[p.active][1],296,97,9,muted);
+      label(p.active===null?"Активного предмета нет":g.items[p.active][0]+"  "+p.charge+"/"+g.items[p.active][3],p.active===null?296:322,84,11,mint);
+      if(p.active!==null){
+        itemSprite(p.active,305,85,16);label(g.items[p.active][1],322,97,9,muted);
+      }
       p.bag.slice(page*7,page*7+7).forEach((id,i)=>{
         const y=117+i*27;
-        gem(302,y-4,4,tint(id));label(g.items[id][0],314,y,11,ivory);label(g.items[id][1],314,y+11,9,muted);
+        itemSprite(id,305,y,16);label(g.items[id][0],322,y,11,ivory);label(g.items[id][1],322,y+11,9,muted);
       });
       mid("Код "+g.seed+"   ·   Esc — продолжить   ·   R — заново",334,12,ivory);
     }else{
@@ -702,9 +1031,10 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       for(const o of g.room.loot){
         rect(o.x-10,o.y+8,20,4,ink);if(o.type==="swap"||o.type==="trade")label(resources[o.type],o.x,o.y,11,gold,"center");
         else if(o.type==="item"&&g.curse===2)label("?",o.x,o.y,18,mint,"center");
+        else if(o.type==="item")itemSprite(o.id,o.x,o.y+Math.sin(t*3)*2,24);
         else icon(o.type,o.x,o.y+Math.sin(t*3)*2,2.6,o.id);
         if(o.price)label(game.price(o)+" м.",o.x,o.y+26,11,gold,"center");
-        if(o.type==="item"&&g.curse!==2)label(g.items[o.id][0],o.x,o.y-18,10,[ivory,mint,"#d4abff",gold][g.rarity[o.id]],"center");
+        if(o.type==="item"&&g.curse!==2)label(g.items[o.id][0],o.x,o.y-20,10,ivory,"center");
       }
       for(const o of game.stairs()){
         block(o.x-28,o.y-16,56,35,ink,mint);
@@ -795,15 +1125,15 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     const seen=new Set([...stats.seen,...g.seen]);
     rect(0,0,640,360,"#0c1327");
     mid(items?"ПРЕДМЕТЫ   "+seen.size+" / 80":"ДОСТИЖЕНИЯ   "+stats.badges.length+" / 20",28,16,gold);
-    mid(items?"Цвет обозначает редкость  ·  ◆ найдено":"Побед "+stats.wins+"   Смертей "+stats.deaths+"   Врагов "+stats.kills+"   Рекорд "+stats.best,49,11,muted);
+    mid(items?"Рамка обозначает редкость  ·  ◆ найдено":"Побед "+stats.wins+"   Смертей "+stats.deaths+"   Врагов "+stats.kills+"   Рекорд "+stats.best,49,11,muted);
     for(let j=0;j<count;j++){
       const i=sheet*count+j,y=76+j*(items?30:47);
       if(items){
         const [name,desc,,charge]=g.items[i],gate=g.gates[i],lock=gate!==undefined&&!stats.badges.includes(gate);
-        const color=[ivory,mint,"#d4abff",gold][g.rarity[i]];
-        if(seen.has(i))gem(22,y-4,5,color);
-        label(name,36,y,11,lock?muted:color);
-        label(lock?"Открывается за «"+g.badges[gate][0]+"»":desc,190,y,10,lock?muted:ivory);
+        itemSprite(i,36,y-4,22);
+        if(seen.has(i))gem(13,y-4,4,mint);
+        label(name,57,y,11,lock?muted:ivory);
+        label(lock?"Открывается за «"+g.badges[gate][0]+"»":desc,210,y,10,lock?muted:ivory);
         if(charge)label("×"+charge,610,y,10,mint,"right");
       }else{
         const unlocked=stats.badges.includes(i),reward=Object.keys(g.gates).find(k=>g.gates[k]===i);
@@ -1156,6 +1486,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     if(p.charge<items[p.active][3])return note("Заряд пополняется после боя");
     if(p.active===18&&!openRed())return;
     if(p.active===19){
+      if(!p.maxHp)return note("Нет красных контейнеров");
       if(p.hp===p.maxHp)return note("Здоровье полное");
       heal(2);
     }
@@ -1178,7 +1509,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     }
     if(p.active===74){
       if(!p.keys||p.hp>=p.maxHp)return note("Нужны ключ и неполное здоровье");
-      p.keys--;p.hp=Math.min(p.maxHp,p.hp+3);
+      p.keys--;heal(2);
     }
     p.charge=0;
   }

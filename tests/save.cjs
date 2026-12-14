@@ -25,3 +25,24 @@ tick(b,100,{KeyA:true});assert(b.earned().includes(6));
 b.use('F8');const c=fresh.restore(b.snapshot());
 assert(c.g.assisted&&c.earned().length===0);
 console.log("Save integrity, hero stats, deterministic mid-combat resume, secret doors, F8 OK");
+// Exercise the format checks separately from the checksum.
+function editedSnapshot(version,edit){
+  const data=JSON.parse(JSON.parse(fresh.snapshot()).data);
+  edit(data);
+  const str=JSON.stringify(data);
+  let hash=2166136261;
+  for(let i=0;i<str.length;i++)hash=Math.imul(hash^str.charCodeAt(i),16777619);
+  return JSON.stringify({version,hash:hash>>>0,data:str});
+}
+const old=fresh.restore(editedSnapshot(2,d=>{
+  delete d.p.temp;d.p.hp=5;d.p.maxHp=7;
+  for(const r of Object.values(d.rooms))if(r.type==='shop')for(const o of r.loot)o.price=2;
+}));
+assert.equal(old.g.p.hp,10);assert.equal(old.g.p.maxHp,14);assert.equal(old.g.p.temp.length,0);
+assert.equal(JSON.parse(old.snapshot()).version,3);
+for(const o of Object.values(old.g.map.rooms).find(r=>r.type==='shop').loot)
+  assert.equal(o.price,o.type==='item'?[15,15,20,25][old.g.rarity[o.id]]:({heart:4,bombs:3,keys:4,shards:5})[o.type]);
+for(const bad of [{hp:1.5},{hp:0},{hp:7},{maxHp:7},{temp:[{type:'red',hp:2,full:true}]},
+  {temp:[{type:'black',hp:2,full:false}]},{temp:[{type:'blue',hp:.5,full:false}]}])
+  assert.throws(()=>fresh.restore(editedSnapshot(3,d=>Object.assign(d.p,bad))));
+console.log("Legacy health and shop migration, invalid half-heart states OK");
