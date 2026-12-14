@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "research-0.1",
+  "schemaVersion": "research-0.2",
   "status": "executed_abstract_model_not_playtest",
   "seedRange": [
     1,
@@ -104,6 +104,7 @@
     "shop": "one offer, immediately buy if affordable, no simultaneous offers",
     "activeArtifact": "last acquired only; no active damage/healing modeled",
     "combat": "single-target approximate primary+pet+burn+poison+exposed/cursed+fire/cold reaction+echo+selected set damage; no movement simulation; no active damage, crit, low-HP damage, return, special delivery or actual proc engine; area index assumes every permitted pierce hits distinct target, excludes statuses",
+    "offenseSensitivity": "IT-016/031 +15% each, IT-032 +12%, IT-025 two 0.70 shots; set weight 1; all else same; candidate, not approved",
     "setSelection": "first complete form kept",
     "weapon": "equip only if D×F improves, otherwise extract",
     "diversity": "8 rooms, 1000 seeds per roster size and region; no geometry/guest substitution"
@@ -168,7 +169,8 @@
         "epic": 5471,
         "legendary": 647
       },
-      "unaffordableShopPct": 0,
+      "fallbacks": 0,
+      "unaffordableShopPct": null,
       "extraTakenPerRun": 0.7421,
       "rank": [
         {
@@ -676,6 +678,7 @@
         "epic": 4558,
         "legendary": 509
       },
+      "fallbacks": 0,
       "unaffordableShopPct": 47.56,
       "extraTakenPerRun": 2.6221,
       "rank": [
@@ -1184,6 +1187,7 @@
         "epic": 8819,
         "legendary": 959
       },
+      "fallbacks": 0,
       "unaffordableShopPct": 47.62,
       "extraTakenPerRun": 4.1514,
       "rank": [
@@ -1692,6 +1696,7 @@
         "epic": 8826,
         "legendary": 962
       },
+      "fallbacks": 0,
       "unaffordableShopPct": 47.67,
       "extraTakenPerRun": 4.15,
       "rank": [
@@ -2200,6 +2205,7 @@
         "epic": 8820,
         "legendary": 960
       },
+      "fallbacks": 0,
       "unaffordableShopPct": 47.67,
       "extraTakenPerRun": 4.1496,
       "rank": [
@@ -2708,6 +2714,7 @@
         "epic": 8826,
         "legendary": 962
       },
+      "fallbacks": 0,
       "unaffordableShopPct": 47.67,
       "extraTakenPerRun": 4.15,
       "rank": [
@@ -3216,7 +3223,8 @@
         "epic": 18653,
         "legendary": 1988
       },
-      "unaffordableShopPct": 0,
+      "fallbacks": 0,
+      "unaffordableShopPct": null,
       "extraTakenPerRun": 5,
       "rank": [
         {
@@ -3658,6 +3666,516 @@
             "mean": 14,
             "p10": 14,
             "p50": 14,
+            "p90": 14,
+            "p99": 14,
+            "max": 14
+          }
+        }
+      }
+    },
+    "explore_offense": {
+      "config": {
+        "id": "explore_offense",
+        "policy": "explore",
+        "setWeight": 1,
+        "petCap": 2,
+        "tuned": true
+      },
+      "runs": 10000,
+      "items": {
+        "mean": 13.151,
+        "p10": 12,
+        "p50": 13,
+        "p90": 14,
+        "p99": 14,
+        "max": 14
+      },
+      "gold": {
+        "mean": 6.33,
+        "p10": 1,
+        "p50": 6,
+        "p90": 11,
+        "p99": 15,
+        "max": 16
+      },
+      "shopPurchases": {
+        "mean": 2.619,
+        "p10": 2,
+        "p50": 3,
+        "p90": 3,
+        "p99": 4,
+        "max": 4
+      },
+      "legendaryPct": 9.28,
+      "anyFormPct": 48.16,
+      "multipleFormsPct": 3.21,
+      "resonancePct": 95.14,
+      "firstFormByRankPct": [
+        0.04,
+        3.57,
+        15.26,
+        35.44,
+        48.16
+      ],
+      "petPct": 30.82,
+      "twoPetsPct": 3.28,
+      "sources": {
+        "treasure": 50000,
+        "boss": 40000,
+        "shop": 26192,
+        "secret": 15322,
+        "shrine": 0
+      },
+      "rarities": {
+        "common": 55062,
+        "uncommon": 42700,
+        "rare": 23974,
+        "epic": 8819,
+        "legendary": 959
+      },
+      "fallbacks": 0,
+      "unaffordableShopPct": 47.62,
+      "extraTakenPerRun": 4.1514,
+      "rank": [
+        {
+          "items": {
+            "mean": 1.652,
+            "p10": 1,
+            "p50": 2,
+            "p90": 2,
+            "p99": 2,
+            "max": 2
+          },
+          "primary": {
+            "mean": 0.778,
+            "p10": 0.743,
+            "p50": 0.75,
+            "p90": 0.854,
+            "p99": 1.05,
+            "max": 1.262
+          },
+          "pet": {
+            "mean": 0.011,
+            "p10": 0,
+            "p50": 0,
+            "p90": 0.094,
+            "p99": 0.096,
+            "max": 0.191
+          },
+          "proxy": {
+            "mean": 0.793,
+            "p10": 0.743,
+            "p50": 0.764,
+            "p90": 0.877,
+            "p99": 1.05,
+            "max": 1.262
+          },
+          "area": {
+            "mean": 0.812,
+            "p10": 0.743,
+            "p50": 0.75,
+            "p90": 0.901,
+            "p99": 1.5,
+            "max": 2.1
+          },
+          "ttk": {
+            "mean": 30.448,
+            "p10": 27.35,
+            "p50": 31.41,
+            "p90": 32.323,
+            "p99": 32.323,
+            "max": 32.323
+          },
+          "ttk50": {
+            "mean": 45.43,
+            "p10": 40.294,
+            "p50": 47.114,
+            "p90": 48.485,
+            "p99": 48.485,
+            "max": 48.485
+          },
+          "ttk90": {
+            "mean": 25.423,
+            "p10": 23.205,
+            "p50": 26.175,
+            "p90": 26.936,
+            "p99": 26.936,
+            "max": 26.936
+          },
+          "ttkRevised": {
+            "mean": 30.448,
+            "p10": 27.35,
+            "p50": 31.41,
+            "p90": 32.323,
+            "p99": 32.323,
+            "max": 32.323
+          }
+        },
+        {
+          "items": {
+            "mean": 4.564,
+            "p10": 4,
+            "p50": 5,
+            "p90": 5,
+            "p99": 5,
+            "max": 5
+          },
+          "primary": {
+            "mean": 0.827,
+            "p10": 0.743,
+            "p50": 0.784,
+            "p90": 0.956,
+            "p99": 1.204,
+            "max": 1.514
+          },
+          "pet": {
+            "mean": 0.016,
+            "p10": 0,
+            "p50": 0,
+            "p90": 0.094,
+            "p99": 0.105,
+            "max": 0.21
+          },
+          "proxy": {
+            "mean": 0.852,
+            "p10": 0.748,
+            "p50": 0.842,
+            "p90": 0.973,
+            "p99": 1.208,
+            "max": 1.514
+          },
+          "area": {
+            "mean": 0.91,
+            "p10": 0.748,
+            "p50": 0.851,
+            "p90": 1.155,
+            "p99": 1.803,
+            "max": 3.028
+          },
+          "ttk": {
+            "mean": 52.321,
+            "p10": 45.241,
+            "p50": 52.264,
+            "p90": 58.814,
+            "p99": 59.259,
+            "max": 59.259
+          },
+          "ttk50": {
+            "mean": 77.851,
+            "p10": 65.381,
+            "p50": 77.295,
+            "p90": 88.221,
+            "p99": 88.889,
+            "max": 88.889
+          },
+          "ttk90": {
+            "mean": 43.729,
+            "p10": 37.759,
+            "p50": 43.76,
+            "p90": 49.011,
+            "p99": 49.383,
+            "max": 49.383
+          },
+          "ttkRevised": {
+            "mean": 47.564,
+            "p10": 41.128,
+            "p50": 47.513,
+            "p90": 53.467,
+            "p99": 53.872,
+            "max": 53.872
+          }
+        },
+        {
+          "items": {
+            "mean": 7.412,
+            "p10": 7,
+            "p50": 7,
+            "p90": 8,
+            "p99": 8,
+            "max": 8
+          },
+          "primary": {
+            "mean": 0.875,
+            "p10": 0.748,
+            "p50": 0.86,
+            "p90": 1.009,
+            "p99": 1.262,
+            "max": 1.598
+          },
+          "pet": {
+            "mean": 0.022,
+            "p10": 0,
+            "p50": 0,
+            "p90": 0.096,
+            "p99": 0.188,
+            "max": 0.24
+          },
+          "proxy": {
+            "mean": 0.911,
+            "p10": 0.75,
+            "p50": 0.878,
+            "p90": 1.066,
+            "p99": 1.349,
+            "max": 1.712
+          },
+          "area": {
+            "mean": 1.006,
+            "p10": 0.75,
+            "p50": 0.901,
+            "p90": 1.485,
+            "p99": 2.065,
+            "max": 3.292
+          },
+          "ttk": {
+            "mean": 75.922,
+            "p10": 63.766,
+            "p50": 77.466,
+            "p90": 90.667,
+            "p99": 91.582,
+            "max": 91.582
+          },
+          "ttk50": {
+            "mean": 112.668,
+            "p10": 92.896,
+            "p50": 113.718,
+            "p90": 136,
+            "p99": 137.374,
+            "max": 137.374
+          },
+          "ttk90": {
+            "mean": 63.519,
+            "p10": 53.789,
+            "p50": 64.555,
+            "p90": 75.556,
+            "p99": 76.319,
+            "max": 76.319
+          },
+          "ttkRevised": {
+            "mean": 61.408,
+            "p10": 51.575,
+            "p50": 62.657,
+            "p90": 73.333,
+            "p99": 74.074,
+            "max": 74.074
+          }
+        },
+        {
+          "items": {
+            "mean": 10.281,
+            "p10": 9,
+            "p50": 10,
+            "p90": 11,
+            "p99": 11,
+            "max": 11
+          },
+          "primary": {
+            "mean": 0.925,
+            "p10": 0.75,
+            "p50": 0.901,
+            "p90": 1.092,
+            "p99": 1.369,
+            "max": 1.618
+          },
+          "pet": {
+            "mean": 0.027,
+            "p10": 0,
+            "p50": 0,
+            "p90": 0.098,
+            "p99": 0.191,
+            "max": 0.24
+          },
+          "proxy": {
+            "mean": 0.972,
+            "p10": 0.811,
+            "p50": 0.964,
+            "p90": 1.157,
+            "p99": 1.444,
+            "max": 1.768
+          },
+          "area": {
+            "mean": 1.117,
+            "p10": 0.832,
+            "p50": 0.973,
+            "p90": 1.725,
+            "p99": 2.391,
+            "max": 3.628
+          },
+          "ttk": {
+            "mean": 99.718,
+            "p10": 82.091,
+            "p50": 98.59,
+            "p90": 117.19,
+            "p99": 127.946,
+            "max": 127.946
+          },
+          "ttk50": {
+            "mean": 147.608,
+            "p10": 120.271,
+            "p50": 147.324,
+            "p90": 172.727,
+            "p99": 191.919,
+            "max": 191.919
+          },
+          "ttk90": {
+            "mean": 83.504,
+            "p10": 69.375,
+            "p50": 82.781,
+            "p90": 97.935,
+            "p99": 106.622,
+            "max": 106.622
+          },
+          "ttkRevised": {
+            "mean": 73.476,
+            "p10": 60.488,
+            "p50": 72.645,
+            "p90": 86.351,
+            "p99": 94.276,
+            "max": 94.276
+          }
+        },
+        {
+          "items": {
+            "mean": 13.151,
+            "p10": 12,
+            "p50": 13,
+            "p90": 14,
+            "p99": 14,
+            "max": 14
+          },
+          "primary": {
+            "mean": 0.975,
+            "p10": 0.832,
+            "p50": 0.965,
+            "p90": 1.141,
+            "p99": 1.514,
+            "max": 1.618
+          },
+          "pet": {
+            "mean": 0.033,
+            "p10": 0,
+            "p50": 0,
+            "p90": 0.1,
+            "p99": 0.197,
+            "max": 0.24
+          },
+          "proxy": {
+            "mean": 1.034,
+            "p10": 0.854,
+            "p50": 1.012,
+            "p90": 1.224,
+            "p99": 1.544,
+            "max": 1.925
+          },
+          "area": {
+            "mean": 1.234,
+            "p10": 0.854,
+            "p50": 1.071,
+            "p90": 1.932,
+            "p99": 2.723,
+            "max": 4.158
+          },
+          "ttk": {
+            "mean": 138.338,
+            "p10": 114.35,
+            "p50": 138.284,
+            "p90": 163.958,
+            "p99": 187.135,
+            "max": 188.552
+          },
+          "ttk50": {
+            "mean": 204.266,
+            "p10": 166.014,
+            "p50": 204.106,
+            "p90": 244.088,
+            "p99": 280.702,
+            "max": 282.828
+          },
+          "ttk90": {
+            "mean": 115.951,
+            "p10": 95.702,
+            "p50": 115.572,
+            "p90": 136.632,
+            "p99": 155.945,
+            "max": 157.127
+          },
+          "ttkRevised": {
+            "mean": 88.932,
+            "p10": 73.511,
+            "p50": 88.897,
+            "p90": 105.402,
+            "p99": 120.301,
+            "max": 121.212
+          }
+        }
+      ],
+      "classes": {
+        "hunter": {
+          "proxy": {
+            "mean": 1.034,
+            "p10": 0.862,
+            "p50": 0.999,
+            "p90": 1.208,
+            "p99": 1.532,
+            "max": 1.851
+          },
+          "items": {
+            "mean": 13.16,
+            "p10": 12,
+            "p50": 13,
+            "p90": 14,
+            "p99": 14,
+            "max": 14
+          }
+        },
+        "mage": {
+          "proxy": {
+            "mean": 1.021,
+            "p10": 0.848,
+            "p50": 0.983,
+            "p90": 1.204,
+            "p99": 1.537,
+            "max": 1.792
+          },
+          "items": {
+            "mean": 13.152,
+            "p10": 12,
+            "p50": 13,
+            "p90": 14,
+            "p99": 14,
+            "max": 14
+          }
+        },
+        "shaman": {
+          "proxy": {
+            "mean": 1.013,
+            "p10": 0.842,
+            "p50": 0.981,
+            "p90": 1.184,
+            "p99": 1.514,
+            "max": 1.925
+          },
+          "items": {
+            "mean": 13.151,
+            "p10": 12,
+            "p50": 13,
+            "p90": 14,
+            "p99": 14,
+            "max": 14
+          }
+        },
+        "warlock": {
+          "proxy": {
+            "mean": 1.07,
+            "p10": 0.901,
+            "p50": 1.035,
+            "p90": 1.254,
+            "p99": 1.598,
+            "max": 1.805
+          },
+          "items": {
+            "mean": 13.143,
+            "p10": 12,
+            "p50": 13,
             "p90": 14,
             "p99": 14,
             "max": 14
