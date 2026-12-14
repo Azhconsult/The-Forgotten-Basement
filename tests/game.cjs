@@ -1,0 +1,104 @@
+const assert=require('node:assert/strict');
+const make=require('./core.cjs');
+const tick=(a,n=1,keys={})=>{while(n--)a.step(1/60,keys);};
+const place=(p,o)=>{p.x=o.x;p.y=o.y;};
+function walk(a,id){
+  const {g}=a,w=g.walls.find(w=>w.d===id-g.room.id);
+  assert(w&&a.canLeave(id));
+  place(g.p,w);
+  tick(a,1,{[({1:'KeyD','-1':'KeyA',13:'KeyS','-13':'KeyW'})[w.d]]:true});
+  assert.equal(g.room.id,id);
+}
+function visit(a,to){
+  const {g}=a,queue=[[g.room.id]],seen=new Set();
+  for(const path of queue){
+    const i=path.at(-1);
+    if(i===to){
+      for(const j of path.slice(1)){
+        walk(a,j);
+        if(g.enemies.length){
+          assert(!a.canLeave(g.room.doors[0]));
+          for(const e of g.enemies)e.hp=0;
+          tick(a);
+          for(const e of g.enemies)e.hp=0;
+          tick(a);
+          assert(g.room.cleared);
+        }
+      }
+      return;
+    }
+    seen.add(i);
+    for(const j of g.map.rooms[i].doors)if(!seen.has(j))queue.push([...path,j]);
+  }
+  assert.fail('No path');
+}
+function pick(a,i,extra={}){
+  const {g}=a;
+  g.room.loot.unshift({type:'item',id:i,x:g.p.x,y:g.p.y,...extra});a.use('KeyF');
+}
+function wall(a,id){
+  const {g}=a,w=g.walls.find(w=>w.d===id-g.room.id);
+  place(g.p,w);tick(a);return w;
+}
+for(const type of ['secret','sup']){
+  const a=make(208),{g}=a,{map:m,p}=g,id=m[type],others=m.near(id).filter(j=>m.main.includes(j));
+  assert(!m.rooms[id].discovered);
+  const old=g.room.doors.slice();a.use('KeyE');tick(a,70);
+  assert.equal(p.bombs,2);assert.deepEqual(old,g.room.doors);
+  visit(a,others[0]);wall(a,id);a.use('KeyE');tick(a,70);assert(m.rooms[id].discovered);
+  walk(a,id);
+  const n=g.room.loot.length;
+  place(p,g.room.loot[0]);p.hp=3;a.use('KeyF');a.use('KeyF');
+  assert(g.room.loot.length<n);
+  const left=JSON.stringify(g.room.loot);
+  if(others.length>1){wall(a,others[1]);a.use('KeyE');tick(a,70);}
+  walk(a,others.at(-1));walk(a,id);assert.equal(JSON.stringify(g.room.loot),left);
+}
+let battles=0;
+for(let seed=1;seed<=20;seed++){
+  const a=make(seed),{g}=a,{map:m,p}=g;
+  assert(!m.rooms[m.ultra].discovered);
+  const i=m.via[0],j=m.near(i).find(j=>m.main.includes(j));
+  pick(a,18);p.shards=1;a.use('Space');a.use('KeyQ');assert.equal(p.charge,4);assert.equal(p.shards,1);
+  visit(a,j);wall(a,i);a.use(seed%2?'KeyQ':'Space');
+  assert.equal(p.charge,seed%2?4:0);assert.equal(p.shards,seed%2?0:1);
+  assert(!m.rooms[m.ultra].discovered);
+  walk(a,i);
+  const n=g.enemies.length;if(n)battles++;
+  assert(m.rooms[m.ultra].discovered);walk(a,m.ultra);
+  assert(g.room.loot[0].id>=32);place(p,g.room.loot[0]);a.use('KeyF');
+  walk(a,i);assert.equal(g.enemies.length,n);walk(a,m.ultra);
+  assert.equal(g.room.loot.length,0);assert(g.room.rewardClaimed);
+}
+assert(battles>0);
+for(const route of [1,2]){
+  const a=make(100),{g}=a;
+  for(let f=1;f<=4;f++){
+    assert.equal(g.floor,f);visit(a,g.map.boss);assert(g.room.cleared);
+    if(f<4){place(g.p,a.stairs()[f===2?route-1:0]);a.use('KeyF');}
+  }
+  assert.equal(g.state,'won');assert.equal(g.route,route);
+}
+{
+  const a=make(8),{g}=a,{p}=g;
+  for(let i=0;i<g.items.length;i++){
+    const before=JSON.stringify(p.stats);pick(a,i);
+    if(!g.items[i][3]&&![15,23].includes(i))assert.notEqual(before,JSON.stringify(p.stats));
+  }
+  const add=x=>g.enemies.push({x,y:197,r:11,hp:10000,max:10000,air:0,age:0,speed:0,cd:99});
+  add(400);add(475);add(550);
+  tick(a,1,{ArrowRight:true});assert(g.enemies.every(e=>e.hp<10000&&e.poison>0&&e.slow>0));
+  for(let t=0;t<3600;t++){
+    tick(a,1,{ArrowRight:true});
+    assert(g.fx.length<=100&&g.bullets.length<=100&&g.hostile.length<=60);
+  }
+  assert.equal(g.state,'playing');
+}
+{
+  const a=make(1),{g}=a;
+  tick(a,30,{KeyD:true,ArrowDown:true,ArrowRight:true});
+  assert(g.p.x>380&&g.bullets[0].angle===0&&g.p.shards===1);
+  g.p.hp=1;g.p.inv=0;a.use('KeyE');tick(a,80);assert.equal(g.state,'dead');
+  const end=g.elapsed;tick(a,60);assert.equal(g.elapsed,end);
+}
+console.log('Room mechanics, both route transitions, inventory, effects and caps OK');

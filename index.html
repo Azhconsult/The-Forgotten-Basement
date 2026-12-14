@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Forgotten Basement — прототип</title>
 <style>html{background:#17121d;color:#e8d5bb;font:14px monospace}body{margin:0;display:grid;min-height:100vh;place-content:center;gap:12px;padding:12px;box-sizing:border-box}main{width:min(960px,94vw)}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:1px solid #6c5150;box-sizing:border-box}header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}button,select{background:#322733;color:#e8d5bb;border:1px solid #765957;padding:6px}p{line-height:1.5;color:#b8a7a5}</style></head>
-<body><main><header><strong>The Forgotten Basement · 0.1 — прототип</strong><button id="restart">Заново</button><label>Графика <select id="quality"><option value="480">480×270</option><option value="640" selected>640×360</option><option value="960">960×540</option></select></label><label>FPS <select id="fps"><option>30</option><option selected>60</option></select></label></header><canvas id="game" width="640" height="360"></canvas><p>WASD — движение · стрелки — стрельба · Esc — пауза · R — заново. Первая тестовая боевая комната; этажи и предметы ещё не реализованы.</p></main>
+<body><main><header><strong>The Forgotten Basement · 0.1 — прототип</strong><button id="restart">Заново</button><label>Графика <select id="quality"><option value="480">480×270</option><option value="640" selected>640×360</option><option value="960">960×540</option></select></label><label>FPS <select id="fps"><option>30</option><option selected>60</option></select></label></header><canvas id="game" width="640" height="360"></canvas><p>WASD — движение · стрелки — стрельба · Esc — пауза · R — заново. F — взять или спуститься, E — бомба, Q — осколок, пробел — предмет.</p></main>
 <script>(function runBrowser(makeGame){
   "use strict";
   const canvas=document.getElementById("game"),c=canvas.getContext("2d",{alpha:false});
@@ -10,8 +10,8 @@
   function reset(){seed=(Date.now()^seed)>>>0;game=makeGame(seed);paused=false;acc=0;}
   document.getElementById("restart").onclick=reset;
   quality.onchange=()=>{const w=Number(quality.value);canvas.width=w;canvas.height=w*9/16;};
-  const controls=new Set(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Escape","KeyR"]);
-  window.addEventListener("keydown",e=>{if(!controls.has(e.code))return;if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLButtonElement)return;e.preventDefault();keys[e.code]=true;if(!e.repeat&&e.code==="Escape"&&game.g.state==="playing")paused=!paused;if(!e.repeat&&e.code==="KeyR")reset();});
+  const controls=new Set(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Escape","KeyR","KeyF","Space","KeyQ","KeyE"]);
+  window.addEventListener("keydown",e=>{if(!controls.has(e.code))return;if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLButtonElement)return;e.preventDefault();keys[e.code]=true;if(!e.repeat&&!paused)game.use(e.code);if(!e.repeat&&e.code==="Escape"&&game.g.state==="playing")paused=!paused;if(!e.repeat&&e.code==="KeyR")reset();});
   window.addEventListener("keyup",e=>{delete keys[e.code];});
   function clearKeys(){for(const k of Object.keys(keys))delete keys[k];if(game.g.state==="playing")paused=true;acc=0;}
   window.addEventListener("blur",clearKeys);document.addEventListener("visibilitychange",()=>{if(document.hidden)clearKeys();});
@@ -21,13 +21,17 @@
     const g=game.g,p=g.p;c.setTransform(canvas.width/640,0,0,canvas.height/360,0,0);c.imageSmoothingEnabled=false;
     rect(0,0,640,360,"#17121d");rect(18,52,604,290,"#523a39");rect(26,60,588,274,"#31262d");
     for(let x=28;x<614;x+=32)for(let y=62;y<334;y+=32){if(((x-28)/32+(y-62)/32)%2===0)rect(x,y,30,30,"#382b31");}
+    for(const w of g.walls)if(g.room.doors.includes(g.room.id+w.d))rect(w.x-11,w.y-11,22,22,game.canLeave(g.room.id+w.d)?"#e5af69":"#853634");
+    if(g.room.cleared)for(const o of [...g.room.loot,...game.stairs()])label(o.title||o.type,o.x,o.y,12,"white","center");
+    for(const o of g.bombs)rect(o.x-6,o.y-6,12,12,"orange");
+    if(g.timer>0)label(g.notice,320,310,11,"white","center");
     for(let i=0;i<p.maxHp;i++){rect(22+i*17,20,13,13,i<p.hp?"#d65563":"#49313b");}
-    label("ПОДВАЛ · ПРОТОТИП",320,31,13,"#e8d5bb","center");label(`Враги: ${g.enemies.length}`,620,31,12,"#e8d5bb","right");
+    label(g.floors[g.zone]+" · "+g.names[g.room.type],320,31,13,"#e8d5bb","center");label(`Враги: ${g.enemies.length}`,620,31,12,"#e8d5bb","right");
     for(const e of g.enemies){rect(e.x-12,e.y-12,24,24,e.kind==="shooter"?"#a382c4":"#9d4e55");rect(e.x-8,e.y-8,5,5,"#201923");rect(e.x+3,e.y-8,5,5,"#201923");rect(e.x-12,e.y-17,24,3,"#4d3039");rect(e.x-12,e.y-17,24*e.hp/3,3,"#df7770");}
     for(const b of g.bullets)rect(b.x-4,b.y-4,8,8,"#86cfec");
     for(const b of g.hostile)rect(b.x-4,b.y-4,8,8,"#f38b77");
     if(!p.inv||Math.floor(p.inv*14)%2===0){rect(p.x-8,p.y+4,16,9,"#7c777c");rect(p.x-10,p.y-11,20,18,"#dbaf96");rect(p.x-6,p.y-6,4,5,"#302b38");rect(p.x+2,p.y-6,4,5,"#302b38");}
-    if(paused||g.state!=="playing"){rect(0,0,640,360,"rgba(15,10,20,.78)");label(paused?"ПАУЗА":g.state==="dead"?"ТЫ ПОГИБ":"КОМНАТА ЗАЧИЩЕНА",320,170,23,"#f0d8bc","center");label(paused?"Esc — продолжить":"R — новое испытание",320,200,13,"#d4c2b9","center");}
+    if(paused||g.state!=="playing"){rect(0,0,640,360,"rgba(15,10,20,.78)");label(paused?"ПАУЗА":g.state==="dead"?"ТЫ ПОГИБ":"ПОБЕДА",320,170,23,"#f0d8bc","center");label(paused?"Esc — продолжить":"R — новое испытание",320,200,13,"#d4c2b9","center");}
   }
   function frame(t){let dt=last?Math.min((t-last)/1000,.1):0;last=t;if(!paused){acc+=dt;let steps=0;while(acc>=1/60&&steps<6){game.step(1/60,keys);acc-=1/60;steps++;}}else acc=0;
     if(t-lastDraw>=1000/Number(fps.value)-1){draw();lastDraw=t;}requestAnimationFrame(frame);}
@@ -38,32 +42,6 @@
   function rand(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;}
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const dist2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
-  const g={W,H,B,p:{x:320,y:195,r:10,hp:6,maxHp:6,inv:0,cd:0},enemies:[],bullets:[],hostile:[],kills:0,state:"playing",elapsed:0};
-  for(let i=0;i<5;i++){const a=i*Math.PI*2/5+rand()*.3;g.enemies.push({x:320+Math.cos(a)*220,y:195+Math.sin(a)*110,r:12,hp:3,kind:i===4?"shooter":"chaser",cd:1+rand()});}
-  function hurt(){if(g.p.inv>0||g.state!=="playing")return;g.p.hp--;g.p.inv=1;if(g.p.hp<=0)g.state="dead";}
-  function step(dt,keys){
-    if(g.state!=="playing")return;
-    dt=clamp(dt,0,.05);g.elapsed+=dt;
-    const p=g.p;p.inv=Math.max(0,p.inv-dt);p.cd=Math.max(0,p.cd-dt);
-    let dx=Number(!!keys.KeyD)-Number(!!keys.KeyA),dy=Number(!!keys.KeyS)-Number(!!keys.KeyW);let m=Math.hypot(dx,dy)||1;
-    p.x=clamp(p.x+dx/m*128*dt,B.l+p.r,B.r-p.r);p.y=clamp(p.y+dy/m*128*dt,B.t+p.r,B.b-p.r);
-    dx=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft);dy=Number(!!keys.ArrowDown)-Number(!!keys.ArrowUp);m=Math.hypot(dx,dy);
-    if(m&&p.cd<=0&&g.bullets.length<100){g.bullets.push({x:p.x+dx/m*14,y:p.y+dy/m*14,vx:dx/m*225,vy:dy/m*225,r:4,life:1.55});p.cd=.23;}
-    for(const e of g.enemies){
-      let ex=p.x-e.x,ey=p.y-e.y,d=Math.hypot(ex,ey)||1;
-      const speed=e.kind==="shooter"?(d>165?30:d<95?-30:0):42;
-      e.x=clamp(e.x+ex/d*speed*dt,B.l+e.r,B.r-e.r);e.y=clamp(e.y+ey/d*speed*dt,B.t+e.r,B.b-e.r);
-      if(e.kind==="shooter"){e.cd-=dt;if(e.cd<=0&&g.hostile.length<60){g.hostile.push({x:e.x,y:e.y,vx:ex/d*105,vy:ey/d*105,r:4,life:4});e.cd=1.6;}}
-      if(dist2(e,p)<(e.r+p.r)**2)hurt();
-    }
-    function advance(list){for(const b of list){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.x<B.l||b.x>B.r||b.y<B.t||b.y>B.b)b.life=0;}}
-    advance(g.bullets);advance(g.hostile);
-    for(const b of g.bullets){if(b.life<=0)continue;for(const e of g.enemies){if(e.hp>0&&dist2(e,b)<(e.r+b.r)**2){e.hp--;b.life=0;break;}}}
-    for(const b of g.hostile){if(b.life>0&&dist2(b,p)<(b.r+p.r)**2){b.life=0;hurt();}}
-    const before=g.enemies.length;g.enemies=g.enemies.filter(e=>e.hp>0);g.kills+=before-g.enemies.length;
-    g.bullets=g.bullets.filter(b=>b.life>0);g.hostile=g.hostile.filter(b=>b.life>0);
-    if(!g.enemies.length&&g.state==="playing")g.state="clear";
-  }
   // Dungeon Generator. Cell ids are row-major. Walls have no obstacles.
   function dungeon(seed,floor,route,limit=100){
     const salt=seed^Math.imul(floor,0x45d9f3b)^(route===2?0x8bc01e:0);
@@ -146,5 +124,512 @@
     }
     throw Error("Неверная геометрия резервного этажа");
   }
-  return {g,step,dungeon};
+  // Item System. Each modifier adds to a stat or registers an event.
+  const items=[
+    ["Чугунная печать","Урон +0,8",{damage:.8}],
+    ["Веретено","Скорострельность +45%",{rate:.45}],
+    ["Пружина","Скорость выстрела +90, дальность +150",{speed:90,range:150}],
+    ["Тяжёлая капля","Размер +3, урон +1, скорость выстрела −40",{size:3,damage:1,speed:-40}],
+    ["Развилка","Два потока, урон −0,25",{count:1,damage:-.25}],
+    ["Северная игла","Выстрелы тянутся к врагам",{home:1}],
+    ["Шило","Выстрел проходит сквозь врагов",{pierce:1}],
+    ["Жар-камень","Взрыв при попадании",{blast:1}],
+    ["Споры","Яд действует 3 секунды",{poison:1}],
+    ["Иней","Холод замедляет врагов",{slow:1}],
+    ["Зеркальный скол","Два отскока, дальность +300",{bounce:2,range:300}],
+    ["Световод","Луч пробивает цели, частота −20%",{laser:1,rate:-.2}],
+    ["Медная жила","Разряд на соседнюю цель",{chain:1}],
+    ["Кольцо стража","Орбита поглощает выстрелы",{orbit:1}],
+    ["Ночной мотылёк","Спутник стреляет в ближайшего врага",{pet:1}],
+    ["Живой мох","Лечит 2, добавляет сердце",{health:1,heal:2}],
+    ["Башмаки ветра","Скорость ходьбы +30",{move:30}],
+    ["Веер","Три потока, частота −25%",{count:2,rate:-.25}],
+    ["Алый ключ","Пробел у стены открывает красную комнату",{},4],
+    ["Тихая заводь","Пробел восстанавливает 3 сердца",{},3],
+    ["Колокол","Пробел очищает поле от пуль и наносит 7 урона",{},2],
+    ["Лёгкий сплав","Частота +85%, урон −0,3",{rate:.85,damage:-.3}],
+    ["Дальний глаз","Дальность +260, урон +0,4",{range:260,damage:.4}],
+    ["Запасной фитиль","Ещё 4 бомбы, радиус +20",{bombs:4,radius:20}],
+    ["Кошель","6 монет и скидка в магазине",{coins:6,discount:1}],
+    ["Настой корней","Сердце каждые 3 победы",{regen:1}],
+    ["Теневая ткань","Неуязвимость после удара дольше на 0,6 с",{grace:.6}],
+    ["Старая линза","Крупные быстрые выстрелы",{size:2,speed:70}],
+    ["Латунный корпус","Два сердца, скорость ходьбы −10",{move:-10,health:2,heal:2}],
+    ["Горная соль","Яд и пробивание",{poison:1,pierce:1}],
+    ["Потайной шов","Две орбиты, скорость ходьбы +15",{orbit:2,move:15}],
+    ["Подземная река","Иней, отскок и дальность +250",{slow:1,bounce:1,range:250}],
+    ["Багровая буря","Три разряда и самонаведение",{chain:3,home:1}],
+    ["Сердце кометы","Взрывные лучи, урон +1",{laser:1,blast:1,damage:1}],
+    ["Созвездие","Два спутника и две орбиты",{pet:2,orbit:2}]
+  ];
+  const pools={normal:items.slice(0,29).map((_,i)=>i),SECRET:[29,30,31],ULTRA_SECRET:[32,33,34]};
+  const base={damage:1.35,rate:1,speed:245,range:385,size:4,count:1,move:135,grace:1,
+    home:0,pierce:0,blast:0,poison:0,slow:0,bounce:0,laser:0,chain:0,orbit:0,pet:0,
+    regen:0,discount:0,radius:68};
+  const p={x:320,y:195,r:10,hp:7,maxHp:7,inv:0,cd:0,petCd:0,coins:3,keys:1,bombs:3,
+    shards:0,active:null,charge:0,bag:[],stats:{...base}};
+  const g={W,H,B,p,items,seed,floor:1,route:0,kills:0,state:"playing",elapsed:0,clears:0,
+    enemies:[],bullets:[],hostile:[],bombs:[],fx:[],notice:"",timer:0,visits:0,secrets:0};
+  const note=(msg,t=2)=>{g.notice=msg;g.timer=t;};
+  function equip(i){
+    const [name,desc,mods,charge]=items[i];
+    if(charge){p.active=i;p.charge=charge;}
+    else{
+      p.bag.push(i);
+      for(const [key,value] of Object.entries(mods)){
+        if(key==="health")p.maxHp=Math.min(14,p.maxHp+value);
+        else if(key==="heal")p.hp=Math.min(p.maxHp,p.hp+value);
+        else if(key in p.stats)p.stats[key]+=value;
+        else p[key]+=value;
+      }
+    }
+    note(name+" · "+desc,3);
+  }
+  function use(code){
+    if(g.state!=="playing")return;
+    if(code==="KeyF"){interact();return;}
+    if(code==="KeyE"){
+      if(p.bombs&&g.bombs.length<4){p.bombs--;g.bombs.push({x:p.x,y:p.y,life:1.1});}
+      else note("Нет свободных бомб");
+      return;
+    }
+    if(code==="KeyQ"){
+      if(!p.shards)note("Нужен алый осколок");
+      else if(openRed())p.shards--;
+      return;
+    }
+    if(code!=="Space")return;
+    if(p.active===null)return note("Нет активного предмета");
+    if(p.charge<items[p.active][3])return note("Заряд пополняется после боя");
+    if(p.active===18&&!openRed())return;
+    if(p.active===19){
+      if(p.hp===p.maxHp)return note("Здоровье полное");
+      p.hp=Math.min(p.hp+3,p.maxHp);
+    }
+    if(p.active===20){
+      if(!g.enemies.length)return;
+      g.hostile.length=0;
+      for(const e of g.enemies)hit(e,7);
+    }
+    p.charge=0;
+  }
+  // Room Manager. Only an explicit link allows passage.
+  const walls=[{x:320,y:60,d:-13},{x:614,y:197,d:1},{x:320,y:334,d:13},{x:26,y:197,d:-1}];
+  const hidden=r=>r&&(r.type==="SECRET"||r.type==="SUPER_SECRET");
+  const names={start:"Вход",fight:"Галерея",shop:"Лавка",treasure:"Сокровищница",trial:"Испытание",
+    boss:"Хранитель",SECRET:"Тайник",SUPER_SECRET:"Убежище",ULTRA_SECRET:"Алый алтарь",red:"Красная комната"};
+  const floors=["Погреб","Водосток","Литейная","Соляные копи","Горнило","Ледяное ядро"];
+  Object.assign(g,{walls,names,floors});
+  function prepare(r){
+    let s=r.seed;
+    const roll=n=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return Math.floor(n*s/4294967296);};
+    const pick=list=>list[roll(list.length)];
+    function drop(type,x=320,y=197,price=0,id=null){
+      const o={type,x,y,price,id};
+      if(type==="chest")o.inside=pick(["coins","bombs","shards","heart","item"]);
+      if(o.inside==="item")o.id=pick(hidden(r)?pools.SECRET:pools.normal);
+      r.loot.push(o);
+    }
+    function goods(list){
+      list.forEach((v,i)=>drop(v,320+(i-(list.length-1)/2)*62));
+    }
+    switch(r.type){
+      case "start":drop("shards",380);break;
+      case "shop":
+        drop("item",194,158,5,pick(pools.normal));drop("item",316,158,6,pick([18,19,20]));
+        drop("shards",438,158,3);
+        ["heart","bombs","keys"].forEach((v,i)=>drop(v,194+i*122,244,2));break;
+      case "treasure":drop("item",320,197,0,pick(pools.normal));drop("chest",415);break;
+      case "trial":drop("item",320,197,0,pick(pools.normal));drop("coins",245);break;
+      case "boss":drop("heart",268,146);drop("heart",372,146);
+        drop("item",320,146,0,pick(pools.normal));break;
+      case "SECRET":case "SUPER_SECRET":{
+        const list=r.type==="SECRET"?["coins","bombs",pick(["keys","heart","chest","shards"])]:
+          pick([["heart","heart","heart"],["chest","keys","bombs"],["heart","shards","coins"]]);
+        goods(list);
+        if(!roll(6))drop("item",320,130,0,pick(pools.SECRET));
+        break;
+      }
+      case "ULTRA_SECRET":drop("item",320,197,0,pick(pools.ULTRA_SECRET));break;
+      case "red":goods([pick(["coins","bombs","heart","keys"])]);break;
+      default:if(roll(10)<8)drop(pick(["coins","coins","coins","bombs","keys","heart","heart","chest"]));
+    }
+  }
+  function newFloor(floor,route){
+    g.floor=floor;g.route=route;g.zone=floor<3?floor-1:2*(floor-2)+route-1;
+    g.map=dungeon(seed,floor,route);
+    for(const r of Object.values(g.map.rooms))prepare(r);
+    enter(84);
+    if(floor>1){p.hp=Math.min(p.maxHp,p.hp+2);note("Этаж "+floor+" · "+floors[g.zone]);}
+  }
+  function enter(id,wall){
+    const m=g.map,r=g.room=m.rooms[id];
+    p.x=wall?640-wall.x+Math.sign(wall.x-320)*22:320;
+    p.y=wall?394-wall.y+Math.sign(wall.y-197)*22:197;
+    p.inv=Math.max(.85,p.inv);g.timer=0;
+    for(const list of [g.hostile,g.bullets,g.fx,g.bombs])list.length=0;
+    g.enemies=r.mobs;
+    if(!r.visited){
+      r.visited=r.discovered=true;g.visits++;
+      if(hidden(r)||r.type==="ULTRA_SECRET")g.secrets++;
+      if(r.type==="red"&&m.near(id).includes(m.ultra)){
+        m.link(r,m.rooms[m.ultra]);m.rooms[m.ultra].discovered=true;
+        note("Открыт алый алтарь!");g.flash=.28;
+      }
+      rng=r.seed;
+      spawnRoom(r);
+      r.cleared=!r.mobs.length;
+    }
+    for(const j of r.doors)m.rooms[j].discovered=true;
+  }
+  function openRed(){
+    const m=g.map,r=g.room,w=walls.find(w=>dist2(p,w)<34**2);
+    const i=w&&r.id+w.d;
+    if(!r.cleared||!w||hidden(r)||r.type==="boss"||r.type==="ULTRA_SECRET"||
+       !m.near(r.id).includes(i)||m.rooms[i]||m.near(i).some(j=>j===m.boss||hidden(m.rooms[j]))){
+      note("Нужна свободная стена в зачищенной комнате");return false;
+    }
+    const next=m.rooms[i]=m.room(i,"red");prepare(next);
+    next.discovered=true;m.link(r,next);note("Алый проход открыт");return true;
+  }
+  function explode(b){
+    const m=g.map,r=g.room;
+    for(const w of walls){
+      const other=m.rooms[r.id+w.d];
+      if(dist2(w,b)<42**2&&m.near(r.id).includes(r.id+w.d)&&other&&
+        ((hidden(other)&&m.main.includes(r.id))||(hidden(r)&&m.main.includes(other.id)))){
+        m.link(r,other);other.discovered=true;note("Открыт тайный ход");
+      }
+    }
+    burst(b,p.stats.radius,12);
+    if(dist2(p,b)<p.stats.radius**2)hurt();
+  }
+  function canLeave(j){
+    return g.room.doors.includes(j)&&(g.room.cleared||g.room.type==="red"&&j===g.map.ultra);
+  }
+  function travel(dx,dy){
+    for(const w of walls){
+      if(!canLeave(g.room.id+w.d)||dist2(p,w)>24**2)continue;
+      if(w.d===1&&dx>0&&p.x>=604||w.d===-1&&dx<0&&p.x<=36||
+         w.d===13&&dy>0&&p.y>=324||w.d===-13&&dy<0&&p.y<=70){
+        enter(g.room.id+w.d,w);return;
+      }
+    }
+  }
+  function clear(){
+    const r=g.room;r.cleared=true;g.clears++;g.hostile.length=0;
+    if(p.active!==null)p.charge=Math.min(items[p.active][3],p.charge+1);
+    if(p.stats.regen&&g.clears%3===0)p.hp=Math.min(p.maxHp,p.hp+p.stats.regen);
+    if(r.type==="boss"){
+      if(g.floor===4)g.state="won";
+      else note("Спуск открыт · подойди к лестнице и нажми F",4);
+    }
+  }
+  function stairs(){
+    if(!g.room.cleared||g.room.type!=="boss"||g.floor===4)return [];
+    return g.floor===2?[{x:220,y:246,title:floors[2],route:1},{x:420,y:246,title:floors[3],route:2}]:
+      [{x:320,y:246,title:"Дальше",route:g.route}];
+  }
+  function price(o){return o.price?Math.max(1,o.price-p.stats.discount):0;}
+  function closest(){
+    if(!g.room.cleared)return;
+    return g.room.loot.find(o=>dist2(p,o)<=30**2);
+  }
+  function interact(){
+    const down=stairs().find(s=>dist2(s,p)<36**2);
+    if(down){newFloor(g.floor+1,down.route);return;}
+    const o=closest();if(!o)return;
+    if(o.type==="heart"&&p.hp>=p.maxHp)return note("Здоровье полное");
+    if(o.type==="chest"&&!p.keys)return note("Нужен ключ");
+    if(price(o)>p.coins)return note("Мало монет");
+    p.coins-=price(o);
+    if(o.type==="chest"){
+      p.keys--;o.type=o.inside;o.price=0;note("Сундук открыт");return;
+    }
+    const loot=g.room.loot;
+    loot.splice(loot.indexOf(o),1);
+    if(o.type==="item"){
+      if(items[o.id][3]&&p.active!==null)loot.push({...o,price:0,id:p.active,charge:p.charge});
+      equip(o.id);
+      if(o.charge!==undefined)p.charge=o.charge;
+    }else if(o.type==="heart")p.hp++;
+    else p[o.type]+=o.type==="coins"?2:1;
+    g.room.rewardClaimed=!loot.length;
+  }
+  // Enemy System. Name, health, speed, colour, collision radius.
+  const enemies={
+    chaser:["Грызун",3,44,"#ed785e",11],shooter:["Смотритель",3,30,"#be8dec",11],
+    dart:["Искра",3,32,"#ffbe54",10],split:["Кокон",5,26,"#9dcb6a",14],
+    sniper:["Зрачок",3,21,"#ef657e",12],hopper:["Скок",4,18,"#64ccaf",11],
+    bell:["Звонарь",5,24,"#daa5c0",13],wild:["Скат",3,72,"#77bbdf",10],
+    fan:["Веерник",4,35,"#d966b6",11],wisp:["Блуждающий",3,55,"#eeb884",10],
+    mine:["Пыльник",4,38,"#b8ab82",12],wheel:["Волчок",5,23,"#6ec0cb",12],
+    mite:["Крошка",1,63,"#b5df78",7]
+  };
+  // Boss System. One guardian per zone, including two distinct endings.
+  const bosses=[
+    ["Ключник",32,34,"#ff996a",23],["Водоворот",44,32,"#6fe1da",24],
+    ["Кузнец пепла",57,40,"#ff7857",25],["Соляная матка",56,31,"#ec99ff",25],
+    ["Солнце глубин",76,37,"#ffba51",27],["Полярный страж",74,45,"#96d9ff",27]
+  ];
+  const types=Object.keys(enemies);
+  Object.assign(g,{bestiary:enemies,bosses});
+  function spawn(kind,x,y){
+    if(g.enemies.length>=18)return;
+    const boss=kind==="boss",data=boss?bosses[g.zone]:enemies[kind];
+    const [name,life,speed,color,r]=data;
+    const hp=boss?life:life+(g.floor-1)*.35;
+    g.enemies.push({kind,x,y,r,name,hp,max:hp,speed,color,boss,cd:1+rand(),age:0,
+      turn:0,angle:rand()*6.28,flash:0,poison:0,slow:0,rush:0,air:0});
+  }
+  function spawnRoom(r){
+    if(r.type==="boss"){spawn("boss",320,197);return;}
+    if(r.type!=="trial"&&r.type!=="fight"&&!(r.type==="red"&&rand()<.52))return;
+    const count=r.type==="red"?2:2+Math.floor(rand()*2)+Math.floor(g.floor/2)+(r.type==="trial"?2:0);
+    for(let i=0;i<count;i++){
+      const a=i*Math.PI*2/count+rand()*.3;
+      let x=320+Math.cos(a)*182,y=197+Math.sin(a)*84;
+      if(dist2(p,{x,y})<95**2){x=(x+320)/2;y=(y+197)/2;}
+      const k=Math.floor(rand()*Math.min(12,g.floor*3+2));
+      spawn(types[g.route===2?(k+4)%12:k],x,y);
+    }
+  }
+  const tau=Math.PI*2;
+  function volley(e,a,n=1,v=105,spread=0){
+    for(let i=0;i<n&&g.hostile.length<60;i++){
+      const angle=a+(spread?(i-(n-1)/2)*spread:i*tau/n);
+      g.hostile.push({x:e.x,y:e.y,vx:Math.cos(angle)*v,vy:Math.sin(angle)*v,r:4,life:5});
+    }
+  }
+  function bossAttack(e,a,phase){
+    const t=e.turn++,hard=phase===2;
+    e.cd=hard?1.22:1.75;
+    switch(g.zone){
+      case 0:
+        if(t%2)e.rush=.46;
+        else volley(e,a,hard?5:3,106,.29);
+        if(hard&&t%2)volley(e,a,6,78);
+        break;
+      case 1:
+        volley(e,t*.46,hard?12:8,89);
+        if(hard)volley(e,a,2,134,.14);
+        e.cd=hard?1.36:1.75;break;
+      case 2:
+        e.air=.76;e.tx=p.x;e.ty=p.y;
+        e.landing=hard?12:7;
+        if(hard)volley(e,a,3,111,.23);
+        e.cd=hard?1.64:2;break;
+      case 3:
+        if(t%2===0&&g.enemies.length<6)spawn(hard?"split":"mite",e.x,e.y);
+        volley(e,a,hard?5:3,119,.21);
+        if(hard&&t%2)e.rush=.35;
+        break;
+      case 4:
+        e.cd=hard?.46:.65;
+        volley(e,t*.34,hard?5:4,88);
+        if(t%4===3)volley(e,a,hard?3:1,146,.24);
+        break;
+      case 5:
+        if(t%3===0){e.rush=.63;volley(e,a+Math.PI/2,2,115);}
+        else volley(e,a,hard?7:4,135,.19);
+        if(hard&&t%3===1&&g.enemies.length<5)spawn("wild",e.x,e.y);
+        e.cd=hard?1:1.45;break;
+    }
+  }
+  function contain(o){
+    o.x=clamp(o.x,B.l+o.r,B.r-o.r);o.y=clamp(o.y,B.t+o.r,B.b-o.r);
+  }
+  function updateEnemy(e,dt){
+    if(e.hp<=0)return;
+    e.flash-=dt;e.age+=dt;
+    if(e.poison>0){e.poison-=dt;e.hp-=dt*e.toxin;if(e.hp<=0)return;}
+    if(e.slow>0){e.slow-=dt;dt*=.52;}
+    const ex=p.x-e.x,ey=p.y-e.y,d=Math.hypot(ex,ey)||1,a=Math.atan2(ey,ex);
+    let angle=a,speed=e.speed;
+    const hard=e.hp*2<=e.max;
+    e.cd-=dt;
+    if(e.rush>0){e.rush-=dt;angle=e.angle;speed=315;}
+    else if(e.air>0){
+      const f=Math.min(1,dt/e.air);
+      e.x+=(e.tx-e.x)*f;e.y+=(e.ty-e.y)*f;e.air-=dt;contain(e);
+      if(e.air>0)return;
+      if(e.landing)volley(e,a,e.landing,105);
+      sparks(e,e.color,9);
+    }else{
+      switch(e.kind){
+        case "boss":
+          if(hard)speed*=1.24;
+          if(g.zone===1||g.zone===3||g.zone===4)angle+=d<150?1.85:1.1;
+          if(e.cd<=0){e.angle=a;bossAttack(e,a,hard?2:1);}
+          break;
+        case "shooter":case "fan":
+          speed=d>165?30:d<95?-30:0;
+          if(e.cd<=0){volley(e,a,e.kind==="fan"?3:1,105,.3);e.cd=e.kind==="fan"?2.45:1.6;}
+          break;
+        case "dart":
+          if(e.cd<.48)speed=0;
+          if(e.cd<=0){e.angle=a;e.rush=.45;e.cd=2.15;}break;
+        case "sniper":
+          speed=d<175?-21:0;
+          if(e.cd<=0){volley(e,a,1,206);e.cd=2.4;}break;
+        case "hopper":
+          if(e.cd<=0){e.air=.64;e.tx=p.x;e.ty=p.y;e.cd=2.2;}break;
+        case "bell":
+          speed=d<120?-20:24;
+          if(e.cd<=0){if(g.enemies.length<9)spawn("mite",e.x,e.y);e.cd=3.8;}break;
+        case "wild":
+          if(e.cd<=0){e.angle=a+(rand()-.5)*3;e.cd=.78;}
+          angle=e.angle;break;
+        case "wisp":angle+=Math.sin(e.age*5)*1.25;break;
+        case "mine":if(e.cd<=0){volley(e,a,5,74);e.cd=3.2;}break;
+        case "wheel":
+          angle+=d<125?1.6:.85;
+          if(e.cd<=0){volley(e,e.age,4,103);e.cd=1.85;}break;
+      }
+    }
+    e.x+=Math.cos(angle)*speed*dt;e.y+=Math.sin(angle)*speed*dt;contain(e);
+    if(e.air<=0&&dist2(e,p)<(e.r+p.r)**2)hurt();
+  }
+  function deaths(){
+    for(let i=g.enemies.length-1;i>=0;i--){
+      const e=g.enemies[i];if(e.hp>0)continue;
+      g.kills++;g.enemies.splice(i,1);sparks(e,e.color,12);
+      if(e.kind==="split")for(const sign of [-1,1])spawn("mite",e.x+sign*7,e.y);
+    }
+    if(!g.enemies.length&&!g.room.cleared&&g.state==="playing")clear();
+  }
+  // Collision System and short-lived visual events
+  function fx(event){if(g.fx.length<100)g.fx.push(event);}
+  function sparks(o,color,n){
+    for(let i=0;i<n;i++)fx({x:o.x,y:o.y,vx:Math.cos(i*2.4)*68,vy:Math.sin(i*2.4)*68,color,life:.13+i*.016});
+  }
+  function line(a,b,color,wide=2){fx({x:a.x,y:a.y,x2:b.x,y2:b.y,color,wide,life:.105});}
+  function hit(e,damage){e.hp-=damage;e.flash=.085;}
+  function burst(o,r,damage){
+    for(const e of g.enemies)if(dist2(o,e)<(r+e.r)**2)hit(e,damage);
+    fx({x:o.x,y:o.y,r,color:"#ffc766",life:.19});sparks(o,"#ff904a",14);
+  }
+  function nearest(o,skip,limit=Infinity){
+    let target;
+    for(const e of g.enemies){
+      if(e.hp<=0||skip?.has(e)||e.air>0)continue;
+      const d=dist2(o,e);
+      if(d<limit){target=e;limit=d;}
+    }
+    return target;
+  }
+  // Projectile System. Hits share the same effects for rays, bullets and pets.
+  function impact(b,e){
+    const s=p.stats;
+    hit(e,b.damage);b.hit.add(e);sparks(b,b.color,3);
+    if(s.poison){e.toxin=.85*s.poison;e.poison=3;}
+    if(s.slow)e.slow=2.2;
+    if(s.blast)burst(b,42,b.damage*.6*s.blast);
+    if(s.chain){
+      const seen=new Set([e]);let last=e;
+      for(let i=0;i<s.chain;i++){
+        const next=nearest(last,seen,180**2);if(!next)break;
+        hit(next,b.damage*.78);line(last,next,"#9fddff");seen.add(next);last=next;
+      }
+    }
+    if(!s.pierce&&!s.laser)b.life=0;
+  }
+  function advance(b,travel){
+    const s=p.stats;
+    if(s.home){
+      const e=nearest(b,b.hit);
+      if(e){
+        const a=Math.atan2(e.y-b.y,e.x-b.x)-b.angle;
+        b.angle+=clamp(Math.atan2(Math.sin(a),Math.cos(a)),-.021*travel,.021*travel);
+      }
+    }
+    b.x+=Math.cos(b.angle)*travel;b.y+=Math.sin(b.angle)*travel;b.life-=travel;
+    const x=b.x<B.l||b.x>B.r,y=b.y<B.t||b.y>B.b;
+    if(x||y){
+      if(b.bounce<=0){b.life=0;return;}
+      b.bounce--;b.hit.clear();
+      if(x)b.angle=Math.PI-b.angle;
+      if(y)b.angle=-b.angle;
+      b.x=clamp(b.x,B.l,B.r);b.y=clamp(b.y,B.t,B.b);
+    }
+    for(const e of g.enemies){
+      if(e.hp>0&&e.air<=0&&!b.hit.has(e)&&dist2(e,b)<(e.r+b.r)**2){
+        impact(b,e);if(b.life<=0)break;
+      }
+    }
+  }
+  function fire(o,a,pet=false){
+    const s=p.stats,n=pet?1:Math.min(7,s.count);
+    const color=s.poison?"#b5f369":s.slow?"#84eaff":s.blast?"#ffb554":s.home?"#e9adff":"#6cffe2";
+    for(let i=0;i<n&&g.bullets.length<100;i++){
+      const b={x:o.x,y:o.y,angle:a+(i-(n-1)/2)*.135,r:Math.min(11,s.size),bounce:Math.min(s.bounce,5),
+        hit:new Set(),life:Math.min(1200,s.range),color,damage:Math.max(.45,s.damage)*(pet?.55:1)};
+      if(s.laser){
+        let start={x:b.x,y:b.y};
+        for(let j=1;b.life>0;j++){
+          const left=b.bounce;
+          advance(b,6);
+          if(left!==b.bounce||b.life<=0||s.home&&j%10===0){
+            line(start,b,color,b.r);start={x:b.x,y:b.y};
+          }
+        }
+      }else g.bullets.push(b);
+    }
+  }
+  function orbit(i,n,r,speed){
+    const a=g.elapsed*speed+tau*i/n;
+    return {x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r};
+  }
+  function projectiles(dt){
+    const s=p.stats;
+    for(const b of g.bullets){
+      let travel=clamp(s.speed,100,540)*dt;
+      while(travel>0&&b.life>0){advance(b,Math.min(6,travel));travel-=6;}
+    }
+    for(const b of g.hostile){
+      b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+      if(b.x<B.l||b.x>B.r||b.y<B.t||b.y>B.b)b.life=0;
+      for(let i=0;i<Math.min(s.orbit,5);i++)if(dist2(b,orbit(i,Math.min(s.orbit,5),33,3))<12**2)b.life=0;
+      if(b.life>0&&dist2(b,p)<(b.r+p.r)**2){b.life=0;hurt();}
+    }
+    for(const b of g.bombs){b.life-=dt;if(b.life<=0)explode(b);}
+    for(const v of g.fx){v.life-=dt;if(v.vx!==undefined){v.x+=v.vx*dt;v.y+=v.vy*dt;}}
+    for(const list of [g.bullets,g.hostile,g.bombs,g.fx]){
+      let n=0;for(const b of list)if(b.life>0)list[n++]=b;list.length=n;
+    }
+  }
+  function hurt(){if(g.p.inv>0||g.state!=="playing")return;g.p.hp--;g.p.inv=p.stats.grace;if(g.p.hp<=0)g.state="dead";}
+  // Player and game engine
+  function step(dt,keys){
+    if(g.state!=="playing")return;
+    dt=clamp(dt,0,.05);g.elapsed+=dt;g.timer-=dt;g.flash=Math.max(0,(g.flash||0)-dt);
+    const s=p.stats;
+    p.inv=Math.max(0,p.inv-dt);p.cd=Math.max(0,p.cd-dt);p.petCd-=dt;
+    let dx=Number(!!keys.KeyD)-Number(!!keys.KeyA),dy=Number(!!keys.KeyS)-Number(!!keys.KeyW);
+    const m=Math.hypot(dx,dy)||1;
+    p.walking=!!(dx||dy);
+    p.x+=dx/m*clamp(s.move,95,220)*dt;p.y+=dy/m*clamp(s.move,95,220)*dt;
+    contain(p);travel(dx,dy);
+    dx=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft);
+    dy=dx?0:Number(!!keys.ArrowDown)-Number(!!keys.ArrowUp);
+    if((dx||dy)&&p.cd<=0){
+      fire(p,Math.atan2(dy,dx));p.cd=.23/clamp(s.rate,.42,3.8);
+    }
+    if(s.pet&&p.petCd<=0){
+      const n=Math.min(4,s.pet);
+      for(let i=0;i<n;i++){
+        const o=orbit(i,n,24,-1.7),e=nearest(o);
+        if(e)fire(o,Math.atan2(e.y-o.y,e.x-o.x),true);
+      }
+      p.petCd=.59;
+    }
+    for(const e of g.enemies)updateEnemy(e,dt);
+    projectiles(dt);deaths();
+    if(g.state!=="playing")return;
+    const o=closest();
+    if(o&&!o.price&&o.type!=="item"&&o.type!=="chest"&&dist2(p,o)<18**2&&
+       (o.type!=="heart"||p.hp<p.maxHp))interact();
+  }
+  newFloor(1,0);
+  return {g,step,dungeon,use,canLeave,stairs,price,closest,orbit};
 });</script></body></html>
