@@ -145,3 +145,29 @@ console.log('Room mechanics, both route transitions, inventory, effects and caps
   tick(a,500);assert.equal(g.bullets.length,0);
 }
 console.log('Economy, recharge and projectile lifetime OK');
+
+// Regression: a nearby pedestal or uncollectable heart must not block resources.
+{
+  const a=make(4),{g}=a,p=g.p;
+  g.room.loot=[
+    {type:"item",id:0,x:320,y:195,price:0},
+    {type:"heart",x:320,y:195,price:0},
+    {type:"coins",x:322,y:195,price:0}
+  ];
+  a.step(1/60,{});
+  assert.equal(p.coins,2);
+  assert.deepEqual(g.room.loot.map(o=>o.type),["item","heart"]);
+  g.room.loot=[
+    {type:"item",id:0,x:345,y:195,price:0},
+    {type:"item",id:1,x:320,y:195,price:0}
+  ];
+  a.use("KeyF");
+  assert.deepEqual(p.bag,[1]);
+  assert.equal(g.room.loot[0].id,0);
+  // Choice rooms must still require explicit selection.
+  g.room.type="choice";g.room.dealt=false;
+  g.room.loot=[{type:"coins",x:p.x,y:p.y,price:0},{type:"keys",x:p.x+5,y:p.y,price:0}];
+  a.step(1/60,{});assert.equal(g.room.loot.length,2);
+  a.use("KeyF");assert.equal(g.room.loot.length,0);
+}
+console.log("Nearest interaction, automatic resource pickup and explicit choice OK");
