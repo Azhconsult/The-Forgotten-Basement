@@ -1083,6 +1083,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     }
     for(const b of g.bullets){
       gem(b.x,b.y,b.r+1,b.color);gem(b.x,b.y,2,ivory);
+      if(b.pet)continue;
       if(s.back)gem(b.x,b.y,3,"#bd72ff");
       if(s.split&&!b.child)rect(b.x-6,b.y,12,1,gold);
       if(s.pierce)rect(b.x-2,b.y-2,4,4,ink);
@@ -1319,7 +1320,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     ["Зеркальный скол","Два отскока, дальность +300",{bounce:2,range:300}],
     ["Световод","Луч пробивает цели, частота −20%",{laser:1,rate:-.2}],
     ["Медная жила","Разряд на соседнюю цель",{chain:1}],
-    ["Кольцо стража","Орбита поглощает выстрелы",{orbit:1}],
+    ["Кольцо стража","Орбита блокирует пули и бьёт при касании",{orbit:1}],
     ["Ночной мотылёк","Спутник стреляет в ближайшего врага",{pet:1}],
     ["Живой мох","+1 контейнер и ½ красного сердца",{health:2,heal:1}],
     ["Башмаки ветра","Скорость ходьбы +30",{move:30}],
@@ -1377,13 +1378,13 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     ["Сумеречный луч","Лазер и 15% критических попаданий",{laser:1,crit:.15}],
     ["Шип розы","Чем меньше здоровья, тем чаще огонь",{haste:.12}],
     ["Фонарь шахтёра","Метки тайников и 2 бомбы",{sense:1,bombs:2}],
-    ["Улей","Спутник с осколками",{pet:1,split:1}],
+    ["Улей","Спутник с осколками",{pet:1}],
     ["Золотая лихорадка","Урон +0,06 за монету, до +1,2",{rich:.06}],
     ["Обратный отсчёт","Пробел замедляет врагов на 6 с",{},2],
     ["Перо феникса","Пробел меняет ключ на 1 красное сердце",{},3],
     ["Зеркальный круг","Возвратный залп во все стороны",{ring:1,back:1}],
     ["Чёрная звезда","Наводящиеся разрывные осколки",{home:1,split:1,blast:1}],
-    ["Алое эхо","Два спутника с цепями",{pet:2,chain:2}],
+    ["Алое эхо","Два спутника с цепями",{pet:2}],
     ["Солнечная печать","Круговые лучи, темп −25%",{laser:1,ring:1,rate:-.25}],
     ["Корона глубин","Щит, вампиризм и 30% критических ударов",{shield:1,leech:1,crit:.3}]
   ];
@@ -1394,22 +1395,24 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     if((i<29||i>=35&&i<75)&&![64,70,72].includes(i))pools.normal.push(i);
     return pools.ULTRA_SECRET.includes(i)?3:pools.SECRET.includes(i)||i>=50?2:it[3]||i>=35?1:0;
   });
-  const base={damage:1.35,rate:1,speed:245,range:385,size:4,count:1,move:135,grace:1,
+  const base={damage:1.08,rate:1,speed:245,range:385,size:4,count:1,move:135,grace:1,
     home:0,pierce:0,blast:0,poison:0,slow:0,bounce:0,laser:0,chain:0,orbit:0,pet:0,
     regen:0,discount:0,radius:68,split:0,back:0,wave:0,wind:0,ring:0,shield:0,
     leech:0,crit:0,wound:0,rage:0,momentum:0,sense:0,full:0,haste:0,rich:0};
+  const shotInterval=.23/.9;
+  const companion={damage:base.damage*.25,interval:shotInterval*2,speed:210};
   const p={x:320,y:195,r:10,hp:6,maxHp:6,temp:[],inv:0,cd:0,petCd:0,coins:0,keys:1,bombs:1,
     shards:0,guard:0,fury:0,boost:0,allies:0,windup:0,active:null,charge:0,bag:[],stats:{...base}};
   const g={W,H,B,p,items,rarity,gates,pools,seed,unlocked:[...unlocked],floor:1,route:0,kills:0,state:"playing",elapsed:0,clears:0,
     hazards:[],enemies:[],bullets:[],hostile:[],bombs:[],fx:[],notice:"",timer:0,visits:0,secrets:0};
   const heroes=[
     ["Искатель","3 сердца · ровные характеристики"],
-    ["Уголёк","2 сердца · урон +0,65"],
-    ["Ветер","3 сердца · +2 монеты и скорость · урон −0,25"]
+    ["Уголёк","2 сердца · урон +0,52"],
+    ["Ветер","3 сердца · +2 монеты и скорость · урон −0,2"]
   ];
-  if(heroId===1){p.hp=p.maxHp=4;p.stats.damage+=.65;}
+  if(heroId===1){p.hp=p.maxHp=4;p.stats.damage+=.52;}
   if(heroId===2){
-    p.stats.move+=23;p.stats.damage-=.25;p.coins=2;
+    p.stats.move+=23;p.stats.damage-=.2;p.coins=2;
   }
   Object.assign(g,{heroes,heroId,seen:[],found:[],purchases:0,chests:0,redCount:0,assisted:false});
   const badges=[
@@ -2041,8 +2044,29 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     }
     return target;
   }
-  // Projectile System. Hits share the same effects for rays, bullets and pets.
+  // Companion shots never consult the hero's modifiers, even after a pickup or reload.
+  function petShot(i,n,id){
+    if(g.bullets.length>=100)return;
+    const o=orbit(i,n,24,-1.7);
+    const x=clamp(o.x,B.l+1,B.r-1),y=clamp(o.y,B.t+1,B.b-1),e=nearest({x,y});
+    if(e)g.bullets.push({x,y,angle:Math.atan2(e.y-y,e.x-x),pet:id,damage:companion.damage,
+      life:320,r:3,bounce:0,hit:new Set(),color:id===77?"#ff8594":id===71?"#ffe290":"#7ed8e8"});
+  }
+  function petImpact(b,e){
+    b.life=0;
+    if(e.ward>0)return;
+    hit(e,b.damage);
+    if(b.child)return;
+    if(b.pet===71){
+      for(const sign of [-1,1])if(g.bullets.length<100)g.bullets.push({...b,child:true,
+        life:90,angle:b.angle+sign*.6,damage:b.damage*.4,r:2,hit:new Set([e])});
+    }else if(b.pet===77){
+      const other=nearest(e,new Set([e]),105**2);
+      if(other){hit(other,b.damage*.5);line(e,other,b.color);}
+    }
+  }
   function impact(b,e){
+    if(b.pet)return petImpact(b,e);
     const s=p.stats;
     const critical=s.crit&&rand()<Math.min(.8,s.crit);
     if(e.ward>0){b.hit.add(e);return;}
@@ -2067,7 +2091,7 @@ sparks(b,b.color,3);
     if(!s.pierce&&!s.laser&&!s.back)b.life=0;
   }
   function advance(b,travel){
-    const s=p.stats;
+    const s=b.pet?companion:p.stats;
     if(s.back&&!b.child&&!b.returning&&b.life<=b.half){
       b.returning=true;b.hit.clear();
     }
@@ -2103,17 +2127,15 @@ sparks(b,b.color,3);
       }
     }
   }
-  function fire(o,a,pet=false,power=1){
-    // A companion can orbit past the wall. Start its shot inside the arena.
-    if(pet)o={x:clamp(o.x,B.l+1,B.r-1),y:clamp(o.y,B.t+1,B.b-1)};
-    const s=p.stats,n=pet?1:s.ring?Math.min(12,7+s.count):Math.min(7,s.count);
+  function fire(o,a,power=1){
+    const s=p.stats,n=s.ring?Math.min(12,7+s.count):Math.min(7,s.count);
     const dmg=s.damage+s.wound*(p.maxHp-p.hp)/2+(p.maxHp&&p.hp===p.maxHp?s.full:0)+
       (p.fury>0?s.rage:0)+(p.boost>0?s.momentum:0)+Math.min(1.2,s.rich*p.coins);
     const color=s.poison?"#b5f369":s.slow?"#84eaff":s.blast?"#ffb554":s.home?"#e9adff":"#6cffe2";
     for(let i=0;i<n&&g.bullets.length<100;i++){
       const b={x:o.x,y:o.y,angle:a+(s.ring?i*tau/n:(i-(n-1)/2)*.135),r:Math.min(11,s.size+power-1),bounce:Math.min(s.bounce,5),
         hit:new Set(),life:Math.min(1200,s.range),half:Math.min(1200,s.range)/2,color,
-        damage:Math.max(.45,dmg)*power*(pet?.4:s.ring?.68:1/Math.sqrt(1+.36*(n-1)))};
+        damage:Math.max(.45,dmg)*power*(s.ring?.68:1/Math.sqrt(1+.36*(n-1)))};
       if(s.laser){
         let start={x:b.x,y:b.y};
         for(let j=1;b.life>0&&j<=240;j++){
@@ -2133,14 +2155,23 @@ sparks(b,b.color,3);
   function projectiles(dt){
     const s=p.stats;
     for(const b of g.bullets){
-      let travel=clamp(s.speed,100,540)*dt;
+      let travel=(b.pet?companion.speed:clamp(s.speed,100,540))*dt;
       while(travel>0&&b.life>0){advance(b,Math.min(6,travel));travel-=6;}
     }
     for(const b of g.hostile){
       b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
       if(b.x<B.l||b.x>B.r||b.y<B.t||b.y>B.b)b.life=0;
       for(const o of g.room.blocks)if(solid(o)&&o.kind!=="pit"&&Math.abs(b.x-o.x)<18&&Math.abs(b.y-o.y)<18)b.life=0;
-      for(let i=0;i<Math.min(s.orbit,5);i++)if(dist2(b,orbit(i,Math.min(s.orbit,5),33,3))<12**2)b.life=0;
+    }
+    // A target shares one cooldown across all orbitals. Blocking does not use it.
+    for(let i=0,n=Math.min(s.orbit,5);i<n;i++){
+      const o=orbit(i,n,33,3);
+      for(const b of g.hostile)if(dist2(b,o)<12**2)b.life=0;
+      for(const e of g.enemies)if(e.hp>0&&e.ward<=0&&e.air<=0&&!(e.orbitUntil>g.elapsed)&&dist2(o,e)<(e.r+5)**2){
+        hit(e,.4);e.orbitUntil=g.elapsed+.5;
+      }
+    }
+    for(const b of g.hostile){
       if(b.life>0&&dist2(b,p)<(b.r+p.r)**2){b.life=0;hurt();}
     }
     for(const b of g.bombs){b.life-=dt;if(b.life<=0)explode(b);}
@@ -2161,7 +2192,7 @@ sparks(b,b.color,3);
     dt=clamp(dt,0,.05);g.elapsed+=dt;g.richest=Math.max(g.richest||0,p.coins);g.timer-=dt;g.flash=Math.max(0,(g.flash||0)-dt);
     const s=p.stats;
     for(const k of ["boost","fury","allies"])p[k]=Math.max(0,p[k]-dt);
-    p.inv=Math.max(0,p.inv-dt);p.cd=Math.max(0,p.cd-dt);p.petCd-=dt;
+    p.inv=Math.max(0,p.inv-dt);p.cd=p.cd>0?p.cd-dt:0;p.petCd=p.petCd>0?p.petCd-dt:0;
     let dx=Number(!!keys.KeyD)-Number(!!keys.KeyA),dy=Number(!!keys.KeyS)-Number(!!keys.KeyW);
     const m=Math.hypot(dx,dy)||1;
     p.walking=!!(dx||dy);
@@ -2175,16 +2206,18 @@ sparks(b,b.color,3);
       if(!s.wind||p.windup>=1)shoot();
     }else if(p.windup&&!dx&&!dy)shoot();
     function shoot(){
-      fire(p,p.aim,false,1+p.windup*2.6);p.windup=0;
-      p.cd=.23/clamp(s.rate+(p.maxHp-p.hp)*s.haste/2,.42,2.7);
+      fire(p,p.aim,1+p.windup*2.6);p.windup=0;
+      p.cd+=shotInterval/clamp(s.rate+(p.maxHp-p.hp)*s.haste/2,.42,2.7);
     }
-    if((s.pet||p.allies)&&p.petCd<=0){
-      const n=Math.min(4,s.pet)+(p.allies?2:0);
-      for(let i=0;i<n;i++){
-        const o=orbit(i,n,24,-1.7),e=nearest(o);
-        if(e)fire(o,Math.atan2(e.y-o.y,e.x-o.x),true);
+    if((s.pet||p.allies)&&g.enemies.length&&p.petCd<=0){
+      const permanent=Math.min(4,s.pet),n=permanent+(p.allies?2:0);
+      let i=0;
+      for(const id of p.bag){
+        for(let j=0;j<(items[id][2].pet||0)&&i<permanent;j++)petShot(i++,n,id);
+        if(i===permanent)break;
       }
-      p.petCd=.59;
+      while(i<n)petShot(i++,n,47);
+      p.petCd+=companion.interval;
     }
     for(const e of g.enemies)updateEnemy(e,dt);
     hazards(dt);projectiles(dt);deaths();
