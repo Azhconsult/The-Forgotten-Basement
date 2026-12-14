@@ -66,7 +66,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   field.oninput=()=>{field.value=field.value.replace(/\D/g,"");};
   function flush(){for(const k of Object.keys(keys))delete keys[k];acc=0;dirty=true;}
   function reset(){
-    seed=field.value===""?(Date.now()^seed)>>>0:Math.min(4294967295,Number(field.value))>>>0;
+    seed=field.value===""?(Date.now()^Math.imul(seed,0x45d9f3b))>>>0:Math.min(4294967295,Number(field.value))>>>0;
     game=makeGame(seed);paused=menu=recorded=false;page=0;flush();field.blur();restart.blur();
   }
   restart.onclick=reset;
@@ -628,6 +628,12 @@ function makeGame(seed=1){
       for(const type of ["shop","treasure","trial"]){
         rooms[specials.splice(roll(specials.length),1)[0]].type=type;
       }
+      // A second entrance must not let shops and treasure bypass every fight.
+      const safe=new Set([84]);
+      for(const i of safe)for(const j of rooms[i].doors){
+        if(!["fight","trial"].includes(rooms[j].type))safe.add(j);
+      }
+      if(safe.has(boss))continue;
       const fromBoss=bfs(rooms,boss),adj=i=>near(i).filter(j=>rooms[j]);
       const edges=fringe().map(i=>({i,a:adj(i)}));
       const single=edges.filter(({a})=>a.length===1&&rooms[a[0]].type==="fight")
@@ -855,6 +861,7 @@ function makeGame(seed=1){
   }
   function clear(){
     const r=g.room;r.cleared=true;g.clears++;g.hostile.length=0;
+    if(!r.loot.length)r.rewardClaimed=true;
     if(p.active!==null)p.charge=Math.min(items[p.active][3],p.charge+1);
     if(p.stats.regen&&g.clears%3===0)p.hp=Math.min(p.maxHp,p.hp+p.stats.regen);
     if(r.type==="boss"){
@@ -872,9 +879,6 @@ function makeGame(seed=1){
     if(!g.room.cleared)return;
     return g.room.loot.find(o=>dist2(p,o)<=30**2);
   }
-  function resourcesName(type){
-    return {coins:"монеты",keys:"ключ",bombs:"бомба",shards:"алый осколок",heart:"сердце"}[type];
-  }
   function interact(){
     const down=stairs().find(s=>dist2(s,p)<36**2);
     if(down){newFloor(g.floor+1,down.route);return;}
@@ -885,8 +889,7 @@ function makeGame(seed=1){
     p.coins-=price(o);
     if(o.type==="chest"){
       p.keys--;o.type=o.inside;o.price=0;
-      if(o.type!=="item")note("Сундук · "+resourcesName(o.type),1);
-      else g.timer=0;
+      g.timer=0;
       return;
     }
     const loot=g.room.loot;

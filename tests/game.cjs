@@ -102,3 +102,45 @@ for(const route of [1,2]){
   const end=g.elapsed;tick(a,60);assert.equal(g.elapsed,end);
 }
 console.log('Room mechanics, both route transitions, inventory, effects and caps OK');
+{
+  const a=make(102),{g}=a,{p}=g;
+  const shop=g.map.main.find(i=>g.map.rooms[i].type==='shop');
+  visit(a,shop);
+  const items=g.room.loot,offer=items[0],n=items.length;
+  place(p,offer);p.coins=0;a.use('KeyF');assert.equal(items.length,n);
+  p.coins=20;a.use('KeyF');assert.equal(p.coins,15);assert.equal(items.length,n-1);
+  a.use('KeyF');assert.equal(p.coins,15);
+  const shard=items.find(o=>o.type==='shards'),cost=a.price(shard);
+  place(p,shard);a.use('KeyF');assert.equal(p.coins,15-cost);assert.equal(p.shards,1);
+  const treasure=g.map.main.find(i=>g.map.rooms[i].type==='treasure');
+  visit(a,treasure);
+  const chest=g.room.loot.find(o=>o.type==='chest');
+  p.keys=0;place(p,chest);a.use('KeyF');assert.equal(chest.type,'chest');
+  p.keys=1;a.use('KeyF');assert.equal(p.keys,0);assert.notEqual(chest.type,'chest');
+}
+{
+  const a=make(1),{g}=a,{p}=g;
+  pick(a,18);p.charge=0;
+  let before=g.clears;
+  for(const id of g.map.main){
+    visit(a,id);
+    assert.equal(p.charge,Math.min(4,g.clears-before));
+  }
+  assert.equal(p.charge,4);p.charge=0;
+  for(const id of g.map.main)visit(a,id);
+  assert.equal(p.charge,0);
+  pick(a,19);p.hp=2;a.use('Space');assert.equal(p.hp,5);assert.equal(p.charge,0);
+  pick(a,20);a.use('Space');assert.equal(p.charge,2);
+}
+{
+  const a=make(5),{g}=a,{p}=g;
+  for(let i=0;i<20;i++)pick(a,21);
+  for(let i=0;i<3;i++)pick(a,17);
+  for(let i=0;i<4;i++)pick(a,10);
+  for(let n=0;n<3600;n++){
+    tick(a,1,{ArrowRight:true});
+    assert(g.bullets.length<=100&&g.fx.length<=100);
+  }
+  tick(a,500);assert.equal(g.bullets.length,0);
+}
+console.log('Economy, recharge and projectile lifetime OK');
