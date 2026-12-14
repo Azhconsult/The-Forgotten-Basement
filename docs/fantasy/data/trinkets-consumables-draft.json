@@ -1,0 +1,1704 @@
+{
+  "schemaVersion": "research-0.1",
+  "status": "design_only_not_runtime",
+  "notes": "PT-001/002 описывают уже предусмотренные красное/синее зелья, не новые дополнительные типы. Все записи требуют технической готовности; существующие базовые зелья сохраняются в срезе. IT-rune — постоянное зачарование, RU — расходуемая руна. Эффекты текстовые; ID не подменяют runtime.",
+  "policy": {
+    "trinketSlots": 1,
+    "heldConsumableSlots": 1,
+    "sharedPotionRuneSlot": true,
+    "baseRedBlueImmediate": true,
+    "trinketSwapOutsideCombat": true,
+    "trinketBonusOnlyWhileEquipped": true,
+    "trinketTimersPersistByInstance": true,
+    "noRefreshBySwap": true,
+    "consumableUseNoMana": true,
+    "consumableGlobalIntervalSeconds": 0.25,
+    "maxTimedOffense": 1,
+    "maxTimedDefense": 1,
+    "maxTimedUtility": 1,
+    "replaceSameChannel": true,
+    "portalClearsTemporaryBuffs": true,
+    "fullItemBudgetUnaffected": true,
+    "dropPickupIdentityStable": true,
+    "rerollOnePerOffer": true,
+    "copyNonrecursive": true
+  },
+  "trinkets": [
+    {
+      "id": "TR-001",
+      "name": "Клык старого волка",
+      "kind": "trinket",
+      "rarity": "common",
+      "group": "combat",
+      "designEffect": "+5% урона основной атаки",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-002",
+      "name": "Перо дорожной совы",
+      "kind": "trinket",
+      "rarity": "common",
+      "group": "combat",
+      "designEffect": "+5% скорострельности",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-003",
+      "name": "Щепка тиса",
+      "kind": "trinket",
+      "rarity": "common",
+      "group": "combat",
+      "designEffect": "+8% дальности атаки",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-004",
+      "name": "Песчинка попутного ветра",
+      "kind": "trinket",
+      "rarity": "common",
+      "group": "movement",
+      "designEffect": "+5% движения",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-005",
+      "name": "Камешек тихой воды",
+      "kind": "trinket",
+      "rarity": "common",
+      "group": "combat",
+      "designEffect": "+8% скорости снаряда",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-006",
+      "name": "Зубец медной пряжки",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "combat",
+      "designEffect": "+5% радиуса столкновения основной атаки",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-007",
+      "name": "Пустая гильза",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "combat",
+      "designEffect": "+3 п.п. шанса крита основной атаки",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-008",
+      "name": "Осколок зеркальной монеты",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "combat",
+      "designEffect": "Первый прямой удар новой комнаты +.30 D0; один раз за roomId",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-009",
+      "name": "Нить охотника",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "pet",
+      "designEffect": "+8% дальности атакующих питомцев",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-010",
+      "name": "Костяной свисток",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "pet",
+      "designEffect": "+8% относительного урона атакующих питомцев",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-011",
+      "name": "Серебряное пёрышко",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "pet",
+      "designEffect": "+5% относительной скорострельности питомцев",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-012",
+      "name": "Осколок черепашьего щита",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "defense",
+      "designEffect": "Первый прямой ущерб в регионе уменьшен на .5 HP, общий once-per-region флаг",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-013",
+      "name": "Сухой лист",
+      "kind": "trinket",
+      "rarity": "common",
+      "group": "defense",
+      "designEffect": "−10% длительности замедления героя",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-014",
+      "name": "Зёрнышко болотной соли",
+      "kind": "trinket",
+      "rarity": "common",
+      "group": "defense",
+      "designEffect": "−15% длительности вражеского яда",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-015",
+      "name": "Пепельная пуговица",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "defense",
+      "designEffect": "−10% длительности вражеского горения",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-016",
+      "name": "Ледяная бусина",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "elemental",
+      "designEffect": "+10% длительности chill героя",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-017",
+      "name": "Горячая косточка",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "elemental",
+      "designEffect": "+10% длительности burn героя",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-018",
+      "name": "Засушенная спора",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "elemental",
+      "designEffect": "+10% длительности poison героя",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-019",
+      "name": "Ночная нитка",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "elemental",
+      "designEffect": "+10% длительности cursed героя",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-020",
+      "name": "Обломок белой печати",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "elemental",
+      "designEffect": "+10% длительности exposed героя",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-021",
+      "name": "Жёлтая искра",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "elemental",
+      "designEffect": "+10% длительности charged героя",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-022",
+      "name": "Крошечный компас",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "exploration",
+      "designEffect": "Показывает направление к уже обнаруженной сокровищнице",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-023",
+      "name": "Сломанный ключ",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "economy",
+      "designEffect": "Первый купленный ключ в регионе дешевле на 1 золото, минимум 1",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-024",
+      "name": "Медный обломок",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "economy",
+      "designEffect": "Первая покупка расходника региона дешевле на 1 золото, минимум 1",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-025",
+      "name": "Пустой кошелёк",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "economy",
+      "designEffect": "После пяти новых боевых комнат с предметом +1 золото, один раз за регион",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-026",
+      "name": "Карта торговца",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "exploration",
+      "designEffect": "Показывает уже обнаруженный магазин на карте",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-027",
+      "name": "Мелок картографа",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "exploration",
+      "designEffect": "Отмечает уже посещённые пустые комнаты",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-028",
+      "name": "Кристалл эха",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "combat",
+      "designEffect": "Раз в 8с первый прямой hit добавляет .20 D0 той же живой цели, без proc",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-029",
+      "name": "Нить обратного пути",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "combat",
+      "designEffect": "+10% дальности обратного пути, не создаёт возврат",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-030",
+      "name": "Камень широкого шага",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "movement",
+      "designEffect": "После потери HP +10% скорости 2с, ICD 8с",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-031",
+      "name": "Щепка первой печати",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "defense",
+      "designEffect": "При первом входе на арену босса щит 1 HP на 3с, один раз за регион, cap2",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-032",
+      "name": "Синяя бусина",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "mana",
+      "designEffect": "Первое синее зелье, подобранное в регионе, +1 мана до cap",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-033",
+      "name": "Красная бусина",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "heal",
+      "designEffect": "Первое красное зелье региона +1 HP до cap",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-034",
+      "name": "Чёрный лепесток",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "combat",
+      "designEffect": "При HP<=30% +8% урона аддитивно",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-035",
+      "name": "Оловянный глаз",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "combat",
+      "designEffect": "При активной форме homing +10% предельной скорости поворота, не создаёт homing",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-036",
+      "name": "Костяная игла",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "combat",
+      "designEffect": "При наличии pierce второй уникальный контакт +.10 D0, без дополнительного контакта",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-037",
+      "name": "Стеклянная щепа",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "combat",
+      "designEffect": "При наличии split +5% относительного урона осколков, не порождает осколки",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-038",
+      "name": "Знак осторожного шага",
+      "kind": "trinket",
+      "rarity": "uncommon",
+      "group": "movement",
+      "designEffect": "После входа в новую небоевую комнату +10% скорости на 3с",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-039",
+      "name": "Лист пустого святилища",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "economy",
+      "designEffect": "После шести новых боевых зачисток с этим тринкетом +1 обычный ключ, один раз за регион",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    },
+    {
+      "id": "TR-040",
+      "name": "Обломок лунной чаши",
+      "kind": "trinket",
+      "rarity": "rare",
+      "group": "mana",
+      "designEffect": "Первый классовый актив региона дешевле на 1 ману, минимум 1; общий discount cap 1",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_bonus",
+        "shop_accessory",
+        "chest",
+        "secret"
+      ],
+      "slot": "trinket",
+      "stackRule": "equipped_only",
+      "baseWeight": 1
+    }
+  ],
+  "potions": [
+    {
+      "id": "PT-001",
+      "name": "Красное зелье",
+      "kind": "potion",
+      "rarity": "common",
+      "group": "instant",
+      "designEffect": "+1 HP до максимума; немедленный ресурс",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "immediate_resource",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-002",
+      "name": "Синее зелье",
+      "kind": "potion",
+      "rarity": "common",
+      "group": "instant",
+      "designEffect": "+2 маны до максимума; немедленный ресурс",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "immediate_resource",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-003",
+      "name": "Зелье силы",
+      "kind": "potion",
+      "rarity": "uncommon",
+      "group": "offense",
+      "designEffect": "+30% урона основной атаки на 12с",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-004",
+      "name": "Зелье ярости",
+      "kind": "potion",
+      "rarity": "rare",
+      "group": "offense",
+      "designEffect": "+40% скорострельности на 10с",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-005",
+      "name": "Зелье вампиризма",
+      "kind": "potion",
+      "rarity": "rare",
+      "group": "offense",
+      "designEffect": "20с: после 4 допустимых убийств основных обычных врагов своими первичными атаками/DoT +1 HP, максимум 1 за применение и 1 за регион по vampire ledger",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-006",
+      "name": "Зелье меткости",
+      "kind": "potion",
+      "rarity": "uncommon",
+      "group": "offense",
+      "designEffect": "+15 п.п. шанса крита на 12с",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-007",
+      "name": "Зелье дальнего глаза",
+      "kind": "potion",
+      "rarity": "common",
+      "group": "offense",
+      "designEffect": "+30% дальности на 15с",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-008",
+      "name": "Зелье быстрых рук",
+      "kind": "potion",
+      "rarity": "uncommon",
+      "group": "offense",
+      "designEffect": "+20% скорострельности и +10% скорости снаряда на 12с",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-009",
+      "name": "Зелье горячей крови",
+      "kind": "potion",
+      "rarity": "rare",
+      "group": "offense",
+      "designEffect": "+15% урона и +15% скорострельности на 10с",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-010",
+      "name": "Зелье морозной кожи",
+      "kind": "potion",
+      "rarity": "uncommon",
+      "group": "defense",
+      "designEffect": "−30% длительности замедлений героя на 15с",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-011",
+      "name": "Зелье железной кожи",
+      "kind": "potion",
+      "rarity": "rare",
+      "group": "defense",
+      "designEffect": "Следующее прямое повреждение уменьшается на 1 HP, до 12с, не щит",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-012",
+      "name": "Зелье каменного сердца",
+      "kind": "potion",
+      "rarity": "rare",
+      "group": "defense",
+      "designEffect": "Щит 1 HP на 12с, общий cap2",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-013",
+      "name": "Зелье лёгкого шага",
+      "kind": "potion",
+      "rarity": "common",
+      "group": "utility",
+      "designEffect": "+25% движения на 12с",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-014",
+      "name": "Зелье чистой воды",
+      "kind": "potion",
+      "rarity": "uncommon",
+      "group": "instant",
+      "designEffect": "Удалить действующие вредные статусы героя; не лечит",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-015",
+      "name": "Зелье глубокой маны",
+      "kind": "potion",
+      "rarity": "rare",
+      "group": "instant",
+      "designEffect": "+3 маны до максимума",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-016",
+      "name": "Зелье большого восстановления",
+      "kind": "potion",
+      "rarity": "rare",
+      "group": "instant",
+      "designEffect": "+2 HP до максимума; не повышает максимум",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-017",
+      "name": "Зелье тихого дыхания",
+      "kind": "potion",
+      "rarity": "uncommon",
+      "group": "utility",
+      "designEffect": "−25% длительности новых вредных статусов героя на 15с",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-018",
+      "name": "Зелье искристой крови",
+      "kind": "potion",
+      "rarity": "rare",
+      "group": "offense",
+      "designEffect": "На 12с +20 п.п. шанса charged при primary hit с общим ICD",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-019",
+      "name": "Зелье пепельного дыхания",
+      "kind": "potion",
+      "rarity": "rare",
+      "group": "offense",
+      "designEffect": "На 12с +30 п.п. шанса burn при primary hit с общим ICD",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-020",
+      "name": "Зелье зимнего дыхания",
+      "kind": "potion",
+      "rarity": "rare",
+      "group": "offense",
+      "designEffect": "На 12с +30 п.п. шанса chill при primary hit с общим ICD",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-021",
+      "name": "Зелье болотного дыхания",
+      "kind": "potion",
+      "rarity": "rare",
+      "group": "offense",
+      "designEffect": "На 12с +20 п.п. шанса poison при primary hit с общим ICD",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-022",
+      "name": "Зелье звериной сноровки",
+      "kind": "potion",
+      "rarity": "rare",
+      "group": "offense",
+      "designEffect": "+25% относительного урона атакующих питомцев на 15с",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-023",
+      "name": "Зелье долгой дороги",
+      "kind": "potion",
+      "rarity": "uncommon",
+      "group": "utility",
+      "designEffect": "+10% движения на 25с",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-024",
+      "name": "Зелье последнего рубежа",
+      "kind": "potion",
+      "rarity": "epic",
+      "group": "defense",
+      "designEffect": "Следующее прямое повреждение HP на 1 меньше до 20с; +10% движения пока действует",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    }
+  ],
+  "runes": [
+    {
+      "id": "RU-001",
+      "name": "Руна жарового импульса",
+      "kind": "rune",
+      "rarity": "uncommon",
+      "group": "combat",
+      "designEffect": "Одноразовый импульс 1.5 D0 по максимум 3 ближайшим живым врагам",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-002",
+      "name": "Руна ледяного круга",
+      "kind": "rune",
+      "rarity": "uncommon",
+      "group": "combat",
+      "designEffect": "Обычные враги в отмеченной зоне замедлены 25% на 4с; боссы cap10%",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-003",
+      "name": "Руна гулкой дуги",
+      "kind": "rune",
+      "rarity": "rare",
+      "group": "combat",
+      "designEffect": "До 3 разных целей по 1 D0, без цепи и proc",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-004",
+      "name": "Руна каменной стражи",
+      "kind": "rune",
+      "rarity": "rare",
+      "group": "defense",
+      "designEffect": "Щит 1 HP на 8с, общий cap2",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-005",
+      "name": "Руна тихого шага",
+      "kind": "rune",
+      "rarity": "uncommon",
+      "group": "utility",
+      "designEffect": "+20% движения на 8с",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-006",
+      "name": "Руна живого источника",
+      "kind": "rune",
+      "rarity": "rare",
+      "group": "instant",
+      "designEffect": "+1 HP до максимума",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-007",
+      "name": "Руна синей чаши",
+      "kind": "rune",
+      "rarity": "uncommon",
+      "group": "instant",
+      "designEffect": "+2 маны до максимума",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-008",
+      "name": "Руна очищения",
+      "kind": "rune",
+      "rarity": "uncommon",
+      "group": "instant",
+      "designEffect": "Удалить вредные статусы героя, без восстановления HP",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-009",
+      "name": "Руна раскрытого пути",
+      "kind": "rune",
+      "rarity": "rare",
+      "group": "exploration",
+      "designEffect": "Отметить одну существующую неоткрытую соседнюю обычную комнату, не открыть проход",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-010",
+      "name": "Руна тайного шва",
+      "kind": "rune",
+      "rarity": "rare",
+      "group": "exploration",
+      "designEffect": "Отметить одну существующую секретную комнату региона, без создания/открытия",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-011",
+      "name": "Руна ключника",
+      "kind": "rune",
+      "rarity": "uncommon",
+      "group": "economy",
+      "designEffect": "Открыть одну выбранную обычную дверь с ключевым замком, без создания двери",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-012",
+      "name": "Руна каменолома",
+      "kind": "rune",
+      "rarity": "uncommon",
+      "group": "exploration",
+      "designEffect": "Разрушить один допустимый обычный разрушаемый объект, без взрыва/урона героя",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-013",
+      "name": "Руна второго выбора",
+      "kind": "rune",
+      "rarity": "epic",
+      "group": "economy",
+      "designEffect": "Заменить одно непринятое предложение постоянной вещи на новое из того же источника и тира; максимум один reroll/offer",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-014",
+      "name": "Руна двойной находки",
+      "kind": "rune",
+      "rarity": "epic",
+      "group": "economy",
+      "designEffect": "Создать одну копию одного допустимого неполученного ресурса: золото до 2, обычный ключ, бомба либо красное/синее зелье; копия noncopyable",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-015",
+      "name": "Руна возвратной тропы",
+      "kind": "rune",
+      "rarity": "rare",
+      "group": "exploration",
+      "designEffect": "Вне боя переместить героя к входной комнате текущего региона, без сброса зачисток/добычи",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-016",
+      "name": "Руна торговой метки",
+      "kind": "rune",
+      "rarity": "rare",
+      "group": "economy",
+      "designEffect": "Следующая покупка обычного расходника в регионе −2 золота, минимум 1; скидки не суммируются",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-017",
+      "name": "Руна тихого времени",
+      "kind": "rune",
+      "rarity": "rare",
+      "group": "combat",
+      "designEffect": "Замедлить движение обычных врагов на 30% на 4с, boss cap10%, не таймер атак",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-018",
+      "name": "Руна пепельного барьера",
+      "kind": "rune",
+      "rarity": "rare",
+      "group": "defense",
+      "designEffect": "Погасить до 6 ближайших уже летящих вражеских снарядов, не лучи/опасные зоны",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-019",
+      "name": "Руна расколотой земли",
+      "kind": "rune",
+      "rarity": "rare",
+      "group": "combat",
+      "designEffect": "Одна зона с предупреждением .5с, 2 D0 на цель, максимум 3",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-020",
+      "name": "Руна светлого отголоска",
+      "kind": "rune",
+      "rarity": "rare",
+      "group": "combat",
+      "designEffect": "Один импульс 2.5 D0 выбранной живой цели, без crit/proc",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-021",
+      "name": "Руна призрачного стража",
+      "kind": "rune",
+      "rarity": "rare",
+      "group": "combat",
+      "designEffect": "Один временный союзник на 8с .25D0/.50F0, независимый профиль; max1",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-022",
+      "name": "Руна пустого сосуда",
+      "kind": "rune",
+      "rarity": "rare",
+      "group": "instant",
+      "designEffect": "Обменять 1 текущий HP на 3 маны до cap, HP>1, не onDamage, общий exchange ledger раз/регион",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-023",
+      "name": "Руна полной карты",
+      "kind": "rune",
+      "rarity": "epic",
+      "group": "exploration",
+      "designEffect": "Показать существующие обычные комнаты текущего региона, не раскрывать секретки и не открывать двери",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "RU-024",
+      "name": "Руна рассветного щита",
+      "kind": "rune",
+      "rarity": "epic",
+      "group": "defense",
+      "designEffect": "Щит до 2 HP на 6с, общий cap2, не накапливается сверх cap",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "consumable",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    }
+  ]
+}
