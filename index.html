@@ -502,9 +502,36 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     rows.forEach((v,i)=>label(v,333,56+i*24,12,i===9?gold:i===10?mint:ivory));
     mid("Пауза  ·  Достижения отключены до конца забега",340,12,red);
   }
+  function obstacle(o){
+    const x=o.x,y=o.y;
+    rect(x-16,y-13,32,31,ink);
+    switch(o.kind){
+      case "stone":
+        block(x-15,y-14,30,30,"#51516a","#9393a1");
+        block(x-10,y-9,20,19,"#63667f","#838899","#47465d");
+        rect(x-7,y-5,4,3,"#a3a6bc");break;
+      case "crate":
+        block(x-15,y-15,30,31,"#96553c","#e7a762");
+        block(x-11,y-11,22,23,"#603835","#aa6743");
+        for(let i=-9;i<10;i+=3){rect(x+i,y+i,4,4,gold);rect(x+i,y-i,4,4,"#e49756");}
+        break;
+      case "barrel":
+        block(x-12,y-15,24,30,"#ab3943","#ed735b");
+        for(const d of [-10,7])rect(x-13,y+d,26,3,"#512938");
+        gem(x,y,6,gold);label("!",x,y+4,10,ink,"center");break;
+      case "pit":
+        rect(x-16,y-14,32,5,"#201932");rect(x-13,y+13,26,2,"#605476");break;
+      default:
+        block(x-15,y-13,30,28,o.warning?"#793440":"#353348","#656077");
+        if(o.kind==="spike"||o.active){
+          for(let i=-1;i<=1;i++)for(let j=0;j<6;j++)rect(x+i*8-j/2,y-9+j*3,j+1,3,j<2?red:ivory);
+        }else label(o.warning?"!":"×",x,y+5,16,o.warning?gold:muted,"center");
+    }
+  }
   function world(g){
     const p=g.p,t=g.elapsed,s=p.stats;
     backdrop(g.room,()=>stone(g));doors(g);
+    for(const o of g.room.blocks)obstacle(o);
     for(const x of [98,542])for(const y of [59,338])flame(x,y,t,.65);
     if(g.room.cleared){
       for(const o of g.room.loot){
@@ -622,7 +649,7 @@ function makeGame(seed=1){
     }
     function room(id,type){
       return {id,type,seed:mix(salt^id),doors:[],visited:false,discovered:false,
-        rewardClaimed:false,cleared:false,loot:[],mobs:[]};
+        blocks:[],rewardClaimed:false,cleared:false,loot:[],mobs:[]};
     }
     function link(a,b){
       if(!a.doors.includes(b.id)){a.doors.push(b.id);b.doors.push(a.id);}
@@ -794,7 +821,54 @@ function makeGame(seed=1){
     boss:"Хранитель",SECRET:"Тайник",SUPER_SECRET:"Убежище",ULTRA_SECRET:"Алый алтарь",red:"Красная комната"};
   const floors=["Погреб","Водосток","Литейная","Соляные копи","Горнило","Ледяное ядро"];
   Object.assign(g,{walls,names,floors});
+  // Ten floor plans × four material sets. A clear cross joins all door centres.
+  const layouts=["02479b","159a","0478b","02389b","1346ab","25079","01358a","24689","024578ab","134689a"];
+  const materials=[
+    ["stone","crate","barrel"],["pit","spike","stone"],
+    ["trap","crate","pit"],["barrel","spike","trap","crate"]
+  ];
+  function buildRoom(r){
+    const n=r.template=r.seed%40,pattern=layouts[n%10],set=materials[n/10|0];
+    for(let k=0;k<pattern.length;k++){
+      const i=parseInt(pattern[k],16),kind=set[k%set.length];
+      r.blocks.push({kind,x:[103,184,257,383,456,537][i%6],y:i<6?125:269,
+        hp:kind==="crate"?3:kind==="barrel"?2:0,clock:(i%4)*.37});
+    }
+    if(n%7===0)r.loot.push({x:390,y:197,type:"chest",inside:"coins",price:0});
+  }
+  function solid(b){return b.kind!=="spike"&&b.kind!=="trap";}
+  function resolve(o){
+    for(const b of g.room.blocks){
+      if(!solid(b))continue;
+      const dx=o.x-b.x,dy=o.y-b.y,d=15+o.r;
+      if(Math.abs(dx)>=d||Math.abs(dy)>=d)continue;
+      if(Math.abs(dx)>Math.abs(dy))o.x=b.x+Math.sign(dx)*d;
+      else o.y=b.y+(Math.sign(dy)||1)*d;
+    }
+  }
+  function terrain(dt){
+    for(const b of g.room.blocks){
+      if(b.kind==="trap"){
+        b.clock=(b.clock+dt)%2.6;
+        b.warning=b.clock>1.3;
+        b.active=b.clock>2;
+      }
+      if((b.active||b.kind==="spike")&&dist2(p,b)<20**2)hurt();
+    }
+  }
+  function damageBlock(b,dmg){
+    if(!b.hp)return;
+    b.hp-=dmg;if(b.hp>0)return;
+    const blocks=g.room.blocks;
+    blocks.splice(blocks.indexOf(b),1);sparks(b,goldColor,7);
+    if(b.kind==="barrel"){
+      burst(b,65,8);
+      if(dist2(p,b)<=65**2)hurt();
+    }
+  }
+  const goldColor="#ffc766";
   function prepare(r){
+    if(r.type==="fight"||r.type==="trial")buildRoom(r);
     let s=r.seed;
     const roll=n=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return Math.floor(n*s/4294967296);};
     const pick=list=>list[roll(list.length)];
@@ -968,11 +1042,11 @@ function makeGame(seed=1){
     if(r.type!=="trial"&&r.type!=="fight"&&!(r.type==="red"&&rand()<.52))return;
     const count=r.type==="red"?2:2+Math.floor(rand()*2)+Math.floor(g.floor/2)+(r.type==="trial"?2:0);
     for(let i=0;i<count;i++){
-      const a=i*Math.PI*2/count+rand()*.3;
+      const a=i*Math.PI*2/count+rand()*.3+(r.template||0)*.47;
       let x=320+Math.cos(a)*182,y=197+Math.sin(a)*84;
       if(dist2(p,{x,y})<95**2){x=(x+320)/2;y=(y+197)/2;}
       const k=Math.floor(rand()*Math.min(12,g.floor*3+2));
-      spawn(types[g.route===2?(k+4)%12:k],x,y);
+      spawn(types[g.route===2?(k+4)%12:k],x,y);resolve(g.enemies.at(-1));
     }
   }
   const tau=Math.PI*2;
@@ -1069,6 +1143,7 @@ function makeGame(seed=1){
       }
     }
     e.x+=Math.cos(angle)*speed*dt;e.y+=Math.sin(angle)*speed*dt;contain(e);
+    if(!e.boss&&!["wisp","wild","mite","hopper"].includes(e.kind))resolve(e);
     if(e.air<=0&&dist2(e,p)<(e.r+p.r)**2)hurt();
   }
   function deaths(){
@@ -1087,6 +1162,7 @@ function makeGame(seed=1){
   function line(a,b,color,wide=2){fx({x:a.x,y:a.y,x2:b.x,y2:b.y,color,wide,life:.105});}
   function hit(e,damage){e.hp-=damage;e.flash=.085;}
   function burst(o,r,damage){
+    for(const b of g.room.blocks.slice())if(b.hp&&dist2(o,b)<=r*r&&g.room.blocks.includes(b))damageBlock(b,damage);
     for(const e of g.enemies)if(dist2(o,e)<(r+e.r)**2)hit(e,damage);
     fx({x:o.x,y:o.y,r,color:"#ffc766",life:.19});sparks(o,"#ff904a",14);
   }
@@ -1133,6 +1209,11 @@ function makeGame(seed=1){
       if(y)b.angle=-b.angle;
       b.x=clamp(b.x,B.l,B.r);b.y=clamp(b.y,B.t,B.b);
     }
+    for(const o of g.room.blocks){
+      if(!solid(o)||o.kind==="pit"||Math.abs(b.x-o.x)>15+b.r||Math.abs(b.y-o.y)>15+b.r)continue;
+      if(!b.hit.has(o)){b.hit.add(o);damageBlock(o,b.damage);}
+      if(!s.pierce&&!s.laser){b.life=0;return;}
+    }
     for(const e of g.enemies){
       if(e.hp>0&&e.air<=0&&!b.hit.has(e)&&dist2(e,b)<(e.r+b.r)**2){
         impact(b,e);if(b.life<=0)break;
@@ -1172,6 +1253,7 @@ function makeGame(seed=1){
     for(const b of g.hostile){
       b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
       if(b.x<B.l||b.x>B.r||b.y<B.t||b.y>B.b)b.life=0;
+      for(const o of g.room.blocks)if(solid(o)&&o.kind!=="pit"&&Math.abs(b.x-o.x)<18&&Math.abs(b.y-o.y)<18)b.life=0;
       for(let i=0;i<Math.min(s.orbit,5);i++)if(dist2(b,orbit(i,Math.min(s.orbit,5),33,3))<12**2)b.life=0;
       if(b.life>0&&dist2(b,p)<(b.r+p.r)**2){b.life=0;hurt();}
     }
@@ -1192,7 +1274,7 @@ function makeGame(seed=1){
     const m=Math.hypot(dx,dy)||1;
     p.walking=!!(dx||dy);
     p.x+=dx/m*clamp(s.move,95,220)*dt;p.y+=dy/m*clamp(s.move,95,220)*dt;
-    contain(p);travel(dx,dy);
+    contain(p);resolve(p);terrain(dt);travel(dx,dy);
     dx=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft);
     dy=dx?0:Number(!!keys.ArrowDown)-Number(!!keys.ArrowUp);
     if((dx||dy)&&p.cd<=0){

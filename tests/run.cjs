@@ -21,6 +21,7 @@ function run(seed,route){
           const f=36/(Math.hypot(dx,dy)||1);
           const u=Math.max(36,Math.min(604,p.x+dx*f)),v=Math.max(70,Math.min(324,p.y+dy*f));
           let score=-Math.abs(u-320)*.013-Math.abs(v-197)*.02;
+          for(const o of g.room.blocks)score-=Math.max(0,39-Math.max(Math.abs(o.x-u),Math.abs(o.y-v)))*2;
           score-=Math.min(Math.abs(e.x-u),Math.abs(e.y-v))*.8+Math.abs(Math.hypot(e.x-u,e.y-v)-145)*.27;
           for(const j of g.enemies)score-=Math.max(0,90-Math.hypot(u-j.x,v-j.y))*1.6;
           for(const b of g.hostile)for(const t of [.4,.8,1.3]){
