@@ -31,7 +31,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
 <button id="restart">↻ Заново</button>
 </header>
 <canvas id="game" width="640" height="360" aria-label="Игра. Enter — начать, Escape — пауза и карта"></canvas>
-<footer><span><kbd>WASD</kbd> Движение</span><span><kbd>← ↑ ↓ →</kbd> Огонь</span><span><kbd>F</kbd> Действие</span><span><kbd>E</kbd> Бомба</span><span><kbd>Q</kbd> Осколок</span><span><kbd>Пробел</kbd> Предмет</span><span><kbd>Esc</kbd> Пауза</span></footer>
+<footer><span><kbd>WASD</kbd> Движение</span><span><kbd>← ↑ ↓ →</kbd> Огонь</span><span><kbd>F</kbd> Действие</span><span><kbd>E</kbd> Бомба</span><span><kbd>Q</kbd> Осколок</span><span><kbd>Пробел</kbd> Предмет</span><span><kbd>Tab</kbd> Карта</span><span><kbd>Esc</kbd> Пауза</span></footer>
 <nav style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px">
 <button id="resume" hidden>Продолжить · C</button><button id="book">Предметы · I</button>
 <button id="records">Достижения · H</button><span id="status" style="color:#9fbbd1;font:12px monospace;margin-left:auto"></span>
@@ -138,13 +138,20 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     else if(paused){paused=false;flush();}
     field.blur();fps.blur();quality.blur();
   };
-  const controls=new Set(["KeyC","KeyI","KeyH","F8","KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight",
+  let mapZoom=false;
+  const controls=new Set(["Tab","KeyC","KeyI","KeyH","F8","KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight",
     "Escape","KeyR","Enter","Space","KeyQ","KeyE","KeyF"]);
   window.addEventListener("keydown",e=>{
     if(!controls.has(e.code)||e.ctrlKey||e.altKey||e.metaKey)return;
     if(e.target===field){if(e.code==="Enter"&&!e.repeat)reset();else if(e.code==="Escape")field.blur();return;}
     if([fps,quality,restart,resume,book,records].includes(e.target)){
       if(e.code==="Escape")e.target.blur();
+      return;
+    }
+    if(e.code==="Tab"){
+      if(menu||panel||paused||debug||game.g.state!=="playing"||e.shiftKey)return;
+      e.preventDefault();
+      if(!e.repeat){mapZoom=!mapZoom;dirty=true;}
       return;
     }
     e.preventDefault();if(e.repeat)return;
@@ -435,29 +442,63 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       }
     }
   }
+  // Pixel glyphs stay aligned to the canvas grid even at 480×270.
+  const mapIcons={
+    start:[4,14,31,17,21,21,31],treasure:[4,14,14,31,14,14,4],
+    shop:[4,15,20,14,5,30,4],boss:[21,21,14,4,14,21,21],trial:[4,4,4,4,4,0,4],
+    altar:[4,4,31,4,4,4,4],curse:[14,17,16,16,16,17,14],choice:[17,17,10,4,4,4,4],
+    exchange:[0,0,10,31,10,0,0],pact:[4,4,10,10,17,17,31],
+    SECRET:[14,17,1,6,4,0,4],SUPER_SECRET:[15,16,16,14,1,1,30],
+    ULTRA_SECRET:[14,17,17,17,17,10,27],red:[0,4,4,31,4,4,0]
+  };
   function map(g,large){
     if(g.curse===1){
-      label("Туман",large?151:570,large?173:25,12,muted,"center");return;
+      label("Туман",large?151:570,large?173:25,13,ivory,"center");return;
     }
     const cells=Object.values(g.map.rooms).filter(r=>r.discovered);
     const xs=cells.map(r=>r.id%13),ys=cells.map(r=>r.id/13|0);
     const l=Math.min(...xs),t=Math.min(...ys),w=Math.max(...xs)-l+1,h=Math.max(...ys)-t+1;
-    const dx=Math.min(large?25:14,(large?236:126)/w),dy=Math.min(large?21:10,(large?175:40)/h);
-    function pos(id){return [(large?151:570)+(id%13-l-(w-1)/2)*dx,(large?174:21)+((id/13|0)-t-(h-1)/2)*dy];}
-    for(const r of cells){
-      const [x,y]=pos(r.id);
-      for(const j of r.doors)if(g.map.rooms[j].discovered){
-        const [u,v]=pos(j);
-        rect(Math.min(x,u)-1,Math.min(y,v)-1,Math.abs(x-u)+2,Math.abs(y-v)+2,"#71829a");
-      }
+    const z=canvas.width/640,big=large||mapZoom;
+    const dx=Math.floor(z*Math.min(big?32:23,(large?236:big?192:126)/w));
+    const dy=Math.max(9,Math.floor(z*Math.min(big?27:19,(large?175:big?132:112)/h)));
+    const width=w*dx,height=h*dy;
+    const left=large?Math.round(151*z-width/2):Math.round(630*z)-width;
+    const belowItems=width>126*z&&(g.p.active!==null||g.p.bag.length);
+    const top=large?Math.round(174*z-height/2):Math.round((belowItems?48:7)*z);
+    const gap=Math.max(2,Math.min(Math.round((big?6:5)*z),Math.floor(Math.min(dx,dy)/4)));
+    const a=dx-gap,b=dy-gap,edge=Math.max(1,Math.min(Math.round(2*z),Math.floor((b-7)/2),Math.floor((a-5)/2))),link=Math.max(2,Math.round(3*z));
+    const x=id=>left+(id%13-l)*dx+Math.floor(gap/2);
+    const y=id=>top+((id/13|0)-t)*dy+Math.floor(gap/2);
+    c.setTransform(1,0,0,1,0,0);
+    if(!large){
+      const under=o=>(o.x+18)*z>left&&(o.y-18)*z<top+height;
+      if(under(g.p)||g.enemies.some(under)||g.hostile.some(under))c.globalAlpha=.32;
+      const pad=Math.round(4*z);
+      rect(left-pad,top-pad,width+2*pad,height+2*pad,"#536985");
+      rect(left-pad+1,top-pad+1,width+2*pad-2,height+2*pad-2,"#090f20");
+    }
+    // Draw only actual doors between revealed cells. Adjacency alone is insufficient.
+    for(const r of cells)for(const j of r.doors)if(j>r.id&&g.map.rooms[j].discovered){
+      if(j===r.id+1)rect(x(r.id)+a,y(r.id)+Math.floor((b-link)/2),gap,link,ivory);
+      else rect(x(r.id)+Math.floor((a-link)/2),y(r.id)+b,link,gap,ivory);
     }
     for(const r of cells){
-      const [x,y]=pos(r.id),a=Math.max(4,dx-3),b=Math.max(3,dy-2),here=r===g.room;
-      rect(x-a/2,y-b/2,a,b,r.type==="red"?red:here?mint:r.visited?"#65758e":"#34405a");
-      if(r.type==="red")rect(x-a/2+1,y-b/2+1,a-2,b-2,here?mint:ink);
-      if(large||r.type!=="fight"&&b>=6)label(marks[r.type],x,y+(large?4:3),large?11:8,here?ink:paint[r.type]||ivory,"center");
-      else if(!here&&paint[r.type])rect(x-1,y-1,3,3,paint[r.type]);
+      const u=x(r.id),v=y(r.id),here=r===g.room;
+      const border=r.type==="red"?red:here?"#d2fff5":r.visited?"#aec5e6":"#839dc3";
+      rect(u,v,a,b,border);
+      rect(u+edge,v+edge,a-2*edge,b-2*edge,here?"#40fbd2":r.visited?"#aec5e6":"#111932");
+      const glyph=mapIcons[r.type],color=here||r.visited?ink:paint[r.type]||ivory;
+      if(glyph){
+        const gw=Math.max(5,Math.min(a-2*edge,Math.round((big?10:8)*z)));
+        const gh=Math.max(7,Math.min(b-2*edge,Math.round((big?14:10)*z)));
+        const ox=u+Math.floor((a-gw)/2),oy=v+Math.floor((b-gh)/2);
+        for(let i=0;i<7;i++)for(let j=0;j<5;j++)if(glyph[i]&(16>>j)){
+          const xx=Math.round(j*gw/5),yy=Math.round(i*gh/7);
+          rect(ox+xx,oy+yy,Math.round((j+1)*gw/5)-xx,Math.round((i+1)*gh/7)-yy,color);
+        }
+      }else if(here)rect(u+Math.floor((a-link)/2),v+Math.floor((b-link)/2),link,link,ink);
     }
+    c.globalAlpha=1;c.setTransform(z,0,0,z,0,0);
   }
   function hud(g){
     const p=g.p;
