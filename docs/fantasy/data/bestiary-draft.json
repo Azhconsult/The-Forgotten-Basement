@@ -1,0 +1,725 @@
+{
+  "schemaVersion": "research-0.1",
+  "status": "design_only_not_runtime",
+  "notes": "HP в единицах фиксированного D0, скорость в S0. Урон игроку в HP, не D0. Числа и паттерны кандидаты; только S01 в срезе. Комнаты — наборы врагов, не координатные layout и не подтверждённая проходимость. Призывы требуют отдельного резерва угрозы, не входят в базовый threatBudget.",
+  "patterns": [
+    {
+      "id": "P01",
+      "name": "Преследование",
+      "kind": "approach_melee",
+      "windupSeconds": 0.55,
+      "recoverySeconds": 0.8,
+      "contract": "Подойти, остановиться, обозначить сектор, совершить контактную атаку; промах оставляет окно."
+    },
+    {
+      "id": "P02",
+      "name": "Рывок",
+      "kind": "locked_charge",
+      "windupSeconds": 0.75,
+      "recoverySeconds": 1.1,
+      "contract": "Зафиксировать направление в начале предупреждения; прямая атака, стоп у стены, не доворачивать к герою."
+    },
+    {
+      "id": "P03",
+      "name": "Дистанционный выстрел",
+      "kind": "aimed_shot",
+      "windupSeconds": 0.6,
+      "recoverySeconds": 0.9,
+      "contract": "Один видимый снаряд по позиции при фиксации; проверить линию видимости."
+    },
+    {
+      "id": "P04",
+      "name": "Залп",
+      "kind": "spread_shot",
+      "windupSeconds": 0.8,
+      "recoverySeconds": 1.1,
+      "contract": "Три снаряда веером, углы -22/0/+22 градуса, между ними безопасные проходы."
+    },
+    {
+      "id": "P05",
+      "name": "Опасная зона",
+      "kind": "marked_zone",
+      "windupSeconds": 0.95,
+      "recoverySeconds": 1.25,
+      "contract": "Обозначить круг на земле, затем кратковременная опасность; фиксированный центр."
+    },
+    {
+      "id": "P06",
+      "name": "Призыв",
+      "kind": "bounded_summon",
+      "windupSeconds": 1.2,
+      "recoverySeconds": 1.6,
+      "contract": "Одна отмеченная точка появления; максимум 1 живой призыв на владельца и 2 за бой; не призывает призывателей."
+    },
+    {
+      "id": "P07",
+      "name": "Защита союзника",
+      "kind": "guard_ally",
+      "windupSeconds": 0.8,
+      "recoverySeconds": 1.2,
+      "contract": "Видимая связь с одним союзником; снижает его прямой урон на 20% до 3 с, не защищает себя; не складывается."
+    },
+    {
+      "id": "P08",
+      "name": "Фазовое перемещение",
+      "kind": "marked_reposition",
+      "windupSeconds": 0.9,
+      "recoverySeconds": 1.3,
+      "contract": "Предупреждение в точке назначения; перемещение без нанесения урона; после появления 0.6 с до новой атаки."
+    },
+    {
+      "id": "P09",
+      "name": "Луч",
+      "kind": "locked_beam",
+      "windupSeconds": 1.1,
+      "recoverySeconds": 1.3,
+      "contract": "Предупредительная линия, фиксированное направление, короткий импульс; не вращается за героем."
+    },
+    {
+      "id": "P10",
+      "name": "Посмертная опасность",
+      "kind": "death_zone",
+      "windupSeconds": 0.9,
+      "recoverySeconds": 0,
+      "contract": "После смерти отмеченная зона, один взрыв; не создаёт врагов или дополнительные опасности."
+    }
+  ],
+  "enemies": [
+    {
+      "id": "EN01",
+      "name": "Вересковый кабан",
+      "regionId": "S01",
+      "role": "charger",
+      "hpD0": 3,
+      "threatCost": 2,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "slice",
+      "description": "Наклоняет голову и роет землю; рывок мимо героя",
+      "damageHP": 1
+    },
+    {
+      "id": "EN02",
+      "name": "Серый волк",
+      "regionId": "S01",
+      "role": "chaser",
+      "hpD0": 2,
+      "threatCost": 1,
+      "speedS0": 0.85,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "slice",
+      "description": "Преследует, короткий укус после остановки",
+      "damageHP": 1
+    },
+    {
+      "id": "EN03",
+      "name": "Мародёр-лучник",
+      "regionId": "S01",
+      "role": "ranged",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P03"
+      ],
+      "stage": "slice",
+      "description": "Поднимает лук; отступает при сближении, не стреляет сквозь стену",
+      "damageHP": 1
+    },
+    {
+      "id": "EN04",
+      "name": "Вересковый паук",
+      "regionId": "S01",
+      "role": "zoning",
+      "hpD0": 2,
+      "threatCost": 2,
+      "speedS0": 0.6,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "slice",
+      "description": "Отмечает пятно паутины, временно замедляет на 20%, не наносит урон зоной",
+      "damageHP": 1,
+      "zone": {
+        "damageHP": 0,
+        "moveSlow": 0.2,
+        "durationSeconds": 1.5
+      }
+    },
+    {
+      "id": "EN05",
+      "name": "Болотная ящерица",
+      "regionId": "S04",
+      "role": "charger",
+      "hpD0": 4,
+      "threatCost": 2,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок по мосткам с читаемым направлением",
+      "damageHP": 1
+    },
+    {
+      "id": "EN06",
+      "name": "Панцирный болотник",
+      "regionId": "S04",
+      "role": "tank",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.4,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Медленный укус, броня снижает прямой урон на 15%, без полного иммунитета",
+      "damageHP": 1
+    },
+    {
+      "id": "EN07",
+      "name": "Болотный шаман",
+      "regionId": "S04",
+      "role": "summoner",
+      "hpD0": 3.5,
+      "threatCost": 3,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P06",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Призывает EN05 с 0.5 HP множителем; общий лимит призывов",
+      "damageHP": 1,
+      "summon": {
+        "enemyId": "EN05",
+        "hpFactor": 0.5,
+        "maxAlive": 1,
+        "maxLifetimeCount": 2
+      }
+    },
+    {
+      "id": "EN08",
+      "name": "Страж затопленного храма",
+      "regionId": "S04",
+      "role": "zoning",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Заранее отмечает болотный круг, один урон при активации",
+      "damageHP": 1
+    },
+    {
+      "id": "EN09",
+      "name": "Пепельная гончая",
+      "regionId": "F01",
+      "role": "charger",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.85,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок с пепельным следом, сам след декоративный",
+      "damageHP": 1
+    },
+    {
+      "id": "EN10",
+      "name": "Стеклянный голем",
+      "regionId": "F01",
+      "role": "tank",
+      "hpD0": 7,
+      "threatCost": 4,
+      "speedS0": 0.4,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Медленный удар; после смерти отмеченный выброс осколков",
+      "damageHP": 1
+    },
+    {
+      "id": "EN11",
+      "name": "Пылевой дух",
+      "regionId": "F01",
+      "role": "skirmisher",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Перемещается к отмеченной точке и затем выпускает снаряд",
+      "damageHP": 1
+    },
+    {
+      "id": "EN12",
+      "name": "Кристальный стрелок",
+      "regionId": "F01",
+      "role": "ranged",
+      "hpD0": 4.5,
+      "threatCost": 3,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Три стеклянные иглы веером",
+      "damageHP": 1
+    },
+    {
+      "id": "EN13",
+      "name": "Страж литейной",
+      "regionId": "F02",
+      "role": "tank",
+      "hpD0": 9,
+      "threatCost": 4,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P01",
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Чередует медленный удар и заранее видимый рывок",
+      "damageHP": 1
+    },
+    {
+      "id": "EN14",
+      "name": "Культист печатей",
+      "regionId": "F02",
+      "role": "support",
+      "hpD0": 5,
+      "threatCost": 4,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Ослабляет входящий урон одного союзника; сам уязвим",
+      "damageHP": 1
+    },
+    {
+      "id": "EN15",
+      "name": "Магмовый паразит",
+      "regionId": "F02",
+      "role": "chaser",
+      "hpD0": 4,
+      "threatCost": 2,
+      "speedS0": 0.9,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Быстро преследует, опасность после смерти с задержкой",
+      "damageHP": 1
+    },
+    {
+      "id": "EN16",
+      "name": "Кузнечный маг",
+      "regionId": "F02",
+      "role": "zoning",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.45,
+      "patternIds": [
+        "P05",
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Чередует отмеченную зону и веер, не одновременно",
+      "damageHP": 1
+    },
+    {
+      "id": "EN17",
+      "name": "Сводовый автоматон",
+      "regionId": "F03",
+      "role": "tank",
+      "hpD0": 12,
+      "threatCost": 5,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P02",
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Механический рывок либо веер, разные предупреждения",
+      "damageHP": 1
+    },
+    {
+      "id": "EN18",
+      "name": "Дух раскалённого шва",
+      "regionId": "F03",
+      "role": "skirmisher",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Перемещается в отмеченную точку и позже создаёт опасную зону",
+      "damageHP": 1
+    },
+    {
+      "id": "EN19",
+      "name": "Линзовый конструкт",
+      "regionId": "F03",
+      "role": "ranged",
+      "hpD0": 7,
+      "threatCost": 5,
+      "speedS0": 0.4,
+      "patternIds": [
+        "P09",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Фиксированный короткий луч либо одиночный снаряд",
+      "damageHP": 1
+    },
+    {
+      "id": "EN20",
+      "name": "Хранитель шестерён",
+      "regionId": "F03",
+      "role": "support",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Защитная связь с союзником, затем веер",
+      "damageHP": 1
+    }
+  ],
+  "rooms": [
+    {
+      "id": "RC01",
+      "name": "Стая",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN02",
+          "count": 4
+        }
+      ],
+      "threatBudget": 4,
+      "stage": "slice"
+    },
+    {
+      "id": "RC02",
+      "name": "Кабанья тропа",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN01",
+          "count": 2
+        },
+        {
+          "enemyId": "EN02",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "slice"
+    },
+    {
+      "id": "RC03",
+      "name": "Лесная засада",
+      "regionId": "S01",
+      "groups": [
+        {
+          "enemyId": "EN03",
+          "count": 1
+        },
+        {
+          "enemyId": "EN04",
+          "count": 1
+        },
+        {
+          "enemyId": "EN02",
+          "count": 1
+        }
+      ],
+      "threatBudget": 5,
+      "stage": "slice"
+    },
+    {
+      "id": "RC04",
+      "name": "Болотная переправа",
+      "regionId": "S04",
+      "groups": [
+        {
+          "enemyId": "EN05",
+          "count": 2
+        },
+        {
+          "enemyId": "EN06",
+          "count": 1
+        }
+      ],
+      "threatBudget": 7,
+      "stage": "later"
+    },
+    {
+      "id": "RC05",
+      "name": "Храмовый дозор",
+      "regionId": "S04",
+      "groups": [
+        {
+          "enemyId": "EN07",
+          "count": 1
+        },
+        {
+          "enemyId": "EN05",
+          "count": 1
+        },
+        {
+          "enemyId": "EN08",
+          "count": 1
+        }
+      ],
+      "threatBudget": 8,
+      "stage": "later"
+    },
+    {
+      "id": "RC06",
+      "name": "Затопленный двор",
+      "regionId": "S04",
+      "groups": [
+        {
+          "enemyId": "EN06",
+          "count": 2
+        },
+        {
+          "enemyId": "EN08",
+          "count": 1
+        }
+      ],
+      "threatBudget": 9,
+      "stage": "later"
+    },
+    {
+      "id": "RC07",
+      "name": "Стеклянный овраг",
+      "regionId": "F01",
+      "groups": [
+        {
+          "enemyId": "EN09",
+          "count": 2
+        },
+        {
+          "enemyId": "EN10",
+          "count": 1
+        }
+      ],
+      "threatBudget": 10,
+      "stage": "later"
+    },
+    {
+      "id": "RC08",
+      "name": "Кристальная засада",
+      "regionId": "F01",
+      "groups": [
+        {
+          "enemyId": "EN11",
+          "count": 2
+        },
+        {
+          "enemyId": "EN12",
+          "count": 1
+        },
+        {
+          "enemyId": "EN09",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later"
+    },
+    {
+      "id": "RC09",
+      "name": "Пепельный заслон",
+      "regionId": "F01",
+      "groups": [
+        {
+          "enemyId": "EN10",
+          "count": 2
+        },
+        {
+          "enemyId": "EN12",
+          "count": 1
+        }
+      ],
+      "threatBudget": 11,
+      "stage": "later"
+    },
+    {
+      "id": "RC10",
+      "name": "Караул литейной",
+      "regionId": "F02",
+      "groups": [
+        {
+          "enemyId": "EN13",
+          "count": 2
+        },
+        {
+          "enemyId": "EN14",
+          "count": 1
+        }
+      ],
+      "threatBudget": 12,
+      "stage": "later"
+    },
+    {
+      "id": "RC11",
+      "name": "Кузнечный двор",
+      "regionId": "F02",
+      "groups": [
+        {
+          "enemyId": "EN15",
+          "count": 3
+        },
+        {
+          "enemyId": "EN16",
+          "count": 2
+        }
+      ],
+      "threatBudget": 14,
+      "stage": "later"
+    },
+    {
+      "id": "RC12",
+      "name": "Зал печатей",
+      "regionId": "F02",
+      "groups": [
+        {
+          "enemyId": "EN14",
+          "count": 1
+        },
+        {
+          "enemyId": "EN13",
+          "count": 1
+        },
+        {
+          "enemyId": "EN16",
+          "count": 1
+        },
+        {
+          "enemyId": "EN15",
+          "count": 1
+        }
+      ],
+      "threatBudget": 14,
+      "stage": "later"
+    },
+    {
+      "id": "RC13",
+      "name": "Зал механизмов",
+      "regionId": "F03",
+      "groups": [
+        {
+          "enemyId": "EN17",
+          "count": 2
+        },
+        {
+          "enemyId": "EN18",
+          "count": 1
+        }
+      ],
+      "threatBudget": 14,
+      "stage": "later"
+    },
+    {
+      "id": "RC14",
+      "name": "Галерея линз",
+      "regionId": "F03",
+      "groups": [
+        {
+          "enemyId": "EN19",
+          "count": 2
+        },
+        {
+          "enemyId": "EN18",
+          "count": 2
+        }
+      ],
+      "threatBudget": 18,
+      "stage": "later"
+    },
+    {
+      "id": "RC15",
+      "name": "Сердечный дозор",
+      "regionId": "F03",
+      "groups": [
+        {
+          "enemyId": "EN20",
+          "count": 1
+        },
+        {
+          "enemyId": "EN17",
+          "count": 1
+        },
+        {
+          "enemyId": "EN19",
+          "count": 1
+        },
+        {
+          "enemyId": "EN18",
+          "count": 1
+        }
+      ],
+      "threatBudget": 19,
+      "stage": "later"
+    }
+  ],
+  "regionBudgets": {
+    "S01": [
+      4,
+      6
+    ],
+    "S04": [
+      7,
+      9
+    ],
+    "F01": [
+      10,
+      12
+    ],
+    "F02": [
+      12,
+      15
+    ],
+    "F03": [
+      14,
+      19
+    ]
+  },
+  "policy": {
+    "spawnGraceSeconds": 1,
+    "firstRankMaxConcurrentMajorWindups": 1,
+    "laterMaxConcurrentMajorWindups": 2,
+    "enemyProjectilesFriendlyFire": false,
+    "maxActiveSummonsPerRoom": 2,
+    "maxSpawnedSummonsPerRoom": 4,
+    "eliteInSlice": false,
+    "lootOnSummonDeath": false,
+    "oneRewardPerRoom": true
+  }
+}
