@@ -1,5 +1,5 @@
-# Fantasy GDD / ТЗ — черновик 0.1
-Дата: 2026-12-14. Основание: [R-001](research/R-001-foundations.md).
+# Fantasy GDD / ТЗ — черновик 0.2
+Дата: 2026-12-14. Основание: [R-001](research/R-001-foundations.md), [R-002](research/R-002-world-atlas.md).
 Статус: концептуальные требования и предложения, не команда на реализацию. Перед разработкой — утверждение спорных решений и аудит движка.
 
 ## Видение
@@ -33,7 +33,9 @@ Top-down action roguelike: игрок из слабого героя превр�
 | IP-01 | P0 | Оригинальные персонажи, названия, спрайты, музыка и тексты | У каждого ассета указан источник и лицензия; спорные имена и образы проверены до публичного релиза | Предложение |
 
 ## Предлагаемая модель данных (не привязана к существующему коду)
-RegionDef: id, theme, roomPool, enemyPool, bossPool, itemPool, nextRoutes.
+RegionDef: id, rank, theme, palette, tileSetId, ambientId, musicId, obstacleDefs, hazardDefs, roomPool, enemyPool, bossPool, itemPoolModifiers, transitionRefs, unlockConditionId, difficultyBudget, storyEventIds.
+RouteDef: id, orderedRegionIds, unlockConditionId, finalBossId, firstClearRewardIds.
+RunWorldState: runSeed, version, regionId, rank, routeId, unlockSnapshot, roomState, heroState, lootRngState.
 ClassDef: id, baseStats, startWeaponId, passiveEffectIds, activeAbilityId, poolWeightModifiers.
 ItemDef: id, name, rarity, tags, visualSlot, spriteId, weaponProfileId?, effects[], pools[], weights, stackRule.
 WeaponProfile: id, visualId, baseDamageFactor, fireRateFactor, projectileShapeId.
@@ -52,3 +54,6 @@ BossDef: id, arena, phaseGraph, attackPatterns, rewardPool.
 
 ## Решения, блокирующие реализацию
 Смена оружия и политика накопления; модель маны и активов; точные лимиты proc/спутников; бюджет предметов; художественный формат и стоимость анимаций. До аудита нельзя оценить объём миграции. Не реализовывать автоматически все гипотезы R-001.
+
+## Уточнение мира и маршрутов (R-002)
+Предложен атлас из 25 типов регионов, шести пятиступенчатых маршрутов и семи общих вариантов первых двух рангов. Первый путь: Вересковые рубежи → Затопленные руины → Стеклянные пустоши → Цитадель Горна → Подземная печь. Другие пути открываются после побед и секретного события, без постоянного усиления героя. Полный каталог, источники, граф и двенадцать требований ATL-01…ATL-12 с критериями приёмки находятся в [R-002, разделы 3–7](research/R-002-world-atlas.md). Это нормативная детализация GEN-01, GEN-02, GEN-03 и ROUTE-01 для последующего утверждения. Первоначальный вертикальный срез остаётся однорегионным; пять зон — следующий этап. Открытые решения: порядок открытия общих вариантов, выбор стартовой зоны, секретный знак пути природы, видимость закрытых маршрутов и бюджеты сложности. Все названия, объёмы и условия открытия — предложения.
