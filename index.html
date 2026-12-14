@@ -410,13 +410,17 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   function foe(e,t){
     const k=e.boss?4:e.r>=12?2.3:e.r<8?1.35:2;
     const x=Math.round(e.x),y=Math.round(e.y),body=e.flash>0?ivory:e.poison>0?"#95cc4c":e.slow>0?"#63c0dc":e.color;
-    const id=e.boss?game.g.zone:game.g.types.indexOf(e.kind);
+    const id=e.variant;
     const j=Math.round(Math.sin(t*7+x)*k);
     rect(x-5*k,y+4*k,10*k,k*2,ink);
     if(e.air>0){
       rect(e.tx-14,e.ty,28,2,red);rect(e.tx,e.ty-14,2,28,red);
     }
-    if((e.kind==="dart"||e.kind==="sniper"||e.boss)&&e.cd<.48&&e.air<=0)gem(x,y-8*k,4,red);
+    if((e.kind==="dart"||e.kind==="sniper"||e.variant>=12||e.boss)&&e.cd<.48&&e.air<=0)gem(x,y-8*k,4,red);
+    if(e.ward>0){c.beginPath();c.arc(x,y,e.r+6,0,Math.PI*2);c.strokeStyle=mint;c.lineWidth=2;c.stroke();}
+    if(id>=12&&id<24||e.boss&&id>=6){
+      for(const d of [-1,1])gem(x+5*k*d,y+3*k,(id%4)+3,e.boss?gold:mint);
+    }
     const v=y+j-(e.air>0?Math.round(Math.sin(e.air*4)*17):0);
     for(const sign of [-1,1]){
       const u=x+sign*5*k;
@@ -549,6 +553,17 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     for(const b of g.bombs){
       icon("bombs",b.x,b.y,2.5);
       if(Math.floor(t*12)%2)gem(b.x+5,b.y-8,3,red);
+    }
+    for(const z of g.hazards){
+      c.beginPath();c.strokeStyle=z.delay>0?gold:red;c.lineWidth=z.delay>0?2:5;
+      if(z.kind==="beam"){
+        c.moveTo(z.sx,z.sy);c.lineTo(z.x,z.y);if(z.delay<=0)c.lineWidth=z.r*2;
+      }else{
+        c.arc(z.x,z.y,z.r,0,2*Math.PI);
+        if(z.delay<=0){c.fillStyle="#ff4f5877";c.fill();}
+        else label("!",z.x,z.y+4,15,gold,"center");
+      }
+      c.stroke();
     }
     for(const e of g.enemies)foe(e,t);
     if(p.inv&&Math.floor(p.inv*14)%2)c.globalAlpha=.54;
@@ -828,7 +843,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
   const p={x:320,y:195,r:10,hp:7,maxHp:7,inv:0,cd:0,petCd:0,coins:3,keys:1,bombs:3,
     shards:0,guard:0,fury:0,boost:0,allies:0,windup:0,active:null,charge:0,bag:[],stats:{...base}};
   const g={W,H,B,p,items,rarity,gates,pools,seed,unlocked:[...unlocked],floor:1,route:0,kills:0,state:"playing",elapsed:0,clears:0,
-    enemies:[],bullets:[],hostile:[],bombs:[],fx:[],notice:"",timer:0,visits:0,secrets:0};
+    hazards:[],enemies:[],bullets:[],hostile:[],bombs:[],fx:[],notice:"",timer:0,visits:0,secrets:0};
   const note=(msg,t=2)=>{g.notice=msg;g.timer=t;};
   function equip(i){
     const [name,desc,mods,charge]=items[i];
@@ -996,7 +1011,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     p.x=wall?640-wall.x+Math.sign(wall.x-320)*22:320;
     p.y=wall?394-wall.y+Math.sign(wall.y-197)*22:197;
     p.inv=Math.max(.85,p.inv);g.timer=0;
-    for(const list of [g.hostile,g.bullets,g.fx,g.bombs])list.length=0;
+    for(const list of [g.hostile,g.bullets,g.fx,g.bombs,g.hazards])list.length=0;
     g.enemies=r.mobs;
     if(!r.visited){
       r.visited=r.discovered=true;g.visits++;
@@ -1060,7 +1075,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     }
   }
   function clear(){
-    const r=g.room;r.cleared=true;g.clears++;p.ready=true;g.hostile.length=0;
+    const r=g.room;r.cleared=true;g.clears++;p.ready=true;g.hazards.length=0;g.hostile.length=0;
     if(!r.loot.length)r.rewardClaimed=true;
     if(p.active!==null)p.charge=Math.min(items[p.active][3],p.charge+1);
     if(p.stats.regen&&g.clears%3===0)p.hp=Math.min(p.maxHp,p.hp+p.stats.regen);
@@ -1110,34 +1125,52 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     bell:["Звонарь",5,24,"#daa5c0",13],wild:["Скат",3,72,"#77bbdf",10],
     fan:["Веерник",4,35,"#d966b6",11],wisp:["Блуждающий",3,55,"#eeb884",10],
     mine:["Пыльник",4,38,"#b8ab82",12],wheel:["Волчок",5,23,"#6ec0cb",12],
+    prism:["Призма",4,18,"#62ffe3",12],drum:["Барабанщик",4,29,"#d68143",13],
+    ram:["Таран",5,26,"#fd875f",13],frog:["Квакун",4,32,"#b7df50",11],
+    witch:["Ткачиха",5,27,"#bc8fff",12],shell:["Панцирь",5,38,"#89c0d8",13],
+    ash:["Пепельник",4,45,"#ffa95b",10],spark:["Разряд",3,53,"#eee078",9],
+    eye:["Слепень",4,34,"#fb95b4",10],mason:["Каменщик",5,27,"#b3a78a",13],
+    shade:["Призрак",4,51,"#b69ed8",11],thorn:["Колючка",4,30,"#82c286",12],
     mite:["Крошка",1,63,"#b5df78",7]
   };
   // Boss System. One guardian per zone, including two distinct endings.
   const bosses=[
     ["Ключник",32,34,"#ff996a",23],["Водоворот",44,32,"#6fe1da",24],
     ["Кузнец пепла",57,40,"#ff7857",25],["Соляная матка",56,31,"#ec99ff",25],
-    ["Солнце глубин",76,37,"#ffba51",27],["Полярный страж",74,45,"#96d9ff",27]
+    ["Солнце глубин",76,37,"#ffba51",27],["Полярный страж",74,45,"#96d9ff",27],
+    ["Часовой",34,30,"#ffd466",22],["Глубинный скат",43,40,"#40dfdf",23],
+    ["Медный идол",54,29,"#fb884a",25],["Жрица эха",56,36,"#ec96df",24],
+    ["Зола и пламя",75,40,"#ff5753",27],["Владыка инея",77,39,"#8cb9ff",27]
   ];
+  const population=[
+    "chaser shooter dart split sniper drum frog",
+    "chaser hopper bell wild shooter prism shell eye",
+    "fan mine wheel dart ram ash mason spark",
+    "sniper hopper wisp split witch shade thorn eye",
+    "bell dart fan mine ram ash prism spark drum mason",
+    "wild wheel wisp hopper witch shell shade thorn prism frog"
+  ].map(row=>row.split(" "));
+  const guardians=[[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]];
   const types=Object.keys(enemies);
-  Object.assign(g,{bestiary:enemies,bosses,types});
+  Object.assign(g,{bestiary:enemies,bosses,types,population,guardians});
   function spawn(kind,x,y){
     if(g.enemies.length>=18)return;
-    const boss=kind==="boss",data=boss?bosses[g.zone]:enemies[kind];
+    const boss=kind==="boss",data=boss?bosses[g.bossId]:enemies[kind];
     const [name,life,speed,color,r]=data;
     const hp=boss?life:life+(g.floor-1)*.35;
     g.enemies.push({kind,x,y,r,name,hp,max:hp,speed,color,boss,cd:1+rand(),age:0,
-      turn:0,angle:rand()*6.28,flash:0,poison:0,slow:0,rush:0,air:0});
+      variant:boss?g.bossId:types.indexOf(kind),ward:0,turn:0,angle:rand()*6.28,flash:0,poison:0,slow:0,rush:0,air:0});
   }
   function spawnRoom(r){
-    if(r.type==="boss"){spawn("boss",320,197);return;}
+    if(r.type==="boss"){g.bossId=guardians[g.zone][Math.floor(rand()*2)];spawn("boss",320,197);return;}
     if(r.type!=="trial"&&r.type!=="fight"&&!(r.type==="red"&&rand()<.52))return;
     const count=r.type==="red"?2:2+Math.floor(rand()*2)+Math.floor(g.floor/2)+(r.type==="trial"?2:0);
     for(let i=0;i<count;i++){
       const a=i*Math.PI*2/count+rand()*.3+(r.template||0)*.47;
       let x=320+Math.cos(a)*182,y=197+Math.sin(a)*84;
       if(dist2(p,{x,y})<95**2){x=(x+320)/2;y=(y+197)/2;}
-      const k=Math.floor(rand()*Math.min(12,g.floor*3+2));
-      spawn(types[g.route===2?(k+4)%12:k],x,y);resolve(g.enemies.at(-1));
+      const pool=population[g.zone];
+      spawn(pool[Math.floor(rand()*pool.length)],x,y);resolve(g.enemies.at(-1));
     }
   }
   const tau=Math.PI*2;
@@ -1147,10 +1180,46 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
       g.hostile.push({x:e.x,y:e.y,vx:Math.cos(angle)*v,vy:Math.sin(angle)*v,r:4,life:5});
     }
   }
+  // Delayed hazards lock their geometry at telegraph time.
+  function warn(e,kind,x,y,r=32,delay=.85){
+    if(g.hazards.length<24)g.hazards.push({kind,x,y,r,delay,sx:e.x,sy:e.y,life:.27});
+  }
+  function beam(e,a){warn(e,"beam",e.x+Math.cos(a)*680,e.y+Math.sin(a)*680,6);}
+  function hazards(dt){
+    for(const z of g.hazards){
+      z.delay-=dt;if(z.delay>0)continue;
+      z.life-=dt;
+      let x=z.x,y=z.y;
+      if(z.kind==="beam"){
+        const dx=x-z.sx,dy=y-z.sy;
+        const t=clamp(((p.x-z.sx)*dx+(p.y-z.sy)*dy)/(dx*dx+dy*dy),0,1);
+        x=z.sx+t*dx;y=z.sy+t*dy;
+      }
+      if((x-p.x)**2+(y-p.y)**2<(z.r+p.r)**2)hurt();
+    }
+    if(g.hazards.some(z=>z.life<=0))g.hazards=g.hazards.filter(z=>z.life>0);
+  }
+  function specialAttack(e,a){
+    const t=e.turn++;e.cd=2.45;
+    switch(e.kind){
+      case "prism":beam(e,a);e.cd=3;break;
+      case "drum":volley(e,t*.49,7,78);e.cd=2.9;break;
+      case "ram":e.rush=.53;e.angle=a;volley(e,a+Math.PI,3,95,.36);break;
+      case "frog":e.air=.73;e.tx=p.x;e.ty=p.y;e.landing=4;break;
+      case "witch":if(g.enemies.length<7)spawn("wisp",e.x,e.y);e.cd=4.2;break;
+      case "shell":e.ward=.95;volley(e,a,2,106,.23);e.cd=3.1;break;
+      case "ash":warn(e,"pool",p.x,p.y,33);e.cd=2.3;break;
+      case "spark":volley(e,a,1,118);volley(e,a,1,175);e.cd=1.65;break;
+      case "eye":volley(e,a+(t%2?.28:-.28),4,115,.19);break;
+      case "mason":for(let i=-1;i<=1;i++)warn(e,"pool",p.x+i*58,p.y,22,1);e.cd=3.3;break;
+      case "shade":e.ward=.6;e.angle=a;e.rush=.36;e.cd=2;break;
+      case "thorn":volley(e,a,8,t%2?122:84);e.cd=t%2?3.6:.53;break;
+    }
+  }
   function bossAttack(e,a,phase){
     const t=e.turn++,hard=phase===2;
     e.cd=hard?1.22:1.75;
-    switch(g.zone){
+    switch(e.variant){
       case 0:
         if(t%2)e.rush=.46;
         else volley(e,a,hard?5:3,106,.29);
@@ -1175,6 +1244,31 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
         volley(e,t*.34,hard?5:4,88);
         if(t%4===3)volley(e,a,hard?3:1,146,.24);
         break;
+      case 6:
+        if(t%2)beam(e,a);else volley(e,a,hard?8:5,88);
+        if(hard)warn(e,"pool",p.x,p.y,26);
+        break;
+      case 7:
+        e.air=.8;e.tx=p.x;e.ty=p.y;e.landing=hard?9:5;
+        if(hard)beam(e,a+Math.PI/5);
+        e.cd=hard?1.7:2.1;break;
+      case 8:
+        if(t%3===0)e.ward=.85;
+        for(let i=-1;i<=1;i++)warn(e,"pool",p.x+85*i,p.y,hard?37:28);
+        if(hard)volley(e,a,3,117,.3);break;
+      case 9:
+        if(t%3===0&&g.enemies.length<5)spawn(hard?"eye":"mite",e.x,e.y);
+        if(t%2)beam(e,a);else volley(e,a,hard?9:6,96);
+        break;
+      case 10:
+        if(t%2){e.rush=.5;warn(e,"pool",p.x,p.y,43);}
+        else for(let j=-1;j<=1;j++)beam(e,a+j*.45);
+        if(hard)volley(e,a,8,90);break;
+      case 11:
+        if(t%3===0){e.ward=.72;volley(e,a,hard?14:10,92);}
+        else {beam(e,a);warn(e,"pool",p.x,p.y,32);}
+        if(hard&&t%4===0&&g.enemies.length<4)spawn("frog",e.x,e.y);
+        break;
       case 5:
         if(t%3===0){e.rush=.63;volley(e,a+Math.PI/2,2,115);}
         else volley(e,a,hard?7:4,135,.19);
@@ -1187,8 +1281,8 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
   }
   function updateEnemy(e,dt){
     if(e.hp<=0)return;
-    e.flash-=dt;e.age+=dt;
-    if(e.poison>0){e.poison-=dt;e.hp-=dt*e.toxin;if(e.hp<=0)return;}
+    e.flash-=dt;e.age+=dt;e.ward-=dt;
+    if(e.poison>0&&!(e.ward>0)){e.poison-=dt;e.hp-=dt*e.toxin;if(e.hp<=0)return;}
     if(e.slow>0){e.slow-=dt;dt*=.52;}
     const ex=p.x-e.x,ey=p.y-e.y,d=Math.hypot(ex,ey)||1,a=Math.atan2(ey,ex);
     let angle=a,speed=e.speed;
@@ -1202,6 +1296,11 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
       if(e.landing)volley(e,a,e.landing,105);
       sparks(e,e.color,9);
     }else{
+      if(!e.boss&&e.variant>=12&&e.variant<24){
+        if(["witch","eye","prism","mason"].includes(e.kind))angle+=d<160?2.3:1;
+        if(e.kind==="spark")angle+=Math.sin(e.age*3);
+        if(e.cd<=0)specialAttack(e,a);
+      }
       switch(e.kind){
         case "boss":
           if(hard)speed*=1.24;
@@ -1253,7 +1352,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     for(let i=0;i<n;i++)fx({x:o.x,y:o.y,vx:Math.cos(i*2.4)*68,vy:Math.sin(i*2.4)*68,color,life:.13+i*.016});
   }
   function line(a,b,color,wide=2){fx({x:a.x,y:a.y,x2:b.x,y2:b.y,color,wide,life:.105});}
-  function hit(e,damage){e.hp-=damage;e.flash=.085;}
+  function hit(e,damage){if(e.ward>0)return;e.hp-=damage;e.flash=.085;}
   function burst(o,r,damage){
     for(const b of g.room.blocks.slice())if(b.hp&&dist2(o,b)<=r*r&&g.room.blocks.includes(b))damageBlock(b,damage);
     for(const e of g.enemies)if(dist2(o,e)<(r+e.r)**2)hit(e,damage);
@@ -1272,6 +1371,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
   function impact(b,e){
     const s=p.stats;
     const critical=s.crit&&rand()<Math.min(.8,s.crit);
+    if(e.ward>0){b.hit.add(e);return;}
     hit(e,b.damage*(critical?2:1));b.hit.add(e);
     if(critical)fx({x:e.x,y:e.y,r:21,color:"#ffdf56",life:.15});
     if(s.split&&!b.child&&!b.split){
@@ -1410,7 +1510,7 @@ sparks(b,b.color,3);
       p.petCd=.59;
     }
     for(const e of g.enemies)updateEnemy(e,dt);
-    projectiles(dt);deaths();
+    hazards(dt);projectiles(dt);deaths();
     if(g.state!=="playing")return;
     const o=closest();
     if(o&&!o.price&&o.type!=="item"&&o.type!=="chest"&&dist2(p,o)<18**2&&
