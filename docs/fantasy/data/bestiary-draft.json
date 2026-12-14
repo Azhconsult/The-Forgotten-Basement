@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "research-0.1",
+  "schemaVersion": "research-0.2",
   "status": "design_only_not_runtime",
-  "notes": "HP в единицах фиксированного D0, скорость в S0. Урон игроку в HP, не D0. Числа и паттерны кандидаты; только S01 в срезе. Комнаты — наборы врагов, не координатные layout и не подтверждённая проходимость. Призывы требуют отдельного резерва угрозы, не входят в базовый threatBudget.",
+  "notes": "HP в единицах фиксированного D0, скорость в S0. Урон игроку в HP, не D0. Числа и паттерны кандидаты; только S01 в срезе. Комнаты — наборы врагов, не координатные layout и не подтверждённая проходимость. Призывы требуют отдельного резерва угрозы, не входят в базовый threatBudget. R-009A: 212 местных типов, 15 паттернов, все 25 регионов. Исходные 20 ID и параметры сохранены; 192 новые позиции — later. Параметры новых типов базируются на архетипах и требуют индивидуальной калибровки.",
   "patterns": [
     {
       "id": "P01",
@@ -82,6 +82,46 @@
       "windupSeconds": 0.9,
       "recoverySeconds": 0,
       "contract": "После смерти отмеченная зона, один взрыв; не создаёт врагов или дополнительные опасности."
+    },
+    {
+      "id": "P11",
+      "name": "Навесной бросок",
+      "kind": "lobbed_marked_throw",
+      "windupSeconds": 0.9,
+      "recoverySeconds": 1,
+      "contract": "Маркер места приземления и видимый полёт; только точка посадки опасна, не поражает сквозь высокий потолок."
+    },
+    {
+      "id": "P12",
+      "name": "Короткая очередь",
+      "kind": "bounded_burst",
+      "windupSeconds": 0.7,
+      "recoverySeconds": 1.1,
+      "contract": "До двух выстрелов с интервалом 0.25с по фиксированному направлению; без доведения за игроком."
+    },
+    {
+      "id": "P13",
+      "name": "Отскок",
+      "kind": "marked_retreat",
+      "windupSeconds": 0.55,
+      "recoverySeconds": 0.8,
+      "contract": "Отход в видимую свободную точку без урона; затем окно перед выстрелом."
+    },
+    {
+      "id": "P14",
+      "name": "Фронтальная защита",
+      "kind": "partial_directional_guard",
+      "windupSeconds": 0.7,
+      "recoverySeconds": 1.1,
+      "contract": "Читаемая фронтальная дуга снижает прямой урон на 20% до 2с, не иммунитет; не следит за героем после фиксации."
+    },
+    {
+      "id": "P15",
+      "name": "Отложенная пара зон",
+      "kind": "sequential_marked_zones",
+      "windupSeconds": 1.05,
+      "recoverySeconds": 1.35,
+      "contract": "Две отдельно обозначенные зоны с паузой, никогда не активируются одновременно; каждая наносит один удар."
     }
   ],
   "enemies": [
@@ -406,6 +446,3364 @@
       "stage": "later",
       "description": "Защитная связь с союзником, затем веер",
       "damageHP": 1
+    },
+    {
+      "id": "EN021",
+      "name": "Лесная оса",
+      "regionId": "S01",
+      "role": "ranged",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P12"
+      ],
+      "stage": "later",
+      "description": "Короткая очередь жал; предупреждение крыльями",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "advanced"
+    },
+    {
+      "id": "EN022",
+      "name": "Рогатый баран",
+      "regionId": "S01",
+      "role": "charger",
+      "hpD0": 3,
+      "threatCost": 2,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок с более широким силуэтом",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN023",
+      "name": "Колючий ёж",
+      "regionId": "S01",
+      "role": "tank",
+      "hpD0": 4,
+      "threatCost": 2,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Поднимает иглы, медленный удар; без иммунитета",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN024",
+      "name": "Лесной грабитель",
+      "regionId": "S01",
+      "role": "chaser",
+      "hpD0": 2,
+      "threatCost": 1,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Замах дубиной, подходит с обходом",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN025",
+      "name": "Дикий грибовик",
+      "regionId": "S01",
+      "role": "zoning",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P11"
+      ],
+      "stage": "later",
+      "description": "Бросает отмеченную спору через невысокое укрытие",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "advanced"
+    },
+    {
+      "id": "EN026",
+      "name": "Полевой слизень",
+      "regionId": "S01",
+      "role": "chaser",
+      "hpD0": 2,
+      "threatCost": 1,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Медленный широкий удар",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN027",
+      "name": "Ворон-падальщик",
+      "regionId": "S01",
+      "role": "skirmisher",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P13",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Отскакивает от героя, затем стреляет пером",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "advanced"
+    },
+    {
+      "id": "EN028",
+      "name": "Земляной крот",
+      "regionId": "S01",
+      "role": "skirmisher",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Выныривает из отмеченной точки, затем короткий удар",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "advanced"
+    },
+    {
+      "id": "EN029",
+      "name": "Горный козёл",
+      "regionId": "S02",
+      "role": "charger",
+      "hpD0": 3,
+      "threatCost": 2,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Прямой разбег",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN030",
+      "name": "Рудничный крот",
+      "regionId": "S02",
+      "role": "skirmisher",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Отмеченный выход из земли",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "advanced"
+    },
+    {
+      "id": "EN031",
+      "name": "Медный жук-щелкун",
+      "regionId": "S02",
+      "role": "tank",
+      "hpD0": 4,
+      "threatCost": 2,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Медленный удар панцирем",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN032",
+      "name": "Шахтный разбойник",
+      "regionId": "S02",
+      "role": "chaser",
+      "hpD0": 2,
+      "threatCost": 1,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Широкий замах киркой",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN033",
+      "name": "Пращник каравана",
+      "regionId": "S02",
+      "role": "ranged",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Одиночный камень",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN034",
+      "name": "Каменная крыса",
+      "regionId": "S02",
+      "role": "chaser",
+      "hpD0": 2,
+      "threatCost": 1,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Быстрое преследование",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN035",
+      "name": "Пещерная моль",
+      "regionId": "S02",
+      "role": "ranged",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P12"
+      ],
+      "stage": "later",
+      "description": "Короткая очередь пыли",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "advanced"
+    },
+    {
+      "id": "EN036",
+      "name": "Рудный слизень",
+      "regionId": "S02",
+      "role": "zoning",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Отмеченное липкое пятно",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common",
+      "zone": {
+        "damageHP": 0,
+        "moveSlow": 0.2,
+        "durationSeconds": 1.5
+      }
+    },
+    {
+      "id": "EN037",
+      "name": "Дикий осёл",
+      "regionId": "S02",
+      "role": "charger",
+      "hpD0": 3,
+      "threatCost": 2,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Прямой удар копытами",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN038",
+      "name": "Шахтный паук",
+      "regionId": "S02",
+      "role": "zoning",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P11"
+      ],
+      "stage": "later",
+      "description": "Отмеченный бросок паутины",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "advanced",
+      "zone": {
+        "damageHP": 0,
+        "moveSlow": 0.2,
+        "durationSeconds": 1.5
+      }
+    },
+    {
+      "id": "EN039",
+      "name": "Мелкий камнеед",
+      "regionId": "S02",
+      "role": "tank",
+      "hpD0": 4,
+      "threatCost": 2,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Медленный укус",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN040",
+      "name": "Медный сторожок",
+      "regionId": "S02",
+      "role": "ranged",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Одиночная искра",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN041",
+      "name": "Белая лисица",
+      "regionId": "S03",
+      "role": "skirmisher",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P13",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Отскок и выстрел ледяной иглой",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "advanced"
+    },
+    {
+      "id": "EN042",
+      "name": "Снежный волк",
+      "regionId": "S03",
+      "role": "chaser",
+      "hpD0": 2,
+      "threatCost": 1,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Быстрый укус после остановки",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN043",
+      "name": "Ледяной жук",
+      "regionId": "S03",
+      "role": "tank",
+      "hpD0": 4,
+      "threatCost": 2,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Замах панцирем",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN044",
+      "name": "Инейный налётчик",
+      "regionId": "S03",
+      "role": "ranged",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Бросок копья",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN045",
+      "name": "Горностай",
+      "regionId": "S03",
+      "role": "chaser",
+      "hpD0": 2,
+      "threatCost": 1,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Короткий прыжок с сектором удара",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN046",
+      "name": "Снежный баран",
+      "regionId": "S03",
+      "role": "charger",
+      "hpD0": 3,
+      "threatCost": 2,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок по фиксированной линии",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN047",
+      "name": "Морозная сова",
+      "regionId": "S03",
+      "role": "ranged",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P12"
+      ],
+      "stage": "later",
+      "description": "Очередь снежных перьев",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "advanced"
+    },
+    {
+      "id": "EN048",
+      "name": "Сугробный слизень",
+      "regionId": "S03",
+      "role": "zoning",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Отмеченное скользкое пятно без урона",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common",
+      "zone": {
+        "damageHP": 0,
+        "moveSlow": 0.2,
+        "durationSeconds": 1.5
+      }
+    },
+    {
+      "id": "EN049",
+      "name": "Северный краб",
+      "regionId": "S03",
+      "role": "tank",
+      "hpD0": 4,
+      "threatCost": 2,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Медленный удар клешнёй",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN050",
+      "name": "Путевой грабитель",
+      "regionId": "S03",
+      "role": "chaser",
+      "hpD0": 2,
+      "threatCost": 1,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Удар топором",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN051",
+      "name": "Игольчатая личинка",
+      "regionId": "S03",
+      "role": "ranged",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Одиночная ледяная игла",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN052",
+      "name": "Метельный дух",
+      "regionId": "S03",
+      "role": "skirmisher",
+      "hpD0": 2.5,
+      "threatCost": 2,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Отмеченное перемещение и одиночный выстрел",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "advanced"
+    },
+    {
+      "id": "EN053",
+      "name": "Тростниковая жаба",
+      "regionId": "S04",
+      "role": "zoning",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P11"
+      ],
+      "stage": "later",
+      "description": "Отмеченный плевок через препятствие",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN054",
+      "name": "Болотный угорь",
+      "regionId": "S04",
+      "role": "charger",
+      "hpD0": 4.5,
+      "threatCost": 3,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок из видимой позиции",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN055",
+      "name": "Храмовая пиявка",
+      "regionId": "S04",
+      "role": "chaser",
+      "hpD0": 3.5,
+      "threatCost": 2,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Преследование и укус",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN056",
+      "name": "Мшистый стрелок",
+      "regionId": "S04",
+      "role": "ranged",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Веер семян",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN057",
+      "name": "Дезертир с копьём",
+      "regionId": "S05",
+      "role": "chaser",
+      "hpD0": 3.5,
+      "threatCost": 2,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Длинный сектор выпада",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN058",
+      "name": "Степной лучник",
+      "regionId": "S05",
+      "role": "ranged",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Одиночный выстрел",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN059",
+      "name": "Сторожевой пёс",
+      "regionId": "S05",
+      "role": "charger",
+      "hpD0": 4.5,
+      "threatCost": 3,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Прямолинейный рывок",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN060",
+      "name": "Щитоносец обоза",
+      "regionId": "S05",
+      "role": "tank",
+      "hpD0": 5.5,
+      "threatCost": 4,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Блокирует часть урона только спереди",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN061",
+      "name": "Беглый знаменосец",
+      "regionId": "S05",
+      "role": "support",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защищает одного союзника",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN062",
+      "name": "Полевой пращник",
+      "regionId": "S05",
+      "role": "zoning",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P11"
+      ],
+      "stage": "later",
+      "description": "Отмеченный бросок камня",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN063",
+      "name": "Наёмный арбалетчик",
+      "regionId": "S05",
+      "role": "ranged",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Короткий залп болтов",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN064",
+      "name": "Разведчик переправы",
+      "regionId": "S05",
+      "role": "skirmisher",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P13",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Отступление и выстрел",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN065",
+      "name": "Ржавый краб",
+      "regionId": "S06",
+      "role": "tank",
+      "hpD0": 5.5,
+      "threatCost": 4,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Удар клешнёй",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN066",
+      "name": "Приливная медуза",
+      "regionId": "S06",
+      "role": "zoning",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Отмеченная электрическая зона",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN067",
+      "name": "Контрабандист",
+      "regionId": "S06",
+      "role": "ranged",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Одиночный болт",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN068",
+      "name": "Береговая чайка",
+      "regionId": "S06",
+      "role": "skirmisher",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P13",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Отскок и перо",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN069",
+      "name": "Песчаный угорь",
+      "regionId": "S06",
+      "role": "charger",
+      "hpD0": 4.5,
+      "threatCost": 3,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок по берегу",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN070",
+      "name": "Мокрый слизень",
+      "regionId": "S06",
+      "role": "chaser",
+      "hpD0": 3.5,
+      "threatCost": 2,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Медленный удар",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN071",
+      "name": "Пенный дух",
+      "regionId": "S06",
+      "role": "ranged",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Веер брызг",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN072",
+      "name": "Смотритель причала",
+      "regionId": "S06",
+      "role": "support",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Связь с одним союзником",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN073",
+      "name": "Теневой пёс",
+      "regionId": "S07",
+      "role": "charger",
+      "hpD0": 4.5,
+      "threatCost": 3,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок после предупреждения",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN074",
+      "name": "Заблудший призрак",
+      "regionId": "S07",
+      "role": "skirmisher",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Отмеченное фазовое перемещение",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN075",
+      "name": "Дупельный паук",
+      "regionId": "S07",
+      "role": "zoning",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Отмеченная паутина",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common",
+      "zone": {
+        "damageHP": 0,
+        "moveSlow": 0.2,
+        "durationSeconds": 1.5
+      }
+    },
+    {
+      "id": "EN076",
+      "name": "Ночной мотылёк",
+      "regionId": "S07",
+      "role": "ranged",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Веер пыльцы",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN077",
+      "name": "Пустой лесник",
+      "regionId": "S07",
+      "role": "chaser",
+      "hpD0": 3.5,
+      "threatCost": 2,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Замах топором",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN078",
+      "name": "Сумрачный короед",
+      "regionId": "S07",
+      "role": "tank",
+      "hpD0": 5.5,
+      "threatCost": 4,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Удар панцирем",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN079",
+      "name": "Блуждающий фонарь",
+      "regionId": "S07",
+      "role": "support",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защитная связь с союзником",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN080",
+      "name": "Тлеющий ворон",
+      "regionId": "S07",
+      "role": "ranged",
+      "hpD0": 4,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Одиночное теневое перо",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN081",
+      "name": "Обсидиановый скорпион",
+      "regionId": "F01",
+      "role": "chaser",
+      "hpD0": 4.5,
+      "threatCost": 2,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Замах хвостом",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN082",
+      "name": "Пепельная саранча",
+      "regionId": "F01",
+      "role": "ranged",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P12"
+      ],
+      "stage": "later",
+      "description": "Короткая очередь игл",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN083",
+      "name": "Стеклодув",
+      "regionId": "F01",
+      "role": "zoning",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P11"
+      ],
+      "stage": "later",
+      "description": "Отмеченный бросок стеклянной капли",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN084",
+      "name": "Осколочный краб",
+      "regionId": "F01",
+      "role": "death_hazard",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.65,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Удар клешнёй и посмертная зона",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN085",
+      "name": "Цепной надзиратель",
+      "regionId": "F02",
+      "role": "charger",
+      "hpD0": 6.5,
+      "threatCost": 4,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок по линии цепи",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN086",
+      "name": "Угольный стрелок",
+      "regionId": "F02",
+      "role": "ranged",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P12"
+      ],
+      "stage": "later",
+      "description": "Короткая очередь углей",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN087",
+      "name": "Печной дрон",
+      "regionId": "F02",
+      "role": "skirmisher",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Фазовое перемещение и выстрел",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN088",
+      "name": "Шлаковый щитоносец",
+      "regionId": "F02",
+      "role": "tank",
+      "hpD0": 7.5,
+      "threatCost": 5,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Частичная фронтальная защита",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN089",
+      "name": "Тигельный колосс",
+      "regionId": "F03",
+      "role": "tank",
+      "hpD0": 9.5,
+      "threatCost": 6,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Тяжёлый сектор и фронтальная защита",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN090",
+      "name": "Шовный паук",
+      "regionId": "F03",
+      "role": "death_hazard",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.65,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Укус и отмеченный посмертный выброс",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN091",
+      "name": "Плазменный дозорный",
+      "regionId": "F03",
+      "role": "ranged",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P09"
+      ],
+      "stage": "later",
+      "description": "Импульсный луч",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN092",
+      "name": "Медный переплавщик",
+      "regionId": "F03",
+      "role": "zoning",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P15"
+      ],
+      "stage": "later",
+      "description": "Две последовательные отмеченные зоны, не одновременно",
+      "damageHP": 1,
+      "releaseGroup": "first_route",
+      "availability": "common"
+    },
+    {
+      "id": "EN093",
+      "name": "Ходячий мертвец",
+      "regionId": "D01",
+      "role": "chaser",
+      "hpD0": 4.5,
+      "threatCost": 2,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Медленный размашистый удар",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN094",
+      "name": "Колокольная тень",
+      "regionId": "D01",
+      "role": "skirmisher",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Фазовое перемещение и выстрел",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN095",
+      "name": "Плакальщик",
+      "regionId": "D01",
+      "role": "ranged",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Веер звуковых снарядов",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN096",
+      "name": "Могильный пёс",
+      "regionId": "D01",
+      "role": "charger",
+      "hpD0": 5.5,
+      "threatCost": 3,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN097",
+      "name": "Костяной жук",
+      "regionId": "D01",
+      "role": "tank",
+      "hpD0": 6.5,
+      "threatCost": 4,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Частичная фронтальная защита",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN098",
+      "name": "Погребальная моль",
+      "regionId": "D01",
+      "role": "zoning",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Отмеченная пыльная зона",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN099",
+      "name": "Носитель колокольца",
+      "regionId": "D01",
+      "role": "support",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защитная связь",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN100",
+      "name": "Пустой могильщик",
+      "regionId": "D01",
+      "role": "death_hazard",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.65,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Удар лопатой и посмертная зона",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN101",
+      "name": "Костяной страж",
+      "regionId": "D02",
+      "role": "tank",
+      "hpD0": 7.5,
+      "threatCost": 5,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Частичная фронтальная защита",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN102",
+      "name": "Пожиратель памяти",
+      "regionId": "D02",
+      "role": "skirmisher",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Фазовый отход и выстрел",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN103",
+      "name": "Архивная тень",
+      "regionId": "D02",
+      "role": "ranged",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P12"
+      ],
+      "stage": "later",
+      "description": "Очередь теневых игл",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN104",
+      "name": "Пустой писец",
+      "regionId": "D02",
+      "role": "zoning",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Отмеченный символ на полу",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN105",
+      "name": "Чернильный слизень",
+      "regionId": "D02",
+      "role": "chaser",
+      "hpD0": 5.5,
+      "threatCost": 3,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Широкий удар",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN106",
+      "name": "Безымянный рыцарь",
+      "regionId": "D02",
+      "role": "charger",
+      "hpD0": 6.5,
+      "threatCost": 4,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок копьём",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN107",
+      "name": "Праховый служитель",
+      "regionId": "D02",
+      "role": "support",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защищает одного союзника",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN108",
+      "name": "Склеповый скарабей",
+      "regionId": "D02",
+      "role": "death_hazard",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.65,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Посмертный выброс",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN109",
+      "name": "Полый рыцарь",
+      "regionId": "D03",
+      "role": "tank",
+      "hpD0": 9.5,
+      "threatCost": 6,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Частичная фронтальная защита и удар",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN110",
+      "name": "Душа звонаря",
+      "regionId": "D03",
+      "role": "ranged",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P09"
+      ],
+      "stage": "later",
+      "description": "Фиксированный луч",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN111",
+      "name": "Сосуд вздохов",
+      "regionId": "D03",
+      "role": "death_hazard",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.65,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Медленный удар и посмертная зона",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN112",
+      "name": "Страж урны",
+      "regionId": "D03",
+      "role": "support",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защита союзника",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN113",
+      "name": "Бесплотный ловчий",
+      "regionId": "D03",
+      "role": "skirmisher",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Отмеченное перемещение и выстрел",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN114",
+      "name": "Пепельный всадник",
+      "regionId": "D03",
+      "role": "charger",
+      "hpD0": 8.5,
+      "threatCost": 5,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок по линии",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN115",
+      "name": "Молчаливый хор",
+      "regionId": "D03",
+      "role": "zoning",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Отложенная отмеченная зона",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN116",
+      "name": "Душа караульного",
+      "regionId": "D03",
+      "role": "ranged",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Веер снарядов",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN117",
+      "name": "Скальная гарпия",
+      "regionId": "W01",
+      "role": "ranged",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Веер перьев",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN118",
+      "name": "Горный змей",
+      "regionId": "W01",
+      "role": "charger",
+      "hpD0": 5.5,
+      "threatCost": 3,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN119",
+      "name": "Дух ветра",
+      "regionId": "W01",
+      "role": "skirmisher",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P13",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Отход и воздушная игла",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN120",
+      "name": "Грозовой козёл",
+      "regionId": "W01",
+      "role": "chaser",
+      "hpD0": 4.5,
+      "threatCost": 2,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Удар рогами",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN121",
+      "name": "Гранитный клещ",
+      "regionId": "W01",
+      "role": "tank",
+      "hpD0": 6.5,
+      "threatCost": 4,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Медленный удар панцирем",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN122",
+      "name": "Гнездовой сторож",
+      "regionId": "W01",
+      "role": "support",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защитная связь",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN123",
+      "name": "Птенец громоптицы",
+      "regionId": "W01",
+      "role": "ranged",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P12"
+      ],
+      "stage": "later",
+      "description": "Короткая очередь",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN124",
+      "name": "Облачный слизень",
+      "regionId": "W01",
+      "role": "zoning",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Отмеченный порыв ветра",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN125",
+      "name": "Зеркальный дракончик",
+      "regionId": "W02",
+      "role": "ranged",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Веер чешуек",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN126",
+      "name": "Чешуйчатый страж",
+      "regionId": "W02",
+      "role": "tank",
+      "hpD0": 7.5,
+      "threatCost": 5,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Частичная фронтальная защита",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN127",
+      "name": "Кристальная гарпия",
+      "regionId": "W02",
+      "role": "skirmisher",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P13",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Отмеченный отход и выстрел",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN128",
+      "name": "Гнездовой василиск",
+      "regionId": "W02",
+      "role": "charger",
+      "hpD0": 6.5,
+      "threatCost": 4,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN129",
+      "name": "Слюдяная моль",
+      "regionId": "W02",
+      "role": "ranged",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P12"
+      ],
+      "stage": "later",
+      "description": "Очередь игл",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN130",
+      "name": "Зеркальный паук",
+      "regionId": "W02",
+      "role": "zoning",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Отмеченная зона",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN131",
+      "name": "Яичный дозорный",
+      "regionId": "W02",
+      "role": "support",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защита союзника",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN132",
+      "name": "Хрустальный полоз",
+      "regionId": "W02",
+      "role": "death_hazard",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.65,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Укус и посмертная зона",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN133",
+      "name": "Воздушный архонт",
+      "regionId": "W03",
+      "role": "ranged",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P09"
+      ],
+      "stage": "later",
+      "description": "Фиксированный луч",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN134",
+      "name": "Древний грозовой змей",
+      "regionId": "W03",
+      "role": "charger",
+      "hpD0": 8.5,
+      "threatCost": 5,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN135",
+      "name": "Молниевый страж",
+      "regionId": "W03",
+      "role": "tank",
+      "hpD0": 9.5,
+      "threatCost": 6,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Частичная фронтальная защита",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN136",
+      "name": "Дух облачной линзы",
+      "regionId": "W03",
+      "role": "skirmisher",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Фазовое перемещение и выстрел",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN137",
+      "name": "Грозовой скат",
+      "regionId": "W03",
+      "role": "ranged",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Веер зарядов",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN138",
+      "name": "Крылатый вестник",
+      "regionId": "W03",
+      "role": "support",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защита союзника",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN139",
+      "name": "Облачный громовик",
+      "regionId": "W03",
+      "role": "zoning",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Отмеченный удар молнии",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN140",
+      "name": "Пустой панцирь змея",
+      "regionId": "W03",
+      "role": "death_hazard",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.65,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Посмертный выброс",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN141",
+      "name": "Разломный паразит",
+      "regionId": "V01",
+      "role": "chaser",
+      "hpD0": 4.5,
+      "threatCost": 2,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Укус",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN142",
+      "name": "Бесформенный зверь",
+      "regionId": "V01",
+      "role": "charger",
+      "hpD0": 5.5,
+      "threatCost": 3,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок после фиксации",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN143",
+      "name": "Сумеречный глаз",
+      "regionId": "V01",
+      "role": "ranged",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P12"
+      ],
+      "stage": "later",
+      "description": "Очередь теневых игл",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN144",
+      "name": "Шовный скиталец",
+      "regionId": "V01",
+      "role": "skirmisher",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Отмеченное фазовое перемещение",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN145",
+      "name": "Пустотный слизень",
+      "regionId": "V01",
+      "role": "zoning",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Отмеченный разлом",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN146",
+      "name": "Осколочный страж",
+      "regionId": "V01",
+      "role": "tank",
+      "hpD0": 6.5,
+      "threatCost": 4,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Фронтальная защита",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN147",
+      "name": "Разломная моль",
+      "regionId": "V01",
+      "role": "ranged",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Веер снарядов",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN148",
+      "name": "Связующий дух",
+      "regionId": "V01",
+      "role": "support",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защита союзника",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN149",
+      "name": "Зеркальный двойник",
+      "regionId": "V02",
+      "role": "skirmisher",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Фазовое перемещение и собственный выстрел, не копия билда",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN150",
+      "name": "Вратный демон",
+      "regionId": "V02",
+      "role": "charger",
+      "hpD0": 6.5,
+      "threatCost": 4,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Прямой рывок",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN151",
+      "name": "Страж обратной двери",
+      "regionId": "V02",
+      "role": "tank",
+      "hpD0": 7.5,
+      "threatCost": 5,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Фронтальная защита",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN152",
+      "name": "Портальный глаз",
+      "regionId": "V02",
+      "role": "ranged",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P09"
+      ],
+      "stage": "later",
+      "description": "Фиксированный луч",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN153",
+      "name": "Сумеречный проводник",
+      "regionId": "V02",
+      "role": "support",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защитная связь",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN154",
+      "name": "Разломный червь",
+      "regionId": "V02",
+      "role": "chaser",
+      "hpD0": 5.5,
+      "threatCost": 3,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Широкий удар",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN155",
+      "name": "Мерцающая тень",
+      "regionId": "V02",
+      "role": "zoning",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Отмеченная пространственная зона",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN156",
+      "name": "Рваный сосуд",
+      "regionId": "V02",
+      "role": "death_hazard",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.65,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Посмертный выброс",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN157",
+      "name": "Паразит расстояния",
+      "regionId": "V03",
+      "role": "charger",
+      "hpD0": 8.5,
+      "threatCost": 5,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN158",
+      "name": "Искажённый дух",
+      "regionId": "V03",
+      "role": "skirmisher",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Фазовое перемещение и снаряд",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN159",
+      "name": "Пустотная линза",
+      "regionId": "V03",
+      "role": "ranged",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P09"
+      ],
+      "stage": "later",
+      "description": "Фиксированный луч",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN160",
+      "name": "Страж полой грани",
+      "regionId": "V03",
+      "role": "tank",
+      "hpD0": 9.5,
+      "threatCost": 6,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Фронтальная защита",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN161",
+      "name": "Узел изнанки",
+      "regionId": "V03",
+      "role": "support",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защита союзника",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN162",
+      "name": "Звёздный червь",
+      "regionId": "V03",
+      "role": "chaser",
+      "hpD0": 7.5,
+      "threatCost": 4,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Широкий удар",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN163",
+      "name": "Сломанный портал",
+      "regionId": "V03",
+      "role": "zoning",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P15"
+      ],
+      "stage": "later",
+      "description": "Две последовательные отмеченные зоны",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN164",
+      "name": "Осколок бездны",
+      "regionId": "V03",
+      "role": "death_hazard",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.65,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Посмертный выброс",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN165",
+      "name": "Песчаный скорпион",
+      "regionId": "A01",
+      "role": "chaser",
+      "hpD0": 4.5,
+      "threatCost": 2,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Замах хвостом",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN166",
+      "name": "Дозорный автоматон",
+      "regionId": "A01",
+      "role": "tank",
+      "hpD0": 6.5,
+      "threatCost": 4,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Фронтальная защита",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN167",
+      "name": "Песчаный дух",
+      "regionId": "A01",
+      "role": "skirmisher",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P13",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Отход и снаряд",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN168",
+      "name": "Дюнный шакал",
+      "regionId": "A01",
+      "role": "charger",
+      "hpD0": 5.5,
+      "threatCost": 3,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN169",
+      "name": "Медный скарабей",
+      "regionId": "A01",
+      "role": "ranged",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P12"
+      ],
+      "stage": "later",
+      "description": "Очередь песчинок",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN170",
+      "name": "Обелисковый жук",
+      "regionId": "A01",
+      "role": "zoning",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Отмеченная зона",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN171",
+      "name": "Песчаный писец",
+      "regionId": "A01",
+      "role": "support",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защита союзника",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN172",
+      "name": "Треснувшая статуя",
+      "regionId": "A01",
+      "role": "death_hazard",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.65,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Посмертный выброс",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN173",
+      "name": "Бронзовый страж",
+      "regionId": "A02",
+      "role": "tank",
+      "hpD0": 7.5,
+      "threatCost": 5,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Фронтальная защита",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN174",
+      "name": "Солнечный скарабей",
+      "regionId": "A02",
+      "role": "charger",
+      "hpD0": 6.5,
+      "threatCost": 4,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN175",
+      "name": "Линзовый голем",
+      "regionId": "A02",
+      "role": "ranged",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P09"
+      ],
+      "stage": "later",
+      "description": "Фиксированный луч",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN176",
+      "name": "Мозаичный дух",
+      "regionId": "A02",
+      "role": "skirmisher",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Фазовый отход и выстрел",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN177",
+      "name": "Медный жрец",
+      "regionId": "A02",
+      "role": "support",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защита союзника",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN178",
+      "name": "Песчаная маска",
+      "regionId": "A02",
+      "role": "ranged",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Веер игл",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN179",
+      "name": "Зеркало обелиска",
+      "regionId": "A02",
+      "role": "zoning",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Отмеченная световая зона",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN180",
+      "name": "Расколотый автоматон",
+      "regionId": "A02",
+      "role": "death_hazard",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.65,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Посмертный выброс",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN181",
+      "name": "Хрономеханизм дозора",
+      "regionId": "A03",
+      "role": "tank",
+      "hpD0": 9.5,
+      "threatCost": 6,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Тяжёлый сектор и фронтальная защита",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN182",
+      "name": "Минутный странник",
+      "regionId": "A03",
+      "role": "skirmisher",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Отмеченное перемещение",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN183",
+      "name": "Часовой автоматон",
+      "regionId": "A03",
+      "role": "charger",
+      "hpD0": 8.5,
+      "threatCost": 5,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN184",
+      "name": "Стрелка полудня",
+      "regionId": "A03",
+      "role": "ranged",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P09"
+      ],
+      "stage": "later",
+      "description": "Фиксированный луч",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN185",
+      "name": "Застывший писец",
+      "regionId": "A03",
+      "role": "support",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защита союзника",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN186",
+      "name": "Отсроченный дух",
+      "regionId": "A03",
+      "role": "zoning",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P05"
+      ],
+      "stage": "later",
+      "description": "Отмеченная задержанная зона",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN187",
+      "name": "Пружинный скарабей",
+      "regionId": "A03",
+      "role": "ranged",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P12"
+      ],
+      "stage": "later",
+      "description": "Короткая очередь",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN188",
+      "name": "Расколотые часы",
+      "regionId": "A03",
+      "role": "death_hazard",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.65,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Посмертный выброс",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN189",
+      "name": "Споровик",
+      "regionId": "N01",
+      "role": "zoning",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P11"
+      ],
+      "stage": "later",
+      "description": "Отмеченный бросок споры",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN190",
+      "name": "Грибной жук",
+      "regionId": "N01",
+      "role": "tank",
+      "hpD0": 6.5,
+      "threatCost": 4,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Фронтальная защита",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN191",
+      "name": "Ползучая лоза",
+      "regionId": "N01",
+      "role": "chaser",
+      "hpD0": 4.5,
+      "threatCost": 2,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Удар отростком",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN192",
+      "name": "Лесной мотылёк",
+      "regionId": "N01",
+      "role": "ranged",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Веер пыльцы",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN193",
+      "name": "Корневой кабан",
+      "regionId": "N01",
+      "role": "charger",
+      "hpD0": 5.5,
+      "threatCost": 3,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN194",
+      "name": "Плесневый дух",
+      "regionId": "N01",
+      "role": "skirmisher",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P13",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Отход и снаряд",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN195",
+      "name": "Сетчатый гриб",
+      "regionId": "N01",
+      "role": "support",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защита союзника",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN196",
+      "name": "Пухлый споровый шар",
+      "regionId": "N01",
+      "role": "death_hazard",
+      "hpD0": 5,
+      "threatCost": 3,
+      "speedS0": 0.65,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Посмертный выброс",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN197",
+      "name": "Оживший корень",
+      "regionId": "N02",
+      "role": "chaser",
+      "hpD0": 5.5,
+      "threatCost": 3,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Длинный замах",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN198",
+      "name": "Сучковатый древень",
+      "regionId": "N02",
+      "role": "tank",
+      "hpD0": 7.5,
+      "threatCost": 5,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Фронтальная защита",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN199",
+      "name": "Хищный цветок",
+      "regionId": "N02",
+      "role": "zoning",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P11"
+      ],
+      "stage": "later",
+      "description": "Отмеченный бросок семени",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN200",
+      "name": "Лозовый ловчий",
+      "regionId": "N02",
+      "role": "charger",
+      "hpD0": 6.5,
+      "threatCost": 4,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN201",
+      "name": "Кроновый стрелок",
+      "regionId": "N02",
+      "role": "ranged",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P12"
+      ],
+      "stage": "later",
+      "description": "Короткая очередь семян",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN202",
+      "name": "Дух переплетения",
+      "regionId": "N02",
+      "role": "skirmisher",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Фазовое перемещение",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN203",
+      "name": "Корневой хранитель",
+      "regionId": "N02",
+      "role": "support",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защита союзника",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN204",
+      "name": "Гнилой желудь",
+      "regionId": "N02",
+      "role": "death_hazard",
+      "hpD0": 6,
+      "threatCost": 4,
+      "speedS0": 0.65,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Посмертный выброс",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN205",
+      "name": "Семенной дух",
+      "regionId": "N03",
+      "role": "ranged",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P04"
+      ],
+      "stage": "later",
+      "description": "Веер семян",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN206",
+      "name": "Живой древесный страж",
+      "regionId": "N03",
+      "role": "tank",
+      "hpD0": 9.5,
+      "threatCost": 6,
+      "speedS0": 0.43,
+      "patternIds": [
+        "P01",
+        "P14"
+      ],
+      "stage": "later",
+      "description": "Фронтальная защита",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN207",
+      "name": "Цветущий ловчий",
+      "regionId": "N03",
+      "role": "charger",
+      "hpD0": 8.5,
+      "threatCost": 5,
+      "speedS0": 0.8,
+      "patternIds": [
+        "P02"
+      ],
+      "stage": "later",
+      "description": "Рывок",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN208",
+      "name": "Пыльцевой архонт",
+      "regionId": "N03",
+      "role": "zoning",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.55,
+      "patternIds": [
+        "P15"
+      ],
+      "stage": "later",
+      "description": "Две последовательные отмеченные зоны",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN209",
+      "name": "Дух увядания",
+      "regionId": "N03",
+      "role": "skirmisher",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.7,
+      "patternIds": [
+        "P08",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Фазовое перемещение",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN210",
+      "name": "Хранитель ростка",
+      "regionId": "N03",
+      "role": "support",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.5,
+      "patternIds": [
+        "P07",
+        "P03"
+      ],
+      "stage": "later",
+      "description": "Защита союзника",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN211",
+      "name": "Золотая лоза",
+      "regionId": "N03",
+      "role": "chaser",
+      "hpD0": 7.5,
+      "threatCost": 4,
+      "speedS0": 0.75,
+      "patternIds": [
+        "P01"
+      ],
+      "stage": "later",
+      "description": "Широкий удар",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
+    },
+    {
+      "id": "EN212",
+      "name": "Перезрелый плод",
+      "regionId": "N03",
+      "role": "death_hazard",
+      "hpD0": 8,
+      "threatCost": 5,
+      "speedS0": 0.65,
+      "patternIds": [
+        "P01",
+        "P10"
+      ],
+      "stage": "later",
+      "description": "Посмертный выброс",
+      "damageHP": 1,
+      "releaseGroup": "world_expansion",
+      "availability": "common"
     }
   ],
   "rooms": [
@@ -709,6 +4107,86 @@
     "F03": [
       14,
       19
+    ],
+    "S02": [
+      4,
+      6
+    ],
+    "S03": [
+      4,
+      6
+    ],
+    "S05": [
+      7,
+      9
+    ],
+    "S06": [
+      7,
+      9
+    ],
+    "S07": [
+      7,
+      9
+    ],
+    "D01": [
+      10,
+      12
+    ],
+    "D02": [
+      12,
+      15
+    ],
+    "D03": [
+      14,
+      19
+    ],
+    "W01": [
+      10,
+      12
+    ],
+    "W02": [
+      12,
+      15
+    ],
+    "W03": [
+      14,
+      19
+    ],
+    "V01": [
+      10,
+      12
+    ],
+    "V02": [
+      12,
+      15
+    ],
+    "V03": [
+      14,
+      19
+    ],
+    "A01": [
+      10,
+      12
+    ],
+    "A02": [
+      12,
+      15
+    ],
+    "A03": [
+      14,
+      19
+    ],
+    "N01": [
+      10,
+      12
+    ],
+    "N02": [
+      12,
+      15
+    ],
+    "N03": [
+      14,
+      19
     ]
   },
   "policy": {
@@ -720,6 +4198,411 @@
     "maxSpawnedSummonsPerRoom": 4,
     "eliteInSlice": false,
     "lootOnSummonDeath": false,
-    "oneRewardPerRoom": true
-  }
+    "oneRewardPerRoom": true,
+    "releasePlan": {
+      "technicalSliceEnemyCount": 4,
+      "firstRouteEnemyCount": 44,
+      "fullWorldEnemyCount": 212,
+      "rank1LocalPoolCount": 12,
+      "rank1TargetEncounteredSpeciesPerFullExploration": [
+        6,
+        9
+      ],
+      "rank1TargetRosterSize": 9,
+      "rank1MaxRareGuestPerRoom": 1,
+      "rank1GuestRoomTargetChance": 0.1,
+      "repeatRoomCompositionPolicy": "without_replacement_until_exhausted_when_geometry_permits",
+      "rank1AdvancedEncounterAfterCombatRooms": 2,
+      "seedDeterministic": true
+    }
+  },
+  "regions": [
+    {
+      "id": "S01",
+      "rank": 1,
+      "name": "Вересковые рубежи",
+      "localEnemyIds": [
+        "EN01",
+        "EN02",
+        "EN03",
+        "EN04",
+        "EN021",
+        "EN022",
+        "EN023",
+        "EN024",
+        "EN025",
+        "EN026",
+        "EN027",
+        "EN028"
+      ]
+    },
+    {
+      "id": "S02",
+      "rank": 1,
+      "name": "Медные холмы",
+      "localEnemyIds": [
+        "EN029",
+        "EN030",
+        "EN031",
+        "EN032",
+        "EN033",
+        "EN034",
+        "EN035",
+        "EN036",
+        "EN037",
+        "EN038",
+        "EN039",
+        "EN040"
+      ]
+    },
+    {
+      "id": "S03",
+      "rank": 1,
+      "name": "Инейные тракты",
+      "localEnemyIds": [
+        "EN041",
+        "EN042",
+        "EN043",
+        "EN044",
+        "EN045",
+        "EN046",
+        "EN047",
+        "EN048",
+        "EN049",
+        "EN050",
+        "EN051",
+        "EN052"
+      ]
+    },
+    {
+      "id": "S04",
+      "rank": 2,
+      "name": "Затопленные руины",
+      "localEnemyIds": [
+        "EN05",
+        "EN06",
+        "EN07",
+        "EN08",
+        "EN053",
+        "EN054",
+        "EN055",
+        "EN056"
+      ]
+    },
+    {
+      "id": "S05",
+      "rank": 2,
+      "name": "Долина сломанных знамён",
+      "localEnemyIds": [
+        "EN057",
+        "EN058",
+        "EN059",
+        "EN060",
+        "EN061",
+        "EN062",
+        "EN063",
+        "EN064"
+      ]
+    },
+    {
+      "id": "S06",
+      "rank": 2,
+      "name": "Солёное побережье",
+      "localEnemyIds": [
+        "EN065",
+        "EN066",
+        "EN067",
+        "EN068",
+        "EN069",
+        "EN070",
+        "EN071",
+        "EN072"
+      ]
+    },
+    {
+      "id": "S07",
+      "rank": 2,
+      "name": "Лес длинных теней",
+      "localEnemyIds": [
+        "EN073",
+        "EN074",
+        "EN075",
+        "EN076",
+        "EN077",
+        "EN078",
+        "EN079",
+        "EN080"
+      ]
+    },
+    {
+      "id": "F01",
+      "rank": 3,
+      "name": "Стеклянные пустоши",
+      "localEnemyIds": [
+        "EN09",
+        "EN10",
+        "EN11",
+        "EN12",
+        "EN081",
+        "EN082",
+        "EN083",
+        "EN084"
+      ]
+    },
+    {
+      "id": "F02",
+      "rank": 4,
+      "name": "Цитадель Горна",
+      "localEnemyIds": [
+        "EN13",
+        "EN14",
+        "EN15",
+        "EN16",
+        "EN085",
+        "EN086",
+        "EN087",
+        "EN088"
+      ]
+    },
+    {
+      "id": "F03",
+      "rank": 5,
+      "name": "Подземная печь",
+      "localEnemyIds": [
+        "EN17",
+        "EN18",
+        "EN19",
+        "EN20",
+        "EN089",
+        "EN090",
+        "EN091",
+        "EN092"
+      ]
+    },
+    {
+      "id": "D01",
+      "rank": 3,
+      "name": "Долина колоколов",
+      "localEnemyIds": [
+        "EN093",
+        "EN094",
+        "EN095",
+        "EN096",
+        "EN097",
+        "EN098",
+        "EN099",
+        "EN100"
+      ]
+    },
+    {
+      "id": "D02",
+      "rank": 4,
+      "name": "Город без имён",
+      "localEnemyIds": [
+        "EN101",
+        "EN102",
+        "EN103",
+        "EN104",
+        "EN105",
+        "EN106",
+        "EN107",
+        "EN108"
+      ]
+    },
+    {
+      "id": "D03",
+      "rank": 5,
+      "name": "Хранилище последнего вздоха",
+      "localEnemyIds": [
+        "EN109",
+        "EN110",
+        "EN111",
+        "EN112",
+        "EN113",
+        "EN114",
+        "EN115",
+        "EN116"
+      ]
+    },
+    {
+      "id": "W01",
+      "rank": 3,
+      "name": "Хребет гремящих скал",
+      "localEnemyIds": [
+        "EN117",
+        "EN118",
+        "EN119",
+        "EN120",
+        "EN121",
+        "EN122",
+        "EN123",
+        "EN124"
+      ]
+    },
+    {
+      "id": "W02",
+      "rank": 4,
+      "name": "Зеркальные гнездовья",
+      "localEnemyIds": [
+        "EN125",
+        "EN126",
+        "EN127",
+        "EN128",
+        "EN129",
+        "EN130",
+        "EN131",
+        "EN132"
+      ]
+    },
+    {
+      "id": "W03",
+      "rank": 5,
+      "name": "Облачный венец",
+      "localEnemyIds": [
+        "EN133",
+        "EN134",
+        "EN135",
+        "EN136",
+        "EN137",
+        "EN138",
+        "EN139",
+        "EN140"
+      ]
+    },
+    {
+      "id": "V01",
+      "rank": 3,
+      "name": "Трещины сумерек",
+      "localEnemyIds": [
+        "EN141",
+        "EN142",
+        "EN143",
+        "EN144",
+        "EN145",
+        "EN146",
+        "EN147",
+        "EN148"
+      ]
+    },
+    {
+      "id": "V02",
+      "rank": 4,
+      "name": "Лабиринт обратных врат",
+      "localEnemyIds": [
+        "EN149",
+        "EN150",
+        "EN151",
+        "EN152",
+        "EN153",
+        "EN154",
+        "EN155",
+        "EN156"
+      ]
+    },
+    {
+      "id": "V03",
+      "rank": 5,
+      "name": "Изнанка мира",
+      "localEnemyIds": [
+        "EN157",
+        "EN158",
+        "EN159",
+        "EN160",
+        "EN161",
+        "EN162",
+        "EN163",
+        "EN164"
+      ]
+    },
+    {
+      "id": "A01",
+      "rank": 3,
+      "name": "Пески забытых часов",
+      "localEnemyIds": [
+        "EN165",
+        "EN166",
+        "EN167",
+        "EN168",
+        "EN169",
+        "EN170",
+        "EN171",
+        "EN172"
+      ]
+    },
+    {
+      "id": "A02",
+      "rank": 4,
+      "name": "Подземный солнечный город",
+      "localEnemyIds": [
+        "EN173",
+        "EN174",
+        "EN175",
+        "EN176",
+        "EN177",
+        "EN178",
+        "EN179",
+        "EN180"
+      ]
+    },
+    {
+      "id": "A03",
+      "rank": 5,
+      "name": "Зал остановленного дня",
+      "localEnemyIds": [
+        "EN181",
+        "EN182",
+        "EN183",
+        "EN184",
+        "EN185",
+        "EN186",
+        "EN187",
+        "EN188"
+      ]
+    },
+    {
+      "id": "N01",
+      "rank": 3,
+      "name": "Грибные чащи",
+      "localEnemyIds": [
+        "EN189",
+        "EN190",
+        "EN191",
+        "EN192",
+        "EN193",
+        "EN194",
+        "EN195",
+        "EN196"
+      ]
+    },
+    {
+      "id": "N02",
+      "rank": 4,
+      "name": "Лес переплетённых корней",
+      "localEnemyIds": [
+        "EN197",
+        "EN198",
+        "EN199",
+        "EN200",
+        "EN201",
+        "EN202",
+        "EN203",
+        "EN204"
+      ]
+    },
+    {
+      "id": "N03",
+      "rank": 5,
+      "name": "Сад первого семени",
+      "localEnemyIds": [
+        "EN205",
+        "EN206",
+        "EN207",
+        "EN208",
+        "EN209",
+        "EN210",
+        "EN211",
+        "EN212"
+      ]
+    }
+  ]
 }
