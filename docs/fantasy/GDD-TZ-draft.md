@@ -1,5 +1,5 @@
-# Fantasy GDD / ТЗ — черновик 0.2
-Дата: 2026-12-14. Основание: [R-001](research/R-001-foundations.md), [R-002](research/R-002-world-atlas.md).
+# Fantasy GDD / ТЗ — черновик 0.3
+Дата: 2026-12-14. Основание: [R-001](research/R-001-foundations.md), [R-002](research/R-002-world-atlas.md), [R-003](research/R-003-character-codex.md).
 Статус: концептуальные требования и предложения, не команда на реализацию. Перед разработкой — утверждение спорных решений и аудит движка.
 
 ## Видение
@@ -36,7 +36,10 @@ Top-down action roguelike: игрок из слабого героя превр�
 RegionDef: id, rank, theme, palette, tileSetId, ambientId, musicId, obstacleDefs, hazardDefs, roomPool, enemyPool, bossPool, itemPoolModifiers, transitionRefs, unlockConditionId, difficultyBudget, storyEventIds.
 RouteDef: id, orderedRegionIds, unlockConditionId, finalBossId, firstClearRewardIds.
 RunWorldState: runSeed, version, regionId, rank, routeId, unlockSnapshot, roomState, heroState, lootRngState.
-ClassDef: id, baseStats, startWeaponId, passiveEffectIds, activeAbilityId, poolWeightModifiers.
+ClassDef: id, name, statFactors, hpBase, manaCapacity, startWeaponId, passiveEffectIds, classActiveId, lootWeightRules, unlockConditionId, defaultRaceId.
+RaceDef: id, name, lore, spriteRigId, paletteIds, cosmeticSlots, unlockConditionId, optionalPassiveEffectIds.
+HeroDef: id, classId, raceId, appearancePresetId.
+ActiveAbilityDef: id, manaCost, targeting, effectIds, duration, maxInstances, cancellationRules, originPolicy, cooldownIfAny.
 ItemDef: id, name, rarity, tags, visualSlot, spriteId, weaponProfileId?, effects[], pools[], weights, stackRule.
 WeaponProfile: id, visualId, baseDamageFactor, fireRateFactor, projectileShapeId.
 EffectDef: id, stage, trigger, targetScope, priority, stackRule, params, allowedOrigins.
@@ -57,3 +60,6 @@ BossDef: id, arena, phaseGraph, attackPatterns, rewardPool.
 
 ## Уточнение мира и маршрутов (R-002)
 Предложен атлас из 25 типов регионов, шести пятиступенчатых маршрутов и семи общих вариантов первых двух рангов. Первый путь: Вересковые рубежи → Затопленные руины → Стеклянные пустоши → Цитадель Горна → Подземная печь. Другие пути открываются после побед и секретного события, без постоянного усиления героя. Полный каталог, источники, граф и двенадцать требований ATL-01…ATL-12 с критериями приёмки находятся в [R-002, разделы 3–7](research/R-002-world-atlas.md). Это нормативная детализация GEN-01, GEN-02, GEN-03 и ROUTE-01 для последующего утверждения. Первоначальный вертикальный срез остаётся однорегионным; пять зон — следующий этап. Открытые решения: порядок открытия общих вариантов, выбор стартовой зоны, секретный знак пути природы, видимость закрытых маршрутов и бюджеты сложности. Все названия, объёмы и условия открытия — предложения.
+
+## Уточнение классов и рас (R-003)
+Восемь классов: охотник, маг, шаман, чернокнижник, друид, жрец, разбойник-метатель, паладин-метатель. Срез: тролль-охотник и человек-маг; первый полный маршрут расширяется до четырёх героев. Раса на начальном этапе косметическая, одинаковые hitbox; все классы могут использовать всё оружие. Базовые дистанционные атаки бесплатны. Классовые бонусы и веса лута умеренные, без дополнительных выдач; +2% относительно урона питомца охотника — гипотеза, не +2 п.п. DPS героя. Автономные союзники не наследуют эффекты героя. Встроенный классовый актив и слот артефакта на общей мане — предварительное решение до R-006. Полная матрица статов, активы, расы, формулы, метрики, модель данных и 15 требований CHR-01…CHR-15 с критериями приёмки: [R-003](research/R-003-character-codex.md). Детализация CLS-01, CLS-02, PET-01, PET-02, RES-01, BAL-01/02; ранее заданные эталоны не заменяются и не применяются дважды. Все новые числа и названия подлежат утверждению; автоматические тесты и аудит движка не проведены.
