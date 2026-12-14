@@ -26,6 +26,7 @@ for(const [floor,route] of [[1,0],[2,0],[3,1],[3,2],[4,1],[4,2]]){
     const safe=new Set([84]);
     for(const i of safe)for(const j of rooms[i].doors)if(!["fight","trial"].includes(rooms[j].type))safe.add(j);
     assert(!safe.has(boss));
+    assert.equal(main.filter(i=>["altar","exchange","pact","choice","curse"].includes(rooms[i].type)).length,1);
     const adj=i=>near(i).filter(j=>rooms[j]);
     assert(adj(secret).length>=2&&adj(secret).every(i=>seen.has(i)&&i!==boss));
     assert(adj(sup).length===1&&rooms[adj(sup)[0]].type==='fight');

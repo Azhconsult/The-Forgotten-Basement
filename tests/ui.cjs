@@ -28,7 +28,7 @@ function check(quality,fps,blocked){
   key('Escape');doc.hidden=true;events.visibilitychange();const before=g.elapsed;frame(30);
   assert.equal(g.elapsed,before);doc.hidden=false;events.visibilitychange();
   key('Escape');key('KeyR');assert.equal(env.game.g.seed,1);
-  key('KeyA',140);frame(3600);assert.equal(env.game.g.state,'dead');
+  key('KeyS',72);frame(3600);assert.equal(env.game.g.state,'dead');
   const end=writes;frame(20);assert.equal(writes,end);
   if(!blocked)assert.equal(JSON.parse(data['tfb.01']).deaths,1);
   key('KeyR');assert.equal(env.game.g.p.hp,7);

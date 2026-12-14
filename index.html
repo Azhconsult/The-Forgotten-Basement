@@ -271,9 +271,9 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     ["#1c2a43","#233652","#375578","#567da3","#a6ebff"],
     ["#39192e","#472133","#6d2640","#9e3449","#ff526a"]
   ];
-  const marks={fight:"·",shop:"$",trial:"!",treasure:"◆",start:"⌂",boss:"Ж",SECRET:"?",SUPER_SECRET:"✦",ULTRA_SECRET:"Ω",red:"+"};
-  const paint={shop:gold,trial:"#fc9365",treasure:"#f7e597",start:mint,boss:red,SECRET:"#acd7ea",SUPER_SECRET:"#dd9aff",ULTRA_SECRET:red,red};
-  const resources={coins:"Монеты",keys:"Ключ",bombs:"Бомба",shards:"Алый осколок",heart:"Сердце",chest:"Сундук"};
+  const marks={altar:"†",curse:"C",exchange:"↔",choice:"Y",pact:"∆",fight:"·",shop:"$",trial:"!",treasure:"◆",start:"⌂",boss:"Ж",SECRET:"?",SUPER_SECRET:"✦",ULTRA_SECRET:"Ω",red:"+"};
+  const paint={altar:red,curse:"#b595e1",exchange:mint,choice:gold,pact:red,shop:gold,trial:"#fc9365",treasure:"#f7e597",start:mint,boss:red,SECRET:"#acd7ea",SUPER_SECRET:"#dd9aff",ULTRA_SECRET:red,red};
+  const resources={swap:"Ключ → 2 бомбы",trade:"Бомба → 2 ключа",coins:"Монеты",keys:"Ключ",bombs:"Бомба",shards:"Алый осколок",heart:"Сердце",chest:"Сундук"};
   const icons={
     heart:[".11.11.","1211111","1111111",".11111.","..111..","...1..."],
     coins:["..111..",".12221.","1211121","1211121",".12221.","..111.."],
@@ -365,6 +365,9 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     }
   }
   function map(g,large){
+    if(g.curse===1){
+      label("Туман",large?151:570,large?173:25,12,muted,"center");return;
+    }
     const cells=Object.values(g.map.rooms).filter(r=>r.discovered);
     const xs=cells.map(r=>r.id%13),ys=cells.map(r=>r.id/13|0);
     const l=Math.min(...xs),t=Math.min(...ys),w=Math.max(...xs)-l+1,h=Math.max(...ys)-t+1;
@@ -388,7 +391,8 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   function hud(g){
     const p=g.p;
     rect(0,0,640,42,ink);
-    for(let i=0;i<p.maxHp;i++)sprite(icons.heart,13+i*13,12,1.55,[ink,i<p.hp?red:"#3e344a",i<p.hp?"#ffb7a0":"#3e344a"]);
+    if(g.curse===5)label("♥  ? ? ?",14,16,12,red);
+    else for(let i=0;i<p.maxHp;i++)sprite(icons.heart,13+i*13,12,1.55,[ink,i<p.hp?red:"#3e344a",i<p.hp?"#ffb7a0":"#3e344a"]);
     ["coins","keys","bombs","shards"].forEach((v,i)=>{
       icon(v,13+i*45,31,1.6);label(p[v],23+i*45,35,11,ivory);
     });
@@ -540,9 +544,11 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     for(const x of [98,542])for(const y of [59,338])flame(x,y,t,.65);
     if(g.room.cleared){
       for(const o of g.room.loot){
-        rect(o.x-10,o.y+8,20,4,ink);icon(o.type,o.x,o.y+Math.sin(t*3)*2,2.6,o.id);
+        rect(o.x-10,o.y+8,20,4,ink);if(o.type==="swap"||o.type==="trade")label(resources[o.type],o.x,o.y,11,gold,"center");
+        else if(o.type==="item"&&g.curse===2)label("?",o.x,o.y,18,mint,"center");
+        else icon(o.type,o.x,o.y+Math.sin(t*3)*2,2.6,o.id);
         if(o.price)label(game.price(o)+" м.",o.x,o.y+26,11,gold,"center");
-        if(o.type==="item")label(g.items[o.id][0],o.x,o.y-18,10,ivory,"center");
+        if(o.type==="item"&&g.curse!==2)label(g.items[o.id][0],o.x,o.y-18,10,[ivory,mint,"#d4abff",gold][g.rarity[o.id]],"center");
       }
       for(const o of game.stairs()){
         block(o.x-28,o.y-16,56,35,ink,mint);
@@ -595,14 +601,18 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
         c.stroke();
       }else rect(v.x,v.y,3,3,v.color);
     }
+    if(g.curse)label(g.curses[g.curse],39,355,10,"#edccff");
     if(g.flash>0)rect(0,0,640,360,"#ff253e45");
     hud(g);
     const o=game.closest();
     let msg="";
     if(o){
-      const what=o.type==="item"?g.items[o.id].slice(0,2).join(" · "):resources[o.type];
+      const what=o.type==="item"?(g.curse===2?"Неизвестный предмет":g.items[o.id].slice(0,2).join(" · ")):resources[o.type];
       msg="F  "+what+(o.price?"  /  "+game.price(o)+" мон.":o.type==="chest"?"  /  1 ключ":"");
     }
+    const deal={altar:"Дар за 2 сердца",curse:"Дар за проклятие до спуска",exchange:"Только один обмен",
+      choice:"Можно взять лишь один предмет",pact:"Редкий дар за 2 сердца навсегда"}[g.room.type];
+    if(deal&&!g.room.dealt)mid(g.room.type==="curse"&&g.curse?"Зал запечатан действующим проклятием":deal,122,12,gold);
     if(g.timer>0)msg=g.notice;
     else if(!msg){
       const w=g.walls.find(w=>game.canLeave(g.room.id+w.d)&&
@@ -658,6 +668,9 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
   function rand(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;}
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const dist2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
+  const specialsList=["altar","curse","exchange","choice","pact"];
+  const curses=["","Туман · карта скрыта","Тайна · предметы скрыты","Рой · больше врагов",
+    "Капканы · ловушки усилены","Мрак · здоровье скрыто"];
   // Dungeon Generator. Cell ids are row-major. Walls have no obstacles.
   function dungeon(seed,floor,route,limit=100){
     const salt=seed^Math.imul(floor,0x45d9f3b)^(route===2?0x8bc01e:0);
@@ -707,6 +720,9 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
       for(const type of ["shop","treasure","trial"]){
         rooms[specials.splice(roll(specials.length),1)[0]].type=type;
       }
+      const candidates=specials.filter(i=>rooms[i].type==="fight");
+      const bonus=candidates[mix(salt+attempt)%candidates.length];
+      rooms[bonus].type=specialsList[mix(salt+13)%specialsList.length];
       // A second entrance must not let shops and treasure bypass every fight.
       const safe=new Set([84]);
       for(const i of safe)for(const j of rooms[i].doors){
@@ -908,9 +924,10 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
   const walls=[{x:320,y:60,d:-13},{x:614,y:197,d:1},{x:320,y:334,d:13},{x:26,y:197,d:-1}];
   const hidden=r=>r&&(r.type==="SECRET"||r.type==="SUPER_SECRET");
   const names={start:"Вход",fight:"Галерея",shop:"Лавка",treasure:"Сокровищница",trial:"Испытание",
+    altar:"Жертвенник",curse:"Зал проклятия",exchange:"Меняла",choice:"Развилка даров",pact:"Сделка",
     boss:"Хранитель",SECRET:"Тайник",SUPER_SECRET:"Убежище",ULTRA_SECRET:"Алый алтарь",red:"Красная комната"};
   const floors=["Погреб","Водосток","Литейная","Соляные копи","Горнило","Ледяное ядро"];
-  Object.assign(g,{walls,names,floors});
+  Object.assign(g,{walls,names,floors,curses});
   // Ten floor plans × four material sets. A clear cross joins all door centres.
   const layouts=["02479b","159a","0478b","02389b","1346ab","25079","01358a","24689","024578ab","134689a"];
   const materials=[
@@ -940,10 +957,10 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     for(const b of g.room.blocks){
       if(b.kind==="trap"){
         b.clock=(b.clock+dt)%2.6;
-        b.warning=b.clock>1.3;
-        b.active=b.clock>2;
+        b.warning=b.clock>(g.curse===4?.65:1.3);
+        b.active=b.clock>(g.curse===4?1.4:2);
       }
-      if((b.active||b.kind==="spike")&&dist2(p,b)<20**2)hurt();
+      if((b.active||b.kind==="spike")&&dist2(p,b)<(g.curse===4?28:20)**2)hurt();
     }
   }
   function damageBlock(b,dmg){
@@ -979,6 +996,13 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     }
     switch(r.type){
       case "start":drop("shards",380);break;
+      case "altar":drop("item",320,197,0,drawItem(pools.SECRET));break;
+      case "curse":drop("item",320,197,0,drawItem(pools.normal));break;
+      case "exchange":drop("swap",220);drop("trade",420);break;
+      case "choice":
+        drop("item",220,197,0,drawItem(pools.normal));
+        drop("item",420,197,0,drawItem(pools.normal.filter(i=>i!==r.loot[0].id)));break;
+      case "pact":drop("item",320,197,0,drawItem(pools.ULTRA_SECRET));break;
       case "shop":
         drop("item",194,158,5,drawItem(pools.normal));drop("item",316,158,6,drawItem(pools.active));
         drop("shards",438,158,3);
@@ -1002,6 +1026,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
   function newFloor(floor,route){
     g.floor=floor;g.route=route;g.zone=floor<3?floor-1:2*(floor-2)+route-1;
     g.map=dungeon(seed,floor,route);
+    g.curse=floor===1?0:(g.map.rooms[84].seed>>>12)%6;
     for(const r of Object.values(g.map.rooms))prepare(r);
     enter(84);
     if(floor>1){p.hp=Math.min(p.maxHp,p.hp+2);note("Этаж "+floor+" · "+floors[g.zone]);}
@@ -1098,17 +1123,41 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     const down=stairs().find(s=>dist2(s,p)<36**2);
     if(down){newFloor(g.floor+1,down.route);return;}
     const o=closest();if(!o)return;
+    const r=g.room;
+    if(!r.dealt&&specialsList.includes(r.type)){
+      if(r.type==="altar"){
+        if(p.hp<=2)return note("Для жертвы нужно хотя бы 3 сердца");
+        p.hp-=2;
+      }
+      if(r.type==="curse"){
+        if(g.curse)return note("Проклятие уже действует");
+        g.curse=1+r.seed%5;
+      }
+      if(r.type==="pact"){
+        if(p.maxHp<3)return note("Слишком мало сердец");
+        p.maxHp-=2;p.hp=Math.min(p.hp,p.maxHp);
+      }
+      if(r.type==="choice")r.loot=[o];
+      if(r.type==="exchange"){
+        const cost=o.type==="swap"?"keys":"bombs";
+        if(!p[cost])return note(cost==="keys"?"Нужен ключ":"Нужна бомба");
+        p[cost]--;p[o.type==="swap"?"bombs":"keys"]+=2;
+        r.loot=[];r.rewardClaimed=r.dealt=true;note("Обмен совершён");return;
+      }
+      r.dealt=true;
+    }
     if(o.type==="heart"&&p.hp>=p.maxHp)return note("Здоровье полное");
     if(o.type==="chest"&&!p.keys)return note("Нужен ключ");
     if(price(o)>p.coins)return note("Мало монет");
     p.coins-=price(o);
     if(o.type==="chest"){
-      p.keys--;o.type=o.inside;o.price=0;
+      g.chests=(g.chests||0)+1;p.keys--;o.type=o.inside;o.price=0;
       g.timer=0;
       return;
     }
     const loot=g.room.loot;
     loot.splice(loot.indexOf(o),1);
+    if(o.price)g.purchases=(g.purchases||0)+1;
     if(o.type==="item"){
       if(items[o.id][3]&&p.active!==null)loot.push({...o,price:0,id:p.active,charge:p.charge});
       equip(o.id);
@@ -1164,7 +1213,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
   function spawnRoom(r){
     if(r.type==="boss"){g.bossId=guardians[g.zone][Math.floor(rand()*2)];spawn("boss",320,197);return;}
     if(r.type!=="trial"&&r.type!=="fight"&&!(r.type==="red"&&rand()<.52))return;
-    const count=r.type==="red"?2:2+Math.floor(rand()*2)+Math.floor(g.floor/2)+(r.type==="trial"?2:0);
+    const count=r.type==="red"?2:2+(g.curse===3?2:0)+Math.floor(rand()*2)+Math.floor(g.floor/2)+(r.type==="trial"?2:0);
     for(let i=0;i<count;i++){
       const a=i*Math.PI*2/count+rand()*.3+(r.template||0)*.47;
       let x=320+Math.cos(a)*182,y=197+Math.sin(a)*84;
@@ -1513,7 +1562,7 @@ sparks(b,b.color,3);
     hazards(dt);projectiles(dt);deaths();
     if(g.state!=="playing")return;
     const o=closest();
-    if(o&&!o.price&&o.type!=="item"&&o.type!=="chest"&&dist2(p,o)<18**2&&
+    if(o&&!o.price&&o.type!=="trade"&&o.type!=="swap"&&o.type!=="item"&&o.type!=="chest"&&dist2(p,o)<18**2&&
        (o.type!=="heart"||p.hp<p.maxHp))interact();
   }
   newFloor(1,0);

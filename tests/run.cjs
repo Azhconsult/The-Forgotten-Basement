@@ -44,7 +44,7 @@ function run(seed,route){
           for(const i of m.rooms[j].doors)if(!seen.has(i))queue.push([...path,i]);
         }
       }
-      goal=r.loot.find(o=>!o.price&&(o.type==='heart'&&p.hp<p.maxHp||o.type==='item'&&!g.items[o.id][3]));
+      goal=['pact','curse','altar'].includes(r.type)?null:r.loot.find(o=>!o.price&&(o.type==='heart'&&p.hp<p.maxHp||o.type==='item'&&!g.items[o.id][3]));
       if(goal&&dist(p,goal)<19){a.use('KeyF');goal=null;}
       if(!goal&&r.type==='boss'){
         goal=a.stairs()[g.floor===2?route-1:0];
