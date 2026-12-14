@@ -50,6 +50,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   }catch{}
   function save(){try{localStorage.setItem(saveKey,JSON.stringify(stats));}catch{}}
   let seed=Date.now()>>>0,game=makeGame(seed),paused=false,last=0,acc=0,lastDraw=-Infinity;
+  let debug=false,frames=0,sample=0,hz=0;
   let menu=true,dirty=true,recorded=false,backRoom=null,page=0;
   const background=document.createElement("canvas");
   quality.value=stats.quality;fps.value=stats.fps;
@@ -64,10 +65,10 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   }
   field.onfocus=()=>{if(!menu)clearKeys();};
   field.oninput=()=>{field.value=field.value.replace(/\D/g,"");};
-  function flush(){for(const k of Object.keys(keys))delete keys[k];acc=0;dirty=true;}
+  function flush(){sample=last;frames=0;for(const k of Object.keys(keys))delete keys[k];acc=0;dirty=true;}
   function reset(){
     seed=field.value===""?(Date.now()^Math.imul(seed,0x45d9f3b))>>>0:Math.min(4294967295,Number(field.value))>>>0;
-    game=makeGame(seed);paused=menu=recorded=false;page=0;flush();field.blur();restart.blur();
+    game=makeGame(seed);debug=paused=menu=recorded=false;page=0;flush();field.blur();restart.blur();
   }
   restart.onclick=reset;
   canvas.onclick=e=>{
@@ -77,7 +78,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     else if(paused){paused=false;flush();}
     field.blur();fps.blur();quality.blur();
   };
-  const controls=new Set(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight",
+  const controls=new Set(["F8","KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight",
     "Escape","KeyR","Enter","Space","KeyQ","KeyE","KeyF"]);
   window.addEventListener("keydown",e=>{
     if(!controls.has(e.code)||e.ctrlKey||e.altKey||e.metaKey)return;
@@ -89,6 +90,10 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     e.preventDefault();if(e.repeat)return;
     if(e.code==="KeyR"||e.code==="Enter"&&(menu||game.g.state!=="playing"))return reset();
     if(menu||game.g.state!=="playing")return;
+    if(e.code==="F8"){
+      debug=!debug;game.use("F8");flush();return;
+    }
+    if(debug){if(e.code==="Escape"){debug=false;flush();}return;}
     if(e.code==="Escape"){paused=!paused;page=0;flush();return;}
     if(paused){
       if(e.code==="ArrowRight"||e.code==="ArrowLeft"){
@@ -477,6 +482,26 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       mid("Enter  /  R   ·   Новый забег",291,14,ivory);
     }
   }
+  function diagnose(g){
+    const m=g.map;
+    rect(0,0,640,360,"#080f20f5");mid("ДИАГНОСТИКА  ·  F8",26,15,gold);
+    for(let i=0;i<169;i++){
+      const r=m.rooms[i],x=22+i%13*22,y=40+(i/13|0)*21;
+      const via=!r&&m.near(i).includes(m.ultra)&&m.near(i).some(j=>game.redCell(j,i));
+      const possible=!r&&m.near(i).some(j=>game.redCell(j,i));
+      rect(x,y,20,19,r===g.room?mint:r? r.type==="red"?"#a02d46":"#293956":"#10192c");
+      if(r)label(marks[r.type],x+10,y+14,13,r===g.room?ink:paint[r.type]||ivory,"center");
+      else if(possible)gem(x+10,y+9,via?6:3,via?gold:red);
+    }
+    const rows=["Код "+g.seed+"   ·   "+hz+" FPS","Этаж "+g.floor+"   "+g.floors[g.zone],
+      "Комнат "+Object.keys(m.rooms).length+"   Врагов "+g.enemies.length,
+      "Снарядов "+(g.bullets.length+g.hostile.length)+"   Эффектов "+g.fx.length,
+      "Бомб "+g.bombs.length+"   Объектов "+((g.room.blocks||[]).length+g.room.loot.length),
+      "Радиус бомбы "+g.p.stats.radius,"?  Тайник     ✦  Убежище","Ω  Алый алтарь    +  Красная",
+      "Малая точка — возможный ход","Золотая — путь к алтарю","Бирюзовая клетка — вы"];
+    rows.forEach((v,i)=>label(v,333,56+i*24,12,i===9?gold:i===10?mint:ivory));
+    mid("Пауза  ·  Достижения отключены до конца забега",340,12,red);
+  }
   function world(g){
     const p=g.p,t=g.elapsed,s=p.stats;
     backdrop(g.room,()=>stone(g));doors(g);
@@ -516,7 +541,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     for(const v of g.fx){
       if(v.x2!==undefined||v.r){
         c.beginPath();c.strokeStyle=v.color;c.lineWidth=v.wide||3;
-        if(v.r)c.arc(v.x,v.y,v.r*(1-v.life*4),0,Math.PI*2);
+        if(v.r)c.arc(v.x,v.y,v.r*Math.min(1,1.25-v.life*5),0,Math.PI*2);
         else{c.moveTo(v.x,v.y);c.lineTo(v.x2,v.y2);}
         c.stroke();
       }else rect(v.x,v.y,3,3,v.color);
@@ -541,6 +566,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       rect(320-w/2,y-15,w,22,ink);mid(msg,y,11,ivory);
     }
     if(paused||g.state!=="playing")overlay(g);
+    if(debug)diagnose(g);
   }
   function draw(t){
     if(menu){
@@ -555,7 +581,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   }
   function frame(t){
     const dt=last?Math.min((t-last)/1000,.1):0;last=t;
-    if(!paused&&!menu&&!document.hidden&&game.g.state==="playing"){
+    if(!debug&&!paused&&!menu&&!document.hidden&&game.g.state==="playing"){
       acc+=dt;let steps=0;
       while(acc>=1/60&&steps<6){game.step(1/60,keys);acc-=1/60;steps++;}
     }else acc=0;
@@ -564,7 +590,11 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       stats.best=Math.max(stats.best,game.g.kills);save();
     }
     const interval=1000/(menu?Math.min(24,+fps.value):+fps.value);
-    if(!document.hidden&&(dirty||!paused&&!recorded&&t-lastDraw>=interval-.5)){
+    if(!document.hidden&&(dirty||!debug&&!paused&&!recorded&&t-lastDraw>=interval-.5)){
+      if(!debug&&!paused&&!menu){
+        frames++;
+        if(t-sample>=500){hz=Math.round(1000*frames/(t-sample));sample=t;frames=0;}
+      }
       draw(t/1000);lastDraw=dirty?t:lastDraw+interval;
       if(t-lastDraw>interval)lastDraw=t;
       dirty=false;
@@ -730,6 +760,7 @@ function makeGame(seed=1){
   }
   function use(code){
     if(g.state!=="playing")return;
+    if(code==="F8"){g.assisted=true;return;}
     if(code==="KeyF"){interact();return;}
     if(code==="KeyE"){
       if(p.bombs&&g.bombs.length<4){p.bombs--;g.bombs.push({x:p.x,y:p.y,life:1.1});}
@@ -825,11 +856,15 @@ function makeGame(seed=1){
     }
     for(const j of r.doors)m.rooms[j].discovered=true;
   }
+  function redCell(from,i){
+    const m=g.map,r=m.rooms[from];
+    return !!r&&!hidden(r)&&from!==m.boss&&from!==m.ultra&&!m.rooms[i]&&
+      m.near(from).includes(i)&&!m.near(i).some(j=>j===m.boss||hidden(m.rooms[j]));
+  }
   function openRed(){
     const m=g.map,r=g.room,w=walls.find(w=>dist2(p,w)<34**2);
     const i=w&&r.id+w.d;
-    if(!r.cleared||!w||hidden(r)||r.type==="boss"||r.type==="ULTRA_SECRET"||
-       !m.near(r.id).includes(i)||m.rooms[i]||m.near(i).some(j=>j===m.boss||hidden(m.rooms[j]))){
+    if(!r.cleared||!w||!redCell(r.id,i)){
       note("Нужна свободная стена в зачищенной комнате");return false;
     }
     const next=m.rooms[i]=m.room(i,"red");prepare(next);
@@ -839,13 +874,13 @@ function makeGame(seed=1){
     const m=g.map,r=g.room;
     for(const w of walls){
       const other=m.rooms[r.id+w.d];
-      if(dist2(w,b)<42**2&&m.near(r.id).includes(r.id+w.d)&&other&&
+      if(dist2(w,b)<=p.stats.radius**2&&m.near(r.id).includes(r.id+w.d)&&other&&
         ((hidden(other)&&m.main.includes(r.id))||(hidden(r)&&m.main.includes(other.id)))){
         m.link(r,other);other.discovered=true;note("Открыт тайный ход");
       }
     }
     burst(b,p.stats.radius,12);
-    if(dist2(p,b)<p.stats.radius**2)hurt();
+    if(dist2(p,b)<=p.stats.radius**2)hurt();
   }
   function canLeave(j){
     return g.room.doors.includes(j)&&(g.room.cleared||g.room.type==="red"&&j===g.map.ultra);
@@ -1179,5 +1214,5 @@ function makeGame(seed=1){
        (o.type!=="heart"||p.hp<p.maxHp))interact();
   }
   newFloor(1,0);
-  return {g,step,dungeon,use,canLeave,stairs,price,closest,orbit};
+  return {g,step,redCell,dungeon,use,canLeave,stairs,price,closest,orbit};
 });</script></body></html>
