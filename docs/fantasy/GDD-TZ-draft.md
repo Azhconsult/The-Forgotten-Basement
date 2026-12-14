@@ -1,5 +1,5 @@
-# Fantasy GDD / ТЗ — черновик 0.3
-Дата: 2026-12-14. Основание: [R-001](research/R-001-foundations.md), [R-002](research/R-002-world-atlas.md), [R-003](research/R-003-character-codex.md).
+# Fantasy GDD / ТЗ — черновик 0.4
+Дата: 2026-12-14. Основание: [R-001](research/R-001-foundations.md), [R-002](research/R-002-world-atlas.md), [R-003](research/R-003-character-codex.md), [R-004](research/R-004-weapon-equipment.md).
 Статус: концептуальные требования и предложения, не команда на реализацию. Перед разработкой — утверждение спорных решений и аудит движка.
 
 ## Видение
@@ -41,7 +41,10 @@ RaceDef: id, name, lore, spriteRigId, paletteIds, cosmeticSlots, unlockCondition
 HeroDef: id, classId, raceId, appearancePresetId.
 ActiveAbilityDef: id, manaCost, targeting, effectIds, duration, maxInstances, cancellationRules, originPolicy, cooldownIfAny.
 ItemDef: id, name, rarity, tags, visualSlot, spriteId, weaponProfileId?, effects[], pools[], weights, stackRule.
-WeaponProfile: id, visualId, baseDamageFactor, fireRateFactor, projectileShapeId.
+WeaponProfile: id, category, visualId, animationSetId, anchorId, defaultDeliveryKind, defaultShapeId, damageFactor, fireRateFactor, rangeFactor, shotSpeedFactor, defaultEmission, defaultMotion.
+EquipmentState: weaponItemInstanceId, weaponProfileId, visibleSlots, acquiredEffects, acquisitionOrder, consumedPickupIds.
+AttackSpec: statSnapshot, weaponProfileId, deliveryKind, shapeId, emissionSpec, motionSpec, collisionSpec, elementSpecs, triggerSpecs, originKind, sourceId, damageBudget, procPolicy.
+SpriteRigDef: id, directionSet, animationFrames, anchorsByFrame, layerOrderByDirection, defaultSprites, raceOffsets.
 EffectDef: id, stage, trigger, targetScope, priority, stackRule, params, allowedOrigins.
 ProjectileContext: ownerId, originId, generationDepth, procBudget, hitTargets, damage, shape, elements, motion.
 PetDef: id, independentStats, attackProfileId, aiProfileId, allowedEffectTags.
@@ -63,3 +66,6 @@ BossDef: id, arena, phaseGraph, attackPatterns, rewardPool.
 
 ## Уточнение классов и рас (R-003)
 Восемь классов: охотник, маг, шаман, чернокнижник, друид, жрец, разбойник-метатель, паладин-метатель. Срез: тролль-охотник и человек-маг; первый полный маршрут расширяется до четырёх героев. Раса на начальном этапе косметическая, одинаковые hitbox; все классы могут использовать всё оружие. Базовые дистанционные атаки бесплатны. Классовые бонусы и веса лута умеренные, без дополнительных выдач; +2% относительно урона питомца охотника — гипотеза, не +2 п.п. DPS героя. Автономные союзники не наследуют эффекты героя. Встроенный классовый актив и слот артефакта на общей мане — предварительное решение до R-006. Полная матрица статов, активы, расы, формулы, метрики, модель данных и 15 требований CHR-01…CHR-15 с критериями приёмки: [R-003](research/R-003-character-codex.md). Детализация CLS-01, CLS-02, PET-01, PET-02, RES-01, BAL-01/02; ранее заданные эталоны не заменяются и не применяются дважды. Все новые числа и названия подлежат утверждению; автоматические тесты и аудит движка не проведены.
+
+## Уточнение оружия и экипировки (R-004)
+Разделены физический предмет, единственный текущий базовый профиль оружия и накопленные магические свойства. Предлагаемый выбор при получении нового оружия: экипировать либо извлечь зачарование, сохранив старое оружие; в обоих случаях зачарование начисляется один раз, предмет расходуется, запасное оружие не хранится. Это уточнение R-001, подлежит утверждению. Форма атаки, стихия, траектория, режим выпуска и эффекты попадания независимы от визуала. Конфликты формы решаются явным приоритетом, при равенстве — порядком получения; подавление отображается. Бюджет выпуска распределяется по снарядам/тикам, не копируется безусловно; оружие не сбрасывает cooldown. Многослойный rig (тело, голова, головной убор, оружие), одинаковая hitbox. Срез: лук и посох, нейтральные стартовые профили, форма молота и корона. Каталог десяти типов оружия, матрица совместимости пяти форм доставки, данные и 16 требований WPN-01…10, EQV-01…06: [R-004](research/R-004-weapon-equipment.md). Детализация EQP-01/02, SYN-01/02, CHR-03 и PET-01/02; все коэффициенты, дополнительные формы и выбор equip/extract — предложения. Код, анимации и тесты не проверены.
