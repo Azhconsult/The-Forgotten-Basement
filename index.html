@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Forgotten Basement — прототип</title>
+<style>html{background:#17121d;color:#e8d5bb;font:14px monospace}body{margin:0;display:grid;min-height:100vh;place-content:center;gap:12px;padding:12px;box-sizing:border-box}main{width:min(960px,94vw)}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:1px solid #6c5150;box-sizing:border-box}header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}button,select{background:#322733;color:#e8d5bb;border:1px solid #765957;padding:6px}p{line-height:1.5;color:#b8a7a5}</style></head>
+<body><main><header><strong>The Forgotten Basement · 0.1 — прототип</strong><button id="restart">Заново</button><label>Графика <select id="quality"><option value="480">480×270</option><option value="640" selected>640×360</option><option value="960">960×540</option></select></label><label>FPS <select id="fps"><option>30</option><option selected>60</option></select></label></header><canvas id="game" width="640" height="360"></canvas><p>WASD — движение · стрелки — стрельба · Esc — пауза · R — заново. Первая тестовая боевая комната; этажи и предметы ещё не реализованы.</p></main>
+<script>(function runBrowser(makeGame){
+  "use strict";
+  const canvas=document.getElementById("game"),c=canvas.getContext("2d",{alpha:false});
+  const keys=Object.create(null),fps=document.getElementById("fps"),quality=document.getElementById("quality");
+  let seed=Date.now()>>>0,game=makeGame(seed),paused=false,last=0,acc=0,lastDraw=-Infinity;
+  function reset(){seed=(Date.now()^seed)>>>0;game=makeGame(seed);paused=false;acc=0;}
+  document.getElementById("restart").onclick=reset;
+  quality.onchange=()=>{const w=Number(quality.value);canvas.width=w;canvas.height=w*9/16;};
+  const controls=new Set(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Escape","KeyR"]);
+  window.addEventListener("keydown",e=>{if(!controls.has(e.code))return;if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLButtonElement)return;e.preventDefault();keys[e.code]=true;if(!e.repeat&&e.code==="Escape"&&game.g.state==="playing")paused=!paused;if(!e.repeat&&e.code==="KeyR")reset();});
+  window.addEventListener("keyup",e=>{delete keys[e.code];});
+  function clearKeys(){for(const k of Object.keys(keys))delete keys[k];if(game.g.state==="playing")paused=true;acc=0;}
+  window.addEventListener("blur",clearKeys);document.addEventListener("visibilitychange",()=>{if(document.hidden)clearKeys();});
+  function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
+  function label(s,x,y,size=12,color="#e8d5bb",align="left"){c.fillStyle=color;c.font=`${size}px monospace`;c.textAlign=align;c.fillText(s,x,y);}
+  function draw(){
+    const g=game.g,p=g.p;c.setTransform(canvas.width/640,0,0,canvas.height/360,0,0);c.imageSmoothingEnabled=false;
+    rect(0,0,640,360,"#17121d");rect(18,52,604,290,"#523a39");rect(26,60,588,274,"#31262d");
+    for(let x=28;x<614;x+=32)for(let y=62;y<334;y+=32){if(((x-28)/32+(y-62)/32)%2===0)rect(x,y,30,30,"#382b31");}
+    for(let i=0;i<p.maxHp;i++){rect(22+i*17,20,13,13,i<p.hp?"#d65563":"#49313b");}
+    label("ПОДВАЛ · ПРОТОТИП",320,31,13,"#e8d5bb","center");label(`Враги: ${g.enemies.length}`,620,31,12,"#e8d5bb","right");
+    for(const e of g.enemies){rect(e.x-12,e.y-12,24,24,e.kind==="shooter"?"#a382c4":"#9d4e55");rect(e.x-8,e.y-8,5,5,"#201923");rect(e.x+3,e.y-8,5,5,"#201923");rect(e.x-12,e.y-17,24,3,"#4d3039");rect(e.x-12,e.y-17,24*e.hp/3,3,"#df7770");}
+    for(const b of g.bullets)rect(b.x-4,b.y-4,8,8,"#86cfec");
+    for(const b of g.hostile)rect(b.x-4,b.y-4,8,8,"#f38b77");
+    if(!p.inv||Math.floor(p.inv*14)%2===0){rect(p.x-8,p.y+4,16,9,"#7c777c");rect(p.x-10,p.y-11,20,18,"#dbaf96");rect(p.x-6,p.y-6,4,5,"#302b38");rect(p.x+2,p.y-6,4,5,"#302b38");}
+    if(paused||g.state!=="playing"){rect(0,0,640,360,"rgba(15,10,20,.78)");label(paused?"ПАУЗА":g.state==="dead"?"ТЫ ПОГИБ":"КОМНАТА ЗАЧИЩЕНА",320,170,23,"#f0d8bc","center");label(paused?"Esc — продолжить":"R — новое испытание",320,200,13,"#d4c2b9","center");}
+  }
+  function frame(t){let dt=last?Math.min((t-last)/1000,.1):0;last=t;if(!paused){acc+=dt;let steps=0;while(acc>=1/60&&steps<6){game.step(1/60,keys);acc-=1/60;steps++;}}else acc=0;
+    if(t-lastDraw>=1000/Number(fps.value)-1){draw();lastDraw=t;}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);
+})(function makeGame(seed=1){
+  const W=640,H=360,B={l:26,r:614,t:60,b:334};
+  let rng=seed>>>0;
+  function rand(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;}
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const dist2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
+  const g={W,H,B,p:{x:320,y:195,r:10,hp:6,maxHp:6,inv:0,cd:0},enemies:[],bullets:[],hostile:[],kills:0,state:"playing",elapsed:0};
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5+rand()*.3;g.enemies.push({x:320+Math.cos(a)*220,y:195+Math.sin(a)*110,r:12,hp:3,kind:i===4?"shooter":"chaser",cd:1+rand()});}
+  function hurt(){if(g.p.inv>0||g.state!=="playing")return;g.p.hp--;g.p.inv=1;if(g.p.hp<=0)g.state="dead";}
+  function step(dt,keys){
+    if(g.state!=="playing")return;
+    dt=clamp(dt,0,.05);g.elapsed+=dt;
+    const p=g.p;p.inv=Math.max(0,p.inv-dt);p.cd=Math.max(0,p.cd-dt);
+    let dx=Number(!!keys.KeyD)-Number(!!keys.KeyA),dy=Number(!!keys.KeyS)-Number(!!keys.KeyW);let m=Math.hypot(dx,dy)||1;
+    p.x=clamp(p.x+dx/m*128*dt,B.l+p.r,B.r-p.r);p.y=clamp(p.y+dy/m*128*dt,B.t+p.r,B.b-p.r);
+    dx=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft);dy=Number(!!keys.ArrowDown)-Number(!!keys.ArrowUp);m=Math.hypot(dx,dy);
+    if(m&&p.cd<=0&&g.bullets.length<100){g.bullets.push({x:p.x+dx/m*14,y:p.y+dy/m*14,vx:dx/m*225,vy:dy/m*225,r:4,life:1.55});p.cd=.23;}
+    for(const e of g.enemies){
+      let ex=p.x-e.x,ey=p.y-e.y,d=Math.hypot(ex,ey)||1;
+      const speed=e.kind==="shooter"?(d>165?30:d<95?-30:0):42;
+      e.x=clamp(e.x+ex/d*speed*dt,B.l+e.r,B.r-e.r);e.y=clamp(e.y+ey/d*speed*dt,B.t+e.r,B.b-e.r);
+      if(e.kind==="shooter"){e.cd-=dt;if(e.cd<=0&&g.hostile.length<60){g.hostile.push({x:e.x,y:e.y,vx:ex/d*105,vy:ey/d*105,r:4,life:4});e.cd=1.6;}}
+      if(dist2(e,p)<(e.r+p.r)**2)hurt();
+    }
+    function advance(list){for(const b of list){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.x<B.l||b.x>B.r||b.y<B.t||b.y>B.b)b.life=0;}}
+    advance(g.bullets);advance(g.hostile);
+    for(const b of g.bullets){if(b.life<=0)continue;for(const e of g.enemies){if(e.hp>0&&dist2(e,b)<(e.r+b.r)**2){e.hp--;b.life=0;break;}}}
+    for(const b of g.hostile){if(b.life>0&&dist2(b,p)<(b.r+p.r)**2){b.life=0;hurt();}}
+    const before=g.enemies.length;g.enemies=g.enemies.filter(e=>e.hp>0);g.kills+=before-g.enemies.length;
+    g.bullets=g.bullets.filter(b=>b.life>0);g.hostile=g.hostile.filter(b=>b.life>0);
+    if(!g.enemies.length&&g.state==="playing")g.state="clear";
+  }
+  return {g,step};
+});</script></body></html>
