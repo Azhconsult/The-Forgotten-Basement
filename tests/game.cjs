@@ -83,11 +83,11 @@ for(const route of [1,2]){
   const a=make(8),{g}=a,{p}=g;
   for(let i=0;i<g.items.length;i++){
     const before=JSON.stringify(p.stats);pick(a,i);
-    if(!g.items[i][3]&&![15,23].includes(i))assert.notEqual(before,JSON.stringify(p.stats));
+    if(!g.items[i][3]&&![15,23,63].includes(i))assert.notEqual(before,JSON.stringify(p.stats));
   }
   const add=x=>g.enemies.push({x,y:197,r:11,hp:10000,max:10000,air:0,age:0,speed:0,cd:99});
   add(400);add(475);add(550);
-  tick(a,1,{ArrowRight:true});assert(g.enemies.every(e=>e.hp<10000&&e.poison>0&&e.slow>0));
+  tick(a,40,{ArrowRight:true});assert(g.enemies.every(e=>e.hp<10000&&e.poison>0&&e.slow>0));
   for(let t=0;t<3600;t++){
     tick(a,1,{ArrowRight:true});
     assert(g.fx.length<=100&&g.bullets.length<=100&&g.hostile.length<=60);

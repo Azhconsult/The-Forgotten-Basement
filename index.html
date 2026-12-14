@@ -531,6 +531,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   function world(g){
     const p=g.p,t=g.elapsed,s=p.stats;
     backdrop(g.room,()=>stone(g));doors(g);
+    if(s.sense)for(const w of g.walls)if(game.secretWall(w))gem(w.x,w.y,7,gold);
     for(const o of g.room.blocks)obstacle(o);
     for(const x of [98,542])for(const y of [59,338])flame(x,y,t,.65);
     if(g.room.cleared){
@@ -552,16 +553,22 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     for(const e of g.enemies)foe(e,t);
     if(p.inv&&Math.floor(p.inv*14)%2)c.globalAlpha=.54;
     hero(p.x,p.y,2,p.walking,t);c.globalAlpha=1;
+    if(p.guard||p.fury&&s.rage||p.boost&&s.momentum){
+      c.beginPath();c.arc(p.x,p.y,19,0,Math.PI*2);c.strokeStyle=p.guard?mint:p.fury?red:gold;c.lineWidth=2;c.stroke();
+    }
+    if(p.windup)rect(p.x-12,p.y-22,24*p.windup,3,gold);
     for(let i=0;i<Math.min(s.orbit,5);i++){
       const o=game.orbit(i,Math.min(s.orbit,5),33,3);
       gem(o.x,o.y,7,ink);gem(o.x,o.y,5,gold);
     }
-    for(let i=0;i<Math.min(s.pet,4);i++){
-      const o=game.orbit(i,Math.min(s.pet,4),24,-1.7);
+    for(let i=0;i<(Math.min(s.pet,4)+(p.allies?2:0));i++){
+      const o=game.orbit(i,(Math.min(s.pet,4)+(p.allies?2:0)),24,-1.7);
       rect(o.x-7,o.y-2,14,4,mint);gem(o.x,o.y,4,ivory);
     }
     for(const b of g.bullets){
       gem(b.x,b.y,b.r+1,b.color);gem(b.x,b.y,2,ivory);
+      if(s.back)gem(b.x,b.y,3,"#bd72ff");
+      if(s.split&&!b.child)rect(b.x-6,b.y,12,1,gold);
       if(s.pierce)rect(b.x-2,b.y-2,4,4,ink);
     }
     for(const b of g.hostile){gem(b.x,b.y,7,ink);gem(b.x,b.y,6,"#ff464b");gem(b.x,b.y,3,"#ffe5ae");}
@@ -630,7 +637,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   }
   requestAnimationFrame(frame);
 })(
-function makeGame(seed=1){
+function makeGame(seed=1,heroId=0,unlocked=[]){
   const W=640,H=360,B={l:26,r:614,t:60,b:334};
   let rng=seed>>>0;
   function rand(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;}
@@ -760,22 +767,74 @@ function makeGame(seed=1){
     ["Подземная река","Иней, отскок и дальность +250",{slow:1,bounce:1,range:250}],
     ["Багровая буря","Три разряда и самонаведение",{chain:3,home:1}],
     ["Сердце кометы","Взрывные лучи, урон +1",{laser:1,blast:1,damage:1}],
-    ["Созвездие","Два спутника и две орбиты",{pet:2,orbit:2}]
+    ["Созвездие","Два спутника и две орбиты",{pet:2,orbit:2}],
+    ["Кварцевая игла","Попадание даёт два осколка",{split:1}],
+    ["Возвратный крюк","Снаряды возвращаются и бьют повторно",{back:1}],
+    ["Змейка","Волнистый полёт, урон +0,45",{wave:1,damage:.45}],
+    ["Маховик","Держи огонь для заряда, отпусти для выстрела",{wind:1}],
+    ["Роза ветров","Круговой залп из восьми лучей, темп −30%",{ring:1,rate:-.3}],
+    ["Стеклянный купол","Щит после входа в новый бой",{shield:1}],
+    ["Кровавый янтарь","Лечение за каждые 8 убийств",{leech:1}],
+    ["Счастливый обломок","20% на двойной урон",{crit:.2}],
+    ["Рваный плащ","За каждую рану +0,4 урона",{wound:.4}],
+    ["Гнев узника","После удара +2 урона на 5 с",{rage:2}],
+    ["Пепельные часы","Зачистка даёт +1,5 урона на первые 6 с боя",{momentum:1.5}],
+    ["Камертон","Метка у стен тайников",{sense:1}],
+    ["Стая искр","Пробел призывает двух союзников на 12 с",{},3],
+    ["Отмычка","Пробел открывает тайные ходы комнаты",{},2],
+    ["Перегонный куб","Пробел превращает 2 монеты в бомбу и ключ",{},1],
+    ["Огненная пыль","Разрывные осколки, частота −20%",{blast:1,split:1,rate:-.2}],
+    ["Гибкий прут","Волна и возврат",{wave:1,back:1}],
+    ["Сверчок","Спутник и более частые выстрелы",{pet:1,rate:.2}],
+    ["Витраж","Два щита на бой, скорость −15",{shield:2,move:-15}],
+    ["Лиловый глаз","Наведение и 10% критических попаданий",{home:1,crit:.1}],
+    ["Лунная дуга","Пробивающий бумеранг",{pierce:1,back:1}],
+    ["Снегопад","Ледяная волна из двух потоков",{wave:1,count:1,slow:1}],
+    ["Змеиный зуб","Ядовитые осколки",{poison:1,split:1}],
+    ["Грозовой узел","Заряд и два разряда",{wind:1,chain:2}],
+    ["Золотой шов","На полном здоровье +1,8 урона",{full:1.8}],
+    ["Сапфир","Дольше неуязвимость, один щит",{grace:.3,shield:1}],
+    ["Лавовый шар","Медленные крупные взрывные выстрелы",{size:3,speed:-50,blast:1}],
+    ["Шестерня","Быстрые рикошеты",{speed:120,bounce:3,range:200}],
+    ["Сухой паёк","Лечение 3, два ключа, бомба",{heal:3,keys:2,bombs:1}],
+    ["Крысиная тропа","Быстрее ходьба, видны тайники",{sense:1,move:20}],
+    ["Плетёный обруч","Орбита и круговой залп",{orbit:1,ring:1}],
+    ["Голодная тень","Вампиризм и ярость после ранения",{leech:1,rage:1}],
+    ["Полярность","Отражение, наведение и холод",{home:1,slow:1,bounce:1}],
+    ["Сумеречный луч","Лазер и 15% критических попаданий",{laser:1,crit:.15}],
+    ["Шип розы","Чем меньше здоровья, тем чаще огонь",{haste:.12}],
+    ["Фонарь шахтёра","Метки тайников и 2 бомбы",{sense:1,bombs:2}],
+    ["Улей","Спутник с осколками",{pet:1,split:1}],
+    ["Золотая лихорадка","Урон +0,1 за монету, до +3",{rich:.1}],
+    ["Обратный отсчёт","Пробел замедляет врагов на 6 с",{},2],
+    ["Перо феникса","Пробел меняет ключ на 3 сердца",{},2],
+    ["Зеркальный круг","Возвратный залп во все стороны",{ring:1,back:1}],
+    ["Чёрная звезда","Наводящиеся разрывные осколки",{home:1,split:1,blast:1}],
+    ["Алое эхо","Два спутника с цепями",{pet:2,chain:2}],
+    ["Солнечная печать","Круговые лучи, темп −25%",{laser:1,ring:1,rate:-.25}],
+    ["Корона глубин","Щит, вампиризм и 30% критических ударов",{shield:1,leech:1,crit:.3}]
   ];
-  const pools={normal:items.slice(0,29).map((_,i)=>i),SECRET:[29,30,31],ULTRA_SECRET:[32,33,34]};
+  const gates={75:0,76:6,77:8,78:14,79:15};
+  const pools={normal:[],SECRET:[29,30,31,64,70,72,76],ULTRA_SECRET:[32,33,34,75,77,78,79],active:[]};
+  const rarity=items.map((it,i)=>{
+    if(it[3])pools.active.push(i);
+    if((i<29||i>=35&&i<75)&&![64,70,72].includes(i))pools.normal.push(i);
+    return pools.ULTRA_SECRET.includes(i)?3:pools.SECRET.includes(i)||i>=50?2:it[3]||i>=35?1:0;
+  });
   const base={damage:1.35,rate:1,speed:245,range:385,size:4,count:1,move:135,grace:1,
     home:0,pierce:0,blast:0,poison:0,slow:0,bounce:0,laser:0,chain:0,orbit:0,pet:0,
-    regen:0,discount:0,radius:68};
+    regen:0,discount:0,radius:68,split:0,back:0,wave:0,wind:0,ring:0,shield:0,
+    leech:0,crit:0,wound:0,rage:0,momentum:0,sense:0,full:0,haste:0,rich:0};
   const p={x:320,y:195,r:10,hp:7,maxHp:7,inv:0,cd:0,petCd:0,coins:3,keys:1,bombs:3,
-    shards:0,active:null,charge:0,bag:[],stats:{...base}};
-  const g={W,H,B,p,items,seed,floor:1,route:0,kills:0,state:"playing",elapsed:0,clears:0,
+    shards:0,guard:0,fury:0,boost:0,allies:0,windup:0,active:null,charge:0,bag:[],stats:{...base}};
+  const g={W,H,B,p,items,rarity,gates,pools,seed,unlocked:[...unlocked],floor:1,route:0,kills:0,state:"playing",elapsed:0,clears:0,
     enemies:[],bullets:[],hostile:[],bombs:[],fx:[],notice:"",timer:0,visits:0,secrets:0};
   const note=(msg,t=2)=>{g.notice=msg;g.timer=t;};
   function equip(i){
     const [name,desc,mods,charge]=items[i];
     if(charge){p.active=i;p.charge=charge;}
     else{
-      p.bag.push(i);
+      p.bag.push(i);p.guard=Math.min(3,p.guard+(mods.shield||0));
       for(const [key,value] of Object.entries(mods)){
         if(key==="health")p.maxHp=Math.min(14,p.maxHp+value);
         else if(key==="heal")p.hp=Math.min(p.maxHp,p.hp+value);
@@ -811,6 +870,22 @@ function makeGame(seed=1){
       if(!g.enemies.length)return;
       g.hostile.length=0;
       for(const e of g.enemies)hit(e,7);
+    }
+    if(p.active===47)p.allies=12;
+    if(p.active===48){
+      if(!reveal(p,Infinity))return note("Здесь нет закрытых тайников");
+    }
+    if(p.active===49){
+      if(p.coins<2)return note("Нужно 2 монеты");
+      p.coins-=2;p.bombs++;p.keys++;
+    }
+    if(p.active===73){
+      if(!g.enemies.length)return;
+      for(const e of g.enemies)e.slow=6;
+    }
+    if(p.active===74){
+      if(!p.keys||p.hp>=p.maxHp)return note("Нужны ключ и неполное здоровье");
+      p.keys--;p.hp=Math.min(p.maxHp,p.hp+3);
     }
     p.charge=0;
   }
@@ -872,10 +947,16 @@ function makeGame(seed=1){
     let s=r.seed;
     const roll=n=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return Math.floor(n*s/4294967296);};
     const pick=list=>list[roll(list.length)];
+    function drawItem(pool){
+      const ids=pool.filter(i=>!(i in gates)||g.unlocked.includes(gates[i]));
+      const weights=ids.map(i=>[8,5,3,2][rarity[i]]);
+      let k=roll(weights.reduce((a,b)=>a+b,0));
+      return ids.find((id,j)=>(k-=weights[j])<0);
+    }
     function drop(type,x=320,y=197,price=0,id=null){
       const o={type,x,y,price,id};
       if(type==="chest")o.inside=pick(["coins","bombs","shards","heart","item"]);
-      if(o.inside==="item")o.id=pick(hidden(r)?pools.SECRET:pools.normal);
+      if(o.inside==="item")o.id=drawItem(hidden(r)?pools.SECRET:pools.normal);
       r.loot.push(o);
     }
     function goods(list){
@@ -884,21 +965,21 @@ function makeGame(seed=1){
     switch(r.type){
       case "start":drop("shards",380);break;
       case "shop":
-        drop("item",194,158,5,pick(pools.normal));drop("item",316,158,6,pick([18,19,20]));
+        drop("item",194,158,5,drawItem(pools.normal));drop("item",316,158,6,drawItem(pools.active));
         drop("shards",438,158,3);
         ["heart","bombs","keys"].forEach((v,i)=>drop(v,194+i*122,244,2));break;
-      case "treasure":drop("item",320,197,0,pick(pools.normal));drop("chest",415);break;
-      case "trial":drop("item",320,197,0,pick(pools.normal));drop("coins",245);break;
+      case "treasure":drop("item",320,197,0,drawItem(pools.normal));drop("chest",415);break;
+      case "trial":drop("item",320,197,0,drawItem(pools.normal));drop("coins",245);break;
       case "boss":drop("heart",268,146);drop("heart",372,146);
-        drop("item",320,146,0,pick(pools.normal));break;
+        drop("item",320,146,0,drawItem(pools.normal));break;
       case "SECRET":case "SUPER_SECRET":{
         const list=r.type==="SECRET"?["coins","bombs",pick(["keys","heart","chest","shards"])]:
           pick([["heart","heart","heart"],["chest","keys","bombs"],["heart","shards","coins"]]);
         goods(list);
-        if(!roll(6))drop("item",320,130,0,pick(pools.SECRET));
+        if(!roll(6))drop("item",320,130,0,drawItem(pools.SECRET));
         break;
       }
-      case "ULTRA_SECRET":drop("item",320,197,0,pick(pools.ULTRA_SECRET));break;
+      case "ULTRA_SECRET":drop("item",320,197,0,drawItem(pools.ULTRA_SECRET));break;
       case "red":goods([pick(["coins","bombs","heart","keys"])]);break;
       default:if(roll(10)<8)drop(pick(["coins","coins","coins","bombs","keys","heart","heart","chest"]));
     }
@@ -926,6 +1007,10 @@ function makeGame(seed=1){
       }
       rng=r.seed;
       spawnRoom(r);
+      if(r.mobs.length){
+        p.guard=Math.min(3,p.stats.shield);
+        p.boost=p.ready?6:0;p.ready=false;
+      }
       r.cleared=!r.mobs.length;
     }
     for(const j of r.doors)m.rooms[j].discovered=true;
@@ -944,15 +1029,21 @@ function makeGame(seed=1){
     const next=m.rooms[i]=m.room(i,"red");prepare(next);
     next.discovered=true;m.link(r,next);note("Алый проход открыт");return true;
   }
-  function explode(b){
-    const m=g.map,r=g.room;
-    for(const w of walls){
-      const other=m.rooms[r.id+w.d];
-      if(dist2(w,b)<=p.stats.radius**2&&m.near(r.id).includes(r.id+w.d)&&other&&
-        ((hidden(other)&&m.main.includes(r.id))||(hidden(r)&&m.main.includes(other.id)))){
-        m.link(r,other);other.discovered=true;note("Открыт тайный ход");
-      }
+  function secretWall(w){
+    const m=g.map,r=g.room,id=r.id+w.d,other=m.rooms[id];
+    return !r.doors.includes(id)&&m.near(r.id).includes(id)&&other&&
+      (hidden(other)&&m.main.includes(r.id)||hidden(r)&&m.main.includes(id));
+  }
+  function reveal(b,radius){
+    let opened=false;
+    for(const w of walls)if(dist2(w,b)<=radius**2&&secretWall(w)){
+      const other=g.map.rooms[g.room.id+w.d];
+      g.map.link(g.room,other);other.discovered=opened=true;note("Открыт тайный ход");
     }
+    return opened;
+  }
+  function explode(b){
+    reveal(b,p.stats.radius);
     burst(b,p.stats.radius,12);
     if(dist2(p,b)<=p.stats.radius**2)hurt();
   }
@@ -969,7 +1060,7 @@ function makeGame(seed=1){
     }
   }
   function clear(){
-    const r=g.room;r.cleared=true;g.clears++;g.hostile.length=0;
+    const r=g.room;r.cleared=true;g.clears++;p.ready=true;g.hostile.length=0;
     if(!r.loot.length)r.rewardClaimed=true;
     if(p.active!==null)p.charge=Math.min(items[p.active][3],p.charge+1);
     if(p.stats.regen&&g.clears%3===0)p.hp=Math.min(p.maxHp,p.hp+p.stats.regen);
@@ -1149,7 +1240,9 @@ function makeGame(seed=1){
   function deaths(){
     for(let i=g.enemies.length-1;i>=0;i--){
       const e=g.enemies[i];if(e.hp>0)continue;
-      g.kills++;g.enemies.splice(i,1);sparks(e,e.color,12);
+      g.kills++;
+      if(p.stats.leech&&g.kills%8===0)p.hp=Math.min(p.maxHp,p.hp+p.stats.leech);
+      g.enemies.splice(i,1);sparks(e,e.color,12);
       if(e.kind==="split")for(const sign of [-1,1])spawn("mite",e.x+sign*7,e.y);
     }
     if(!g.enemies.length&&!g.room.cleared&&g.state==="playing")clear();
@@ -1178,7 +1271,15 @@ function makeGame(seed=1){
   // Projectile System. Hits share the same effects for rays, bullets and pets.
   function impact(b,e){
     const s=p.stats;
-    hit(e,b.damage);b.hit.add(e);sparks(b,b.color,3);
+    const critical=s.crit&&rand()<Math.min(.8,s.crit);
+    hit(e,b.damage*(critical?2:1));b.hit.add(e);
+    if(critical)fx({x:e.x,y:e.y,r:21,color:"#ffdf56",life:.15});
+    if(s.split&&!b.child&&!b.split){
+      b.split=true;
+      for(const side of [-1,1])if(g.bullets.length<100)g.bullets.push({...b,child:true,
+        life:155,bounce:0,angle:b.angle+side*.64,hit:new Set([e]),damage:b.damage*.55,r:3});
+    }
+sparks(b,b.color,3);
     if(s.poison){e.toxin=.85*s.poison;e.poison=3;}
     if(s.slow)e.slow=2.2;
     if(s.blast)burst(b,42,b.damage*.6*s.blast);
@@ -1189,20 +1290,28 @@ function makeGame(seed=1){
         hit(next,b.damage*.78);line(last,next,"#9fddff");seen.add(next);last=next;
       }
     }
-    if(!s.pierce&&!s.laser)b.life=0;
+    if(!s.pierce&&!s.laser&&!s.back)b.life=0;
   }
   function advance(b,travel){
     const s=p.stats;
-    if(s.home){
+    if(s.back&&!b.child&&!b.returning&&b.life<=b.half){
+      b.returning=true;b.hit.clear();
+    }
+    if(b.returning){
+      if(dist2(p,b)<10**2){b.life=0;return;}
+      b.angle=Math.atan2(p.y-b.y,p.x-b.x);
+    }else if(s.home){
       const e=nearest(b,b.hit);
       if(e){
         const a=Math.atan2(e.y-b.y,e.x-b.x)-b.angle;
         b.angle+=clamp(Math.atan2(Math.sin(a),Math.cos(a)),-.021*travel,.021*travel);
       }
     }
-    b.x+=Math.cos(b.angle)*travel;b.y+=Math.sin(b.angle)*travel;b.life-=travel;
+    const a=b.angle+(s.wave?Math.cos(b.life*.057)*.65:0);
+    b.x+=Math.cos(a)*travel;b.y+=Math.sin(a)*travel;b.life-=travel;
     const x=b.x<B.l||b.x>B.r,y=b.y<B.t||b.y>B.b;
     if(x||y){
+      if(s.back&&!b.child&&!b.returning){b.life=b.half;return;}
       if(b.bounce<=0){b.life=0;return;}
       b.bounce--;b.hit.clear();
       if(x)b.angle=Math.PI-b.angle;
@@ -1220,20 +1329,23 @@ function makeGame(seed=1){
       }
     }
   }
-  function fire(o,a,pet=false){
+  function fire(o,a,pet=false,power=1){
     // A companion can orbit past the wall. Start its shot inside the arena.
     if(pet)o={x:clamp(o.x,B.l+1,B.r-1),y:clamp(o.y,B.t+1,B.b-1)};
-    const s=p.stats,n=pet?1:Math.min(7,s.count);
+    const s=p.stats,n=pet?1:s.ring?Math.min(12,7+s.count):Math.min(7,s.count);
+    const dmg=s.damage+s.wound*(p.maxHp-p.hp)+(p.hp===p.maxHp?s.full:0)+
+      (p.fury>0?s.rage:0)+(p.boost>0?s.momentum:0)+Math.min(3,s.rich*p.coins);
     const color=s.poison?"#b5f369":s.slow?"#84eaff":s.blast?"#ffb554":s.home?"#e9adff":"#6cffe2";
     for(let i=0;i<n&&g.bullets.length<100;i++){
-      const b={x:o.x,y:o.y,angle:a+(i-(n-1)/2)*.135,r:Math.min(11,s.size),bounce:Math.min(s.bounce,5),
-        hit:new Set(),life:Math.min(1200,s.range),color,damage:Math.max(.45,s.damage)*(pet?.55:1)};
+      const b={x:o.x,y:o.y,angle:a+(s.ring?i*tau/n:(i-(n-1)/2)*.135),r:Math.min(11,s.size+power-1),bounce:Math.min(s.bounce,5),
+        hit:new Set(),life:Math.min(1200,s.range),half:Math.min(1200,s.range)/2,color,
+        damage:Math.max(.45,dmg)*power*(pet?.55:1)};
       if(s.laser){
         let start={x:b.x,y:b.y};
-        for(let j=1;b.life>0;j++){
+        for(let j=1;b.life>0&&j<=240;j++){
           const left=b.bounce;
           advance(b,6);
-          if(left!==b.bounce||b.life<=0||s.home&&j%10===0){
+          if(left!==b.bounce||b.life<=0||(s.home||s.wave||s.back)&&j%10===0){
             line(start,b,color,b.r);start={x:b.x,y:b.y};
           }
         }
@@ -1263,12 +1375,15 @@ function makeGame(seed=1){
       let n=0;for(const b of list)if(b.life>0)list[n++]=b;list.length=n;
     }
   }
-  function hurt(){if(g.p.inv>0||g.state!=="playing")return;g.p.hp--;g.p.inv=p.stats.grace;if(g.p.hp<=0)g.state="dead";}
+  function hurt(){if(p.inv>0||g.state!=="playing")return;
+    if(p.guard){p.guard--;p.inv=.7;sparks(p,"#99eaff",6);return;}
+    p.fury=5;g.p.hp--;g.p.inv=p.stats.grace;if(g.p.hp<=0)g.state="dead";}
   // Player and game engine
   function step(dt,keys){
     if(g.state!=="playing")return;
     dt=clamp(dt,0,.05);g.elapsed+=dt;g.timer-=dt;g.flash=Math.max(0,(g.flash||0)-dt);
     const s=p.stats;
+    for(const k of ["boost","fury","allies"])p[k]=Math.max(0,p[k]-dt);
     p.inv=Math.max(0,p.inv-dt);p.cd=Math.max(0,p.cd-dt);p.petCd-=dt;
     let dx=Number(!!keys.KeyD)-Number(!!keys.KeyA),dy=Number(!!keys.KeyS)-Number(!!keys.KeyW);
     const m=Math.hypot(dx,dy)||1;
@@ -1278,10 +1393,16 @@ function makeGame(seed=1){
     dx=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft);
     dy=dx?0:Number(!!keys.ArrowDown)-Number(!!keys.ArrowUp);
     if((dx||dy)&&p.cd<=0){
-      fire(p,Math.atan2(dy,dx));p.cd=.23/clamp(s.rate,.42,3.8);
+      p.aim=Math.atan2(dy,dx);
+      if(s.wind)p.windup=Math.min(1,p.windup+dt*1.6);
+      if(!s.wind||p.windup>=1)shoot();
+    }else if(p.windup&&!dx&&!dy)shoot();
+    function shoot(){
+      fire(p,p.aim,false,1+p.windup*3.4);p.windup=0;
+      p.cd=.23/clamp(s.rate+(p.maxHp-p.hp)*s.haste,.42,3.8);
     }
-    if(s.pet&&p.petCd<=0){
-      const n=Math.min(4,s.pet);
+    if((s.pet||p.allies)&&p.petCd<=0){
+      const n=Math.min(4,s.pet)+(p.allies?2:0);
       for(let i=0;i<n;i++){
         const o=orbit(i,n,24,-1.7),e=nearest(o);
         if(e)fire(o,Math.atan2(e.y-o.y,e.x-o.x),true);
@@ -1296,5 +1417,5 @@ function makeGame(seed=1){
        (o.type!=="heart"||p.hp<p.maxHp))interact();
   }
   newFloor(1,0);
-  return {g,step,redCell,dungeon,use,canLeave,stairs,price,closest,orbit};
+  return {g,step,secretWall,redCell,dungeon,use,canLeave,stairs,price,closest,orbit};
 });</script></body></html>
