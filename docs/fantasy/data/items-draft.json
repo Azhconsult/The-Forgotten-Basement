@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "research-0.2",
+  "schemaVersion": "research-0.3",
   "status": "design_only_not_runtime",
-  "notes": "Текстовые эффекты, не исполняемые EffectDef. Числа и имена не утверждены, ассеты не созданы. Стартовое оружие не входит в каталог. R-006/R-007/R-008 уточнят статусы, триггеры и комплекты. R-007: IT-022 уточнён perCast; параметры остаются проектной гипотезой.",
+  "notes": "Текстовые эффекты, не исполняемые EffectDef. Числа и имена не утверждены, ассеты не созданы. Стартовое оружие не входит в каталог. R-006/R-007/R-008 уточнят статусы, триггеры и комплекты. R-007: IT-022 уточнён perCast; параметры остаются проектной гипотезой. R-008: исходные 60 сохранены, добавлены 6 later-кандидатов IT-061…066 для комплектов и источников ST05/ST06; срез по-прежнему 16. Не включать в runtime до утверждения.",
   "items": [
     {
       "id": "IT-001",
@@ -1272,6 +1272,135 @@
       "weaponProfileId": null,
       "visualSlot": null,
       "designEffect": "Актив 4 маны: до 3 ударов по 1 D0, максимум 1 на цель, без рекурсии",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-061",
+      "name": "Печать утреннего света",
+      "category": "rune",
+      "rarity": "rare",
+      "tags": [
+        "light",
+        "elemental"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Накладывает ST05 exposed при допустимом прямом попадании героя, гарантированно, общий ICD 0.5 с",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-062",
+      "name": "Печать сумеречной тени",
+      "category": "rune",
+      "rarity": "rare",
+      "tags": [
+        "shadow",
+        "curse",
+        "elemental"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Накладывает ST06 cursed при допустимом прямом попадании героя, гарантированно, общий ICD 0.5 с",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-063",
+      "name": "Сапоги инеевого следа",
+      "category": "equipment",
+      "rarity": "uncommon",
+      "tags": [
+        "cold",
+        "speed"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "feet",
+      "designEffect": "При попадании по герою +5% скорости на 2 с, не складывается с собой; холодный визуальный след без урона",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-064",
+      "name": "Ожерелье зимней реки",
+      "category": "jewelry",
+      "rarity": "uncommon",
+      "tags": [
+        "cold"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "amulet",
+      "designEffect": "+15% длительности chill героя; не меняет лимит контроля босса",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-065",
+      "name": "Коготь лесного дозорного",
+      "category": "jewelry",
+      "rarity": "uncommon",
+      "tags": [
+        "pet",
+        "nature"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "amulet",
+      "designEffect": "+5% относительной скорострельности атакующих питомцев; не влияет на героя",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-066",
+      "name": "Корона полых врат",
+      "category": "equipment",
+      "rarity": "rare",
+      "tags": [
+        "space",
+        "arcane"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "head",
+      "designEffect": "+10% дальности основной атаки аддитивно; не увеличивает радиусы RX",
       "baseWeight": 1,
       "stackRule": "unique_per_run",
       "stage": "later",
