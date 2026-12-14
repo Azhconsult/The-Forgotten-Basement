@@ -43,7 +43,7 @@ function wall(a,id){
 for(const type of ['secret','sup']){
   const a=make(208),{g}=a,{map:m,p}=g,id=m[type],others=m.near(id).filter(j=>m.main.includes(j));
   assert(!m.rooms[id].discovered);
-  const old=g.room.doors.slice();a.use('KeyE');tick(a,70);
+  p.bombs=3;const old=g.room.doors.slice();a.use('KeyE');tick(a,70);
   assert.equal(p.bombs,2);assert.deepEqual(old,g.room.doors);
   visit(a,others[0]);wall(a,id);a.use('KeyE');tick(a,70);assert(m.rooms[id].discovered);
   walk(a,id);
@@ -103,12 +103,12 @@ for(const route of [1,2]){
 }
 console.log('Room mechanics, both route transitions, inventory, effects and caps OK');
 {
-  const a=make(102),{g}=a,{p}=g;
+  const a=make(113),{g}=a,{p}=g;
   const shop=g.map.main.find(i=>g.map.rooms[i].type==='shop');
   visit(a,shop);
   const items=g.room.loot,offer=items[0],n=items.length;
   place(p,offer);p.coins=0;a.use('KeyF');assert.equal(items.length,n);
-  p.coins=20;a.use('KeyF');assert.equal(p.coins,15);assert.equal(items.length,n-1);
+  p.coins=30;a.use('KeyF');assert.equal(p.coins,15);assert.equal(items.length,n-1);
   a.use('KeyF');assert.equal(p.coins,15);
   const shard=items.find(o=>o.type==='shards'),cost=a.price(shard);
   place(p,shard);a.use('KeyF');assert.equal(p.coins,15-cost);assert.equal(p.shards,1);
@@ -129,7 +129,7 @@ console.log('Room mechanics, both route transitions, inventory, effects and caps
   assert.equal(p.charge,4);p.charge=0;
   for(const id of g.map.main)visit(a,id);
   assert.equal(p.charge,0);
-  pick(a,19);p.hp=2;a.use('Space');assert.equal(p.hp,5);assert.equal(p.charge,0);
+  pick(a,19);p.hp=2;a.use('Space');assert.equal(p.hp,4);assert.equal(p.charge,0);
   pick(a,20);a.use('Space');assert.equal(p.charge,2);
 }
 {

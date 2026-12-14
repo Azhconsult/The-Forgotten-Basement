@@ -3,7 +3,7 @@ function tick(a,n,k={}){while(n--)a.step(1/60,k);}
 const fresh=make(1);
 for(let id=0;id<3;id++){
   const a=make(1,id,[0,6,8]),{g}=a;
-  assert.equal(g.p.hp,[7,4,6][id]);
+  assert.equal(g.p.hp,[6,4,6][id]);
   tick(a,72,{KeyS:true});assert(g.enemies.length);
   tick(a,20,{ArrowDown:true});a.use('KeyE');
   assert(g.bombs.length&&g.bullets.length);

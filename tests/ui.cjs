@@ -34,7 +34,7 @@ function check(quality,fps,blocked){
   key('KeyS',72);frame(3600);assert.equal(env.game.g.state,'dead');
   const end=writes;frame(20);assert.equal(writes,end);
   if(!blocked)assert.equal(JSON.parse(data['tfb.01']).deaths,1);
-  key('KeyR');assert.equal(env.game.g.p.hp,7);
+  key('KeyR');assert.equal(env.game.g.p.hp,6);
   return g.p.x;
 }
 for(const size of [480,640,960])assert.equal(check(size,30,true),check(size,60,false));

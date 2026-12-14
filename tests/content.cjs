@@ -18,13 +18,13 @@ for(let seed=1;seed<=80;seed++){
     for(const r of rooms)for(const o of r.loot)if(o.type==="item")drops.add(o.id);
     const r=rooms.find(r=>["altar","pact","curse","choice","exchange"].includes(r.type));
     if(!roles.has(r.type)){
-      roles.add(r.type);a.enter(r.id);p.keys=2;p.hp=p.maxHp=7;g.curse=0;
+      roles.add(r.type);a.enter(r.id);p.keys=2;p.hp=p.maxHp=6;g.curse=0;
       const o=r.loot[0],before=p.bombs;p.x=o.x;p.y=o.y;a.use("KeyF");
       assert(r.dealt&&r.rewardClaimed);
       if(r.type==="exchange")assert.equal(p.bombs,before+2);
       if(r.type==="curse")assert(g.curse>0);
-      if(r.type==="altar")assert.equal(p.hp,5);
-      if(r.type==="pact")assert.equal(p.maxHp,5);
+      if(r.type==="altar")assert.equal(p.hp,4);
+      if(r.type==="pact")assert.equal(p.maxHp,4);
       assert.equal(r.loot.length,0);
     }
     a.enter(m.boss);
@@ -50,7 +50,7 @@ for(const ids of [[35,36,37],[38,39,42],[11,35,37,39,50],[40,41,46,57],[51,55,67
 }
 {
   const a=make(4),{g}=a;a.equip(48);a.use("Space");assert(a.canLeave(g.map.secret));
-  a.equip(49);a.use("Space");assert.equal(g.p.coins,1);
+  g.p.coins=3;a.equip(49);a.use("Space");assert.equal(g.p.coins,1);
   a.equip(47);a.use("Space");assert(g.p.allies>0);tick(a,730);assert(!g.p.allies);
 }
 console.log("All 12 bosses in two phases, 24 enemies, 80 items, unlocks, specials, curses and synergies OK");

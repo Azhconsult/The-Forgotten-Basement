@@ -374,7 +374,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   ];
   const marks={altar:"†",curse:"C",exchange:"↔",choice:"Y",pact:"∆",fight:"·",shop:"$",trial:"!",treasure:"◆",start:"⌂",boss:"Ж",SECRET:"?",SUPER_SECRET:"S",ULTRA_SECRET:"Ω",red:"+"};
   const paint={altar:red,curse:"#b595e1",exchange:mint,choice:gold,pact:red,shop:gold,trial:"#fc9365",treasure:"#f7e597",start:mint,boss:red,SECRET:"#acd7ea",SUPER_SECRET:"#dd9aff",ULTRA_SECRET:red,red};
-  const resources={swap:"Ключ → 2 бомбы",trade:"Бомба → 2 ключа",coins:"Монеты",keys:"Ключ",bombs:"Бомба",shards:"Алый осколок",heart:"Сердце",chest:"Сундук"};
+  const resources={swap:"Ключ → 2 бомбы",trade:"Бомба → 2 ключа",coins:"Монеты",keys:"Ключ",bombs:"Бомба",shards:"Алый осколок",heart:"Красное сердце",half:"½ красного сердца",blue:"Синее сердце",blueHalf:"½ синего сердца",black:"Чёрное сердце",blackHalf:"½ чёрного сердца",chest:"Сундук"};
   const icons={
     heart:[".11.11.","1211111","1111111",".11111.","..111..","...1..."],
     coins:["..111..",".12221.","1211121","1211121",".12221.","..111.."],
@@ -386,7 +386,22 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   };
   const colors={heart:red,coins:gold,keys:"#d6e5e9",bombs:"#a5b4ce",shards:"#ff527c",chest:"#af6944"};
   const tint=id=>[mint,gold,"#8acaff","#de98ff","#fa8b6a"][id%5];
+  function drawHeart(type,hp,x,y,k){
+    const fill=type==="black"?"#23172f":type==="blue"?"#489dff":red;
+    const glint=type==="black"?"#e3b0ff":type==="blue"?"#bfedff":"#ffc4ac";
+    const left=Math.round(x-3.5*k),top=Math.round(y-3*k);
+    for(let i=0;i<6;i++)for(let j=0;j<7;j++){
+      const n=icons.heart[i][j];if(n===".")continue;
+      const active=hp===2||hp===1&&j<3;
+      const u=Math.round(j*k),v=Math.round(i*k);
+      rect(left+u,top+v,Math.round((j+1)*k)-u,Math.round((i+1)*k)-v,
+        active?n==="2"?glint:fill:"#513c51");
+      if(active&&type==="black"&&(icons.heart[i-1]?.[j]!=="1"||j===0||j===6||i===5))
+        rect(left+u,top+v,Math.ceil(k),1,"#e3b0ff");
+    }
+  }
   function icon(type,x,y,k,id){
+    if(game.g.hearts[type])return drawHeart(...game.g.hearts[type],x,y,k);
     const color=colors[type]||tint(id);
     sprite(icons[type],x,y,k,[ink,color,type==="chest"?gold:ivory]);
     if(type==="item")gem(x,y,k+1,ink);
@@ -524,7 +539,10 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     const p=g.p;
     rect(0,0,640,42,ink);
     if(g.curse===5)label("♥  ? ? ?",14,16,12,red);
-    else for(let i=0;i<p.maxHp;i++)sprite(icons.heart,13+i*13,12,1.55,[ink,i<p.hp?red:"#3e344a",i<p.hp?"#ffb7a0":"#3e344a"]);
+    else{
+      for(let i=0;i<p.maxHp/2;i++)drawHeart("red",Math.max(0,Math.min(2,p.hp-i*2)),13+i*13,12,1.6);
+      p.temp.forEach((h,i)=>drawHeart(h.type,h.hp,13+(p.maxHp/2+i)*13,12,1.6));
+    }
     ["coins","keys","bombs","shards"].forEach((v,i)=>{
       icon(v,13+i*45,31,1.6);label(p[v],23+i*45,35,11,ivory);
     });
@@ -750,8 +768,8 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       const what=o.type==="item"?(g.curse===2?"Неизвестный предмет":g.items[o.id].slice(0,2).join(" · ")):resources[o.type];
       msg="F  "+what+(o.price?"  /  "+game.price(o)+" мон.":o.type==="chest"?"  /  1 ключ":"");
     }
-    const deal={altar:"Дар за 2 сердца",curse:"Дар за проклятие до спуска",exchange:"Только один обмен",
-      choice:"Можно взять лишь один предмет",pact:"Редкий дар за 2 сердца навсегда"}[g.room.type];
+    const deal={altar:"Дар за 1 сердце",curse:"Дар за проклятие до спуска",exchange:"Только один обмен",
+      choice:"Можно взять лишь один предмет",pact:p.maxHp?"Цена · 1 красный контейнер навсегда":"Цена · 2 временных сердца"}[g.room.type];
     if(deal&&!g.room.dealt)mid(g.room.type==="curse"&&g.curse?"Дар за смену проклятия до спуска":deal,122,12,gold);
     if(g.timer>0)msg=g.notice;
     else if(!msg&&g.room.type==="start"&&p.shards&&g.elapsed<12)msg="Q у стены · красный проход";
@@ -940,10 +958,10 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
   }
   // Item System. Each modifier adds to a stat or registers an event.
   const items=[
-    ["Чугунная печать","Урон +0,8",{damage:.8}],
-    ["Веретено","Скорострельность +45%",{rate:.45}],
+    ["Чугунная печать","Урон +0,5",{damage:.5}],
+    ["Веретено","Скорострельность +30%",{rate:.3}],
     ["Пружина","Скорость выстрела +90, дальность +150",{speed:90,range:150}],
-    ["Тяжёлая капля","Размер +3, урон +1, скорость выстрела −40",{size:3,damage:1,speed:-40}],
+    ["Тяжёлая капля","Размер +3, урон +0,65, скорость −40",{size:3,damage:.65,speed:-40}],
     ["Развилка","Два потока, урон −0,25",{count:1,damage:-.25}],
     ["Северная игла","Выстрелы тянутся к врагам",{home:1}],
     ["Шило","Выстрел проходит сквозь врагов",{pierce:1}],
@@ -955,20 +973,20 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     ["Медная жила","Разряд на соседнюю цель",{chain:1}],
     ["Кольцо стража","Орбита поглощает выстрелы",{orbit:1}],
     ["Ночной мотылёк","Спутник стреляет в ближайшего врага",{pet:1}],
-    ["Живой мох","Лечит 2, добавляет сердце",{health:1,heal:2}],
+    ["Живой мох","+1 контейнер и ½ красного сердца",{health:2,heal:1}],
     ["Башмаки ветра","Скорость ходьбы +30",{move:30}],
     ["Веер","Три потока, частота −25%",{count:2,rate:-.25}],
     ["Алый ключ","Пробел у стены открывает красную комнату",{},4],
-    ["Тихая заводь","Пробел восстанавливает 3 сердца",{},3],
+    ["Тихая заводь","Пробел лечит 1 красное сердце",{},4],
     ["Колокол","Пробел очищает поле от пуль и наносит 7 урона",{},2],
-    ["Лёгкий сплав","Частота +85%, урон −0,3",{rate:.85,damage:-.3}],
+    ["Лёгкий сплав","Частота +55%, урон −0,3",{rate:.55,damage:-.3}],
     ["Дальний глаз","Дальность +260, урон +0,4",{range:260,damage:.4}],
-    ["Запасной фитиль","Ещё 4 бомбы, радиус +20",{bombs:4,radius:20}],
-    ["Кошель","6 монет и скидка в магазине",{coins:6,discount:1}],
-    ["Настой корней","Сердце каждые 3 победы",{regen:1}],
+    ["Запасной фитиль","Ещё 2 бомбы, радиус +20",{bombs:2,radius:20}],
+    ["Кошель","3 монеты и скидка в магазине",{coins:3,discount:1}],
+    ["Настой корней","½ красного сердца за 6 зачисток",{regen:1}],
     ["Теневая ткань","Неуязвимость после удара дольше на 0,6 с",{grace:.6}],
     ["Старая линза","Крупные быстрые выстрелы",{size:2,speed:70}],
-    ["Латунный корпус","Два сердца, скорость ходьбы −10",{move:-10,health:2,heal:2}],
+    ["Латунный корпус","+1 заполненный контейнер, скорость −10",{move:-10,health:2,heal:2}],
     ["Горная соль","Яд и пробивание",{poison:1,pierce:1}],
     ["Потайной шов","Две орбиты, скорость ходьбы +15",{orbit:2,move:15}],
     ["Подземная река","Иней, отскок и дальность +250",{slow:1,bounce:1,range:250}],
@@ -980,12 +998,12 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     ["Змейка","Волнистый полёт, урон +0,45",{wave:1,damage:.45}],
     ["Маховик","Держи огонь для заряда, отпусти для выстрела",{wind:1}],
     ["Роза ветров","Круговой залп из восьми лучей, темп −30%",{ring:1,rate:-.3}],
-    ["Стеклянный купол","Щит после входа в новый бой",{shield:1}],
-    ["Кровавый янтарь","Лечение за каждые 8 убийств",{leech:1}],
+    ["Стеклянный купол","Щит при подборе и после двух зачисток",{shield:1}],
+    ["Кровавый янтарь","½ красного сердца за 16 убийств",{leech:1}],
     ["Счастливый обломок","20% на двойной урон",{crit:.2}],
-    ["Рваный плащ","За каждую рану +0,4 урона",{wound:.4}],
-    ["Гнев узника","После удара +2 урона на 5 с",{rage:2}],
-    ["Пепельные часы","Зачистка даёт +1,5 урона на первые 6 с боя",{momentum:1.5}],
+    ["Рваный плащ","За недостающее сердце +0,4 урона",{wound:.4}],
+    ["Гнев узника","После удара +1 урона на 5 с",{rage:1}],
+    ["Пепельные часы","После зачистки +0,6 урона на 6 с нового боя",{momentum:.6}],
     ["Камертон","Метка у стен тайников",{sense:1}],
     ["Стая искр","Пробел призывает двух союзников на 12 с",{},3],
     ["Отмычка","Пробел открывает тайные ходы комнаты",{},2],
@@ -993,17 +1011,17 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     ["Огненная пыль","Разрывные осколки, частота −20%",{blast:1,split:1,rate:-.2}],
     ["Гибкий прут","Волна и возврат",{wave:1,back:1}],
     ["Сверчок","Спутник и более частые выстрелы",{pet:1,rate:.2}],
-    ["Витраж","Два щита на бой, скорость −15",{shield:2,move:-15}],
+    ["Витраж","Два щита, восстановление за 2 боя, скорость −15",{shield:2,move:-15}],
     ["Лиловый глаз","Наведение и 10% критических попаданий",{home:1,crit:.1}],
     ["Лунная дуга","Пробивающий бумеранг",{pierce:1,back:1}],
     ["Снегопад","Ледяная волна из двух потоков",{wave:1,count:1,slow:1}],
     ["Змеиный зуб","Ядовитые осколки",{poison:1,split:1}],
     ["Грозовой узел","Заряд и два разряда",{wind:1,chain:2}],
-    ["Золотой шов","На полном здоровье +1,8 урона",{full:1.8}],
+    ["Золотой шов","На полном здоровье +0,8 урона",{full:.8}],
     ["Сапфир","Дольше неуязвимость, один щит",{grace:.3,shield:1}],
     ["Лавовый шар","Медленные крупные взрывные выстрелы",{size:3,speed:-50,blast:1}],
     ["Шестерня","Быстрые рикошеты",{speed:120,bounce:3,range:200}],
-    ["Сухой паёк","Лечение 3, два ключа, бомба",{heal:3,keys:2,bombs:1}],
+    ["Сухой паёк","½ красного сердца и ключ",{heal:1,keys:1}],
     ["Крысиная тропа","Быстрее ходьба, видны тайники",{sense:1,move:20}],
     ["Плетёный обруч","Орбита и круговой залп",{orbit:1,ring:1}],
     ["Голодная тень","Вампиризм и ярость после ранения",{leech:1,rage:1}],
@@ -1012,9 +1030,9 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     ["Шип розы","Чем меньше здоровья, тем чаще огонь",{haste:.12}],
     ["Фонарь шахтёра","Метки тайников и 2 бомбы",{sense:1,bombs:2}],
     ["Улей","Спутник с осколками",{pet:1,split:1}],
-    ["Золотая лихорадка","Урон +0,1 за монету, до +3",{rich:.1}],
+    ["Золотая лихорадка","Урон +0,06 за монету, до +1,2",{rich:.06}],
     ["Обратный отсчёт","Пробел замедляет врагов на 6 с",{},2],
-    ["Перо феникса","Пробел меняет ключ на 3 сердца",{},2],
+    ["Перо феникса","Пробел меняет ключ на 1 красное сердце",{},3],
     ["Зеркальный круг","Возвратный залп во все стороны",{ring:1,back:1}],
     ["Чёрная звезда","Наводящиеся разрывные осколки",{home:1,split:1,blast:1}],
     ["Алое эхо","Два спутника с цепями",{pet:2,chain:2}],
@@ -1032,19 +1050,18 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     home:0,pierce:0,blast:0,poison:0,slow:0,bounce:0,laser:0,chain:0,orbit:0,pet:0,
     regen:0,discount:0,radius:68,split:0,back:0,wave:0,wind:0,ring:0,shield:0,
     leech:0,crit:0,wound:0,rage:0,momentum:0,sense:0,full:0,haste:0,rich:0};
-  const p={x:320,y:195,r:10,hp:7,maxHp:7,inv:0,cd:0,petCd:0,coins:3,keys:1,bombs:3,
+  const p={x:320,y:195,r:10,hp:6,maxHp:6,temp:[],inv:0,cd:0,petCd:0,coins:0,keys:1,bombs:1,
     shards:0,guard:0,fury:0,boost:0,allies:0,windup:0,active:null,charge:0,bag:[],stats:{...base}};
   const g={W,H,B,p,items,rarity,gates,pools,seed,unlocked:[...unlocked],floor:1,route:0,kills:0,state:"playing",elapsed:0,clears:0,
     hazards:[],enemies:[],bullets:[],hostile:[],bombs:[],fx:[],notice:"",timer:0,visits:0,secrets:0};
   const heroes=[
-    ["Искатель","7 сердец · ровные характеристики"],
-    ["Уголёк","4 сердца · урон +1,2"],
-    ["Ветер","6 сердец · быстрота и припасы · урон −0,4"]
+    ["Искатель","3 сердца · ровные характеристики"],
+    ["Уголёк","2 сердца · урон +0,65"],
+    ["Ветер","3 сердца · +2 монеты и скорость · урон −0,25"]
   ];
-  if(heroId===1){p.hp=p.maxHp=4;p.stats.damage+=1.2;}
+  if(heroId===1){p.hp=p.maxHp=4;p.stats.damage+=.65;}
   if(heroId===2){
-    p.hp=p.maxHp=6;p.stats.move+=38;p.stats.damage-=.4;
-    p.coins+=5;p.bombs+=2;p.keys++;p.shards++;
+    p.stats.move+=23;p.stats.damage-=.25;p.coins=2;
   }
   Object.assign(g,{heroes,heroId,seen:[],found:[],purchases:0,chests:0,redCount:0,assisted:false});
   const badges=[
@@ -1072,15 +1089,48 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
   g.badges=badges.map(([name,desc])=>[name,desc]);
   function earned(){return g.assisted?[]:badges.flatMap((b,i)=>b[2]()?[i]:[]);}
   const note=(msg,t=2)=>{g.notice=msg;g.timer=t;};
+  // Red health and temporary layers are measured in integer half-hearts.
+  const hearts={heart:["red",2],half:["red",1],blue:["blue",2],blueHalf:["blue",1],
+    black:["black",2],blackHalf:["black",1]};
+  const life=()=>p.temp.reduce((total,h)=>total+h.hp,p.hp);
+  const heal=n=>{p.hp=Math.min(p.maxHp,p.hp+n);};
+  function canTake(type){
+    const color=hearts[type][0],last=p.temp.at(-1);
+    if(color==="red")return p.hp<p.maxHp;
+    return p.maxHp/2+p.temp.length<14||last?.type===color&&last.hp===1;
+  }
+  function takeHeart(type){
+    const [color,n]=hearts[type];
+    if(color==="red"){heal(n);return;}
+    let left=n;
+    const last=p.temp.at(-1);
+    if(last?.type===color&&last.hp===1){last.hp=2;last.full=true;left--;}
+    if(left&&p.maxHp/2+p.temp.length<14)p.temp.push({type:color,hp:left,full:left===2});
+  }
+  function spendLife(n,combat){
+    while(n>0&&p.temp.length){
+      const h=p.temp.at(-1),used=Math.min(n,h.hp);
+      h.hp-=used;n-=used;
+      if(h.hp===0){
+        p.temp.pop();
+        if(combat&&h.type==="black"&&h.full){
+          for(const e of g.enemies)hit(e,8);
+          sparks(p,"#d1a2ff",14);note("Чёрное сердце · удар по комнате",1.3);
+        }
+      }
+    }
+    p.hp=Math.max(0,p.hp-n);
+  }
+  Object.assign(g,{hearts});
   function equip(i){
     if(!g.seen.includes(i))g.seen.push(i);
     const [name,desc,mods,charge]=items[i];
     if(charge){p.active=i;p.charge=charge;}
     else{
-      p.bag.push(i);p.guard=Math.min(3,p.guard+(mods.shield||0));
+      p.bag.push(i);p.guard=Math.min(2,p.guard+(mods.shield||0));
       for(const [key,value] of Object.entries(mods)){
-        if(key==="health")p.maxHp=Math.min(14,p.maxHp+value);
-        else if(key==="heal")p.hp=Math.min(p.maxHp,p.hp+value);
+        if(key==="health")p.maxHp=Math.min(28-2*p.temp.length,p.maxHp+value);
+        else if(key==="heal")heal(value);
         else if(key in p.stats)p.stats[key]+=value;
         else p[key]+=value;
       }
@@ -1107,7 +1157,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     if(p.active===18&&!openRed())return;
     if(p.active===19){
       if(p.hp===p.maxHp)return note("Здоровье полное");
-      p.hp=Math.min(p.hp+3,p.maxHp);
+      heal(2);
     }
     if(p.active===20){
       if(!g.enemies.length)return;
@@ -1199,7 +1249,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     }
     function drop(type,x=320,y=197,price=0,id=null){
       const o={type,x,y,price,id};
-      if(type==="chest")o.inside=pick(["coins","bombs","shards","heart","item"]);
+      if(type==="chest")o.inside=pick(["coins","coins","bombs","shards","blue","blackHalf","item","half"]);
       if(o.inside==="item")o.id=drawItem(hidden(r)?pools.SECRET:pools.normal);
       r.loot.push(o);
     }
@@ -1215,24 +1265,27 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
         drop("item",220,197,0,drawItem(pools.normal));
         drop("item",420,197,0,drawItem(pools.normal.filter(i=>i!==r.loot[0].id)));break;
       case "pact":drop("item",320,197,0,drawItem(pools.ULTRA_SECRET));break;
-      case "shop":
-        drop("item",194,158,5,drawItem(pools.normal));drop("item",316,158,6,drawItem(pools.active));
-        drop("shards",438,158,3);
-        ["heart","bombs","keys"].forEach((v,i)=>drop(v,194+i*122,244,2));break;
-      case "treasure":drop("item",320,197,0,drawItem(pools.normal));drop("chest",415);break;
+      case "shop":{
+        const id=drawItem(roll(16)?pools.normal:pools.ULTRA_SECRET),active=drawItem(pools.active);
+        drop("item",194,158,itemPrice(id),id);drop("item",316,158,itemPrice(active),active);
+        drop("shards",438,158,5);
+        ["heart","bombs","keys"].forEach((v,i)=>drop(v,194+i*122,244,[4,3,4][i]));break;
+      }
+      case "treasure":drop("item",320,197,0,drawItem(pools.normal));if(!roll(3))drop("chest",415);break;
       case "trial":drop("item",320,197,0,drawItem(pools.normal));drop("coins",245);break;
-      case "boss":drop("heart",268,146);drop("heart",372,146);
+      case "boss":if(roll(3))drop(pick(["half","half","blueHalf"]),268,146);
         drop("item",320,146,0,drawItem(pools.normal));break;
       case "SECRET":case "SUPER_SECRET":{
-        const list=r.type==="SECRET"?["coins","bombs",pick(["keys","heart","chest","shards"])]:
-          pick([["heart","heart","heart"],["chest","keys","bombs"],["heart","shards","coins"]]);
+        const list=r.type==="SECRET"?["coins",pick(["bombs","keys","half","chest","shards","blackHalf"])]:
+          pick([["heart","blueHalf"],["chest","keys"],["black","coins"],["half","shards"]]);
         goods(list);
         if(!roll(6))drop("item",320,130,0,drawItem(pools.SECRET));
         break;
       }
       case "ULTRA_SECRET":drop("item",320,197,0,drawItem(pools.ULTRA_SECRET));break;
-      case "red":goods([pick(["coins","bombs","heart","keys"])]);break;
-      default:if(roll(10)<8)drop(pick(["coins","coins","coins","bombs","keys","heart","heart","chest"]));
+      case "red":goods([pick(["coins","bombs","blueHalf","keys"])]);break;
+      default:
+        if(roll(100)<64)drop(pick(["coins","coins","coins","coins","coins","bombs","keys","half","half","blueHalf","chest"]));
     }
   }
   function newFloor(floor,route){
@@ -1241,7 +1294,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     g.curse=floor===1?0:(g.map.rooms[84].seed>>>12)%6;
     for(const r of Object.values(g.map.rooms))prepare(r);
     enter(84);
-    if(floor>1){p.hp=Math.min(p.maxHp,p.hp+2);note("Этаж "+floor+" · "+floors[g.zone]);}
+    if(floor>1){note("Этаж "+floor+" · "+floors[g.zone]);}
   }
   function enter(id,wall){
     const m=g.map,r=g.room=m.rooms[id];
@@ -1260,7 +1313,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
       rng=r.seed;
       spawnRoom(r);
       if(r.mobs.length){
-        p.guard=Math.min(3,p.stats.shield);
+        if(g.clears>0&&g.clears%2===0)p.guard=Math.min(2,p.stats.shield);
         p.boost=p.ready?6:0;p.ready=false;
       }
       r.cleared=!r.mobs.length;
@@ -1320,7 +1373,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
       if(g.curse)g.cursedBoss=true;
     }
     if(p.active!==null)p.charge=Math.min(items[p.active][3],p.charge+1);
-    if(p.stats.regen&&g.clears%3===0)p.hp=Math.min(p.maxHp,p.hp+p.stats.regen);
+    if(p.stats.regen&&g.clears%6===0)heal(1);
     if(r.type==="boss"){
       if(g.floor===4)g.state="won";
       else note("Спуск открыт · подойди к лестнице и нажми F",4);
@@ -1331,7 +1384,8 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     return g.floor===2?[{x:220,y:246,title:floors[2],route:1},{x:420,y:246,title:floors[3],route:2}]:
       [{x:320,y:246,title:"Дальше",route:g.route}];
   }
-  function price(o){return o.price?Math.max(1,o.price-p.stats.discount):0;}
+  function itemPrice(id){return [15,15,20,25][rarity[id]];}
+  function price(o){return o.price?Math.max(o.type==="item"?1:3,o.price-Math.min(1,p.stats.discount)):0;}
   function closest(){
     if(!g.room.cleared)return;
     return g.room.loot.find(o=>dist2(p,o)<=30**2);
@@ -1343,16 +1397,21 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     const r=g.room;
     if(!r.dealt&&specialsList.includes(r.type)){
       if(r.type==="altar"){
-        if(p.hp<=2)return note("Для жертвы нужно хотя бы 3 сердца");
-        p.hp-=2;
+        if(life()<=2)return note("После жертвы должно остаться хотя бы ½ сердца");
+        spendLife(2,false);
       }
       if(r.type==="curse"){
         const c=1+r.seed%5;
         g.curse=c===g.curse?c%5+1:c;
       }
       if(r.type==="pact"){
-        if(p.maxHp<3)return note("Слишком мало сердец");
-        p.maxHp-=2;p.hp=Math.min(p.hp,p.maxHp);
+        if(p.maxHp){
+          if(p.maxHp===2&&!p.temp.length)return note("Нельзя отдать последнее сердце");
+          p.maxHp-=2;p.hp=Math.min(p.hp,p.maxHp);
+        }else{
+          if(life()<=4)return note("Нужно больше двух временных сердец");
+          spendLife(4,false);
+        }
       }
       if(r.type==="choice")r.loot=[o];
       if(r.type==="exchange"){
@@ -1363,7 +1422,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
       }
       r.dealt=true;
     }
-    if(o.type==="heart"&&p.hp>=p.maxHp)return note("Здоровье полное");
+    if(hearts[o.type]&&!canTake(o.type))return note("Нет места для сердца");
     if(o.type==="chest"&&!p.keys)return note("Нужен ключ");
     if(price(o)>p.coins)return note("Мало монет");
     p.coins-=price(o);
@@ -1379,8 +1438,8 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
       if(items[o.id][3]&&p.active!==null)loot.push({...o,price:0,id:p.active,charge:p.charge});
       equip(o.id);
       if(o.charge!==undefined)p.charge=o.charge;
-    }else if(o.type==="heart")p.hp++;
-    else p[o.type]+=o.type==="coins"?2:1;
+    }else if(hearts[o.type])takeHeart(o.type);
+    else p[o.type]+=o.type==="coins"?(r.type==="trial"?4:2):1;
     g.room.rewardClaimed=!loot.length;
   }
   // Enemy System. Name, health, speed, colour, collision radius.
@@ -1606,7 +1665,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     for(let i=g.enemies.length-1;i>=0;i--){
       const e=g.enemies[i];if(e.hp>0)continue;
       g.kills++;
-      if(g.state==="playing"&&p.stats.leech&&g.kills%8===0)p.hp=Math.min(p.maxHp,p.hp+p.stats.leech);
+      if(g.state==="playing"&&p.stats.leech&&g.kills%16===0)heal(1);
       g.enemies.splice(i,1);sparks(e,e.color,12);
       if(e.kind==="split")for(const sign of [-1,1])spawn("mite",e.x+sign*7,e.y);
     }
@@ -1646,14 +1705,14 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
         life:155,bounce:0,angle:b.angle+side*.64,hit:new Set([e]),damage:b.damage*.55,r:3});
     }
 sparks(b,b.color,3);
-    if(s.poison){e.toxin=.85*s.poison;e.poison=3;}
+    if(s.poison){e.toxin=.55*Math.min(2,s.poison);e.poison=3;}
     if(s.slow)e.slow=2.2;
-    if(s.blast)burst(b,42,b.damage*.6*s.blast);
+    if(s.blast)burst(b,42,b.damage*.38*Math.min(s.blast,2));
     if(s.chain){
       const seen=new Set([e]);let last=e;
       for(let i=0;i<s.chain;i++){
         const next=nearest(last,seen,180**2);if(!next)break;
-        hit(next,b.damage*.78);line(last,next,"#9fddff");seen.add(next);last=next;
+        hit(next,b.damage*.6);line(last,next,"#9fddff");seen.add(next);last=next;
       }
     }
     if(!s.pierce&&!s.laser&&!s.back)b.life=0;
@@ -1699,13 +1758,13 @@ sparks(b,b.color,3);
     // A companion can orbit past the wall. Start its shot inside the arena.
     if(pet)o={x:clamp(o.x,B.l+1,B.r-1),y:clamp(o.y,B.t+1,B.b-1)};
     const s=p.stats,n=pet?1:s.ring?Math.min(12,7+s.count):Math.min(7,s.count);
-    const dmg=s.damage+s.wound*(p.maxHp-p.hp)+(p.hp===p.maxHp?s.full:0)+
-      (p.fury>0?s.rage:0)+(p.boost>0?s.momentum:0)+Math.min(3,s.rich*p.coins);
+    const dmg=s.damage+s.wound*(p.maxHp-p.hp)/2+(p.maxHp&&p.hp===p.maxHp?s.full:0)+
+      (p.fury>0?s.rage:0)+(p.boost>0?s.momentum:0)+Math.min(1.2,s.rich*p.coins);
     const color=s.poison?"#b5f369":s.slow?"#84eaff":s.blast?"#ffb554":s.home?"#e9adff":"#6cffe2";
     for(let i=0;i<n&&g.bullets.length<100;i++){
       const b={x:o.x,y:o.y,angle:a+(s.ring?i*tau/n:(i-(n-1)/2)*.135),r:Math.min(11,s.size+power-1),bounce:Math.min(s.bounce,5),
         hit:new Set(),life:Math.min(1200,s.range),half:Math.min(1200,s.range)/2,color,
-        damage:Math.max(.45,dmg)*power*(pet?.55:1)};
+        damage:Math.max(.45,dmg)*power*(pet?.4:s.ring?.68:1/Math.sqrt(1+.36*(n-1)))};
       if(s.laser){
         let start={x:b.x,y:b.y};
         for(let j=1;b.life>0&&j<=240;j++){
@@ -1743,7 +1802,10 @@ sparks(b,b.color,3);
   }
   function hurt(){if(p.inv>0||g.state!=="playing")return;
     if(p.guard){p.guard--;p.inv=.7;sparks(p,"#99eaff",6);return;}
-    g.room.damaged=true;p.fury=5;g.p.hp--;g.p.inv=p.stats.grace;if(g.p.hp<=0)g.state="dead";}
+    g.room.damaged=true;p.fury=5;
+    spendLife(g.floor<=2?1:2,true);p.inv=p.stats.grace;
+    if(!life())g.state="dead";
+  }
   // Player and game engine
   function step(dt,keys){
     if(g.state!=="playing")return;
@@ -1764,8 +1826,8 @@ sparks(b,b.color,3);
       if(!s.wind||p.windup>=1)shoot();
     }else if(p.windup&&!dx&&!dy)shoot();
     function shoot(){
-      fire(p,p.aim,false,1+p.windup*3.4);p.windup=0;
-      p.cd=.23/clamp(s.rate+(p.maxHp-p.hp)*s.haste,.42,3.8);
+      fire(p,p.aim,false,1+p.windup*2.6);p.windup=0;
+      p.cd=.23/clamp(s.rate+(p.maxHp-p.hp)*s.haste/2,.42,2.7);
     }
     if((s.pet||p.allies)&&p.petCd<=0){
       const n=Math.min(4,s.pet)+(p.allies?2:0);
@@ -1780,7 +1842,7 @@ sparks(b,b.color,3);
     if(g.state!=="playing")return;
     const o=closest();
     if(o&&!o.price&&o.type!=="trade"&&o.type!=="swap"&&o.type!=="item"&&o.type!=="chest"&&dist2(p,o)<18**2&&
-       (o.type!=="heart"||p.hp<p.maxHp))interact();
+       (!hearts[o.type]||canTake(o.type)))interact();
   }
   // Only runtime data is persisted. Rebuild grid methods and projectile hit references on load.
   const runtime=["floor","route","zone","curse","kills","clears","elapsed","visits","secrets","bossId",
@@ -1797,21 +1859,34 @@ sparks(b,b.color,3);
     const data=JSON.stringify({seed,heroId,unlocked:g.unlocked,rng,p,room:g.room.id,rooms:g.map.rooms,
       runtime:Object.fromEntries(runtime.map(k=>[k,g[k]])),
       bullets:g.bullets.map(b=>({...b,hit:[...b.hit].map(o=>refs.indexOf(o)).filter(i=>i>=0)}))});
-    return JSON.stringify({version:2,hash:digest(data),data});
+    return JSON.stringify({version:3,hash:digest(data),data});
   }
   function restore(raw){
     const fail=()=>{throw Error("Повреждённое сохранение");};
     const save=JSON.parse(raw);
-    if(save?.version!==2||typeof save.data!=="string"||save.hash!==digest(save.data))fail();
+    if(![2,3].includes(save?.version)||typeof save.data!=="string"||save.hash!==digest(save.data))fail();
     const d=JSON.parse(save.data),v=d.runtime;
     const int=(x,n)=>Number.isInteger(x)&&x>=0&&x<=n;
+    if(save.version===2){
+      if(!d.p||!int(d.p.hp-1,13)||!int(d.p.maxHp-1,13))fail();
+      d.p.hp*=2;d.p.maxHp*=2;d.p.temp=[];
+    }
+    const hp=d.p;
+    if(!hp||!int(hp.hp,28)||!int(hp.maxHp,28)||hp.maxHp%2||hp.hp>hp.maxHp||
+       !Array.isArray(hp.temp)||hp.temp.length+hp.maxHp/2>14||(!hp.hp&&!hp.temp.length)||
+       !hp.temp.every(h=>["blue","black"].includes(h?.type)&&[1,2].includes(h.hp)&&
+         typeof h.full==="boolean"&&(h.hp<2||h.full)))fail();
     if(!int(d.seed,4294967295)||!int(d.heroId,2)||!int(v.floor-1,3)||
        !(v.floor<3?v.route===0:[1,2].includes(v.route))||!int(v.curse,5)||
        !Array.isArray(d.unlocked)||!d.unlocked.every(i=>int(i,19))||
-       !d.p||!int(d.p.hp-1,13)||!int(d.p.maxHp-1,13)||d.p.hp>d.p.maxHp||
        !d.p.bag.every(i=>int(i,79))||!Object.keys(base).every(k=>Number.isFinite(d.p.stats[k]))||
        ![d.p.x,d.p.y,v.elapsed].every(Number.isFinite)||!int(d.room,168))fail();
     const next=makeGame(d.seed,d.heroId,d.unlocked);
+    if(save.version===2){
+      for(const r of Object.values(d.rooms))if(r.type==="shop")for(const o of r.loot){
+        if(o.price)o.price=o.type==="item"?itemPrice(o.id):({bombs:3,keys:4,heart:4,shards:5})[o.type];
+      }
+    }
     next.hydrate(d);
     return next;
   }
