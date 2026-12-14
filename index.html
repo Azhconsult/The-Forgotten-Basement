@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Forgotten Basement · 0.1</title>
+<title>The Forgotten Basement · 0.2</title>
 <style>
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 html{background:#090c15;color:#d4deed;font:14px 'Segoe UI',sans-serif;color-scheme:dark}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 46%,#1d2b41,transparent 71%)}
-main{width:min(96vw,1180px,calc((100vh - 138px)*1.7778));min-width:min(96vw,640px);padding:10px 0}
+main{width:min(96vw,1180px,calc((100vh - 168px)*1.7778));min-width:min(96vw,640px);padding:10px 0}
 header,footer,label,button,.brand,footer span{display:flex;align-items:center}
 header,footer{gap:14px;flex-wrap:wrap}
 header{margin-bottom:13px;font-size:13px;color:#93a6c1}
@@ -24,7 +24,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
 </style></head>
 <body><main>
 <header>
-<div class="brand"><i></i>THE FORGOTTEN BASEMENT <b>v0.1</b></div>
+<div class="brand"><i></i>THE FORGOTTEN BASEMENT <b>v0.2</b></div>
 <label>Код <input id="seed" inputmode="numeric" maxlength="10" placeholder="Случайный" title="Код следующего забега от 0 до 4294967295"></label>
 <label>Графика <select id="quality"><option value="480">480×270</option><option value="640" selected>640×360</option><option value="960">960×540</option></select></label>
 <label>FPS <select id="fps"><option>30</option><option selected>60</option></select></label>
@@ -32,6 +32,10 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
 </header>
 <canvas id="game" width="640" height="360" aria-label="Игра. Enter — начать, Escape — пауза и карта"></canvas>
 <footer><span><kbd>WASD</kbd> Движение</span><span><kbd>← ↑ ↓ →</kbd> Огонь</span><span><kbd>F</kbd> Действие</span><span><kbd>E</kbd> Бомба</span><span><kbd>Q</kbd> Осколок</span><span><kbd>Пробел</kbd> Предмет</span><span><kbd>Esc</kbd> Пауза</span></footer>
+<nav style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px">
+<button id="resume" hidden>Продолжить · C</button><button id="book">Предметы · I</button>
+<button id="records">Достижения · H</button><span id="status" style="color:#9fbbd1;font:12px monospace;margin-left:auto"></span>
+</nav>
 </main>
 <script>(function runBrowser(makeGame){
   "use strict";
@@ -39,11 +43,13 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   const keys=Object.create(null),fps=document.getElementById("fps"),quality=document.getElementById("quality");
   const field=document.getElementById("seed"),restart=document.getElementById("restart");
   // Save System. File origins can disable localStorage.
-  const saveKey="tfb.01",stats={wins:0,deaths:0,best:0,quality:"640",fps:"60"};
+  const runKey="tfb.run.02",saveKey="tfb.01",stats={seen:[],badges:[],kills:0,wins:0,deaths:0,best:0,quality:"640",fps:"60"};
   try{
     const saved=JSON.parse(localStorage.getItem(saveKey));
     if(saved){
-      for(const k of ["wins","deaths","best"])if(Number.isSafeInteger(saved[k]))stats[k]=saved[k];
+      for(const k of ["wins","deaths","best","kills"])if(Number.isSafeInteger(saved[k]))stats[k]=saved[k];
+      for(const k of ["seen","badges"])if(Array.isArray(saved[k]))
+        stats[k]=[...new Set(saved[k].filter(i=>Number.isInteger(i)&&i>=0&&i<(k==="seen"?80:20)))];
       if(["640","480","960"].includes(saved.quality))stats.quality=saved.quality;
       if(["30","60"].includes(saved.fps))stats.fps=saved.fps;
     }
@@ -52,6 +58,54 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   let seed=Date.now()>>>0,game=makeGame(seed),paused=false,last=0,acc=0,lastDraw=-Infinity;
   let debug=false,frames=0,sample=0,hz=0;
   let menu=true,dirty=true,recorded=false,backRoom=null,page=0;
+  const resume=document.getElementById("resume"),book=document.getElementById("book"),
+    records=document.getElementById("records"),status=document.getElementById("status");
+  let selected=0,panel="",sheet=0,pending=null,savedTime=0,previousRoom=null,storageOK=true;
+  const message=s=>{status.textContent=s;};
+  function discard(){
+    try{localStorage.removeItem(runKey);}catch{}
+    pending=null;resume.hidden=true;
+  }
+  try{
+    const raw=localStorage.getItem(runKey);
+    if(raw){
+      try{pending=game.restore(raw);selected=pending.g.heroId;message("Сохранён этаж "+pending.g.floor+" · код "+pending.g.seed);}
+      catch{discard();message("Сохранение повреждено. Доступен новый забег.");}
+    }
+  }catch{storageOK=false;message("Хранилище недоступно");}
+  resume.hidden=!pending;
+  function checkpoint(){
+    const g=game.g;
+    if(menu||g.state!=="playing"||!storageOK)return;
+    try{
+      localStorage.setItem(runKey,game.snapshot());
+      previousRoom=g.room;savedTime=g.elapsed;
+      message(g.assisted?"F8 · без достижений":"Сохранено · этаж "+g.floor+" · код "+g.seed);
+    }catch{storageOK=false;message("Автосохранение недоступно");}
+  }
+  function finish(){
+    const g=game.g,ids=game.earned().filter(i=>!stats.badges.includes(i));
+    stats.badges.push(...ids);stats.seen=[...new Set([...stats.seen,...g.seen])];
+    stats.kills+=g.kills;stats[g.state==="won"?"wins":"deaths"]++;
+    stats.best=Math.max(stats.best,g.kills);
+    discard();save();
+    message(g.assisted?"F8 · без достижений":ids.length?"Новые достижения · "+ids.length+"   [H]":"Забег окончен");
+  }
+  function continueRun(){
+    if(!menu||!pending)return;
+    game=pending;seed=game.g.seed;pending=null;menu=false;resume.hidden=true;
+    paused=true;debug=false;panel="";flush();resume.blur();checkpoint();
+  }
+  function showPanel(name){
+    if(debug)return;
+    panel=panel===name?"":name;sheet=0;
+    if(!menu&&game.g.state==="playing"){paused=true;checkpoint();}
+    flush();
+  }
+  resume.onclick=continueRun;
+  book.onclick=()=>{showPanel("items");book.blur();};
+  records.onclick=()=>{showPanel("badges");records.blur();};
+  window.addEventListener("pagehide",checkpoint);
   const background=document.createElement("canvas");
   quality.value=stats.quality;fps.value=stats.fps;
   function resize(){
@@ -68,17 +122,23 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   function flush(){sample=last;frames=0;for(const k of Object.keys(keys))delete keys[k];acc=0;dirty=true;}
   function reset(){
     seed=field.value===""?(Date.now()^Math.imul(seed,0x45d9f3b))>>>0:Math.min(4294967295,Number(field.value))>>>0;
-    game=makeGame(seed);debug=paused=menu=recorded=false;page=0;flush();field.blur();restart.blur();
+    game=makeGame(seed,selected,stats.badges);panel="";discard();debug=paused=menu=recorded=false;page=0;flush();field.blur();restart.blur();checkpoint();
   }
   restart.onclick=reset;
   canvas.onclick=e=>{
     const box=canvas.getBoundingClientRect(),x=(e.clientX-box.left)*640/box.width,y=(e.clientY-box.top)*360/box.height;
-    if(menu){if(Math.abs(x-320)<100&&y>=259&&y<=302)reset();}
+    if(panel){
+      if(y>305&&Math.abs(x-320)>85)turnPage(x>320?1:-1);
+      else {panel="";flush();}
+    }else if(menu){
+      if(Math.abs(x-320)<100&&y>=259&&y<=302)reset();
+      if(y>304)selected=(selected+(x>320?1:2))%3;
+    }
     else if(game.g.state!=="playing")reset();
     else if(paused){paused=false;flush();}
     field.blur();fps.blur();quality.blur();
   };
-  const controls=new Set(["F8","KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight",
+  const controls=new Set(["KeyC","KeyI","KeyH","F8","KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight",
     "Escape","KeyR","Enter","Space","KeyQ","KeyE","KeyF"]);
   window.addEventListener("keydown",e=>{
     if(!controls.has(e.code)||e.ctrlKey||e.altKey||e.metaKey)return;
@@ -88,13 +148,23 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       return;
     }
     e.preventDefault();if(e.repeat)return;
+    if(e.code==="KeyI"||e.code==="KeyH"){showPanel(e.code==="KeyI"?"items":"badges");return;}
+    if(panel){
+      if(e.code==="Escape"){panel="";flush();}
+      if(e.code==="ArrowRight"||e.code==="ArrowLeft")turnPage(e.code==="ArrowRight"?1:-1);
+      return;
+    }
+    if(menu&&e.code==="KeyC"){continueRun();return;}
+    if(menu&&(e.code==="ArrowLeft"||e.code==="ArrowRight")){
+      selected=(selected+(e.code==="ArrowRight"?1:2))%3;dirty=true;return;
+    }
     if(e.code==="KeyR"||e.code==="Enter"&&(menu||game.g.state!=="playing"))return reset();
     if(menu||game.g.state!=="playing")return;
     if(e.code==="F8"){
-      debug=!debug;game.use("F8");flush();return;
+      debug=!debug;game.use("F8");checkpoint();flush();return;
     }
     if(debug){if(e.code==="Escape"){debug=false;flush();}return;}
-    if(e.code==="Escape"){paused=!paused;page=0;flush();return;}
+    if(e.code==="Escape"){paused=!paused;page=0;flush();if(paused)checkpoint();return;}
     if(paused){
       if(e.code==="ArrowRight"||e.code==="ArrowLeft"){
         const n=Math.max(1,Math.ceil(game.g.p.bag.length/7));
@@ -105,7 +175,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     keys[e.code]=true;game.use(e.code);
   });
   window.addEventListener("keyup",e=>{delete keys[e.code];});
-  function clearKeys(){flush();if(!menu&&game.g.state==="playing")paused=true;}
+  function clearKeys(){checkpoint();flush();if(!menu&&game.g.state==="playing")paused=true;}
   window.addEventListener("blur",clearKeys);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)clearKeys();last=0;});
   // Rendering. Scenery is cached at the chosen resolution.
@@ -133,7 +203,9 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     const shift=walk?Math.floor(t*10)%2:0;
     rect(x-k*6,y+6*k,12*k,2*k,ink);
     rect(x-k*4,y+(6+shift)*k,k*3,k*2,"#49334a");rect(x+k,y+(7-shift)*k,k*3,k*2,"#49334a");
-    sprite(hood,x,y-shift*k,k,[ink,"#126176","#189c9b","#60ddbb","#fff5b0","#cb5839","#ffbf51"]);
+    const colors=[[ink,"#126176","#189c9b","#60ddbb"],[ink,"#632238","#ae3448","#fe7452"],
+      [ink,"#313785","#6155cc","#a9b5ff"]][menu?selected:game.g.heroId];
+    sprite(hood,x,y-shift*k,k,[...colors,"#fff5b0","#cb5839","#ffbf51"]);
   }
   function flame(x,y,t,k=1){
     const h=Math.round(Math.sin(t*9+x)*3);
@@ -251,8 +323,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     for(let i=0;i<6;i++)rect(241+i*2,274+i,2,12-i*2,"#532736");
     label("Начать забег",263,285,14,"#392035");
     block(373,271,38,19,"#512b35","#784335","#e89234");label("Enter",392,284,10,ivory,"center");
-    rect(175,311,290,25,"#0c1327");
-    mid("Побед "+stats.wins+"   ·   Смертей "+stats.deaths+"   ·   Рекорд "+stats.best,328,11,muted);
+    rect(150,306,340,49,"#0c1327");
   }
   function backdrop(room,paint){
     if(backRoom!==room){
@@ -627,9 +698,42 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     if(paused||g.state!=="playing")overlay(g);
     if(debug)diagnose(g);
   }
+  function turnPage(dir){
+    const n=panel==="items"?10:4;
+    sheet=(sheet+n+dir)%n;dirty=true;
+  }
+  function catalog(g){
+    const items=panel==="items",count=items?8:5,n=items?10:4;
+    const seen=new Set([...stats.seen,...g.seen]);
+    rect(0,0,640,360,"#0c1327");
+    mid(items?"ПРЕДМЕТЫ   "+seen.size+" / 80":"ДОСТИЖЕНИЯ   "+stats.badges.length+" / 20",28,16,gold);
+    mid(items?"Цвет обозначает редкость  ·  ◆ найдено":"Побед "+stats.wins+"   Смертей "+stats.deaths+"   Врагов "+stats.kills+"   Рекорд "+stats.best,49,11,muted);
+    for(let j=0;j<count;j++){
+      const i=sheet*count+j,y=76+j*(items?30:47);
+      if(items){
+        const [name,desc,,charge]=g.items[i],gate=g.gates[i],lock=gate!==undefined&&!stats.badges.includes(gate);
+        const color=[ivory,mint,"#d4abff",gold][g.rarity[i]];
+        if(seen.has(i))gem(22,y-4,5,color);
+        label(name,36,y,11,lock?muted:color);
+        label(lock?"Открывается за «"+g.badges[gate][0]+"»":desc,190,y,10,lock?muted:ivory);
+        if(charge)label("×"+charge,610,y,10,mint,"right");
+      }else{
+        const unlocked=stats.badges.includes(i),reward=Object.keys(g.gates).find(k=>g.gates[k]===i);
+        label((unlocked?"◆  ":"◇  ")+g.badges[i][0],32,y,13,unlocked?mint:ivory);
+        label(g.badges[i][1],224,y,11,muted);
+        if(reward)label("Дар · "+g.items[reward][0],224,y+16,10,gold);
+      }
+    }
+    if(!items)mid(g.assisted?"Диагностика отключила достижения":"Итоги подводятся после победы или смерти",302,10,muted);
+    mid("←   Назад        "+(sheet+1)+" / "+n+"       Вперёд   →",327,12,gold);
+    mid("Esc  ·  Закрыть",348,10,ivory);
+  }
   function draw(t){
+    if(panel){c.setTransform(canvas.width/640,0,0,canvas.height/360,0,0);catalog(game.g);return;}
     if(menu){
       backdrop("menu",vault);
+      mid("←   "+game.g.heroes[selected][0]+"   →",324,13,mint);
+      mid(game.g.heroes[selected][1],343,11,ivory);
       flame(102,199,t,2);flame(538,199,t,2);
       hero(320,210+Math.floor(Math.sin(t*3)*1.4),4,false,t);
       for(let i=0;i<32;i++){
@@ -640,16 +744,18 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   }
   function frame(t){
     const dt=last?Math.min((t-last)/1000,.1):0;last=t;
-    if(!debug&&!paused&&!menu&&!document.hidden&&game.g.state==="playing"){
+    if(!panel&&!debug&&!paused&&!menu&&!document.hidden&&game.g.state==="playing"){
       acc+=dt;let steps=0;
       while(acc>=1/60&&steps<6){game.step(1/60,keys);acc-=1/60;steps++;}
     }else acc=0;
     if(game.g.state!=="playing"&&!recorded){
-      recorded=dirty=true;stats[game.g.state==="won"?"wins":"deaths"]++;
-      stats.best=Math.max(stats.best,game.g.kills);save();
+      recorded=dirty=true;finish();
+    }else if(!menu&&game.g.state==="playing"&&storageOK&&
+      (previousRoom!==game.g.room||game.g.elapsed-savedTime>=5)){
+      checkpoint();
     }
     const interval=1000/(menu?Math.min(24,+fps.value):+fps.value);
-    if(!document.hidden&&(dirty||!debug&&!paused&&!recorded&&t-lastDraw>=interval-.5)){
+    if(!document.hidden&&(dirty||!panel&&!debug&&!paused&&!recorded&&t-lastDraw>=interval-.5)){
       if(!debug&&!paused&&!menu){
         frames++;
         if(t-sample>=500){hz=Math.round(1000*frames/(t-sample));sample=t;frames=0;}
@@ -860,8 +966,44 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     shards:0,guard:0,fury:0,boost:0,allies:0,windup:0,active:null,charge:0,bag:[],stats:{...base}};
   const g={W,H,B,p,items,rarity,gates,pools,seed,unlocked:[...unlocked],floor:1,route:0,kills:0,state:"playing",elapsed:0,clears:0,
     hazards:[],enemies:[],bullets:[],hostile:[],bombs:[],fx:[],notice:"",timer:0,visits:0,secrets:0};
+  const heroes=[
+    ["Искатель","7 сердец · ровные характеристики"],
+    ["Уголёк","4 сердца · урон +1,2"],
+    ["Ветер","6 сердец · быстрота и припасы · урон −0,4"]
+  ];
+  if(heroId===1){p.hp=p.maxHp=4;p.stats.damage+=1.2;}
+  if(heroId===2){
+    p.hp=p.maxHp=6;p.stats.move+=38;p.stats.damage-=.4;
+    p.coins+=5;p.bombs+=2;p.keys++;p.shards++;
+  }
+  Object.assign(g,{heroes,heroId,seen:[],found:[],purchases:0,chests:0,redCount:0,assisted:false});
+  const badges=[
+    ["Первый бой","Зачистить комнату",()=>g.clears>0],
+    ["Охотник","Победить 25 врагов",()=>g.kills>=25],
+    ["Подземный след","Посетить 20 комнат",()=>g.visits>=20],
+    ["Запасливый","Собрать 10 монет",()=>g.richest>=10],
+    ["Покупатель","Купить товар",()=>g.purchases>0],
+    ["Кладоискатель","Открыть сундук",()=>g.chests>0],
+    ["За стеной","Войти в тайник",()=>g.found.includes("SECRET")],
+    ["Тишина","Войти в убежище",()=>g.found.includes("SUPER_SECRET")],
+    ["За гранью","Войти в алый алтарь",()=>g.found.includes("ULTRA_SECRET")],
+    ["Зодчий","Создать красную комнату",()=>g.redCount>0],
+    ["Коллекционер","Получить 5 разных предметов",()=>g.seen.length>=5],
+    ["Под давлением","Зачистить испытание",()=>g.trialWon],
+    ["Глубже","Добраться до второго этажа",()=>g.floor>=2],
+    ["На пороге","Добраться до четвёртого этажа",()=>g.floor===4],
+    ["Зола","Победить в Горниле",()=>g.state==="won"&&g.route===1],
+    ["Оттепель","Победить в Ледяном ядре",()=>g.state==="won"&&g.route===2],
+    ["Сила воли","Победить за Уголька",()=>g.state==="won"&&heroId===1],
+    ["Сквозняк","Победить за Ветер",()=>g.state==="won"&&heroId===2],
+    ["Стойкость","Победить на проклятом этаже",()=>g.cursedBoss],
+    ["Без царапин","Пройти босса без потери здоровья",()=>g.perfect]
+  ];
+  g.badges=badges.map(([name,desc])=>[name,desc]);
+  function earned(){return g.assisted?[]:badges.flatMap((b,i)=>b[2]()?[i]:[]);}
   const note=(msg,t=2)=>{g.notice=msg;g.timer=t;};
   function equip(i){
+    if(!g.seen.includes(i))g.seen.push(i);
     const [name,desc,mods,charge]=items[i];
     if(charge){p.active=i;p.charge=charge;}
     else{
@@ -1040,7 +1182,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     g.enemies=r.mobs;
     if(!r.visited){
       r.visited=r.discovered=true;g.visits++;
-      if(hidden(r)||r.type==="ULTRA_SECRET")g.secrets++;
+      if(hidden(r)||r.type==="ULTRA_SECRET"){g.secrets++;if(!g.found.includes(r.type))g.found.push(r.type);}
       if(r.type==="red"&&m.near(id).includes(m.ultra)){
         m.link(r,m.rooms[m.ultra]);m.rooms[m.ultra].discovered=true;
         note("Открыт алый алтарь!");g.flash=.28;
@@ -1067,7 +1209,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
       note("Нужна свободная стена в зачищенной комнате");return false;
     }
     const next=m.rooms[i]=m.room(i,"red");prepare(next);
-    next.discovered=true;m.link(r,next);note("Алый проход открыт");return true;
+    g.redCount++;next.discovered=true;m.link(r,next);note("Алый проход открыт");return true;
   }
   function secretWall(w){
     const m=g.map,r=g.room,id=r.id+w.d,other=m.rooms[id];
@@ -1102,6 +1244,11 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
   function clear(){
     const r=g.room;r.cleared=true;g.clears++;p.ready=true;g.hazards.length=0;g.hostile.length=0;
     if(!r.loot.length)r.rewardClaimed=true;
+    if(r.type==="trial")g.trialWon=true;
+    if(r.type==="boss"){
+      if(!r.damaged)g.perfect=true;
+      if(g.curse)g.cursedBoss=true;
+    }
     if(p.active!==null)p.charge=Math.min(items[p.active][3],p.charge+1);
     if(p.stats.regen&&g.clears%3===0)p.hp=Math.min(p.maxHp,p.hp+p.stats.regen);
     if(r.type==="boss"){
@@ -1526,11 +1673,11 @@ sparks(b,b.color,3);
   }
   function hurt(){if(p.inv>0||g.state!=="playing")return;
     if(p.guard){p.guard--;p.inv=.7;sparks(p,"#99eaff",6);return;}
-    p.fury=5;g.p.hp--;g.p.inv=p.stats.grace;if(g.p.hp<=0)g.state="dead";}
+    g.room.damaged=true;p.fury=5;g.p.hp--;g.p.inv=p.stats.grace;if(g.p.hp<=0)g.state="dead";}
   // Player and game engine
   function step(dt,keys){
     if(g.state!=="playing")return;
-    dt=clamp(dt,0,.05);g.elapsed+=dt;g.timer-=dt;g.flash=Math.max(0,(g.flash||0)-dt);
+    dt=clamp(dt,0,.05);g.elapsed+=dt;g.richest=Math.max(g.richest||0,p.coins);g.timer-=dt;g.flash=Math.max(0,(g.flash||0)-dt);
     const s=p.stats;
     for(const k of ["boost","fury","allies"])p[k]=Math.max(0,p[k]-dt);
     p.inv=Math.max(0,p.inv-dt);p.cd=Math.max(0,p.cd-dt);p.petCd-=dt;
@@ -1565,6 +1712,57 @@ sparks(b,b.color,3);
     if(o&&!o.price&&o.type!=="trade"&&o.type!=="swap"&&o.type!=="item"&&o.type!=="chest"&&dist2(p,o)<18**2&&
        (o.type!=="heart"||p.hp<p.maxHp))interact();
   }
+  // Only runtime data is persisted. Rebuild grid methods and projectile hit references on load.
+  const runtime=["floor","route","zone","curse","kills","clears","elapsed","visits","secrets","bossId",
+    "purchases","chests","redCount","assisted","seen","found","trialWon","perfect","cursedBoss","richest",
+    "hazards","bombs","hostile","notice","timer","flash"];
+  function digest(str){
+    let h=2166136261;
+    for(let i=0;i<str.length;i++)h=Math.imul(h^str.charCodeAt(i),16777619);
+    return h>>>0;
+  }
+  function snapshot(){
+    if(g.state!=="playing")return null;
+    const refs=g.enemies.concat(g.room.blocks);
+    const data=JSON.stringify({seed,heroId,unlocked:g.unlocked,rng,p,room:g.room.id,rooms:g.map.rooms,
+      runtime:Object.fromEntries(runtime.map(k=>[k,g[k]])),
+      bullets:g.bullets.map(b=>({...b,hit:[...b.hit].map(o=>refs.indexOf(o)).filter(i=>i>=0)}))});
+    return JSON.stringify({version:2,hash:digest(data),data});
+  }
+  function restore(raw){
+    const fail=()=>{throw Error("Повреждённое сохранение");};
+    const save=JSON.parse(raw);
+    if(save?.version!==2||typeof save.data!=="string"||save.hash!==digest(save.data))fail();
+    const d=JSON.parse(save.data),v=d.runtime;
+    const int=(x,n)=>Number.isInteger(x)&&x>=0&&x<=n;
+    if(!int(d.seed,4294967295)||!int(d.heroId,2)||!int(v.floor-1,3)||
+       !(v.floor<3?v.route===0:[1,2].includes(v.route))||!int(v.curse,5)||
+       !Array.isArray(d.unlocked)||!d.unlocked.every(i=>int(i,19))||
+       !d.p||!int(d.p.hp-1,13)||!int(d.p.maxHp-1,13)||d.p.hp>d.p.maxHp||
+       !d.p.bag.every(i=>int(i,79))||!Object.keys(base).every(k=>Number.isFinite(d.p.stats[k]))||
+       ![d.p.x,d.p.y,v.elapsed].every(Number.isFinite)||!int(d.room,168))fail();
+    const next=makeGame(d.seed,d.heroId,d.unlocked);
+    next.hydrate(d);
+    return next;
+  }
+  function hydrate(d){
+    const v=d.runtime,m=dungeon(seed,v.floor,v.route);
+    function check(ok){if(!ok)throw Error("Неверные данные комнаты");}
+    for(const r of Object.values(m.rooms))check(d.rooms[r.id]?.type===r.type);
+    for(const [key,r] of Object.entries(d.rooms)){
+      check(Number.isInteger(r.id)&&r.id>=0&&r.id<169&&String(r.id)===key&&
+        (m.rooms[r.id]||r.type==="red")&&Array.isArray(r.blocks)&&Array.isArray(r.loot)&&
+        Array.isArray(r.mobs)&&r.mobs.length<=18&&
+        r.doors.every(j=>m.near(r.id).includes(j)&&d.rooms[j]?.doors.includes(r.id)));
+      for(const o of r.loot)if(o.type==="item")check(items[o.id]);
+    }
+    check(d.rooms[d.room]?.visited&&d.bullets.length<=100&&v.hostile.length<=60&&v.hazards.length<=24);
+    for(const k of runtime)if(k in v)g[k]=v[k];
+    Object.assign(p,d.p);rng=d.rng;g.map=m;m.rooms=d.rooms;
+    g.room=m.rooms[d.room];g.enemies=g.room.mobs;
+    const refs=g.enemies.concat(g.room.blocks);
+    g.bullets=d.bullets.map(b=>({...b,hit:new Set(b.hit.map(i=>refs[i]))}));
+  }
   newFloor(1,0);
-  return {g,step,secretWall,redCell,dungeon,use,canLeave,stairs,price,closest,orbit};
+  return {g,step,earned,snapshot,restore,hydrate,secretWall,redCell,dungeon,use,canLeave,stairs,price,closest,orbit};
 });</script></body></html>
