@@ -28,6 +28,9 @@ for(const [floor,route] of [[1,0],[2,0],[3,1],[3,2],[4,1],[4,2]]){
     assert(!safe.has(boss));
     assert.equal(main.filter(i=>["altar","exchange","pact","choice","curse"].includes(rooms[i].type)).length,1);
     const adj=i=>near(i).filter(j=>rooms[j]);
+    assert.equal(near(boss).length,4);assert.equal(adj(boss).length,1);
+    assert.equal(rooms[boss].doors.length,1);assert.equal(rooms[boss].doors[0],adj(boss)[0]);
+    assert.equal(rooms[adj(boss)[0]].type,"fight");
     assert(adj(secret).length>=2&&adj(secret).every(i=>seen.has(i)&&i!==boss));
     assert(adj(sup).length===1&&rooms[adj(sup)[0]].type==='fight');
     assert.equal(adj(ultra).length,0);
@@ -37,3 +40,24 @@ for(const [floor,route] of [[1,0],[2,0],[3,1],[3,2],[4,1],[4,2]]){
   }
 }
 console.log(count,'maps OK, maximum retries',max);
+// Each legal cell receives exactly its requested share of the draw.
+const vm=require('node:vm'),core=require('./core.cjs');
+const api=vm.runInNewContext('('+core.toString().replace('return {g,step,','return {g,step,chooseSecret,newFloor,')+')')(2093922135);
+const options=[2,3,4].map(i=>({i,a:Array(i)})),hits=[0,0,0,0,0];
+for(let i=0;i<135;i++)hits[api.chooseSecret(options,n=>{assert.equal(n,135);return i;})]++;
+assert.deepEqual(hits.slice(2),[5,30,100]);
+for(const [floor,route] of [[1,0],[2,0],[3,1],[3,2],[4,1],[4,2]]){
+  api.newFloor(floor,route);
+  const {boss,rooms,secret}=api.g.map,around=near(boss);
+  assert.equal(around.length,4);assert.deepEqual(around.filter(i=>rooms[i]),[rooms[boss].doors[0]]);
+  assert.equal(rooms[boss].doors.length,1);
+  for(const i of around)if(!rooms[i]){
+    for(const j of near(i)){
+      const vacant=!rooms[j];
+      if(vacant)rooms[j]=api.g.map.room(j,'red');
+      assert(!api.redCell(j,i));
+      if(vacant)delete rooms[j];
+    }
+  }
+  console.log(2093922135,{floor,route,boss,gate:rooms[boss].doors[0],secret,neighbours:near(secret).filter(i=>rooms[i]).length});
+}

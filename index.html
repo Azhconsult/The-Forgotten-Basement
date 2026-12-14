@@ -372,7 +372,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     ["#1c2a43","#233652","#375578","#567da3","#a6ebff"],
     ["#39192e","#472133","#6d2640","#9e3449","#ff526a"]
   ];
-  const marks={altar:"†",curse:"C",exchange:"↔",choice:"Y",pact:"∆",fight:"·",shop:"$",trial:"!",treasure:"◆",start:"⌂",boss:"Ж",SECRET:"?",SUPER_SECRET:"S",ULTRA_SECRET:"Ω",red:"+"};
+  const marks={altar:"†",curse:"C",exchange:"↔",choice:"Y",pact:"∆",fight:"·",shop:"$",trial:"!",treasure:"◆",start:"⌂",SECRET:"?",SUPER_SECRET:"S",ULTRA_SECRET:"Ω",red:"+"};
   const paint={altar:red,curse:"#b595e1",exchange:mint,choice:gold,pact:red,shop:gold,trial:"#fc9365",treasure:"#f7e597",start:mint,boss:red,SECRET:"#acd7ea",SUPER_SECRET:"#dd9aff",ULTRA_SECRET:red,red};
   const resources={swap:"Ключ → 2 бомбы",trade:"Бомба → 2 ключа",coins:"Монеты",keys:"Ключ",bombs:"Бомба",shards:"Алый осколок",heart:"Красное сердце",half:"½ красного сердца",blue:"Синее сердце",blueHalf:"½ синего сердца",black:"Чёрное сердце",blackHalf:"½ чёрного сердца",chest:"Сундук"};
   const icons={
@@ -798,7 +798,8 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       if(!open){
         for(let i=-1;i<=1;i++)rect(l+(side?-12:i*12-2),h+(side?i*12-2:-10),side?24:4,side?4:20,"#936075");
         label("×",l,h+5,16,red,"center");
-      }else{
+      }else if(r.type==="boss")skull(l,h,col);
+      else{
         const symbol=r.type==="fight"?({1:"→","-1":"←",13:"↓","-13":"↑"})[w.d]:marks[r.type];
         label(symbol,l,h+5,15,col,"center");
       }
@@ -807,12 +808,16 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
   // Pixel glyphs stay aligned to the canvas grid even at 480×270.
   const mapIcons={
     start:[4,14,31,17,21,21,31],treasure:[4,14,14,31,14,14,4],
-    shop:[4,15,20,14,5,30,4],boss:[21,21,14,4,14,21,21],trial:[4,4,4,4,4,0,4],
+    shop:[4,15,20,14,5,30,4],boss:[14,31,21,21,31,14,10],trial:[4,4,4,4,4,0,4],
     altar:[4,4,31,4,4,4,4],curse:[14,17,16,16,16,17,14],choice:[17,17,10,4,4,4,4],
     exchange:[0,0,10,31,10,0,0],pact:[4,4,10,10,17,17,31],
     SECRET:[14,17,1,6,4,0,4],SUPER_SECRET:[15,16,16,14,1,1,30],
     ULTRA_SECRET:[14,17,17,17,17,10,27],red:[0,4,4,31,4,4,0]
   };
+  function skull(x,y,color,k=2){
+    for(let i=0;i<7;i++)for(let j=0;j<5;j++)if(mapIcons.boss[i]&(16>>j))
+      rect(x+(j-2.5)*k,y+(i-3.5)*k,k,k,color);
+  }
   function map(g,large){
     if(g.curse===1){
       label("Туман",large?151:570,large?173:25,13,ivory,"center");return;
@@ -952,7 +957,8 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       label("КАРТА  /  "+g.floors[g.zone],151,63,12,gold,"center");
       map(g,true);
       label("◆ Сокровище   $ Лавка   ! Испытание",151,277,10,muted,"center");
-      label("Ж Босс   ? Тайник   S Убежище   Ω Алтарь",151,294,10,muted,"center");
+      skull(43,290,red);
+      label("Босс   ? Тайник   S Убежище   Ω Алтарь",54,294,10,muted);
       label("ПРЕДМЕТЫ   "+p.bag.length+(p.bag.length>7?"   ← "+(page+1)+" →":""),296,63,12,gold);
       label(p.active===null?"Активного предмета нет":g.items[p.active][0]+"  "+p.charge+"/"+g.items[p.active][3],p.active===null?296:322,84,11,mint);
       if(p.active!==null){
@@ -981,7 +987,8 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       const via=!r&&m.near(i).includes(m.ultra)&&m.near(i).some(j=>game.redCell(j,i));
       const possible=!r&&m.near(i).some(j=>game.redCell(j,i));
       rect(x,y,20,19,r===g.room?mint:r? r.type==="red"?"#a02d46":"#293956":"#10192c");
-      if(r)label(marks[r.type],x+10,y+14,13,r===g.room?ink:paint[r.type]||ivory,"center");
+      if(r?.type==="boss")skull(x+10,y+9,r===g.room?ink:red);
+      else if(r)label(marks[r.type],x+10,y+14,13,r===g.room?ink:paint[r.type]||ivory,"center");
       else if(via){
         rect(x+4,y+3,12,12,gold);rect(x+6,y+5,8,8,ink);gem(x+10,y+9,2,red);
       }else if(possible)gem(x+10,y+9,3,red);
@@ -1196,7 +1203,12 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
   const curses=["","Туман · карта скрыта","Тайна · предметы скрыты","Рой · больше врагов",
     "Капканы · ловушки усилены","Мрак · здоровье скрыто"];
   // Dungeon Generator. Cell ids are row-major. Walls have no obstacles.
-  function dungeon(seed,floor,route,limit=100){
+  function chooseSecret(options,roll){
+    const weights=[0,1,5,30,100];
+    let ticket=roll(options.reduce((sum,o)=>sum+weights[o.a.length],0));
+    return options.find(o=>(ticket-=weights[o.a.length])<0).i;
+  }
+  function dungeon(seed,floor,route,limit=100,legacy=false){
     const salt=seed^Math.imul(floor,0x45d9f3b)^(route===2?0x8bc01e:0);
     function mix(x){
       x=Math.imul(x^(x>>>16),0x7feb352d);
@@ -1235,8 +1247,10 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
       }
       const fromStart=bfs(rooms,84);
       const rest=main.slice(1).sort((a,b)=>fromStart[b]-fromStart[a]);
-      const boss=rest.shift();
-      if(fromStart[boss]<3)continue;
+      // A closed door cannot substitute for an empty cell. Keep three empty neighbours.
+      const boss=legacy?rest[0]:rest.find(i=>rooms[i].doors.length===1&&near(i).length===4);
+      if(boss===undefined||fromStart[boss]<3)continue;
+      rest.splice(rest.indexOf(boss),1);
       rooms[boss].type="boss";
       // Keep at least one fight between the entrance and the boss.
       const gate=rooms[boss].doors.find(i=>fromStart[i]===fromStart[boss]-1);
@@ -1247,12 +1261,13 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
       const candidates=specials.filter(i=>rooms[i].type==="fight");
       const bonus=candidates[mix(salt+attempt)%candidates.length];
       rooms[bonus].type=specialsList[mix(salt+13)%specialsList.length];
-      // A second entrance must not let shops and treasure bypass every fight.
-      const safe=new Set([84]);
-      for(const i of safe)for(const j of rooms[i].doors){
-        if(!["fight","trial"].includes(rooms[j].type))safe.add(j);
+      if(legacy){
+        const safe=new Set([84]);
+        for(const i of safe)for(const j of rooms[i].doors){
+          if(!["fight","trial"].includes(rooms[j].type))safe.add(j);
+        }
+        if(safe.has(boss))continue;
       }
-      if(safe.has(boss))continue;
       const fromBoss=bfs(rooms,boss),adj=i=>near(i).filter(j=>rooms[j]);
       const edges=fringe().map(i=>({i,a:adj(i)}));
       const single=edges.filter(({a})=>a.length===1&&rooms[a[0]].type==="fight")
@@ -1260,10 +1275,13 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
       if(!single.length)continue;
       const sup=single[0].i;
       rooms[sup]=room(sup,"SUPER_SECRET");
-      const options=edges.filter(({i,a})=>i!==sup&&!near(i).includes(sup)&&!a.includes(boss)&&a.length>=2)
-        .map(({i,a})=>({i,score:10+roll(5)-(a.length===2?3:0)})).sort((a,b)=>b.score-a.score);
+      const eligible=edges.filter(({i,a})=>i!==sup&&!near(i).includes(sup)&&!a.includes(boss));
+      let options=eligible.filter(o=>o.a.length>=2);
+      if(!options.length&&!legacy&&floor===1&&attempt>=5)options=eligible;
       if(!options.length)continue;
-      const secret=options[0].i;
+      // Only resume the old geometry for a floor already in progress before this patch.
+      const secret=legacy?options.map(({i,a})=>({i,score:10+roll(5)-(a.length===2?3:0)}))
+        .sort((a,b)=>b.score-a.score)[0].i:chooseSecret(options,total=>Math.floor(mix(s^main[0])*total/4294967296));
       rooms[secret]=room(secret,"SECRET");
       const red=fringe().filter(i=>adj(i).every(j=>j!==sup&&j!==secret&&j!==boss));
       const choices=[];
@@ -1280,9 +1298,9 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
       rooms[ultra]=room(ultra,"ULTRA_SECRET");
       const valid=Object.keys(fromStart).length===n&&Object.keys(rooms).length===n+3&&
         main.every(i=>rooms[i].doors.every(j=>near(i).includes(j)&&rooms[j].doors.includes(i)))&&
-        adj(sup).length===1&&adj(secret).length>=2&&!adj(ultra).length&&
+        (legacy||adj(boss).length===1)&&adj(sup).length===1&&adj(secret).length>0&&!adj(ultra).length&&
         via.every(i=>!rooms[i]&&adj(i).some(j=>main.includes(j)));
-      if(valid)return {main,rooms,boss,sup,secret,ultra,via,near,room,link,attempt,fallback};
+      if(valid)return {legacy,main,rooms,boss,sup,secret,ultra,via,near,room,link,attempt,fallback};
     }
     throw Error("Неверная геометрия резервного этажа");
   }
@@ -2187,7 +2205,7 @@ sparks(b,b.color,3);
   function snapshot(){
     if(g.state!=="playing")return null;
     const refs=g.enemies.concat(g.room.blocks);
-    const data=JSON.stringify({seed,heroId,unlocked:g.unlocked,rng,p,room:g.room.id,rooms:g.map.rooms,
+    const data=JSON.stringify({legacy:g.map.legacy,seed,heroId,unlocked:g.unlocked,rng,p,room:g.room.id,rooms:g.map.rooms,
       runtime:Object.fromEntries(runtime.map(k=>[k,g[k]])),
       bullets:g.bullets.map(b=>({...b,hit:[...b.hit].map(o=>refs.indexOf(o)).filter(i=>i>=0)}))});
     return JSON.stringify({version:3,hash:digest(data),data});
@@ -2222,7 +2240,10 @@ sparks(b,b.color,3);
     return next;
   }
   function hydrate(d){
-    const v=d.runtime,m=dungeon(seed,v.floor,v.route);
+    const v=d.runtime;
+    let m=dungeon(seed,v.floor,v.route);
+    if(d.legacy===true||d.legacy===undefined&&Object.values(m.rooms).some(r=>d.rooms[r.id]?.type!==r.type))
+      m=dungeon(seed,v.floor,v.route,100,true);
     function check(ok){if(!ok)throw Error("Неверные данные комнаты");}
     for(const r of Object.values(m.rooms))check(d.rooms[r.id]?.type===r.type);
     for(const [key,r] of Object.entries(d.rooms)){
