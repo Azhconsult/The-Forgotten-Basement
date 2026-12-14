@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "research-0.2",
+  "schemaVersion": "research-0.3",
   "sourceRef": "aaca9ef16d6a5ab0a1fd97b63d6c28ac0a2f5df3",
   "sourceBlob": "e8a5e0a8a72d601876b82f828567f241e669f9dd",
   "testBlobShas": {
@@ -16,7 +16,7 @@
     "sprites": "0bbc5f80de3c19f19773032b74e10ed87e9a70e9",
     "ui": "34116efd3f867555bba6fa39a2a20f6e0e365367"
   },
-  "method": "Original CJS test bodies executed unchanged using JS isolate compatibility adapter for require, fs, vm, and strict assert subset. Not native Node.js or browser; deep equality adapter handles tested plain objects/arrays/sets only. core is helper, not a suite. Adapter v0.2 exports top-level function declarations into the context, as Node vm does for classic scripts; first sprite run failed because adapter lacked that behavior, then all suites rerun.",
+  "method": "Original CJS test bodies executed unchanged using JS isolate compatibility adapter for require, fs, vm, and strict assert subset. Not native Node.js or browser. Adapter exports script-level function declarations with zero to two spaces indentation into context (repo convention); initial two sprite runs failed because of missing global binding, corrected and reran all suites. deep equality handles tested plain objects/arrays/sets only. core is helper.",
   "suites": [
     {
       "file": "balance.cjs",
@@ -107,17 +107,11 @@
     },
     {
       "file": "sprites.cjs",
-      "status": "fail",
-      "assertionCount": 7516,
-      "error": "TypeError: env.itemSprite is not a function",
-      "stack": [
-        "TypeError: env.itemSprite is not a function",
-        "    at eval (eval at load (eval at <anonymous> (exec_main.mjs:5:16)), <anonymous>:27:9)",
-        "    at load (eval at <anonymous> (exec_main.mjs:5:16), <anonymous>:13:400)",
-        "    at runSuite (eval at <anonymous> (exec_main.mjs:5:16), <anonymous>:14:113)",
-        "    at exec_main.mjs:5:71"
-      ],
-      "logs": []
+      "status": "pass",
+      "assertionCount": 8557,
+      "logs": [
+        "80 distinct 16×16 sprites, four rarity frames, cached copies at three sizes OK"
+      ]
     },
     {
       "file": "ui.cjs",
