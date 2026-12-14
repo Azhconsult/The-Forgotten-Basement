@@ -142,8 +142,8 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     "Escape","KeyR","Enter","Space","KeyQ","KeyE","KeyF"]);
   window.addEventListener("keydown",e=>{
     if(!controls.has(e.code)||e.ctrlKey||e.altKey||e.metaKey)return;
-    if(e.target===field){if(e.code==="Enter")reset();else if(e.code==="Escape")field.blur();return;}
-    if(e.target===fps||e.target===quality||e.target===restart){
+    if(e.target===field){if(e.code==="Enter"&&!e.repeat)reset();else if(e.code==="Escape")field.blur();return;}
+    if([fps,quality,restart,resume,book,records].includes(e.target)){
       if(e.code==="Escape")e.target.blur();
       return;
     }
@@ -342,7 +342,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     ["#1c2a43","#233652","#375578","#567da3","#a6ebff"],
     ["#39192e","#472133","#6d2640","#9e3449","#ff526a"]
   ];
-  const marks={altar:"†",curse:"C",exchange:"↔",choice:"Y",pact:"∆",fight:"·",shop:"$",trial:"!",treasure:"◆",start:"⌂",boss:"Ж",SECRET:"?",SUPER_SECRET:"✦",ULTRA_SECRET:"Ω",red:"+"};
+  const marks={altar:"†",curse:"C",exchange:"↔",choice:"Y",pact:"∆",fight:"·",shop:"$",trial:"!",treasure:"◆",start:"⌂",boss:"Ж",SECRET:"?",SUPER_SECRET:"S",ULTRA_SECRET:"Ω",red:"+"};
   const paint={altar:red,curse:"#b595e1",exchange:mint,choice:gold,pact:red,shop:gold,trial:"#fc9365",treasure:"#f7e597",start:mint,boss:red,SECRET:"#acd7ea",SUPER_SECRET:"#dd9aff",ULTRA_SECRET:red,red};
   const resources={swap:"Ключ → 2 бомбы",trade:"Бомба → 2 ключа",coins:"Монеты",keys:"Ключ",bombs:"Бомба",shards:"Алый осколок",heart:"Сердце",chest:"Сундук"};
   const icons={
@@ -492,6 +492,10 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       rect(e.tx-14,e.ty,28,2,red);rect(e.tx,e.ty-14,2,28,red);
     }
     if((e.kind==="dart"||e.kind==="sniper"||e.variant>=12||e.boss)&&e.cd<.48&&e.air<=0)gem(x,y-8*k,4,red);
+    if(e.cd<.48&&e.cd>0&&(e.kind==="dart"||e.kind==="ram"||e.kind==="shade"||e.kind==="sniper")){
+      const a=Math.atan2(game.g.p.y-e.y,game.g.p.x-e.x);
+      for(let j=25;j<151;j+=12)rect(x+Math.cos(a)*j,y+Math.sin(a)*j,3,3,gold);
+    }
     if(e.ward>0){c.beginPath();c.arc(x,y,e.r+6,0,Math.PI*2);c.strokeStyle=mint;c.lineWidth=2;c.stroke();}
     if(id>=12&&id<24||e.boss&&id>=6){
       for(const d of [-1,1])gem(x+5*k*d,y+3*k,(id%4)+3,e.boss?gold:mint);
@@ -542,7 +546,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       label("КАРТА  /  "+g.floors[g.zone],151,63,12,gold,"center");
       map(g,true);
       label("◆ Сокровище   $ Лавка   ! Испытание",151,277,10,muted,"center");
-      label("Ж Босс   ? Тайник   ✦ Убежище   Ω Алтарь",151,294,10,muted,"center");
+      label("Ж Босс   ? Тайник   S Убежище   Ω Алтарь",151,294,10,muted,"center");
       label("ПРЕДМЕТЫ   "+p.bag.length+(p.bag.length>7?"   ← "+(page+1)+" →":""),296,63,12,gold);
       label(p.active===null?"Активного предмета нет":g.items[p.active][0]+"  "+p.charge+"/"+g.items[p.active][3],296,84,11,mint);
       if(p.active!==null)label(g.items[p.active][1],296,97,9,muted);
@@ -570,14 +574,16 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       const possible=!r&&m.near(i).some(j=>game.redCell(j,i));
       rect(x,y,20,19,r===g.room?mint:r? r.type==="red"?"#a02d46":"#293956":"#10192c");
       if(r)label(marks[r.type],x+10,y+14,13,r===g.room?ink:paint[r.type]||ivory,"center");
-      else if(possible)gem(x+10,y+9,via?6:3,via?gold:red);
+      else if(via){
+        rect(x+4,y+3,12,12,gold);rect(x+6,y+5,8,8,ink);gem(x+10,y+9,2,red);
+      }else if(possible)gem(x+10,y+9,3,red);
     }
     const rows=["Код "+g.seed+"   ·   "+hz+" FPS","Этаж "+g.floor+"   "+g.floors[g.zone],
       "Комнат "+Object.keys(m.rooms).length+"   Врагов "+g.enemies.length,
       "Снарядов "+(g.bullets.length+g.hostile.length)+"   Эффектов "+g.fx.length,
-      "Бомб "+g.bombs.length+"   Объектов "+((g.room.blocks||[]).length+g.room.loot.length),
-      "Радиус бомбы "+g.p.stats.radius,"?  Тайник     ✦  Убежище","Ω  Алый алтарь    +  Красная",
-      "Малая точка — возможный ход","Золотая — путь к алтарю","Бирюзовая клетка — вы"];
+      "Бомб "+g.bombs.length+"   Объектов "+((g.room.blocks||[]).length+g.room.loot.length+g.hazards.length),
+      "Радиус бомбы "+g.p.stats.radius,"?  Тайник     S  Убежище","Ω  Алый алтарь    +  Красная",
+      "Малая точка — возможный ход","Золотая рамка — путь к алтарю","Бирюзовая клетка — вы"];
     rows.forEach((v,i)=>label(v,333,56+i*24,12,i===9?gold:i===10?mint:ivory));
     mid("Пауза  ·  Достижения отключены до конца забега",340,12,red);
   }
@@ -628,6 +634,8 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       }
     }
     for(const b of g.bombs){
+      c.beginPath();c.arc(b.x,b.y,p.stats.radius,0,Math.PI*2);
+      c.strokeStyle=b.life<.35?red:"#d6995677";c.lineWidth=1;c.stroke();
       icon("bombs",b.x,b.y,2.5);
       if(Math.floor(t*12)%2)gem(b.x+5,b.y-8,3,red);
     }
@@ -673,6 +681,7 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
       }else rect(v.x,v.y,3,3,v.color);
     }
     if(g.curse)label(g.curses[g.curse],39,355,10,"#edccff");
+    if(g.assisted)label("F8 · без достижений",590,355,10,red,"right");
     if(g.flash>0)rect(0,0,640,360,"#ff253e45");
     hud(g);
     const o=game.closest();
@@ -683,8 +692,9 @@ footer span{gap:6px}kbd{font:bold 12px monospace;color:#e3ddcf;border:1px solid 
     }
     const deal={altar:"Дар за 2 сердца",curse:"Дар за проклятие до спуска",exchange:"Только один обмен",
       choice:"Можно взять лишь один предмет",pact:"Редкий дар за 2 сердца навсегда"}[g.room.type];
-    if(deal&&!g.room.dealt)mid(g.room.type==="curse"&&g.curse?"Зал запечатан действующим проклятием":deal,122,12,gold);
+    if(deal&&!g.room.dealt)mid(g.room.type==="curse"&&g.curse?"Дар за смену проклятия до спуска":deal,122,12,gold);
     if(g.timer>0)msg=g.notice;
+    else if(!msg&&g.room.type==="start"&&p.shards&&g.elapsed<12)msg="Q у стены · красный проход";
     else if(!msg){
       const w=g.walls.find(w=>game.canLeave(g.room.id+w.d)&&
         (p.x-w.x)**2+(p.y-w.y)**2<45**2);
@@ -1277,8 +1287,8 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
         p.hp-=2;
       }
       if(r.type==="curse"){
-        if(g.curse)return note("Проклятие уже действует");
-        g.curse=1+r.seed%5;
+        const c=1+r.seed%5;
+        g.curse=c===g.curse?c%5+1:c;
       }
       if(r.type==="pact"){
         if(p.maxHp<3)return note("Слишком мало сердец");
@@ -1298,13 +1308,13 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     if(price(o)>p.coins)return note("Мало монет");
     p.coins-=price(o);
     if(o.type==="chest"){
-      g.chests=(g.chests||0)+1;p.keys--;o.type=o.inside;o.price=0;
+      g.chests++;p.keys--;o.type=o.inside;o.price=0;
       g.timer=0;
       return;
     }
     const loot=g.room.loot;
     loot.splice(loot.indexOf(o),1);
-    if(o.price)g.purchases=(g.purchases||0)+1;
+    if(o.price)g.purchases++;
     if(o.type==="item"){
       if(items[o.id][3]&&p.active!==null)loot.push({...o,price:0,id:p.active,charge:p.charge});
       equip(o.id);
@@ -1536,7 +1546,7 @@ function makeGame(seed=1,heroId=0,unlocked=[]){
     for(let i=g.enemies.length-1;i>=0;i--){
       const e=g.enemies[i];if(e.hp>0)continue;
       g.kills++;
-      if(p.stats.leech&&g.kills%8===0)p.hp=Math.min(p.maxHp,p.hp+p.stats.leech);
+      if(g.state==="playing"&&p.stats.leech&&g.kills%8===0)p.hp=Math.min(p.maxHp,p.hp+p.stats.leech);
       g.enemies.splice(i,1);sparks(e,e.color,12);
       if(e.kind==="split")for(const sign of [-1,1])spawn("mite",e.x+sign*7,e.y);
     }
@@ -1685,7 +1695,7 @@ sparks(b,b.color,3);
     const m=Math.hypot(dx,dy)||1;
     p.walking=!!(dx||dy);
     p.x+=dx/m*clamp(s.move,95,220)*dt;p.y+=dy/m*clamp(s.move,95,220)*dt;
-    contain(p);resolve(p);terrain(dt);travel(dx,dy);
+    contain(p);resolve(p);terrain(dt);if(g.state!=="playing")return;travel(dx,dy);
     dx=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft);
     dy=dx?0:Number(!!keys.ArrowDown)-Number(!!keys.ArrowUp);
     if((dx||dy)&&p.cd<=0){

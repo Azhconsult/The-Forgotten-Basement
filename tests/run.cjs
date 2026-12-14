@@ -1,6 +1,6 @@
 // Fixed-step player. Reads room state for navigation. Only keyboard input affects the game.
 const make=require('./core.cjs'),assert=require('node:assert/strict');
-function run(seed,route){
+function run(seed,route,stop){
   const a=make(seed),{g}=a,{p}=g,phases=new Set();
   const dist=(x,y)=>Math.hypot(x.x-y.x,x.y-y.y);
   function go(x,y,k){
@@ -9,6 +9,7 @@ function run(seed,route){
   }
   let next,prev,goal,move=[0,0],steps=0;
   while(g.state==='playing'&&steps++<60000){
+    if(stop?.(a))return a;
     let k={};
     if(g.enemies.length){
       const e=g.enemies.slice().sort((x,y)=>dist(p,x)-dist(p,y))[0];
@@ -39,7 +40,7 @@ function run(seed,route){
         const queue=[[r.id]],seen=new Set();
         for(const path of queue){
           const j=path.at(-1);
-          if(j===m.boss){next=path[1];break;}
+          if(j===(stop?97:m.boss)){next=path[1];break;}
           seen.add(j);
           for(const i of m.rooms[j].doors)if(!seen.has(i))queue.push([...path,i]);
         }
@@ -57,7 +58,8 @@ function run(seed,route){
   }
   return [g.state,g.floor,p.hp,g.kills,Math.round(g.elapsed),phases.size];
 }
-for(const route of [1,2]){
+module.exports=run;
+if(require.main===module)for(const route of [1,2]){
   let result;
   for(let seed=1;seed<=25;seed++){
     result=run(seed,route);console.log({route,seed,result});
