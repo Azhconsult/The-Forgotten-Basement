@@ -1,0 +1,511 @@
+{
+  "id": "EN02",
+  "version": "5.6.4",
+  "file": "wolf-extra.png",
+  "cell": [
+    128,
+    112
+  ],
+  "pivot": [
+    64,
+    82
+  ],
+  "directions": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW"
+  ],
+  "sources": {
+    "assets/source/wolf-flinch.png": "5a7eb50cea38ee81d82253b8d76915331d705d9e1c7ed6609234488a0f6edff1",
+    "assets/source/wolf-breath.png": "a77d748056cee0ab9de7fc1b556023bf59ab67bb83d0fde880a00705663355c1"
+  },
+  "frames": [
+    {
+      "direction": "N",
+      "cell": [
+        0,
+        0
+      ],
+      "bounds": [
+        47,
+        4,
+        81,
+        84
+      ],
+      "row": 17
+    },
+    {
+      "direction": "NE",
+      "cell": [
+        1,
+        0
+      ],
+      "bounds": [
+        36,
+        6,
+        92,
+        84
+      ],
+      "row": 17
+    },
+    {
+      "direction": "E",
+      "cell": [
+        2,
+        0
+      ],
+      "bounds": [
+        22,
+        14,
+        106,
+        84
+      ],
+      "row": 17
+    },
+    {
+      "direction": "SE",
+      "cell": [
+        3,
+        0
+      ],
+      "bounds": [
+        31,
+        18,
+        97,
+        84
+      ],
+      "row": 17
+    },
+    {
+      "direction": "S",
+      "cell": [
+        4,
+        0
+      ],
+      "bounds": [
+        45,
+        8,
+        83,
+        84
+      ],
+      "row": 17
+    },
+    {
+      "direction": "SW",
+      "cell": [
+        5,
+        0
+      ],
+      "bounds": [
+        34,
+        18,
+        94,
+        84
+      ],
+      "row": 17
+    },
+    {
+      "direction": "W",
+      "cell": [
+        6,
+        0
+      ],
+      "bounds": [
+        22,
+        14,
+        106,
+        84
+      ],
+      "row": 17
+    },
+    {
+      "direction": "NW",
+      "cell": [
+        7,
+        0
+      ],
+      "bounds": [
+        31,
+        6,
+        97,
+        84
+      ],
+      "row": 17
+    },
+    {
+      "direction": "N",
+      "cell": [
+        0,
+        2
+      ],
+      "bounds": [
+        43,
+        4,
+        85,
+        84
+      ],
+      "row": 19
+    },
+    {
+      "direction": "NE",
+      "cell": [
+        1,
+        2
+      ],
+      "bounds": [
+        31,
+        6,
+        97,
+        84
+      ],
+      "row": 19
+    },
+    {
+      "direction": "E",
+      "cell": [
+        2,
+        2
+      ],
+      "bounds": [
+        22,
+        22,
+        106,
+        84
+      ],
+      "row": 19
+    },
+    {
+      "direction": "SE",
+      "cell": [
+        3,
+        2
+      ],
+      "bounds": [
+        31,
+        24,
+        97,
+        84
+      ],
+      "row": 19
+    },
+    {
+      "direction": "S",
+      "cell": [
+        4,
+        2
+      ],
+      "bounds": [
+        41,
+        8,
+        87,
+        84
+      ],
+      "row": 19
+    },
+    {
+      "direction": "SW",
+      "cell": [
+        5,
+        2
+      ],
+      "bounds": [
+        31,
+        18,
+        97,
+        84
+      ],
+      "row": 19
+    },
+    {
+      "direction": "W",
+      "cell": [
+        6,
+        2
+      ],
+      "bounds": [
+        22,
+        24,
+        106,
+        84
+      ],
+      "row": 19
+    },
+    {
+      "direction": "NW",
+      "cell": [
+        7,
+        2
+      ],
+      "bounds": [
+        26,
+        6,
+        102,
+        84
+      ],
+      "row": 19
+    },
+    {
+      "direction": "N",
+      "cell": [
+        0,
+        1
+      ],
+      "bounds": [
+        47,
+        4,
+        81,
+        84
+      ],
+      "row": 18
+    },
+    {
+      "direction": "NE",
+      "cell": [
+        1,
+        1
+      ],
+      "bounds": [
+        37,
+        6,
+        91,
+        84
+      ],
+      "row": 18
+    },
+    {
+      "direction": "E",
+      "cell": [
+        2,
+        1
+      ],
+      "bounds": [
+        22,
+        14,
+        106,
+        84
+      ],
+      "row": 18
+    },
+    {
+      "direction": "SE",
+      "cell": [
+        3,
+        1
+      ],
+      "bounds": [
+        31,
+        18,
+        97,
+        84
+      ],
+      "row": 18
+    },
+    {
+      "direction": "S",
+      "cell": [
+        4,
+        1
+      ],
+      "bounds": [
+        46,
+        8,
+        82,
+        84
+      ],
+      "row": 18
+    },
+    {
+      "direction": "SW",
+      "cell": [
+        5,
+        1
+      ],
+      "bounds": [
+        35,
+        18,
+        93,
+        84
+      ],
+      "row": 18
+    },
+    {
+      "direction": "W",
+      "cell": [
+        6,
+        1
+      ],
+      "bounds": [
+        22,
+        14,
+        106,
+        84
+      ],
+      "row": 18
+    },
+    {
+      "direction": "NW",
+      "cell": [
+        7,
+        1
+      ],
+      "bounds": [
+        34,
+        6,
+        94,
+        84
+      ],
+      "row": 18
+    },
+    {
+      "direction": "N",
+      "cell": [
+        0,
+        3
+      ],
+      "bounds": [
+        43,
+        4,
+        85,
+        84
+      ],
+      "row": 20
+    },
+    {
+      "direction": "NE",
+      "cell": [
+        1,
+        3
+      ],
+      "bounds": [
+        28,
+        6,
+        100,
+        84
+      ],
+      "row": 20
+    },
+    {
+      "direction": "E",
+      "cell": [
+        2,
+        3
+      ],
+      "bounds": [
+        22,
+        28,
+        106,
+        84
+      ],
+      "row": 20
+    },
+    {
+      "direction": "SE",
+      "cell": [
+        3,
+        3
+      ],
+      "bounds": [
+        31,
+        18,
+        97,
+        84
+      ],
+      "row": 20
+    },
+    {
+      "direction": "S",
+      "cell": [
+        4,
+        3
+      ],
+      "bounds": [
+        41,
+        8,
+        87,
+        84
+      ],
+      "row": 20
+    },
+    {
+      "direction": "SW",
+      "cell": [
+        5,
+        3
+      ],
+      "bounds": [
+        31,
+        18,
+        97,
+        84
+      ],
+      "row": 20
+    },
+    {
+      "direction": "W",
+      "cell": [
+        6,
+        3
+      ],
+      "bounds": [
+        22,
+        28,
+        106,
+        84
+      ],
+      "row": 20
+    },
+    {
+      "direction": "NW",
+      "cell": [
+        7,
+        3
+      ],
+      "bounds": [
+        26,
+        6,
+        102,
+        84
+      ],
+      "row": 20
+    }
+  ],
+  "idle": [
+    [
+      0,
+      0.32
+    ],
+    [
+      17,
+      0.18
+    ],
+    [
+      18,
+      0.24
+    ],
+    [
+      17,
+      0.16
+    ],
+    [
+      0,
+      0.44
+    ]
+  ],
+  "hurt": [
+    [
+      19,
+      0.067
+    ],
+    [
+      20,
+      0.083
+    ]
+  ],
+  "provenance": "Two independently drawn sheets based on wolf-stand-source. Candidate for review.",
+  "sha256": "948ea0c45efd2efab7830124f8d4b8269772be9ffff5d36a1d274609183b44cb"
+}

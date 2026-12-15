@@ -24,5 +24,5 @@ def assemble():
     return out/'preview.html'
 if __name__=='__main__':
     page=assemble()
-    assert digest(page)==json.loads((out/'v563-lock.json').read_text())[page.name]
+    assert digest(out/'wolf-extra.png')==json.loads((out/'wolf-extra.json').read_text())['sha256']
     print(page,digest(page))

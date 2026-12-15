@@ -6,3 +6,4 @@
 
 BASE · TECHNICALLY_VERIFIED для воспроизводимости. V5.6.3 восстановлена, SHA256 автономного HTML ec3bb0a7edb9daea47dba581ce635becef67ced88724135190628531fadac562. M0 · BLOCKED по браузеру. 13 исходных объектов совпали с R-014, 6006 карт, 2093922135, оба забега и повторный game.cjs в одной VM прошли. Сырой отказ game.cjs сохранён в fantasy/results/legacy.log.
 TEST-01 · TECHNICALLY_VERIFIED в Node + Skia. Браузер остаётся в очереди.
+A01–A14 · V5.6.4 · AWAITING_USER_REVIEW, автоматизация Skia 171 + 180. Анимации бега и переходы на север оставлены для визуальной оценки. Далее B.
