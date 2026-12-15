@@ -1,8 +1,6 @@
-import {dungeon,passages} from './dungeon.js'
+import {dungeon,passages,type DungeonRoom as Room,type DungeonMap as MapData} from './dungeon-core.ts'
 import type {Combat} from './core'
 import {copyRun,type RunState} from './profile.ts'
-type Room={id:number,seed:number,type:string,doors:number[],visited:boolean,discovered:boolean,cleared:boolean,rewardClaimed:boolean}
-type MapData={rooms:Record<number,Room>,main:number[],boss:number,ultra:number,near:(i:number)=>number[],link:(a:Room,b:Room)=>void,room:(id:number,type:string)=>Room}
 const fights=['pack','trail','ambush'] as const
 const labels:Record<string,string>={start:'Вход',fight:'Бой',trial:'Испытание',boss:'Врата босса',shop:'Лавка',treasure:'Сокровищница',red:'Алый ход',ULTRA_SECRET:'Алый алтарь',SECRET:'Тайник',SUPER_SECRET:'Дальний тайник',curse:'Проклятие',pact:'Сделка',altar:'Алтарь',choice:'Выбор',exchange:'Обмен'}
 export const exits=[[-13,480,115],[1,880,285],[13,480,475],[-1,80,285]] as const
@@ -15,7 +13,7 @@ export class Expedition{
  ended=false
  constructor(game:Combat,seed:number){
   this.game=game;this.seed=seed>>>0
-  this.map=dungeon(this.seed,1,0) as unknown as MapData
+  this.map=dungeon(this.seed,1,0)
   this.room=this.map.rooms[84]
   game.newRun(this.seed)
   this.enter(this.room)
