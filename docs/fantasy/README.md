@@ -33,7 +33,10 @@
 - [Регрессия](data/legacy-regression-isolate.json), [физическая модель](research/R-014-physical-balance.cjs), [результаты](data/physical-balance-results.json), [матрица тестов](data/vertical-slice-tests.json) — fantasy runtime и native Node/browser ещё не проверены.
 - [R-005B — Room Loot & Quality](research/R-005B-room-loot-quality.md) — 238 типов по источникам и Q, 39 rank rows, 50 trial guardians, 50 000 условных забегов, 14 LUT требований.
 - [Матрицы и классификация](data/room-loot-quality-draft.json), [испытания](data/trial-encounters-draft.json), [план расширения до 378](data/room-pool-expansion-plan.json), [симулятор](research/R-005B-simulate.cjs), [результаты](data/room-loot-simulation-results.json) — проектные данные, новые 140 вещей ещё не созданы.
-- [GDD / ТЗ 0.14.1](GDD-TZ-draft.md) — черновые требования, дополненные R-005B.
+- [R-005C — Room Pool Expansion](research/R-005C-room-pool-expansion.md) — 100 новых permanent,40 TR; 378 типов, 80000 условных забегов, set sensitivity.
+- [Новые записи](data/room-pool-expansion-items.json), [полный overlay](data/room-loot-quality-expanded.json), [симулятор](research/R-005C-simulate.cjs), [результаты](data/room-loot-expanded-results.json), [set simulator](research/R-005C-set-sensitivity.cjs), [set results](data/room-loot-expanded-set-sensitivity.json).
+- [IDEA-001 — Открываемые находки](research/IDEA-001-item-unlocks.md) — отложенная идея пользователя, без утверждения вероятностей/ID.
+- [GDD / ТЗ 0.14.2](GDD-TZ-draft.md) — черновые требования, дополненные R-005C.
 
 ## Реестр исследования
 | ID | Направление | Статус |
@@ -42,7 +45,7 @@
 | R-002 | Атлас мира: зоны, сюжет, маршруты и финалы | Исследовательский цикл выполнен |
 | R-003 | Классы, расы, специализации | Исследовательский цикл выполнен |
 | R-004 | Оружие, формы атак, визуальные слои | Исследовательский цикл выполнен |
-| R-005 | Предметы и пулы, редкость, экономика | R-005A/B: 238 типов, ранги/комнаты, план 378 |
+| R-005 | Предметы и пулы, редкость, экономика | R-005A/B/C: 378 типов, ранги/комнаты, симуляция |
 | R-006 | Стихии, мана, активы и статусы | Исследовательский цикл выполнен |
 | R-007 | Синергии, порядок, конфликты, рекурсивные события | Исследовательский цикл выполнен |
 | R-008 | Комплекты и трансформации | Исследовательский цикл выполнен |
