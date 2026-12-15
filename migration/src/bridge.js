@@ -23,6 +23,8 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
   newRun(seed){
    Challenge.stop();Relics.begin(false);Spoils.reset(seed)
    FX.resetConfig();for(const key in slots)slots[key]=null
+   // Laboratory tuning is not a permanent stat or a run benefit.
+   Object.assign(settings,{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1})
    Encounters.register('quiet','Переход',[])
    clearInput();reset()
   },

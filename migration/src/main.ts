@@ -1,4 +1,7 @@
 import {Expedition} from './run'
+import {encodeSave,parseSave,type HubLoadout} from './profile'
+import {openStore,saveHub,MemoryStore} from './storage'
+import type {Gear} from './core'
 import {controls,selected} from './lab'
 import Phaser from 'phaser'
 import urls from '../.generated/assets.js'
@@ -38,6 +41,7 @@ class HeathScene extends Phaser.Scene{
    this.expedition=undefined
    const running=mode.value==='dungeon'
    el('guide').hidden=!running
+   el('profile-tools').hidden=running
    layout.disabled=running
    for(const node of document.querySelectorAll<HTMLDetailsElement>('details:not(#gallery)'))node.hidden=running
    if(running)this.expedition=new Expedition(game,Number((el('seed') as HTMLInputElement).value))
@@ -45,6 +49,31 @@ class HeathScene extends Phaser.Scene{
    else game.start(selected(game))
    this.clock.remainder=0;pause(false)}
   const sync=controls(game,restart)
+  const profileNotice=el('profile-notice')
+  const store=openStore().catch((e:unknown)=>{profileNotice.textContent='Хранилище недоступно: '+String(e);return new MemoryStore()})
+  const showError=(e:unknown)=>{profileNotice.textContent='Ошибка: '+String(e)}
+  const loadout=():HubLoadout=>({gear:Object.values(game.snapshot().slots).filter((g):g is Gear=>g!==null),attack:game.config()})
+  const restore=(h:HubLoadout|null)=>{
+   if(this.expedition||!h)return
+   game.action('clear');for(const gear of h.gear)game.wear(gear,false)
+   game.preset(h.attack);sync()
+  }
+  el('profile-save').onclick=async()=>{
+   if(this.expedition)return
+   const h=loadout()
+   try{const db=await store;await saveHub(db,h);profileNotice.textContent=db instanceof MemoryStore?'Сборка в памяти; для сохранения используйте экспорт.':'Сборка лаборатории сохранена.'}catch(e){showError(e)}
+  }
+  el('profile-load').onclick=async()=>{
+   if(this.expedition)return
+   try{const s=await (await store).read();if(this.expedition)return;restore(s.hub);profileNotice.textContent=s.hub?'Сборка восстановлена.':'Нет сохранённой сборки.'}catch(e){showError(e)}
+  }
+  el('profile-export').onclick=async()=>{
+   try{const s=await (await store).read();(el('profile-json') as HTMLTextAreaElement).value=encodeSave(s);profileNotice.textContent='JSON готов для копирования.'}catch(e){showError(e)}
+  }
+  el('profile-import').onclick=async()=>{
+   if(this.expedition)return
+   try{const s=parseSave((el('profile-json') as HTMLTextAreaElement).value);const db=await store;if(this.expedition)return;await db.update(()=>s);restore(s.hub);profileNotice.textContent='Профиль импортирован.'}catch(e){showError(e)}
+  }
   const shelf=el("shelf")
   for(const item of game.catalog){
    const b=document.createElement("button")

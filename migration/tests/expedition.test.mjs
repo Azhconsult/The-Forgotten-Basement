@@ -11,6 +11,8 @@ function init(){
  const game=create({},()=>createCanvas(1,1),{speed:105,stride:84,zoom:100,layout:0,rate:3.9,chargeRate:1})
  game.start('duel')
  game.wear('hood',true)
+ game.preset({shape:'orb',motion:'homing',emission:3,elements:['fire']})
+ game.settings.speed=180;game.settings.rate=6
  return new Expedition(game,2093922135)
 }
 function fight(run){
@@ -25,6 +27,10 @@ function fight(run){
 test('2093922135: travel, fight, unclaimed return, claim once, backtrack, technical end',()=>{
  const run=init(),g=run.game
  assert(!Object.values(g.snapshot().slots).some(Boolean))
+ assert.equal(g.settings.speed,105);assert.equal(g.settings.rate,3.9)
+ assert.equal(g.config().emission,1);assert.deepEqual(g.config().elements,[])
+ const checkpoint=run.checkpoint();checkpoint.rooms.find(r=>r.id===84).doors.length=0
+ assert(run.room.doors.length>0)
  const go=d=>{assert(run.move(d),'cannot exit '+run.room.id);const s=g.snapshot();assert(!s.projectiles.length&&!s.zones.length&&!s.arrows.length&&!s.pending)}
  go(1);go(-13);fight(run);go(1)
  const offer=g.inventory().spoils.offer

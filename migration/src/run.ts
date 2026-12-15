@@ -1,5 +1,6 @@
 import {dungeon,passages} from './dungeon.js'
 import type {Combat} from './core'
+import {copyRun,type RunState} from './profile'
 type Room={id:number,seed:number,type:string,doors:number[],visited:boolean,discovered:boolean,cleared:boolean,rewardClaimed:boolean}
 type MapData={rooms:Record<number,Room>,main:number[],boss:number,ultra:number,near:(i:number)=>number[],link:(a:Room,b:Room)=>void,room:(id:number,type:string)=>Room}
 const fights=['pack','trail','ambush'] as const
@@ -60,6 +61,9 @@ export class Expedition{
   if(kind==='door'&&this.claim())return
   const {p}=this.game.snapshot()
   for(const [d,x,y] of exits)if(Math.hypot(p.x-x,p.y-y)<=48)this.move(d,kind)
+ }
+ checkpoint():RunState{
+  return copyRun({seed:this.seed,room:this.room.id,clears:this.clears,ended:this.ended,rooms:Object.values(this.map.rooms).map(r=>({id:r.id,type:r.type,seed:r.seed,doors:r.doors,visited:!!r.visited,discovered:!!r.discovered,cleared:!!r.cleared,rewardClaimed:!!r.rewardClaimed}))})
  }
  caption(){
   if(this.ended)return 'Тестовый маршрут пройден · Босс ещё не реализован · R — повтор'

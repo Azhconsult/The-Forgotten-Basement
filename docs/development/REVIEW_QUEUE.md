@@ -1,3 +1,9 @@
+## MIGRATION-001 v2 · dev/phaser-migration · 0.5.0
+
+MIG-07 · TECH 0.5.0 · TESTING: versioned ProfileState/HubLoadout/RunState, IndexedDB transaction with explicit laboratory loadout save/restore and JSON import/export, memory fallback for file://, idempotent reward ledger infrastructure (no automatic rewards), technical room checkpoint (not a resumable combat save). Laboratory tuning reset on new expedition. Added profile and browser tests; CI result pending for this commit. No graphics, balance values, or source branches changed. Next: verify CI, MIG-08 audit, complete remaining adapter/coverage and private delivery.
+
+---
+
 ## MIGRATION-001 v2 · dev/phaser-migration · 0.3.0
 
 TECH 0.3.0 TESTING. Очередь визуальной проверки включает C07, порядок слоёв в лесу, контакт EN02, галерею и награду. Нового принятия нет.

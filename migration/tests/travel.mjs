@@ -44,3 +44,5 @@ try{
  fs.writeFileSync(folder+'/travel.json',JSON.stringify({browser:browser.version(),check,seed:2093922135,transitions:96,errors},null,2))
  console.log('Chromium W E, death, R, lab return OK')
 }finally{await browser.close()}
+
+await import('./profile-browser.mjs')
