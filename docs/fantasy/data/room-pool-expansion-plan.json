@@ -1,0 +1,1547 @@
+{
+  "schemaVersion": "research-0.1",
+  "status": "planning_only_new_entries_not_authored",
+  "sourceBlob": "473d46ce0aa3370c01906cec6e81251497838dc4",
+  "permanent": {
+    "current": 150,
+    "plannedAdd": 100,
+    "target": 250,
+    "rows": [
+      {
+        "source": "treasure",
+        "current": [
+          9,
+          16,
+          12,
+          4,
+          1
+        ],
+        "add": [
+          3,
+          4,
+          5,
+          4,
+          2
+        ],
+        "target": [
+          12,
+          20,
+          17,
+          8,
+          3
+        ],
+        "designFocus": "weapon profiles, direct stat upgrades, emission, trajectory and shape; Q5 explicit build-defining adapter, not unlimited multiplier"
+      },
+      {
+        "source": "shop",
+        "current": [
+          7,
+          16,
+          8,
+          0,
+          0
+        ],
+        "add": [
+          1,
+          3,
+          5,
+          5,
+          0
+        ],
+        "target": [
+          8,
+          19,
+          13,
+          5,
+          0
+        ],
+        "designFocus": "economy, movement, mana and equipment; late Q4 expensive but bounded; no Q5 in first expansion"
+      },
+      {
+        "source": "boss",
+        "current": [
+          7,
+          8,
+          6,
+          3,
+          0
+        ],
+        "add": [
+          2,
+          3,
+          4,
+          5,
+          2
+        ],
+        "target": [
+          9,
+          11,
+          10,
+          8,
+          2
+        ],
+        "designFocus": "regional trophies, survivability, reliable stats, limited phase-earned effects; boss family affinity inside quality"
+      },
+      {
+        "source": "sanctuary",
+        "current": [
+          0,
+          4,
+          4,
+          2,
+          1
+        ],
+        "add": [
+          0,
+          4,
+          5,
+          5,
+          3
+        ],
+        "target": [
+          0,
+          8,
+          9,
+          7,
+          4
+        ],
+        "designFocus": "shield, healing, light, oath-completion utility, recovery; no infinite heal"
+      },
+      {
+        "source": "pact",
+        "current": [
+          2,
+          6,
+          6,
+          2,
+          0
+        ],
+        "add": [
+          0,
+          2,
+          3,
+          3,
+          3
+        ],
+        "target": [
+          2,
+          8,
+          9,
+          5,
+          3
+        ],
+        "designFocus": "blood-cost conditional power, shadow, sacrifice, high-risk damage; no invulnerability or refund loops"
+      },
+      {
+        "source": "trial",
+        "current": [
+          0,
+          5,
+          10,
+          2,
+          1
+        ],
+        "add": [
+          0,
+          3,
+          3,
+          4,
+          2
+        ],
+        "target": [
+          0,
+          8,
+          13,
+          6,
+          3
+        ],
+        "designFocus": "bounded multishot/split, challenge-earned weapon/enchantment, independent temporary allies; no additional reward per wave"
+      },
+      {
+        "source": "secret",
+        "current": [
+          1,
+          2,
+          2,
+          2,
+          1
+        ],
+        "add": [
+          2,
+          2,
+          2,
+          3,
+          3
+        ],
+        "target": [
+          3,
+          4,
+          4,
+          5,
+          4
+        ],
+        "designFocus": "unusual spatial/time mechanics, rare discovery, curse/reaction interactions; ultra shares IDs"
+      }
+    ]
+  },
+  "trinkets": {
+    "current": 40,
+    "plannedAdd": 40,
+    "target": 80,
+    "rows": [
+      {
+        "source": "ordinary",
+        "current": [
+          10,
+          0,
+          0,
+          0,
+          0
+        ],
+        "add": [
+          2,
+          1,
+          1,
+          0,
+          0
+        ],
+        "target": [
+          12,
+          1,
+          1,
+          0,
+          0
+        ],
+        "designFocus": "simple combat/movement"
+      },
+      {
+        "source": "treasure",
+        "current": [
+          0,
+          12,
+          1,
+          0,
+          0
+        ],
+        "add": [
+          2,
+          1,
+          1,
+          1,
+          0
+        ],
+        "target": [
+          2,
+          13,
+          2,
+          1,
+          0
+        ],
+        "designFocus": "weapon profiles, direct stat upgrades, emission, trajectory and shape; Q5 explicit build-defining adapter, not unlimited multiplier"
+      },
+      {
+        "source": "shop",
+        "current": [
+          3,
+          1,
+          6,
+          0,
+          0
+        ],
+        "add": [
+          1,
+          2,
+          1,
+          1,
+          0
+        ],
+        "target": [
+          4,
+          3,
+          7,
+          1,
+          0
+        ],
+        "designFocus": "economy, movement, mana and equipment; late Q4 expensive but bounded; no Q5 in first expansion"
+      },
+      {
+        "source": "boss",
+        "current": [
+          0,
+          2,
+          2,
+          0,
+          0
+        ],
+        "add": [
+          2,
+          1,
+          1,
+          1,
+          0
+        ],
+        "target": [
+          2,
+          3,
+          3,
+          1,
+          0
+        ],
+        "designFocus": "regional trophies, survivability, reliable stats, limited phase-earned effects; boss family affinity inside quality"
+      },
+      {
+        "source": "sanctuary",
+        "current": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "add": [
+          2,
+          1,
+          1,
+          1,
+          0
+        ],
+        "target": [
+          2,
+          1,
+          1,
+          1,
+          0
+        ],
+        "designFocus": "shield, healing, light, oath-completion utility, recovery; no infinite heal"
+      },
+      {
+        "source": "pact",
+        "current": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "add": [
+          2,
+          2,
+          0,
+          1,
+          0
+        ],
+        "target": [
+          2,
+          2,
+          1,
+          1,
+          0
+        ],
+        "designFocus": "blood-cost conditional power, shadow, sacrifice, high-risk damage; no invulnerability or refund loops"
+      },
+      {
+        "source": "trial",
+        "current": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "add": [
+          2,
+          1,
+          1,
+          1,
+          0
+        ],
+        "target": [
+          2,
+          2,
+          1,
+          1,
+          0
+        ],
+        "designFocus": "bounded multishot/split, challenge-earned weapon/enchantment, independent temporary allies; no additional reward per wave"
+      },
+      {
+        "source": "secret",
+        "current": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "add": [
+          2,
+          1,
+          2,
+          1,
+          0
+        ],
+        "target": [
+          2,
+          2,
+          2,
+          1,
+          0
+        ],
+        "designFocus": "unusual spatial/time mechanics, rare discovery, curse/reaction interactions; ultra shares IDs"
+      }
+    ],
+    "rule": "Each new TR has one primary and at most one explicit secondary source. Secret secondary can be ultra. Q4 only situational and bounded; no Q5 proposed. Update quality tables after creation and test."
+  },
+  "consumables": {
+    "current": 48,
+    "target": 48,
+    "plannedAdd": 0,
+    "rule": "First fill source gaps by reviewed secondary membership, not automatic new drops. Where no viable item exists retain legacy fallback. Consider further new effects after runtime validation."
+  },
+  "effectiveUnreservedAccessoryPercent": {
+    "trinket": {
+      "ordinary": {
+        "counts": [
+          13,
+          10,
+          4,
+          0,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              72,
+              25,
+              3,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              58,
+              34,
+              8,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              43,
+              42,
+              15,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              30,
+              45,
+              25,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              20,
+              44,
+              36,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          }
+        ]
+      },
+      "treasure": {
+        "counts": [
+          0,
+          12,
+          1,
+          0,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              0,
+              25,
+              5,
+              0,
+              0
+            ],
+            "legacyFallback": 70
+          },
+          {
+            "quality": [
+              0,
+              34,
+              10,
+              0,
+              0
+            ],
+            "legacyFallback": 56
+          },
+          {
+            "quality": [
+              0,
+              42,
+              17,
+              0,
+              0
+            ],
+            "legacyFallback": 41
+          },
+          {
+            "quality": [
+              0,
+              45,
+              27,
+              0,
+              0
+            ],
+            "legacyFallback": 28
+          },
+          {
+            "quality": [
+              0,
+              44,
+              38,
+              0,
+              0
+            ],
+            "legacyFallback": 18
+          }
+        ]
+      },
+      "shop": {
+        "counts": [
+          13,
+          1,
+          6,
+          0,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              72,
+              25,
+              3,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              58,
+              34,
+              8,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              43,
+              42,
+              15,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              30,
+              45,
+              25,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              20,
+              44,
+              36,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          }
+        ]
+      },
+      "boss": {
+        "counts": [
+          0,
+          2,
+          2,
+          0,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              0,
+              25,
+              7,
+              0,
+              0
+            ],
+            "legacyFallback": 68
+          },
+          {
+            "quality": [
+              0,
+              34,
+              12,
+              0,
+              0
+            ],
+            "legacyFallback": 54
+          },
+          {
+            "quality": [
+              0,
+              42,
+              19,
+              0,
+              0
+            ],
+            "legacyFallback": 39
+          },
+          {
+            "quality": [
+              0,
+              45,
+              29,
+              0,
+              0
+            ],
+            "legacyFallback": 26
+          },
+          {
+            "quality": [
+              0,
+              44,
+              40,
+              0,
+              0
+            ],
+            "legacyFallback": 16
+          }
+        ]
+      },
+      "sanctuary": {
+        "counts": [
+          0,
+          1,
+          3,
+          0,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              0,
+              25,
+              9,
+              0,
+              0
+            ],
+            "legacyFallback": 66
+          },
+          {
+            "quality": [
+              0,
+              34,
+              14,
+              0,
+              0
+            ],
+            "legacyFallback": 52
+          },
+          {
+            "quality": [
+              0,
+              42,
+              21,
+              0,
+              0
+            ],
+            "legacyFallback": 37
+          },
+          {
+            "quality": [
+              0,
+              45,
+              31,
+              0,
+              0
+            ],
+            "legacyFallback": 24
+          },
+          {
+            "quality": [
+              0,
+              44,
+              42,
+              0,
+              0
+            ],
+            "legacyFallback": 14
+          }
+        ]
+      },
+      "pact": {
+        "counts": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              0,
+              0,
+              9,
+              0,
+              0
+            ],
+            "legacyFallback": 91
+          },
+          {
+            "quality": [
+              0,
+              0,
+              14,
+              0,
+              0
+            ],
+            "legacyFallback": 86
+          },
+          {
+            "quality": [
+              0,
+              0,
+              21,
+              0,
+              0
+            ],
+            "legacyFallback": 79
+          },
+          {
+            "quality": [
+              0,
+              0,
+              31,
+              0,
+              0
+            ],
+            "legacyFallback": 69
+          },
+          {
+            "quality": [
+              0,
+              0,
+              42,
+              0,
+              0
+            ],
+            "legacyFallback": 58
+          }
+        ]
+      },
+      "trial": {
+        "counts": [
+          0,
+          4,
+          3,
+          0,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              0,
+              25,
+              11,
+              0,
+              0
+            ],
+            "legacyFallback": 64
+          },
+          {
+            "quality": [
+              0,
+              34,
+              16,
+              0,
+              0
+            ],
+            "legacyFallback": 50
+          },
+          {
+            "quality": [
+              0,
+              42,
+              23,
+              0,
+              0
+            ],
+            "legacyFallback": 35
+          },
+          {
+            "quality": [
+              0,
+              45,
+              33,
+              0,
+              0
+            ],
+            "legacyFallback": 22
+          },
+          {
+            "quality": [
+              0,
+              44,
+              44,
+              0,
+              0
+            ],
+            "legacyFallback": 12
+          }
+        ]
+      },
+      "secret": {
+        "counts": [
+          0,
+          3,
+          0,
+          0,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              0,
+              34,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 66
+          },
+          {
+            "quality": [
+              0,
+              48,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 52
+          },
+          {
+            "quality": [
+              0,
+              63,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 37
+          },
+          {
+            "quality": [
+              0,
+              76,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 24
+          },
+          {
+            "quality": [
+              0,
+              86,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 14
+          }
+        ]
+      },
+      "ultra": {
+        "counts": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              0,
+              38,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 62
+          },
+          {
+            "quality": [
+              0,
+              52,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 48
+          },
+          {
+            "quality": [
+              0,
+              67,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 33
+          },
+          {
+            "quality": [
+              0,
+              80,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 20
+          },
+          {
+            "quality": [
+              0,
+              90,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 10
+          }
+        ]
+      }
+    },
+    "consumable": {
+      "ordinary": {
+        "counts": [
+          8,
+          8,
+          14,
+          0,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              68,
+              25,
+              7,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              52,
+              34,
+              14,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              37,
+              39,
+              24,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              24,
+              40,
+              36,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              14,
+              38,
+              48,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          }
+        ]
+      },
+      "treasure": {
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 100
+          },
+          {
+            "quality": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 100
+          },
+          {
+            "quality": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 100
+          },
+          {
+            "quality": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 100
+          },
+          {
+            "quality": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 100
+          }
+        ]
+      },
+      "shop": {
+        "counts": [
+          5,
+          1,
+          5,
+          2,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              68,
+              25,
+              6.8,
+              0.2,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              52,
+              34,
+              13,
+              1,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              37,
+              39,
+              21,
+              3,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              24,
+              40,
+              30,
+              6,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              14,
+              38,
+              38,
+              10,
+              0
+            ],
+            "legacyFallback": 0
+          }
+        ]
+      },
+      "boss": {
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 100
+          },
+          {
+            "quality": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 100
+          },
+          {
+            "quality": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 100
+          },
+          {
+            "quality": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 100
+          },
+          {
+            "quality": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 100
+          }
+        ]
+      },
+      "sanctuary": {
+        "counts": [
+          1,
+          0,
+          4,
+          2,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              87,
+              0,
+              12.8,
+              0.2,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              80,
+              0,
+              19,
+              1,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              70,
+              0,
+              27,
+              3,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              58,
+              0,
+              36,
+              6,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              46,
+              0,
+              44,
+              10,
+              0
+            ],
+            "legacyFallback": 0
+          }
+        ]
+      },
+      "pact": {
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 100
+          },
+          {
+            "quality": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 100
+          },
+          {
+            "quality": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 100
+          },
+          {
+            "quality": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 100
+          },
+          {
+            "quality": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "legacyFallback": 100
+          }
+        ]
+      },
+      "trial": {
+        "counts": [
+          4,
+          7,
+          13,
+          0,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              60,
+              25,
+              15,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              44,
+              34,
+              22,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              29,
+              39,
+              32,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              16,
+              40,
+              44,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              6,
+              38,
+              56,
+              0,
+              0
+            ],
+            "legacyFallback": 0
+          }
+        ]
+      },
+      "secret": {
+        "counts": [
+          3,
+          0,
+          3,
+          3,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              87,
+              0,
+              12.8,
+              0.2,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              80,
+              0,
+              19,
+              1,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              70,
+              0,
+              27,
+              3,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              58,
+              0,
+              36,
+              6,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              46,
+              0,
+              44,
+              10,
+              0
+            ],
+            "legacyFallback": 0
+          }
+        ]
+      },
+      "ultra": {
+        "counts": [
+          3,
+          0,
+          3,
+          3,
+          0
+        ],
+        "rows": [
+          {
+            "quality": [
+              83,
+              0,
+              16.8,
+              0.2,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              76,
+              0,
+              23,
+              1,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              66,
+              0,
+              31,
+              3,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              54,
+              0,
+              40,
+              6,
+              0
+            ],
+            "legacyFallback": 0
+          },
+          {
+            "quality": [
+              42,
+              0,
+              48,
+              10,
+              0
+            ],
+            "legacyFallback": 0
+          }
+        ]
+      }
+    }
+  },
+  "resourceOfferPolicy": {
+    "ordinary": {
+      "rolls": 1,
+      "trinket": 8,
+      "held": 12,
+      "legacy": 80
+    },
+    "shop": {
+      "rolls": 2,
+      "trinket": 25,
+      "held": 25,
+      "legacy": 50,
+      "paid": true
+    },
+    "otherRoomFallback": {
+      "rolls": 1,
+      "trinket": 15,
+      "held": 25,
+      "legacy": 60,
+      "appliesOnly": "when a source explicitly owes a resource instead of a permanent, never automatic additional roll"
+    },
+    "sourceAliases": {
+      "start": null,
+      "super_secret": "sanctuary",
+      "red": "secret",
+      "exchange": "shop",
+      "curse": "pact",
+      "choice": "treasure",
+      "altar": "sanctuary",
+      "chest": "ordinary"
+    },
+    "bossRank5": "no permanent or automatic extra accessory; final unlock only",
+    "noPermanentFromResourceRoll": true
+  },
+  "futureProbabilityPolicy": "After new entries actually exist, create new version of all matrices; shop Q4, boss/pact Q5 and TR Q4 stay zero until supported. Do not shift upward to compensate empty pool. Re-test +2 set membership, actual full route, stage and availability.",
+  "sequence": [
+    "A: fill low/mid quality gaps in existing rooms and approve effects",
+    "B: add distinct late Q4/Q5, update matrices as separate version",
+    "C: add 40 TR and resolve accessory source gaps; validate all quality rows",
+    "D: repeat simulation by stage and full catalogue, compare set frequency and DPS/TTK; only then enable in game"
+  ],
+  "notes": "Plan 140 additional entries, not present in current catalogue or art manifest. 250 permanent +80 TR +48 PT/RU =378 candidate types after authoring. Conditional effective accessory rows account for empty buckets in current all-stage catalogue, not actual probabilities after stage filters. Source aliases are proposed for resource-only rooms; no new permanent pool."
+}

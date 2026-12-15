@@ -1,0 +1,491 @@
+{
+  "schemaVersion": "research-0.2",
+  "status": "design_only_not_runtime",
+  "notes": "Все параметры — предложения. R-006 является нормативной проектной детализацией; JSON не заменяет правила транзакций, таймеров, сопротивлений и условий. Нет реального runtime EffectDef. R-008: источники ST05/ST06 добавлены как later-кандидаты, не runtime; IT-064 — модификатор chill.",
+  "elements": [
+    "fire",
+    "cold",
+    "storm",
+    "poison",
+    "light",
+    "shadow"
+  ],
+  "schools": [
+    "arcane",
+    "nature",
+    "space",
+    "time"
+  ],
+  "statusDefaults": {
+    "applyOrigin": "hero_primary",
+    "damageReference": "fixed_post_patch_D0",
+    "takenDamageBonusCap": 0.15,
+    "bossDotFactor": 0.8,
+    "bossMoveSlowCap": 0.1,
+    "ordinaryMoveSlowCap": 0.4
+  },
+  "statuses": [
+    {
+      "id": "ST01",
+      "key": "burn",
+      "element": "fire",
+      "duration": 3,
+      "tickInterval": 1,
+      "damagePerTickD0": 0.1,
+      "maxStacks": 1,
+      "applyCooldown": 0.5,
+      "stackRule": "refresh_keep_tick",
+      "stage": "slice"
+    },
+    {
+      "id": "ST02",
+      "key": "chill",
+      "element": "cold",
+      "duration": 2,
+      "moveFactor": 0.8,
+      "maxStacks": 1,
+      "applyCooldown": 0.5,
+      "stackRule": "refresh",
+      "stage": "slice"
+    },
+    {
+      "id": "ST03",
+      "key": "charged",
+      "element": "storm",
+      "duration": 3,
+      "maxStacks": 1,
+      "applyCooldown": 0.5,
+      "stackRule": "refresh",
+      "nextHitDelay": 0.25,
+      "dischargeCooldown": 2,
+      "dischargeDamageD0": 0.25,
+      "stage": "later"
+    },
+    {
+      "id": "ST04",
+      "key": "poison",
+      "element": "poison",
+      "duration": 4,
+      "tickInterval": 1,
+      "damagePerTickD0": 0.05,
+      "maxStacks": 3,
+      "applyCooldown": 1,
+      "stackRule": "independent_replace_earliest",
+      "stage": "later"
+    },
+    {
+      "id": "ST05",
+      "key": "exposed",
+      "element": "light",
+      "duration": 3,
+      "heroPrimaryTakenDamageBonus": 0.08,
+      "maxStacks": 1,
+      "applyCooldown": 0.5,
+      "stackRule": "refresh",
+      "stage": "later"
+    },
+    {
+      "id": "ST06",
+      "key": "cursed",
+      "element": "shadow",
+      "duration": 4,
+      "heroPrimaryTakenDamageBonus": 0.08,
+      "maxStacks": 1,
+      "applyCooldown": 0.5,
+      "stackRule": "refresh",
+      "stage": "later"
+    },
+    {
+      "id": "ST07",
+      "key": "rooted",
+      "school": "nature",
+      "duration": 1,
+      "moveFactor": 0,
+      "maxStacks": 1,
+      "postExpiryImmunity": 3,
+      "stackRule": "no_refresh",
+      "stage": "later"
+    },
+    {
+      "id": "ST08",
+      "key": "slowed_time",
+      "school": "time",
+      "duration": 4,
+      "moveFactor": 0.75,
+      "maxStacks": 1,
+      "stackRule": "refresh_strongest",
+      "stage": "later"
+    },
+    {
+      "id": "ST09",
+      "key": "shield",
+      "duration": "source_defined",
+      "stackRule": "refresh_per_source",
+      "totalCapHP": 2,
+      "stage": "slice"
+    }
+  ],
+  "reactionPolicy": {
+    "maxPerHit": 1,
+    "globalTargetCooldown": 2,
+    "neighborRadiusR0": 0.25,
+    "requiresSuccessfulApplication": true,
+    "unorderedPairs": true,
+    "priorityOrder": "descending_then_id",
+    "origin": "hero_primary",
+    "noRecursiveReaction": true
+  },
+  "reactions": [
+    {
+      "id": "RX01",
+      "name": "Термический раскол",
+      "pair": [
+        "ST01",
+        "ST02"
+      ],
+      "priority": 100,
+      "cooldown": 2,
+      "consume": [
+        {
+          "id": "ST02",
+          "stacks": 1
+        }
+      ],
+      "damage": [
+        {
+          "target": "primary",
+          "factorD0": 0.35,
+          "maxTargets": 1
+        }
+      ],
+      "stage": "slice",
+      "canProc": false,
+      "canCrit": false,
+      "canSplit": false,
+      "canChain": false
+    },
+    {
+      "id": "RX02",
+      "name": "Тлеющие споры",
+      "pair": [
+        "ST01",
+        "ST04"
+      ],
+      "priority": 90,
+      "cooldown": 3,
+      "consume": [
+        {
+          "id": "ST04",
+          "stacks": 1
+        }
+      ],
+      "damage": [
+        {
+          "target": "other_nearest",
+          "factorD0": 0.25,
+          "maxTargets": 2
+        }
+      ],
+      "requiresNeighbor": true,
+      "stage": "later",
+      "canProc": false,
+      "canCrit": false,
+      "canSplit": false,
+      "canChain": false
+    },
+    {
+      "id": "RX03",
+      "name": "Инейная искра",
+      "pair": [
+        "ST02",
+        "ST03"
+      ],
+      "priority": 80,
+      "cooldown": 2,
+      "consume": [
+        {
+          "id": "ST03",
+          "stacks": 1
+        }
+      ],
+      "damage": [
+        {
+          "target": "primary",
+          "factorD0": 0.3,
+          "maxTargets": 1
+        },
+        {
+          "target": "other_nearest",
+          "factorD0": 0.2,
+          "maxTargets": 1
+        }
+      ],
+      "stage": "later",
+      "canProc": false,
+      "canCrit": false,
+      "canSplit": false,
+      "canChain": false
+    },
+    {
+      "id": "RX04",
+      "name": "Жаровой разряд",
+      "pair": [
+        "ST01",
+        "ST03"
+      ],
+      "priority": 70,
+      "cooldown": 2,
+      "consume": [
+        {
+          "id": "ST03",
+          "stacks": 1
+        }
+      ],
+      "damage": [
+        {
+          "target": "primary",
+          "factorD0": 0.35,
+          "maxTargets": 1
+        }
+      ],
+      "stage": "later",
+      "canProc": false,
+      "canCrit": false,
+      "canSplit": false,
+      "canChain": false
+    },
+    {
+      "id": "RX05",
+      "name": "Гальванический яд",
+      "pair": [
+        "ST04",
+        "ST03"
+      ],
+      "priority": 60,
+      "cooldown": 3,
+      "consume": [
+        {
+          "id": "ST03",
+          "stacks": 1
+        }
+      ],
+      "damage": [
+        {
+          "target": "other_nearest",
+          "factorD0": 0.2,
+          "maxTargets": 1
+        }
+      ],
+      "apply": [
+        {
+          "target": "same_neighbor",
+          "status": "ST04",
+          "stacks": 1
+        }
+      ],
+      "requiresNeighbor": true,
+      "stage": "later",
+      "canProc": false,
+      "canCrit": false,
+      "canSplit": false,
+      "canChain": false
+    },
+    {
+      "id": "RX06",
+      "name": "Разлом печатей",
+      "pair": [
+        "ST05",
+        "ST06"
+      ],
+      "priority": 50,
+      "cooldown": 3,
+      "consume": [
+        {
+          "id": "ST05",
+          "stacks": 1
+        },
+        {
+          "id": "ST06",
+          "stacks": 1
+        }
+      ],
+      "damage": [
+        {
+          "target": "primary",
+          "factorD0": 0.45,
+          "maxTargets": 1
+        }
+      ],
+      "stage": "later",
+      "canProc": false,
+      "canCrit": false,
+      "canSplit": false,
+      "canChain": false
+    },
+    {
+      "id": "RX07",
+      "name": "Оцепенение",
+      "pair": [
+        "ST02",
+        "ST04"
+      ],
+      "priority": 40,
+      "cooldown": 4,
+      "consume": [
+        {
+          "id": "ST02",
+          "stacks": 1
+        },
+        {
+          "id": "ST04",
+          "stacks": 1
+        }
+      ],
+      "apply": [
+        {
+          "target": "primary",
+          "status": "ST07",
+          "stacks": 1
+        }
+      ],
+      "stage": "later",
+      "canProc": false,
+      "canCrit": false,
+      "canSplit": false,
+      "canChain": false
+    },
+    {
+      "id": "RX08",
+      "name": "Пепельная метка",
+      "pair": [
+        "ST01",
+        "ST06"
+      ],
+      "priority": 30,
+      "cooldown": 3,
+      "consume": [
+        {
+          "id": "ST06",
+          "stacks": 1
+        }
+      ],
+      "damage": [
+        {
+          "target": "primary",
+          "factorD0": 0.3,
+          "maxTargets": 1
+        }
+      ],
+      "stage": "later",
+      "canProc": false,
+      "canCrit": false,
+      "canSplit": false,
+      "canChain": false
+    }
+  ],
+  "mana": {
+    "baseCapacity": 4,
+    "mageCapacity": 5,
+    "initial": "full",
+    "onFirstCombatClear": 1,
+    "bluePotion": 2,
+    "redPotionHP": 1,
+    "refillOnPortal": false,
+    "passiveRegen": 0,
+    "primaryAttackCost": 0,
+    "globalActivationInterval": 0.25,
+    "artifactSlots": 1,
+    "classSlots": 1,
+    "shared": true,
+    "healingArtifact": {
+      "itemId": "IT-051",
+      "manaCost": 3,
+      "healHP": 1,
+      "maxUsesPerRegion": 2
+    }
+  },
+  "itemLinks": [
+    {
+      "itemId": "IT-001",
+      "kind": "apply",
+      "statusId": "ST02",
+      "value": 1,
+      "applyCooldown": 0.5
+    },
+    {
+      "itemId": "IT-002",
+      "kind": "apply",
+      "statusId": "ST01",
+      "value": 1,
+      "applyCooldown": 0.5
+    },
+    {
+      "itemId": "IT-005",
+      "kind": "apply",
+      "statusId": "ST03",
+      "value": 0.15,
+      "applyCooldown": 1
+    },
+    {
+      "itemId": "IT-009",
+      "kind": "apply",
+      "statusId": "ST04",
+      "value": 0.15,
+      "applyCooldown": 1
+    },
+    {
+      "itemId": "IT-035",
+      "kind": "apply",
+      "statusId": "ST04",
+      "value": 0.2,
+      "applyCooldown": 1
+    },
+    {
+      "itemId": "IT-006",
+      "kind": "duration_bonus",
+      "statusId": "ST04",
+      "value": 0.1
+    },
+    {
+      "itemId": "IT-018",
+      "kind": "duration_bonus",
+      "statusId": "ST06",
+      "value": 0.15
+    },
+    {
+      "itemId": "IT-013",
+      "kind": "shield",
+      "statusId": "ST09",
+      "value": 1
+    },
+    {
+      "itemId": "IT-058",
+      "kind": "shield",
+      "statusId": "ST09",
+      "value": 1
+    },
+    {
+      "itemId": "IT-061",
+      "kind": "apply",
+      "statusId": "ST05",
+      "value": 1,
+      "applyCooldown": 0.5,
+      "stage": "later"
+    },
+    {
+      "itemId": "IT-062",
+      "kind": "apply",
+      "statusId": "ST06",
+      "value": 1,
+      "applyCooldown": 0.5,
+      "stage": "later"
+    },
+    {
+      "itemId": "IT-064",
+      "kind": "duration_bonus",
+      "statusId": "ST02",
+      "value": 0.15,
+      "stage": "later"
+    }
+  ]
+}

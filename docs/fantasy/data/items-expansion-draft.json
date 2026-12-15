@@ -1,0 +1,1812 @@
+{
+  "schemaVersion": "research-0.1",
+  "status": "design_only_not_runtime",
+  "baseCatalog": "items-draft.json",
+  "baseBlobSha": "49c919ae29d928ccceb287aaae7ba6e2d9dbcfca",
+  "mergePolicy": "append_by_unique_id_only_after_support_validation",
+  "notes": "84 новых постоянных приобретений; суммарно 150 с исходными 66. Исходный файл сохраняет SHA для R-011. Все новые позиции later; 16 предметов технического среза неизменны. Названия/пулы/эффекты кандидаты, требуется разработка EffectDef, совместимости и баланс. Повторить R-011 на расширенной конфигурации, не подменять исторические результаты.",
+  "items": [
+    {
+      "id": "IT-067",
+      "name": "Лук туманного охотника",
+      "category": "weapon",
+      "rarity": "rare",
+      "tags": [
+        "cold",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": "WP01",
+      "visualSlot": "weapon",
+      "designEffect": "Первый прямой удар по новой цели +0.15 D0, один раз на цель",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-068",
+      "name": "Жезл медной дуги",
+      "category": "weapon",
+      "rarity": "rare",
+      "tags": [
+        "storm",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": "WP03",
+      "visualSlot": "weapon",
+      "designEffect": "При успешном charged раз в 4 с наносит 0.25 D0 той же живой цели; без proc",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-069",
+      "name": "Посох корневой жилы",
+      "category": "weapon",
+      "rarity": "uncommon",
+      "tags": [
+        "nature",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": "WP02",
+      "visualSlot": "weapon",
+      "designEffect": "+8% дальности основной атаки",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-070",
+      "name": "Книга пепельных клятв",
+      "category": "weapon",
+      "rarity": "rare",
+      "tags": [
+        "fire",
+        "curse",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": "WP04",
+      "visualSlot": "weapon",
+      "designEffect": "+20% длительности burn героя",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-071",
+      "name": "Арбалет янтарной нити",
+      "category": "weapon",
+      "rarity": "rare",
+      "tags": [
+        "pierce",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": "WP05",
+      "visualSlot": "weapon",
+      "designEffect": "При втором уникальном контакте снаряда +0.20 D0, не дополнительное пробитие",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-072",
+      "name": "Ружьё дальней заставы",
+      "category": "weapon",
+      "rarity": "uncommon",
+      "tags": [
+        "metal",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": "WP06",
+      "visualSlot": "weapon",
+      "designEffect": "+10% скорости снаряда",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-073",
+      "name": "Кинжалы лунного стекла",
+      "category": "weapon",
+      "rarity": "rare",
+      "tags": [
+        "crit",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": "WP07",
+      "visualSlot": "weapon",
+      "designEffect": "+5 процентных пунктов шанса крита основной атаки",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-074",
+      "name": "Молот дорожных печатей",
+      "category": "weapon",
+      "rarity": "rare",
+      "tags": [
+        "light",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": "WP08",
+      "visualSlot": "weapon",
+      "designEffect": "После промаха снаряда следующий выпуск +10% урона; не копится, ICD 3с",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-075",
+      "name": "Фонарь пустого тракта",
+      "category": "weapon",
+      "rarity": "rare",
+      "tags": [
+        "light",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": "WP09",
+      "visualSlot": "weapon",
+      "designEffect": "При прямом попадании 20% exposed, общий ICD статуса",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-076",
+      "name": "Перстень фокусировки",
+      "category": "weapon",
+      "rarity": "uncommon",
+      "tags": [
+        "arcane",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": "WP10",
+      "visualSlot": "weapon",
+      "designEffect": "+5% скорострельности",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-077",
+      "name": "Лук грозового тиса",
+      "category": "weapon",
+      "rarity": "epic",
+      "tags": [
+        "storm",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": "WP01",
+      "visualSlot": "weapon",
+      "designEffect": "При успешном charged одна дополнительная искра 0.25 D0 соседу, ICD владельца 4с",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-078",
+      "name": "Посох расколотого спектра",
+      "category": "weapon",
+      "rarity": "epic",
+      "tags": [
+        "arcane",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": "WP02",
+      "visualSlot": "weapon",
+      "designEffect": "Каждый пятый основной выпуск +25% бюджета, счётчик не сбрасывается сменой оружия",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-079",
+      "name": "Книга безмолвных имён",
+      "category": "weapon",
+      "rarity": "rare",
+      "tags": [
+        "shadow",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": "WP04",
+      "visualSlot": "weapon",
+      "designEffect": "+15% длительности cursed",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-080",
+      "name": "Арбалет Сводостроителя",
+      "category": "weapon",
+      "rarity": "legendary",
+      "tags": [
+        "metal",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": "WP05",
+      "visualSlot": "weapon",
+      "designEffect": "Второй уникальный контакт создаёт один отложенный импульс 0.45 D0, ICD 3с, без proc",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-081",
+      "name": "Сапоги сухих троп",
+      "category": "equipment",
+      "rarity": "common",
+      "tags": [
+        "speed"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "feet",
+      "designEffect": "+4% движения",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-082",
+      "name": "Кираса караванщика",
+      "category": "equipment",
+      "rarity": "uncommon",
+      "tags": [
+        "armor"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "body",
+      "designEffect": "Первое повреждение HP в регионе уменьшено на 0.5 HP, не ниже нуля",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-083",
+      "name": "Шлем медного дозора",
+      "category": "equipment",
+      "rarity": "common",
+      "tags": [
+        "armor"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "head",
+      "designEffect": "+5% дальности атаки",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-084",
+      "name": "Плащ пустого седла",
+      "category": "equipment",
+      "rarity": "uncommon",
+      "tags": [
+        "speed"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "cape",
+      "designEffect": "После новой боевой зачистки +10% скорости на 5с, вне боя",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-085",
+      "name": "Перчатки лучника",
+      "category": "equipment",
+      "rarity": "uncommon",
+      "tags": [
+        "speed"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "hands",
+      "designEffect": "+6% скорострельности основной атаки",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-086",
+      "name": "Наплечники ледяной реки",
+      "category": "equipment",
+      "rarity": "rare",
+      "tags": [
+        "cold",
+        "shield"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "shoulders",
+      "designEffect": "После трёх новых боевых зачисток с этим эффектом щит 1 HP, раз за регион",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-087",
+      "name": "Шлем болотного следа",
+      "category": "equipment",
+      "rarity": "uncommon",
+      "tags": [
+        "poison",
+        "armor"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "head",
+      "designEffect": "−15% длительности вражеского яда",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-088",
+      "name": "Пояс крепких узлов",
+      "category": "equipment",
+      "rarity": "common",
+      "tags": [
+        "health"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "waist",
+      "designEffect": "+1 максимального HP без лечения",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-089",
+      "name": "Плащ белых перьев",
+      "category": "equipment",
+      "rarity": "rare",
+      "tags": [
+        "wind"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "cape",
+      "designEffect": "После прямого повреждения HP +15% скорости 3с, ICD 8с",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-090",
+      "name": "Перчатки горячей меди",
+      "category": "equipment",
+      "rarity": "rare",
+      "tags": [
+        "fire"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "hands",
+      "designEffect": "+10% длительности burn и +5% урона основной атаки",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-091",
+      "name": "Сапоги обратной тропы",
+      "category": "equipment",
+      "rarity": "rare",
+      "tags": [
+        "space",
+        "speed"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "feet",
+      "designEffect": "+8% движения; не меняют стены и коллизии",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-092",
+      "name": "Маска безымянного",
+      "category": "equipment",
+      "rarity": "epic",
+      "tags": [
+        "shadow"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "head",
+      "designEffect": "Первое успешное cursed в новой комнате даёт щит 1 HP на 4с, cap2",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-093",
+      "name": "Кираса живого корня",
+      "category": "equipment",
+      "rarity": "epic",
+      "tags": [
+        "nature",
+        "armor"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "body",
+      "designEffect": "После шестой новой боевой зачистки региона +1 HP при неполном здоровье, один раз",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-094",
+      "name": "Корона расколотого неба",
+      "category": "equipment",
+      "rarity": "legendary",
+      "tags": [
+        "storm",
+        "shield"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "head",
+      "designEffect": "Первый вход на арену босса даёт щит 1 HP и +10% скорости на 8с, один раз за регион",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-095",
+      "name": "Зачарование ветровой дуги",
+      "category": "rune",
+      "rarity": "rare",
+      "tags": [
+        "motion",
+        "wind"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Слабая синусоидальная траектория; совместимость с homing требует адаптера",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-096",
+      "name": "Зачарование тесного залпа",
+      "category": "rune",
+      "rarity": "rare",
+      "tags": [
+        "multishot"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Три снаряда по .40 D_cast; конфликт emission с IT-025, последняя обычная форма выпуска",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-097",
+      "name": "Зачарование широкого крыла",
+      "category": "rune",
+      "rarity": "uncommon",
+      "tags": [
+        "range"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "+10% радиуса столкновения основной атаки",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-098",
+      "name": "Зачарование ровного полёта",
+      "category": "rune",
+      "rarity": "common",
+      "tags": [
+        "range"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "+8% скорости снаряда",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-099",
+      "name": "Зачарование дальнего света",
+      "category": "rune",
+      "rarity": "uncommon",
+      "tags": [
+        "range",
+        "light"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "+10% дальности",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-100",
+      "name": "Зачарование малого жара",
+      "category": "rune",
+      "rarity": "rare",
+      "tags": [
+        "fire"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "25% burn при первичном попадании, общий ICD",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-101",
+      "name": "Зачарование ночного холода",
+      "category": "rune",
+      "rarity": "rare",
+      "tags": [
+        "cold"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "25% chill при первичном попадании, общий ICD",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-102",
+      "name": "Зачарование болотной капли",
+      "category": "rune",
+      "rarity": "rare",
+      "tags": [
+        "poison"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "15% poison при первичном попадании, общий ICD",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-103",
+      "name": "Зачарование ломаной линии",
+      "category": "rune",
+      "rarity": "rare",
+      "tags": [
+        "bounce"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "+1 отскок, общий кандидатный cap 2; не сбрасывает контакты",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-104",
+      "name": "Зачарование задержанного удара",
+      "category": "rune",
+      "rarity": "epic",
+      "tags": [
+        "time"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Первый прямой hit раз в 6с создаёт эхо .30 D0 через .6с, та же живая цель",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-105",
+      "name": "Зачарование веерной иглы",
+      "category": "rune",
+      "rarity": "epic",
+      "tags": [
+        "split"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Первый допустимый hit раз за root выпуска создаёт 3 осколка по .12 D_cast; общий конфликт split с IT-022",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-106",
+      "name": "Зачарование падающей звезды",
+      "category": "rune",
+      "rarity": "epic",
+      "tags": [
+        "shape",
+        "arcane"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Заменяет форму доставки на отмеченную зону, бюджет .9 D_cast на уникальную цель, до 3 целей; адаптер обязателен",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-107",
+      "name": "Зачарование тихого солнца",
+      "category": "rune",
+      "rarity": "legendary",
+      "tags": [
+        "shape",
+        "light"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Конусный импульс вместо projectile (адаптер beamPulse), 1.10 D_cast на уникальную цель, максимум 3; конфликт delivery, без бесплатного proc",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-108",
+      "name": "Зачарование двойной орбиты",
+      "category": "rune",
+      "rarity": "rare",
+      "tags": [
+        "motion",
+        "space"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Дуговая траектория вокруг исходного направления, не спутник и не дополнительный снаряд",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-109",
+      "name": "Медальон первой тропы",
+      "category": "jewelry",
+      "rarity": "common",
+      "tags": [
+        "damage"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "amulet",
+      "designEffect": "+5% урона аддитивно",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-110",
+      "name": "Кольцо попутного ветра",
+      "category": "jewelry",
+      "rarity": "common",
+      "tags": [
+        "speed"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "ring",
+      "designEffect": "+4% скорострельности",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-111",
+      "name": "Брошь странствующего мага",
+      "category": "jewelry",
+      "rarity": "uncommon",
+      "tags": [
+        "mana"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "amulet",
+      "designEffect": "+1 максимальной маны без пополнения",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-112",
+      "name": "Кольцо тёплого камня",
+      "category": "jewelry",
+      "rarity": "uncommon",
+      "tags": [
+        "fire"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "ring",
+      "designEffect": "+10% длительности burn",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-113",
+      "name": "Кольцо зимнего знака",
+      "category": "jewelry",
+      "rarity": "uncommon",
+      "tags": [
+        "cold"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "ring",
+      "designEffect": "+10% длительности chill",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-114",
+      "name": "Амулет сухой крови",
+      "category": "jewelry",
+      "rarity": "rare",
+      "tags": [
+        "heal"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "amulet",
+      "designEffect": "После пяти новых боевых зачисток в регионе +1 HP при неполном HP, один раз",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-115",
+      "name": "Перстень прямой руки",
+      "category": "jewelry",
+      "rarity": "rare",
+      "tags": [
+        "crit"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "ring",
+      "designEffect": "+7 п.п. шанса крита основной атаки",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-116",
+      "name": "Брошь узкой щели",
+      "category": "jewelry",
+      "rarity": "rare",
+      "tags": [
+        "range"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "amulet",
+      "designEffect": "+12% дальности, не радиуса RX",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-117",
+      "name": "Кольцо медленного эха",
+      "category": "jewelry",
+      "rarity": "rare",
+      "tags": [
+        "time"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "ring",
+      "designEffect": "Каждый шестой прямой первичный hit добавляет .25 D0 без proc",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-118",
+      "name": "Амулет сломанного клыка",
+      "category": "jewelry",
+      "rarity": "rare",
+      "tags": [
+        "damage"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "amulet",
+      "designEffect": "При HP<=30% +10% урона, аддитивно с IT-039",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-119",
+      "name": "Кольцо первого грома",
+      "category": "jewelry",
+      "rarity": "epic",
+      "tags": [
+        "storm"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "ring",
+      "designEffect": "Первое успешное charged за новую боевую комнату даёт импульс .50 D0 той же живой цели",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-120",
+      "name": "Печать тихой охоты",
+      "category": "jewelry",
+      "rarity": "epic",
+      "tags": [
+        "pet"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "amulet",
+      "designEffect": "+15% относительного урона атакующих питомцев",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-121",
+      "name": "Перстень алого рассвета",
+      "category": "jewelry",
+      "rarity": "legendary",
+      "tags": [
+        "heal",
+        "damage"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "ring",
+      "designEffect": "После трёх новых боевых зачисток без потери HP +1 HP, максимум один раз за регион",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-122",
+      "name": "Амулет пустой звезды",
+      "category": "jewelry",
+      "rarity": "epic",
+      "tags": [
+        "arcane",
+        "mana"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "amulet",
+      "designEffect": "Первое допустимое применение классового актива за регион стоит на 1 ману меньше, минимум 1",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-123",
+      "name": "Яйцо медной совы",
+      "category": "companion",
+      "rarity": "rare",
+      "tags": [
+        "pet",
+        "metal"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Атакующий питомец, .25 D0/.50 F0; прямое перо",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "countsAgainstAttackingPetCap": true
+    },
+    {
+      "id": "IT-124",
+      "name": "Кокон снежной моли",
+      "category": "companion",
+      "rarity": "rare",
+      "tags": [
+        "pet",
+        "cold"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Атакующий питомец, .25 D0/.50 F0; собственный визуал без chill",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "countsAgainstAttackingPetCap": true
+    },
+    {
+      "id": "IT-125",
+      "name": "Осколок живого янтаря",
+      "category": "companion",
+      "rarity": "rare",
+      "tags": [
+        "pet",
+        "nature"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Атакующий питомец, .25 D0/.50 F0; медленная независимая сфера",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "countsAgainstAttackingPetCap": true
+    },
+    {
+      "id": "IT-126",
+      "name": "Птенец пепельного крыла",
+      "category": "companion",
+      "rarity": "epic",
+      "tags": [
+        "pet",
+        "fire"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Атакующий питомец .25 D0/.50 F0, собственная траектория, без burn",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "countsAgainstAttackingPetCap": true
+    },
+    {
+      "id": "IT-127",
+      "name": "Глиняный сторож",
+      "category": "companion",
+      "rarity": "rare",
+      "tags": [
+        "orbit",
+        "shield"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Орбиталь блокирует один снаряд раз в 6с, без контактного урона",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-128",
+      "name": "Светлячок рудника",
+      "category": "companion",
+      "rarity": "uncommon",
+      "tags": [
+        "pet",
+        "metal"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Не атакует; подсвечивает ресурсы за видимыми препятствиями, не открывает стены",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-129",
+      "name": "Полевой дух",
+      "category": "companion",
+      "rarity": "uncommon",
+      "tags": [
+        "pet",
+        "nature"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Не атакует; после четырёх новых боёв отмечает ближайшую неосмотренную комнату на карте",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-130",
+      "name": "Медный колокольчик",
+      "category": "companion",
+      "rarity": "uncommon",
+      "tags": [
+        "pet"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "+8% дальности атакующих питомцев",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-131",
+      "name": "Шлейка из лозы",
+      "category": "companion",
+      "rarity": "uncommon",
+      "tags": [
+        "pet",
+        "nature"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "+8% относительной скорострельности питомцев",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-132",
+      "name": "Кормушка дозорного",
+      "category": "companion",
+      "rarity": "rare",
+      "tags": [
+        "pet"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "+12% относительного урона атакующих питомцев",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-133",
+      "name": "Зеркальный панцирь",
+      "category": "companion",
+      "rarity": "rare",
+      "tags": [
+        "orbit",
+        "shield"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Интервал восстановления существующей защитной орбитали ×0.90; без нового спутника, минимум 3с; не суммировать повторно",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-134",
+      "name": "Камень временного стража",
+      "category": "companion",
+      "rarity": "epic",
+      "tags": [
+        "pet",
+        "spirit"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Первый прямой ущерб HP за регион вызывает духа на 6с .25D0/.50F0, max1",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-135",
+      "name": "Тотем тихого леса",
+      "category": "companion",
+      "rarity": "rare",
+      "tags": [
+        "totem",
+        "nature"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 3 маны: независимый тотем на 6с .25D0/.50F0, max1",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "activeArtifact": true
+    },
+    {
+      "id": "IT-136",
+      "name": "Фонарь звёздного зверя",
+      "category": "companion",
+      "rarity": "legendary",
+      "tags": [
+        "pet",
+        "space"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "+20% относительной дальности и +10% урона атакующих питомцев; не создаёт нового",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-137",
+      "name": "Чаша дорожной воды",
+      "category": "artifact",
+      "rarity": "uncommon",
+      "tags": [
+        "heal"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 3 маны: восстановить 1 HP, общий healing artifact cap2/регион",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "activeArtifact": true
+    },
+    {
+      "id": "IT-138",
+      "name": "Линза гулкого света",
+      "category": "artifact",
+      "rarity": "rare",
+      "tags": [
+        "light"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 2 маны: фиксированный импульс 1.5 D0 по одной цели, без proc",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "activeArtifact": true
+    },
+    {
+      "id": "IT-139",
+      "name": "Камень ветрового шага",
+      "category": "artifact",
+      "rarity": "rare",
+      "tags": [
+        "wind",
+        "speed"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 2 маны: +20% скорости на 4с, без неуязвимости",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "activeArtifact": true
+    },
+    {
+      "id": "IT-140",
+      "name": "Печать холодного круга",
+      "category": "artifact",
+      "rarity": "rare",
+      "tags": [
+        "cold"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 3 маны: зона замедления 25% на 4с, босс cap10%",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "activeArtifact": true
+    },
+    {
+      "id": "IT-141",
+      "name": "Сосуд раскалённой пыли",
+      "category": "artifact",
+      "rarity": "rare",
+      "tags": [
+        "fire"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 3 маны: 3 независимых снаряда по .75D0, каждый одна цель",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "activeArtifact": true
+    },
+    {
+      "id": "IT-142",
+      "name": "Ключ медного затвора",
+      "category": "artifact",
+      "rarity": "uncommon",
+      "tags": [
+        "space",
+        "economy"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 3 маны: открыть одну существующую обычную дверь с ключевым замком, раз за регион по общему ledger; не boss/secret, не создаёт проход",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "activeArtifact": true
+    },
+    {
+      "id": "IT-143",
+      "name": "Песочная колба",
+      "category": "artifact",
+      "rarity": "rare",
+      "tags": [
+        "time"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 2 маны: щит 1 HP на 3с, общий cap2",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "activeArtifact": true
+    },
+    {
+      "id": "IT-144",
+      "name": "Свиток тропника",
+      "category": "artifact",
+      "rarity": "uncommon",
+      "tags": [
+        "economy"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 2 маны: отметить одну неоткрытую соседнюю обычную комнату, раз за регион",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "activeArtifact": true
+    },
+    {
+      "id": "IT-145",
+      "name": "Сфера болотного света",
+      "category": "artifact",
+      "rarity": "rare",
+      "tags": [
+        "poison"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 3 маны: три независимые сферы по .60D0, без статусов и proc",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "activeArtifact": true
+    },
+    {
+      "id": "IT-146",
+      "name": "Кристалл прямой дуги",
+      "category": "artifact",
+      "rarity": "epic",
+      "tags": [
+        "storm"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 3 маны: до двух разных целей по 1.5D0, без цепи",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "activeArtifact": true
+    },
+    {
+      "id": "IT-147",
+      "name": "Маска последнего шага",
+      "category": "artifact",
+      "rarity": "epic",
+      "tags": [
+        "shadow"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 3 маны: +15% первичного урона на 5с, не складывается с собой",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "activeArtifact": true
+    },
+    {
+      "id": "IT-148",
+      "name": "Ключ малой печи",
+      "category": "artifact",
+      "rarity": "epic",
+      "tags": [
+        "fire"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 4 маны: отмеченная зона, 2D0 на цель, до 3 уникальных целей за активацию",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "activeArtifact": true
+    },
+    {
+      "id": "IT-149",
+      "name": "Сосуд неподвижного часа",
+      "category": "artifact",
+      "rarity": "legendary",
+      "tags": [
+        "time"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 4 маны: задержать скорость обычных врагов на 30% на 5с, босс cap10%, атаки не замораживаются",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "activeArtifact": true
+    },
+    {
+      "id": "IT-150",
+      "name": "Камень открытого неба",
+      "category": "artifact",
+      "rarity": "legendary",
+      "tags": [
+        "arcane"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 4 маны: два последовательных импульса по 1.5D0 одной живой цели, без proc",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "later",
+      "implementationStatus": "proposal",
+      "activeArtifact": true
+    }
+  ]
+}

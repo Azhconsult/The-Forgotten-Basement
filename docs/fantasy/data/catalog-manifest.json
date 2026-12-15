@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "research-0.1",
+  "status": "design_only_not_runtime",
+  "catalogs": [
+    "data/items-draft.json",
+    "data/items-expansion-draft.json",
+    "data/trinkets-consumables-draft.json"
+  ],
+  "counts": {
+    "permanent": 150,
+    "additionalPermanent": 84,
+    "trinkets": 40,
+    "potions": 24,
+    "consumableRunes": 24,
+    "total": 238,
+    "permanentByCategory": {
+      "weapon": 24,
+      "equipment": 26,
+      "rune": 26,
+      "jewelry": 26,
+      "companion": 24,
+      "artifact": 24
+    }
+  },
+  "slice": {
+    "permanent": 16,
+    "baseResourcePotions": 2
+  },
+  "notes": "Исходные 66 сохраняются для R-011. Объединение только по ID и после проверки технической готовности. Не считать запись в реестре реализацией."
+}

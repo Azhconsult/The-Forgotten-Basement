@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "research-0.3",
+  "sourceRef": "aaca9ef16d6a5ab0a1fd97b63d6c28ac0a2f5df3",
+  "sourceBlob": "e8a5e0a8a72d601876b82f828567f241e669f9dd",
+  "testBlobShas": {
+    "core": "dbe10e52737988a7b96352a21d19f09f00801aab",
+    "balance": "1016089114641ade93370440f3ea52065faaeb66",
+    "content": "5ae9edfdee50305e6a4b60540abc3e859b699aac",
+    "dungeon": "0e0e3b8c1571ab51321b21e54030f36d708a9f7a",
+    "game": "6c87ade2c520be2ce897a1d77063a0b123439008",
+    "health": "8e3a2ffe9c0be8f667fb658232e4f421a1e90794",
+    "rooms": "15acb4cd7a147d9c1edb351d48c1b92cc2656a47",
+    "run": "026b3957934ecd2e3630de511a96e7064fad57cc",
+    "save": "2dbb1bc50d750c3fc28b7d0a7bb706b8969415c0",
+    "secrets": "76fc991edbe13753e33e023bea63972827b0e44a",
+    "sprites": "0bbc5f80de3c19f19773032b74e10ed87e9a70e9",
+    "ui": "34116efd3f867555bba6fa39a2a20f6e0e365367"
+  },
+  "method": "Original CJS test bodies executed unchanged using JS isolate compatibility adapter for require, fs, vm, and strict assert subset. Not native Node.js or browser. Adapter exports script-level function declarations with zero to two spaces indentation into context (repo convention); initial two sprite runs failed because of missing global binding, corrected and reran all suites. deep equality handles tested plain objects/arrays/sets only. core is helper.",
+  "suites": [
+    {
+      "file": "balance.cjs",
+      "status": "pass",
+      "assertionCount": 24914,
+      "logs": [
+        "Hero stats, independent pets and allies, isolated secondary hits, orbital cooldown and blocking OK",
+        "2000 first floors {\"items\":4369,\"trial\":253,\"rare\":303,\"fights\":10386,\"chestItems\":12,\"above\":354}",
+        "Floor attack progression and health independent of player upgrades OK"
+      ]
+    },
+    {
+      "file": "content.cjs",
+      "status": "pass",
+      "assertionCount": 568,
+      "logs": [
+        "All 12 bosses in two phases, 24 enemies, 80 items, unlocks, specials, curses and synergies OK"
+      ]
+    },
+    {
+      "file": "dungeon.cjs",
+      "status": "pass",
+      "assertionCount": 380228,
+      "logs": [
+        "6006 maps OK, maximum retries 4",
+        "2093922135 {\"floor\":1,\"route\":0,\"boss\":57,\"gate\":58,\"secret\":46,\"neighbours\":2}",
+        "2093922135 {\"floor\":2,\"route\":0,\"boss\":75,\"gate\":88,\"secret\":100,\"neighbours\":2}",
+        "2093922135 {\"floor\":3,\"route\":1,\"boss\":120,\"gate\":107,\"secret\":81,\"neighbours\":2}",
+        "2093922135 {\"floor\":3,\"route\":2,\"boss\":74,\"gate\":87,\"secret\":97,\"neighbours\":3}",
+        "2093922135 {\"floor\":4,\"route\":1,\"boss\":137,\"gate\":124,\"secret\":70,\"neighbours\":3}",
+        "2093922135 {\"floor\":4,\"route\":2,\"boss\":81,\"gate\":82,\"secret\":71,\"neighbours\":3}"
+      ]
+    },
+    {
+      "file": "game.cjs",
+      "status": "pass",
+      "assertionCount": 8061,
+      "logs": [
+        "Room mechanics, both route transitions, inventory, effects and caps OK",
+        "Economy, recharge and projectile lifetime OK",
+        "Nearest interaction, automatic resource pickup and explicit choice OK"
+      ]
+    },
+    {
+      "file": "health.cjs",
+      "status": "pass",
+      "assertionCount": 3075,
+      "logs": [
+        "Red, blue, black and half hearts, black bursts, prices in hearts and saves OK",
+        "500 shops OK, average coins from first-floor fight and trial rooms 7.136",
+        "Active healing, key cost and sacrifice priority OK"
+      ]
+    },
+    {
+      "file": "rooms.cjs",
+      "status": "pass",
+      "assertionCount": 204,
+      "logs": [
+        "40 distinct rooms: all door and loot approaches reachable"
+      ]
+    },
+    {
+      "file": "run.cjs",
+      "status": "pass",
+      "assertionCount": 4,
+      "logs": [
+        "{\"route\":1,\"seed\":1,\"result\":[\"won\",4,1,34,158,8]}",
+        "{\"route\":2,\"seed\":1,\"result\":[\"won\",4,3,36,146,8]}"
+      ]
+    },
+    {
+      "file": "save.cjs",
+      "status": "pass",
+      "assertionCount": 53,
+      "logs": [
+        "Save integrity, hero stats, deterministic mid-combat resume, secret doors, F8 OK",
+        "Legacy health and shop migration, invalid half-heart states OK"
+      ]
+    },
+    {
+      "file": "secrets.cjs",
+      "status": "pass",
+      "assertionCount": 17,
+      "logs": [
+        "Seed 4: west wall, radius 68 / 88 OK",
+        "Keyboard-only visits to all three secret types OK"
+      ]
+    },
+    {
+      "file": "sprites.cjs",
+      "status": "pass",
+      "assertionCount": 8557,
+      "logs": [
+        "80 distinct 16×16 sprites, four rarity frames, cached copies at three sizes OK"
+      ]
+    },
+    {
+      "file": "ui.cjs",
+      "status": "pass",
+      "assertionCount": 124,
+      "logs": [
+        "Input, quality, FPS, visibility, death, reset, storage OK",
+        "Continue, codex, achievement credit, F8 exclusion, corrupt save recovery OK"
+      ]
+    }
+  ]
+}

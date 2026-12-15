@@ -1,0 +1,7003 @@
+{
+  "schemaVersion": "research-0.1",
+  "status": "design_only_no_assets",
+  "inputBlobShas": {
+    "bestiary-draft.json": "da9548f4c12e00552c7259c382b2188b5294792a",
+    "bosses-draft.json": "730a9321ce0ad8d130cd3c4946c29fba064fd979",
+    "items-draft.json": "49c919ae29d928ccceb287aaae7ba6e2d9dbcfca",
+    "items-expansion-draft.json": "3733cd25ccc3df1105934835b7529d8338624545",
+    "trinkets-consumables-draft.json": "2d0bc38382b6989efbe337818043ea4576e31b7d",
+    "sets-draft.json": "052cb634c46dff0494a7bd2c6a800c5ed09fb14f"
+  },
+  "render": {
+    "referenceViewport": [
+      640,
+      360
+    ],
+    "tile": [
+      16,
+      16
+    ],
+    "worldFilter": "nearest",
+    "pixelSnap": "render_only",
+    "integerScalingPreferred": true,
+    "uiSeparateResolution": true,
+    "camera": "room_locked",
+    "lighting": "nonmechanical",
+    "noCollisionFromSprite": true
+  },
+  "frames": {
+    "hero": [
+      48,
+      48
+    ],
+    "heroVisibleApprox": [
+      24,
+      32
+    ],
+    "enemy": [
+      48,
+      48
+    ],
+    "miniBoss": [
+      64,
+      64
+    ],
+    "boss": [
+      96,
+      96
+    ],
+    "finalBoss": [
+      128,
+      128
+    ],
+    "icon": [
+      24,
+      24
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "pivot": "feet_center",
+    "atlasPadding": 2,
+    "animationTiming": "simulation events authoritative, duration metadata in ms"
+  },
+  "heroRig": {
+    "layers": [
+      "shadow",
+      "back_cape",
+      "rear_weapon",
+      "body",
+      "armor",
+      "feet",
+      "head",
+      "headgear",
+      "front_hand_weapon",
+      "form_overlay",
+      "status_vfx"
+    ],
+    "anchors": [
+      "feet",
+      "head",
+      "hand_left",
+      "hand_right",
+      "back",
+      "projectile_muzzle"
+    ],
+    "requiredSlice": [
+      "shadow",
+      "body",
+      "head",
+      "headgear",
+      "front_hand_weapon",
+      "form_overlay"
+    ],
+    "animations": {
+      "idle": {
+        "frames": 4,
+        "fps": 4
+      },
+      "move": {
+        "frames": 6,
+        "fps": 10
+      },
+      "attack": {
+        "frames": 4,
+        "fps": 12
+      },
+      "hurt": {
+        "frames": 2,
+        "fps": 8
+      },
+      "death": {
+        "frames": 6,
+        "fps": 8
+      }
+    }
+  },
+  "telegraph": {
+    "enemyOutline": "#FFDBA0",
+    "enemyCore": "#F05F49",
+    "heroCore": "#8EE4F0",
+    "neutral": "#E9DEC6",
+    "dangerUsesPatternAndOutline": true,
+    "mandatoryAboveDecor": true,
+    "neverCullForBudget": true,
+    "screenShakeToggle": true,
+    "flashingDefault": false
+  },
+  "elements": [
+    {
+      "id": "fire",
+      "color": "#F59A4C",
+      "shape": "flame"
+    },
+    {
+      "id": "cold",
+      "color": "#8CCFEA",
+      "shape": "crystal"
+    },
+    {
+      "id": "storm",
+      "color": "#EED267",
+      "shape": "zigzag"
+    },
+    {
+      "id": "poison",
+      "color": "#A5C779",
+      "shape": "bubble"
+    },
+    {
+      "id": "light",
+      "color": "#F4E3A4",
+      "shape": "sunburst"
+    },
+    {
+      "id": "shadow",
+      "color": "#B596E5",
+      "shape": "crescent"
+    }
+  ],
+  "palettes": [
+    {
+      "regionId": "S01",
+      "rank": 1,
+      "name": "Вересковые рубежи",
+      "colors": {
+        "shadow": "#384838",
+        "floor": "#596747",
+        "wall": "#8D8960",
+        "highlight": "#B5AD80",
+        "accent": "#C8914D"
+      },
+      "materials": "Вереск, деревянные ограды, старые камни",
+      "lighting": "Тёплый янтарь, дневной свет"
+    },
+    {
+      "regionId": "S02",
+      "rank": 1,
+      "name": "Медные холмы",
+      "colors": {
+        "shadow": "#3A3833",
+        "floor": "#625646",
+        "wall": "#8B7657",
+        "highlight": "#B5A07B",
+        "accent": "#C47942"
+      },
+      "materials": "Медь, шахтные балки, отвалы",
+      "lighting": "Тусклая медь, лампы"
+    },
+    {
+      "regionId": "S03",
+      "rank": 1,
+      "name": "Инейные тракты",
+      "colors": {
+        "shadow": "#343F50",
+        "floor": "#596C80",
+        "wall": "#8FA7B5",
+        "highlight": "#CDD9DD",
+        "accent": "#8DC9E4"
+      },
+      "materials": "Снег, хвоя, обледенелые дороги",
+      "lighting": "Холодный рассеянный свет"
+    },
+    {
+      "regionId": "S04",
+      "rank": 2,
+      "name": "Затопленные руины",
+      "colors": {
+        "shadow": "#283F3B",
+        "floor": "#48645B",
+        "wall": "#718778",
+        "highlight": "#A3B29A",
+        "accent": "#72B9A6"
+      },
+      "materials": "Мокрый камень, тростник, храмовые ступени",
+      "lighting": "Отражения воды"
+    },
+    {
+      "regionId": "S05",
+      "rank": 2,
+      "name": "Долина сломанных знамён",
+      "colors": {
+        "shadow": "#443A34",
+        "floor": "#6B5543",
+        "wall": "#947456",
+        "highlight": "#B5A07B",
+        "accent": "#AA654D"
+      },
+      "materials": "Поломанные знамёна, укрепления, сухая трава",
+      "lighting": "Закат, красная ткань"
+    },
+    {
+      "regionId": "S06",
+      "rank": 2,
+      "name": "Солёное побережье",
+      "colors": {
+        "shadow": "#30444E",
+        "floor": "#526C73",
+        "wall": "#8B9890",
+        "highlight": "#C3B89D",
+        "accent": "#D7B66C"
+      },
+      "materials": "Солёные скалы, причалы, канаты",
+      "lighting": "Холодные блики и фонари"
+    },
+    {
+      "regionId": "S07",
+      "rank": 2,
+      "name": "Лес длинных теней",
+      "colors": {
+        "shadow": "#29343C",
+        "floor": "#45555A",
+        "wall": "#66776E",
+        "highlight": "#9A9F83",
+        "accent": "#9B9AC1"
+      },
+      "materials": "Высокие стволы, корни, старые фонари",
+      "lighting": "Лунные пятна"
+    },
+    {
+      "regionId": "F01",
+      "rank": 3,
+      "name": "Стеклянные пустоши",
+      "colors": {
+        "shadow": "#3B3236",
+        "floor": "#63504B",
+        "wall": "#927363",
+        "highlight": "#B7A18B",
+        "accent": "#D28B60"
+      },
+      "materials": "Стеклянная корка, пепел, вулканические камни",
+      "lighting": "Отражения раскалённых трещин"
+    },
+    {
+      "regionId": "F02",
+      "rank": 4,
+      "name": "Цитадель Горна",
+      "colors": {
+        "shadow": "#332C30",
+        "floor": "#544249",
+        "wall": "#81605A",
+        "highlight": "#B0917B",
+        "accent": "#E5A14F"
+      },
+      "materials": "Кованные решётки, цепи, трубы",
+      "lighting": "Печные окна"
+    },
+    {
+      "regionId": "F03",
+      "rank": 5,
+      "name": "Подземная печь",
+      "colors": {
+        "shadow": "#2F3036",
+        "floor": "#53454A",
+        "wall": "#89655B",
+        "highlight": "#BDA08C",
+        "accent": "#F5AE54"
+      },
+      "materials": "Кольцевые механизмы, керамика, бронза",
+      "lighting": "Раскалённое ядро"
+    },
+    {
+      "regionId": "D01",
+      "rank": 3,
+      "name": "Долина колоколов",
+      "colors": {
+        "shadow": "#30363D",
+        "floor": "#525962",
+        "wall": "#81848A",
+        "highlight": "#B4B1A1",
+        "accent": "#A2B0CC"
+      },
+      "materials": "Могильные камни, колокольни, сухие деревья",
+      "lighting": "Серебряный туман"
+    },
+    {
+      "regionId": "D02",
+      "rank": 4,
+      "name": "Город без имён",
+      "colors": {
+        "shadow": "#35323E",
+        "floor": "#56505E",
+        "wall": "#7D7386",
+        "highlight": "#B2A6B4",
+        "accent": "#B3A1D3"
+      },
+      "materials": "Пустые архивы, надписи, колонны",
+      "lighting": "Бледный фиолетовый свет"
+    },
+    {
+      "regionId": "D03",
+      "rank": 5,
+      "name": "Хранилище последнего вздоха",
+      "colors": {
+        "shadow": "#2D333F",
+        "floor": "#4C566A",
+        "wall": "#7D879C",
+        "highlight": "#B2B7C7",
+        "accent": "#A8D4D5"
+      },
+      "materials": "Урны, сосуды памяти, каменные своды",
+      "lighting": "Сияние душ"
+    },
+    {
+      "regionId": "W01",
+      "rank": 3,
+      "name": "Хребет гремящих скал",
+      "colors": {
+        "shadow": "#354652",
+        "floor": "#5C7882",
+        "wall": "#8AA5AD",
+        "highlight": "#BDC8C6",
+        "accent": "#D6C878"
+      },
+      "materials": "Гранитные уступы, гнёзда, ветер",
+      "lighting": "Проблески грозы"
+    },
+    {
+      "regionId": "W02",
+      "rank": 4,
+      "name": "Зеркальные гнездовья",
+      "colors": {
+        "shadow": "#334451",
+        "floor": "#536A80",
+        "wall": "#879AB5",
+        "highlight": "#C0CFDC",
+        "accent": "#B4C4EA"
+      },
+      "materials": "Кристаллы, зеркальные скалы, гнёзда",
+      "lighting": "Преломлённый свет"
+    },
+    {
+      "regionId": "W03",
+      "rank": 5,
+      "name": "Облачный венец",
+      "colors": {
+        "shadow": "#343D55",
+        "floor": "#596984",
+        "wall": "#91A4BD",
+        "highlight": "#CAD3E0",
+        "accent": "#F2DA78"
+      },
+      "materials": "Облачные мосты, древние башни",
+      "lighting": "Грозовое небо"
+    },
+    {
+      "regionId": "V01",
+      "rank": 3,
+      "name": "Трещины сумерек",
+      "colors": {
+        "shadow": "#302D40",
+        "floor": "#514763",
+        "wall": "#786B91",
+        "highlight": "#ABA0BA",
+        "accent": "#B38DE3"
+      },
+      "materials": "Трещины пространства, сланец",
+      "lighting": "Фиолетовые разломы"
+    },
+    {
+      "regionId": "V02",
+      "rank": 4,
+      "name": "Лабиринт обратных врат",
+      "colors": {
+        "shadow": "#292E40",
+        "floor": "#48445F",
+        "wall": "#71678E",
+        "highlight": "#A7A0BC",
+        "accent": "#B99BEE"
+      },
+      "materials": "Обратные врата, зеркальная кладка",
+      "lighting": "Геометрические ореолы"
+    },
+    {
+      "regionId": "V03",
+      "rank": 5,
+      "name": "Изнанка мира",
+      "colors": {
+        "shadow": "#252B3C",
+        "floor": "#45425F",
+        "wall": "#6A658A",
+        "highlight": "#A2A0C2",
+        "accent": "#D1A8F0"
+      },
+      "materials": "Парящие обломки, пустота за пределами пола",
+      "lighting": "Разрежённые магические точки"
+    },
+    {
+      "regionId": "A01",
+      "rank": 3,
+      "name": "Пески забытых часов",
+      "colors": {
+        "shadow": "#483E33",
+        "floor": "#78634A",
+        "wall": "#A58A5C",
+        "highlight": "#D3BC85",
+        "accent": "#E7C775"
+      },
+      "materials": "Песок, обелиски, бронзовые детали",
+      "lighting": "Сухое солнце"
+    },
+    {
+      "regionId": "A02",
+      "rank": 4,
+      "name": "Подземный солнечный город",
+      "colors": {
+        "shadow": "#3E3D36",
+        "floor": "#6D6950",
+        "wall": "#A3986E",
+        "highlight": "#D2C69A",
+        "accent": "#F1D683"
+      },
+      "materials": "Мозаики, солнечные зеркала, каналы",
+      "lighting": "Отражённое золото"
+    },
+    {
+      "regionId": "A03",
+      "rank": 5,
+      "name": "Зал остановленного дня",
+      "colors": {
+        "shadow": "#353A3D",
+        "floor": "#62676B",
+        "wall": "#969997",
+        "highlight": "#C5C6B4",
+        "accent": "#D3B77C"
+      },
+      "materials": "Циферблаты, шестерни, неподвижные тени",
+      "lighting": "Тёплый меридиан"
+    },
+    {
+      "regionId": "N01",
+      "rank": 3,
+      "name": "Грибные чащи",
+      "colors": {
+        "shadow": "#334334",
+        "floor": "#50634B",
+        "wall": "#809173",
+        "highlight": "#B4B998",
+        "accent": "#D5A0B1"
+      },
+      "materials": "Грибы, мох, спороносные чаши",
+      "lighting": "Биолюминесценция"
+    },
+    {
+      "regionId": "N02",
+      "rank": 4,
+      "name": "Лес переплетённых корней",
+      "colors": {
+        "shadow": "#2F4135",
+        "floor": "#50664B",
+        "wall": "#7D9065",
+        "highlight": "#ADB48A",
+        "accent": "#D2BC74"
+      },
+      "materials": "Переплетённые корни, кора, лианы",
+      "lighting": "Свет сквозь крону"
+    },
+    {
+      "regionId": "N03",
+      "rank": 5,
+      "name": "Сад первого семени",
+      "colors": {
+        "shadow": "#35483A",
+        "floor": "#627A54",
+        "wall": "#94A877",
+        "highlight": "#C7CEA4",
+        "accent": "#F0D98A"
+      },
+      "materials": "Древние цветы, семенные своды",
+      "lighting": "Золотистый сад"
+    }
+  ],
+  "assetRegistry": [
+    {
+      "assetId": "enemy/EN01",
+      "entityId": "EN01",
+      "kind": "enemy",
+      "regionId": "S01",
+      "stage": "slice",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN02",
+      "entityId": "EN02",
+      "kind": "enemy",
+      "regionId": "S01",
+      "stage": "slice",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN03",
+      "entityId": "EN03",
+      "kind": "enemy",
+      "regionId": "S01",
+      "stage": "slice",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN04",
+      "entityId": "EN04",
+      "kind": "enemy",
+      "regionId": "S01",
+      "stage": "slice",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN05",
+      "entityId": "EN05",
+      "kind": "enemy",
+      "regionId": "S04",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN06",
+      "entityId": "EN06",
+      "kind": "enemy",
+      "regionId": "S04",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN07",
+      "entityId": "EN07",
+      "kind": "enemy",
+      "regionId": "S04",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN08",
+      "entityId": "EN08",
+      "kind": "enemy",
+      "regionId": "S04",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN09",
+      "entityId": "EN09",
+      "kind": "enemy",
+      "regionId": "F01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN10",
+      "entityId": "EN10",
+      "kind": "enemy",
+      "regionId": "F01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN11",
+      "entityId": "EN11",
+      "kind": "enemy",
+      "regionId": "F01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN12",
+      "entityId": "EN12",
+      "kind": "enemy",
+      "regionId": "F01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN13",
+      "entityId": "EN13",
+      "kind": "enemy",
+      "regionId": "F02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN14",
+      "entityId": "EN14",
+      "kind": "enemy",
+      "regionId": "F02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN15",
+      "entityId": "EN15",
+      "kind": "enemy",
+      "regionId": "F02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN16",
+      "entityId": "EN16",
+      "kind": "enemy",
+      "regionId": "F02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN17",
+      "entityId": "EN17",
+      "kind": "enemy",
+      "regionId": "F03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN18",
+      "entityId": "EN18",
+      "kind": "enemy",
+      "regionId": "F03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN19",
+      "entityId": "EN19",
+      "kind": "enemy",
+      "regionId": "F03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN20",
+      "entityId": "EN20",
+      "kind": "enemy",
+      "regionId": "F03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN021",
+      "entityId": "EN021",
+      "kind": "enemy",
+      "regionId": "S01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN022",
+      "entityId": "EN022",
+      "kind": "enemy",
+      "regionId": "S01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN023",
+      "entityId": "EN023",
+      "kind": "enemy",
+      "regionId": "S01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN024",
+      "entityId": "EN024",
+      "kind": "enemy",
+      "regionId": "S01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN025",
+      "entityId": "EN025",
+      "kind": "enemy",
+      "regionId": "S01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN026",
+      "entityId": "EN026",
+      "kind": "enemy",
+      "regionId": "S01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN027",
+      "entityId": "EN027",
+      "kind": "enemy",
+      "regionId": "S01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN028",
+      "entityId": "EN028",
+      "kind": "enemy",
+      "regionId": "S01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN029",
+      "entityId": "EN029",
+      "kind": "enemy",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN030",
+      "entityId": "EN030",
+      "kind": "enemy",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN031",
+      "entityId": "EN031",
+      "kind": "enemy",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN032",
+      "entityId": "EN032",
+      "kind": "enemy",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN033",
+      "entityId": "EN033",
+      "kind": "enemy",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN034",
+      "entityId": "EN034",
+      "kind": "enemy",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN035",
+      "entityId": "EN035",
+      "kind": "enemy",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN036",
+      "entityId": "EN036",
+      "kind": "enemy",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN037",
+      "entityId": "EN037",
+      "kind": "enemy",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN038",
+      "entityId": "EN038",
+      "kind": "enemy",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN039",
+      "entityId": "EN039",
+      "kind": "enemy",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN040",
+      "entityId": "EN040",
+      "kind": "enemy",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN041",
+      "entityId": "EN041",
+      "kind": "enemy",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN042",
+      "entityId": "EN042",
+      "kind": "enemy",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN043",
+      "entityId": "EN043",
+      "kind": "enemy",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN044",
+      "entityId": "EN044",
+      "kind": "enemy",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN045",
+      "entityId": "EN045",
+      "kind": "enemy",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN046",
+      "entityId": "EN046",
+      "kind": "enemy",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN047",
+      "entityId": "EN047",
+      "kind": "enemy",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN048",
+      "entityId": "EN048",
+      "kind": "enemy",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN049",
+      "entityId": "EN049",
+      "kind": "enemy",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN050",
+      "entityId": "EN050",
+      "kind": "enemy",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN051",
+      "entityId": "EN051",
+      "kind": "enemy",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN052",
+      "entityId": "EN052",
+      "kind": "enemy",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN053",
+      "entityId": "EN053",
+      "kind": "enemy",
+      "regionId": "S04",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN054",
+      "entityId": "EN054",
+      "kind": "enemy",
+      "regionId": "S04",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN055",
+      "entityId": "EN055",
+      "kind": "enemy",
+      "regionId": "S04",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN056",
+      "entityId": "EN056",
+      "kind": "enemy",
+      "regionId": "S04",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN057",
+      "entityId": "EN057",
+      "kind": "enemy",
+      "regionId": "S05",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN058",
+      "entityId": "EN058",
+      "kind": "enemy",
+      "regionId": "S05",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN059",
+      "entityId": "EN059",
+      "kind": "enemy",
+      "regionId": "S05",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN060",
+      "entityId": "EN060",
+      "kind": "enemy",
+      "regionId": "S05",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN061",
+      "entityId": "EN061",
+      "kind": "enemy",
+      "regionId": "S05",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN062",
+      "entityId": "EN062",
+      "kind": "enemy",
+      "regionId": "S05",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN063",
+      "entityId": "EN063",
+      "kind": "enemy",
+      "regionId": "S05",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN064",
+      "entityId": "EN064",
+      "kind": "enemy",
+      "regionId": "S05",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN065",
+      "entityId": "EN065",
+      "kind": "enemy",
+      "regionId": "S06",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN066",
+      "entityId": "EN066",
+      "kind": "enemy",
+      "regionId": "S06",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN067",
+      "entityId": "EN067",
+      "kind": "enemy",
+      "regionId": "S06",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN068",
+      "entityId": "EN068",
+      "kind": "enemy",
+      "regionId": "S06",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN069",
+      "entityId": "EN069",
+      "kind": "enemy",
+      "regionId": "S06",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN070",
+      "entityId": "EN070",
+      "kind": "enemy",
+      "regionId": "S06",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN071",
+      "entityId": "EN071",
+      "kind": "enemy",
+      "regionId": "S06",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN072",
+      "entityId": "EN072",
+      "kind": "enemy",
+      "regionId": "S06",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN073",
+      "entityId": "EN073",
+      "kind": "enemy",
+      "regionId": "S07",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN074",
+      "entityId": "EN074",
+      "kind": "enemy",
+      "regionId": "S07",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN075",
+      "entityId": "EN075",
+      "kind": "enemy",
+      "regionId": "S07",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN076",
+      "entityId": "EN076",
+      "kind": "enemy",
+      "regionId": "S07",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN077",
+      "entityId": "EN077",
+      "kind": "enemy",
+      "regionId": "S07",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN078",
+      "entityId": "EN078",
+      "kind": "enemy",
+      "regionId": "S07",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN079",
+      "entityId": "EN079",
+      "kind": "enemy",
+      "regionId": "S07",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN080",
+      "entityId": "EN080",
+      "kind": "enemy",
+      "regionId": "S07",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN081",
+      "entityId": "EN081",
+      "kind": "enemy",
+      "regionId": "F01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN082",
+      "entityId": "EN082",
+      "kind": "enemy",
+      "regionId": "F01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN083",
+      "entityId": "EN083",
+      "kind": "enemy",
+      "regionId": "F01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN084",
+      "entityId": "EN084",
+      "kind": "enemy",
+      "regionId": "F01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN085",
+      "entityId": "EN085",
+      "kind": "enemy",
+      "regionId": "F02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN086",
+      "entityId": "EN086",
+      "kind": "enemy",
+      "regionId": "F02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN087",
+      "entityId": "EN087",
+      "kind": "enemy",
+      "regionId": "F02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN088",
+      "entityId": "EN088",
+      "kind": "enemy",
+      "regionId": "F02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN089",
+      "entityId": "EN089",
+      "kind": "enemy",
+      "regionId": "F03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN090",
+      "entityId": "EN090",
+      "kind": "enemy",
+      "regionId": "F03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN091",
+      "entityId": "EN091",
+      "kind": "enemy",
+      "regionId": "F03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN092",
+      "entityId": "EN092",
+      "kind": "enemy",
+      "regionId": "F03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN093",
+      "entityId": "EN093",
+      "kind": "enemy",
+      "regionId": "D01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN094",
+      "entityId": "EN094",
+      "kind": "enemy",
+      "regionId": "D01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN095",
+      "entityId": "EN095",
+      "kind": "enemy",
+      "regionId": "D01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN096",
+      "entityId": "EN096",
+      "kind": "enemy",
+      "regionId": "D01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN097",
+      "entityId": "EN097",
+      "kind": "enemy",
+      "regionId": "D01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN098",
+      "entityId": "EN098",
+      "kind": "enemy",
+      "regionId": "D01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN099",
+      "entityId": "EN099",
+      "kind": "enemy",
+      "regionId": "D01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN100",
+      "entityId": "EN100",
+      "kind": "enemy",
+      "regionId": "D01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN101",
+      "entityId": "EN101",
+      "kind": "enemy",
+      "regionId": "D02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN102",
+      "entityId": "EN102",
+      "kind": "enemy",
+      "regionId": "D02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN103",
+      "entityId": "EN103",
+      "kind": "enemy",
+      "regionId": "D02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN104",
+      "entityId": "EN104",
+      "kind": "enemy",
+      "regionId": "D02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN105",
+      "entityId": "EN105",
+      "kind": "enemy",
+      "regionId": "D02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN106",
+      "entityId": "EN106",
+      "kind": "enemy",
+      "regionId": "D02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN107",
+      "entityId": "EN107",
+      "kind": "enemy",
+      "regionId": "D02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN108",
+      "entityId": "EN108",
+      "kind": "enemy",
+      "regionId": "D02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN109",
+      "entityId": "EN109",
+      "kind": "enemy",
+      "regionId": "D03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN110",
+      "entityId": "EN110",
+      "kind": "enemy",
+      "regionId": "D03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN111",
+      "entityId": "EN111",
+      "kind": "enemy",
+      "regionId": "D03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN112",
+      "entityId": "EN112",
+      "kind": "enemy",
+      "regionId": "D03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN113",
+      "entityId": "EN113",
+      "kind": "enemy",
+      "regionId": "D03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN114",
+      "entityId": "EN114",
+      "kind": "enemy",
+      "regionId": "D03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN115",
+      "entityId": "EN115",
+      "kind": "enemy",
+      "regionId": "D03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN116",
+      "entityId": "EN116",
+      "kind": "enemy",
+      "regionId": "D03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN117",
+      "entityId": "EN117",
+      "kind": "enemy",
+      "regionId": "W01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN118",
+      "entityId": "EN118",
+      "kind": "enemy",
+      "regionId": "W01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN119",
+      "entityId": "EN119",
+      "kind": "enemy",
+      "regionId": "W01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN120",
+      "entityId": "EN120",
+      "kind": "enemy",
+      "regionId": "W01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN121",
+      "entityId": "EN121",
+      "kind": "enemy",
+      "regionId": "W01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN122",
+      "entityId": "EN122",
+      "kind": "enemy",
+      "regionId": "W01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN123",
+      "entityId": "EN123",
+      "kind": "enemy",
+      "regionId": "W01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN124",
+      "entityId": "EN124",
+      "kind": "enemy",
+      "regionId": "W01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN125",
+      "entityId": "EN125",
+      "kind": "enemy",
+      "regionId": "W02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN126",
+      "entityId": "EN126",
+      "kind": "enemy",
+      "regionId": "W02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN127",
+      "entityId": "EN127",
+      "kind": "enemy",
+      "regionId": "W02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN128",
+      "entityId": "EN128",
+      "kind": "enemy",
+      "regionId": "W02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN129",
+      "entityId": "EN129",
+      "kind": "enemy",
+      "regionId": "W02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN130",
+      "entityId": "EN130",
+      "kind": "enemy",
+      "regionId": "W02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN131",
+      "entityId": "EN131",
+      "kind": "enemy",
+      "regionId": "W02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN132",
+      "entityId": "EN132",
+      "kind": "enemy",
+      "regionId": "W02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN133",
+      "entityId": "EN133",
+      "kind": "enemy",
+      "regionId": "W03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN134",
+      "entityId": "EN134",
+      "kind": "enemy",
+      "regionId": "W03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN135",
+      "entityId": "EN135",
+      "kind": "enemy",
+      "regionId": "W03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN136",
+      "entityId": "EN136",
+      "kind": "enemy",
+      "regionId": "W03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN137",
+      "entityId": "EN137",
+      "kind": "enemy",
+      "regionId": "W03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN138",
+      "entityId": "EN138",
+      "kind": "enemy",
+      "regionId": "W03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN139",
+      "entityId": "EN139",
+      "kind": "enemy",
+      "regionId": "W03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN140",
+      "entityId": "EN140",
+      "kind": "enemy",
+      "regionId": "W03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN141",
+      "entityId": "EN141",
+      "kind": "enemy",
+      "regionId": "V01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN142",
+      "entityId": "EN142",
+      "kind": "enemy",
+      "regionId": "V01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN143",
+      "entityId": "EN143",
+      "kind": "enemy",
+      "regionId": "V01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN144",
+      "entityId": "EN144",
+      "kind": "enemy",
+      "regionId": "V01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN145",
+      "entityId": "EN145",
+      "kind": "enemy",
+      "regionId": "V01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN146",
+      "entityId": "EN146",
+      "kind": "enemy",
+      "regionId": "V01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN147",
+      "entityId": "EN147",
+      "kind": "enemy",
+      "regionId": "V01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN148",
+      "entityId": "EN148",
+      "kind": "enemy",
+      "regionId": "V01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN149",
+      "entityId": "EN149",
+      "kind": "enemy",
+      "regionId": "V02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN150",
+      "entityId": "EN150",
+      "kind": "enemy",
+      "regionId": "V02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN151",
+      "entityId": "EN151",
+      "kind": "enemy",
+      "regionId": "V02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN152",
+      "entityId": "EN152",
+      "kind": "enemy",
+      "regionId": "V02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN153",
+      "entityId": "EN153",
+      "kind": "enemy",
+      "regionId": "V02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN154",
+      "entityId": "EN154",
+      "kind": "enemy",
+      "regionId": "V02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN155",
+      "entityId": "EN155",
+      "kind": "enemy",
+      "regionId": "V02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN156",
+      "entityId": "EN156",
+      "kind": "enemy",
+      "regionId": "V02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN157",
+      "entityId": "EN157",
+      "kind": "enemy",
+      "regionId": "V03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN158",
+      "entityId": "EN158",
+      "kind": "enemy",
+      "regionId": "V03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN159",
+      "entityId": "EN159",
+      "kind": "enemy",
+      "regionId": "V03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN160",
+      "entityId": "EN160",
+      "kind": "enemy",
+      "regionId": "V03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN161",
+      "entityId": "EN161",
+      "kind": "enemy",
+      "regionId": "V03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN162",
+      "entityId": "EN162",
+      "kind": "enemy",
+      "regionId": "V03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN163",
+      "entityId": "EN163",
+      "kind": "enemy",
+      "regionId": "V03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN164",
+      "entityId": "EN164",
+      "kind": "enemy",
+      "regionId": "V03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN165",
+      "entityId": "EN165",
+      "kind": "enemy",
+      "regionId": "A01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN166",
+      "entityId": "EN166",
+      "kind": "enemy",
+      "regionId": "A01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN167",
+      "entityId": "EN167",
+      "kind": "enemy",
+      "regionId": "A01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN168",
+      "entityId": "EN168",
+      "kind": "enemy",
+      "regionId": "A01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN169",
+      "entityId": "EN169",
+      "kind": "enemy",
+      "regionId": "A01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN170",
+      "entityId": "EN170",
+      "kind": "enemy",
+      "regionId": "A01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN171",
+      "entityId": "EN171",
+      "kind": "enemy",
+      "regionId": "A01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN172",
+      "entityId": "EN172",
+      "kind": "enemy",
+      "regionId": "A01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN173",
+      "entityId": "EN173",
+      "kind": "enemy",
+      "regionId": "A02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN174",
+      "entityId": "EN174",
+      "kind": "enemy",
+      "regionId": "A02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN175",
+      "entityId": "EN175",
+      "kind": "enemy",
+      "regionId": "A02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN176",
+      "entityId": "EN176",
+      "kind": "enemy",
+      "regionId": "A02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN177",
+      "entityId": "EN177",
+      "kind": "enemy",
+      "regionId": "A02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN178",
+      "entityId": "EN178",
+      "kind": "enemy",
+      "regionId": "A02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN179",
+      "entityId": "EN179",
+      "kind": "enemy",
+      "regionId": "A02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN180",
+      "entityId": "EN180",
+      "kind": "enemy",
+      "regionId": "A02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN181",
+      "entityId": "EN181",
+      "kind": "enemy",
+      "regionId": "A03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN182",
+      "entityId": "EN182",
+      "kind": "enemy",
+      "regionId": "A03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN183",
+      "entityId": "EN183",
+      "kind": "enemy",
+      "regionId": "A03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN184",
+      "entityId": "EN184",
+      "kind": "enemy",
+      "regionId": "A03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN185",
+      "entityId": "EN185",
+      "kind": "enemy",
+      "regionId": "A03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN186",
+      "entityId": "EN186",
+      "kind": "enemy",
+      "regionId": "A03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN187",
+      "entityId": "EN187",
+      "kind": "enemy",
+      "regionId": "A03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN188",
+      "entityId": "EN188",
+      "kind": "enemy",
+      "regionId": "A03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN189",
+      "entityId": "EN189",
+      "kind": "enemy",
+      "regionId": "N01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN190",
+      "entityId": "EN190",
+      "kind": "enemy",
+      "regionId": "N01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN191",
+      "entityId": "EN191",
+      "kind": "enemy",
+      "regionId": "N01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN192",
+      "entityId": "EN192",
+      "kind": "enemy",
+      "regionId": "N01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN193",
+      "entityId": "EN193",
+      "kind": "enemy",
+      "regionId": "N01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN194",
+      "entityId": "EN194",
+      "kind": "enemy",
+      "regionId": "N01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN195",
+      "entityId": "EN195",
+      "kind": "enemy",
+      "regionId": "N01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN196",
+      "entityId": "EN196",
+      "kind": "enemy",
+      "regionId": "N01",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN197",
+      "entityId": "EN197",
+      "kind": "enemy",
+      "regionId": "N02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN198",
+      "entityId": "EN198",
+      "kind": "enemy",
+      "regionId": "N02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN199",
+      "entityId": "EN199",
+      "kind": "enemy",
+      "regionId": "N02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN200",
+      "entityId": "EN200",
+      "kind": "enemy",
+      "regionId": "N02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN201",
+      "entityId": "EN201",
+      "kind": "enemy",
+      "regionId": "N02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN202",
+      "entityId": "EN202",
+      "kind": "enemy",
+      "regionId": "N02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN203",
+      "entityId": "EN203",
+      "kind": "enemy",
+      "regionId": "N02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN204",
+      "entityId": "EN204",
+      "kind": "enemy",
+      "regionId": "N02",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN205",
+      "entityId": "EN205",
+      "kind": "enemy",
+      "regionId": "N03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN206",
+      "entityId": "EN206",
+      "kind": "enemy",
+      "regionId": "N03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN207",
+      "entityId": "EN207",
+      "kind": "enemy",
+      "regionId": "N03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN208",
+      "entityId": "EN208",
+      "kind": "enemy",
+      "regionId": "N03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN209",
+      "entityId": "EN209",
+      "kind": "enemy",
+      "regionId": "N03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN210",
+      "entityId": "EN210",
+      "kind": "enemy",
+      "regionId": "N03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN211",
+      "entityId": "EN211",
+      "kind": "enemy",
+      "regionId": "N03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "enemy/EN212",
+      "entityId": "EN212",
+      "kind": "enemy",
+      "regionId": "N03",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS001",
+      "entityId": "BS001",
+      "kind": "boss",
+      "regionId": "S01",
+      "stage": "slice",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS002",
+      "entityId": "BS002",
+      "kind": "boss",
+      "regionId": "S01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS003",
+      "entityId": "BS003",
+      "kind": "boss",
+      "regionId": "S01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS004",
+      "entityId": "BS004",
+      "kind": "boss",
+      "regionId": "S01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS005",
+      "entityId": "BS005",
+      "kind": "boss",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS006",
+      "entityId": "BS006",
+      "kind": "boss",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS007",
+      "entityId": "BS007",
+      "kind": "boss",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS008",
+      "entityId": "BS008",
+      "kind": "boss",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS009",
+      "entityId": "BS009",
+      "kind": "boss",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS010",
+      "entityId": "BS010",
+      "kind": "boss",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS011",
+      "entityId": "BS011",
+      "kind": "boss",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS012",
+      "entityId": "BS012",
+      "kind": "boss",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS013",
+      "entityId": "BS013",
+      "kind": "boss",
+      "regionId": "S04",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS014",
+      "entityId": "BS014",
+      "kind": "boss",
+      "regionId": "S04",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS015",
+      "entityId": "BS015",
+      "kind": "boss",
+      "regionId": "S04",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS016",
+      "entityId": "BS016",
+      "kind": "boss",
+      "regionId": "S05",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS017",
+      "entityId": "BS017",
+      "kind": "boss",
+      "regionId": "S05",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS018",
+      "entityId": "BS018",
+      "kind": "boss",
+      "regionId": "S05",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS019",
+      "entityId": "BS019",
+      "kind": "boss",
+      "regionId": "S06",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS020",
+      "entityId": "BS020",
+      "kind": "boss",
+      "regionId": "S06",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS021",
+      "entityId": "BS021",
+      "kind": "boss",
+      "regionId": "S06",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS022",
+      "entityId": "BS022",
+      "kind": "boss",
+      "regionId": "S07",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS023",
+      "entityId": "BS023",
+      "kind": "boss",
+      "regionId": "S07",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS024",
+      "entityId": "BS024",
+      "kind": "boss",
+      "regionId": "S07",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS025",
+      "entityId": "BS025",
+      "kind": "boss",
+      "regionId": "F01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS026",
+      "entityId": "BS026",
+      "kind": "boss",
+      "regionId": "F01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS027",
+      "entityId": "BS027",
+      "kind": "boss",
+      "regionId": "F01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS028",
+      "entityId": "BS028",
+      "kind": "boss",
+      "regionId": "F02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS029",
+      "entityId": "BS029",
+      "kind": "boss",
+      "regionId": "F02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS030",
+      "entityId": "BS030",
+      "kind": "boss",
+      "regionId": "F02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS031",
+      "entityId": "BS031",
+      "kind": "boss",
+      "regionId": "F03",
+      "stage": "later",
+      "frameBox": [
+        128,
+        128
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS032",
+      "entityId": "BS032",
+      "kind": "boss",
+      "regionId": "D01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS033",
+      "entityId": "BS033",
+      "kind": "boss",
+      "regionId": "D01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS034",
+      "entityId": "BS034",
+      "kind": "boss",
+      "regionId": "D01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS035",
+      "entityId": "BS035",
+      "kind": "boss",
+      "regionId": "D02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS036",
+      "entityId": "BS036",
+      "kind": "boss",
+      "regionId": "D02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS037",
+      "entityId": "BS037",
+      "kind": "boss",
+      "regionId": "D02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS038",
+      "entityId": "BS038",
+      "kind": "boss",
+      "regionId": "D03",
+      "stage": "later",
+      "frameBox": [
+        128,
+        128
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS039",
+      "entityId": "BS039",
+      "kind": "boss",
+      "regionId": "W01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS040",
+      "entityId": "BS040",
+      "kind": "boss",
+      "regionId": "W01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS041",
+      "entityId": "BS041",
+      "kind": "boss",
+      "regionId": "W01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS042",
+      "entityId": "BS042",
+      "kind": "boss",
+      "regionId": "W02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS043",
+      "entityId": "BS043",
+      "kind": "boss",
+      "regionId": "W02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS044",
+      "entityId": "BS044",
+      "kind": "boss",
+      "regionId": "W02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS045",
+      "entityId": "BS045",
+      "kind": "boss",
+      "regionId": "W03",
+      "stage": "later",
+      "frameBox": [
+        128,
+        128
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS046",
+      "entityId": "BS046",
+      "kind": "boss",
+      "regionId": "V01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS047",
+      "entityId": "BS047",
+      "kind": "boss",
+      "regionId": "V01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS048",
+      "entityId": "BS048",
+      "kind": "boss",
+      "regionId": "V01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS049",
+      "entityId": "BS049",
+      "kind": "boss",
+      "regionId": "V02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS050",
+      "entityId": "BS050",
+      "kind": "boss",
+      "regionId": "V02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS051",
+      "entityId": "BS051",
+      "kind": "boss",
+      "regionId": "V02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS052",
+      "entityId": "BS052",
+      "kind": "boss",
+      "regionId": "V03",
+      "stage": "later",
+      "frameBox": [
+        128,
+        128
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS053",
+      "entityId": "BS053",
+      "kind": "boss",
+      "regionId": "A01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS054",
+      "entityId": "BS054",
+      "kind": "boss",
+      "regionId": "A01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS055",
+      "entityId": "BS055",
+      "kind": "boss",
+      "regionId": "A01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS056",
+      "entityId": "BS056",
+      "kind": "boss",
+      "regionId": "A02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS057",
+      "entityId": "BS057",
+      "kind": "boss",
+      "regionId": "A02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS058",
+      "entityId": "BS058",
+      "kind": "boss",
+      "regionId": "A02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS059",
+      "entityId": "BS059",
+      "kind": "boss",
+      "regionId": "A03",
+      "stage": "later",
+      "frameBox": [
+        128,
+        128
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS060",
+      "entityId": "BS060",
+      "kind": "boss",
+      "regionId": "N01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS061",
+      "entityId": "BS061",
+      "kind": "boss",
+      "regionId": "N01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS062",
+      "entityId": "BS062",
+      "kind": "boss",
+      "regionId": "N01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS063",
+      "entityId": "BS063",
+      "kind": "boss",
+      "regionId": "N02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS064",
+      "entityId": "BS064",
+      "kind": "boss",
+      "regionId": "N02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS065",
+      "entityId": "BS065",
+      "kind": "boss",
+      "regionId": "N02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS066",
+      "entityId": "BS066",
+      "kind": "boss",
+      "regionId": "N03",
+      "stage": "later",
+      "frameBox": [
+        128,
+        128
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS067",
+      "entityId": "BS067",
+      "kind": "boss",
+      "regionId": "S01",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS068",
+      "entityId": "BS068",
+      "kind": "boss",
+      "regionId": "S02",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "boss/BS069",
+      "entityId": "BS069",
+      "kind": "boss",
+      "regionId": "S03",
+      "stage": "later",
+      "frameBox": [
+        96,
+        96
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "miniboss/MB001",
+      "entityId": "MB001",
+      "kind": "miniboss",
+      "regionId": "S04",
+      "stage": "later",
+      "frameBox": [
+        64,
+        64
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "miniboss/MB002",
+      "entityId": "MB002",
+      "kind": "miniboss",
+      "regionId": "S05",
+      "stage": "later",
+      "frameBox": [
+        64,
+        64
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "miniboss/MB003",
+      "entityId": "MB003",
+      "kind": "miniboss",
+      "regionId": "S06",
+      "stage": "later",
+      "frameBox": [
+        64,
+        64
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "miniboss/MB004",
+      "entityId": "MB004",
+      "kind": "miniboss",
+      "regionId": "S07",
+      "stage": "later",
+      "frameBox": [
+        64,
+        64
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "miniboss/MB005",
+      "entityId": "MB005",
+      "kind": "miniboss",
+      "regionId": "F01",
+      "stage": "later",
+      "frameBox": [
+        64,
+        64
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "miniboss/MB006",
+      "entityId": "MB006",
+      "kind": "miniboss",
+      "regionId": "D01",
+      "stage": "later",
+      "frameBox": [
+        64,
+        64
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "miniboss/MB007",
+      "entityId": "MB007",
+      "kind": "miniboss",
+      "regionId": "W01",
+      "stage": "later",
+      "frameBox": [
+        64,
+        64
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "miniboss/MB008",
+      "entityId": "MB008",
+      "kind": "miniboss",
+      "regionId": "V01",
+      "stage": "later",
+      "frameBox": [
+        64,
+        64
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "miniboss/MB009",
+      "entityId": "MB009",
+      "kind": "miniboss",
+      "regionId": "A01",
+      "stage": "later",
+      "frameBox": [
+        64,
+        64
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "miniboss/MB010",
+      "entityId": "MB010",
+      "kind": "miniboss",
+      "regionId": "N01",
+      "stage": "later",
+      "frameBox": [
+        64,
+        64
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-001",
+      "entityId": "IT-001",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-002",
+      "entityId": "IT-002",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-003",
+      "entityId": "IT-003",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-004",
+      "entityId": "IT-004",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-005",
+      "entityId": "IT-005",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-006",
+      "entityId": "IT-006",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-007",
+      "entityId": "IT-007",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-008",
+      "entityId": "IT-008",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-009",
+      "entityId": "IT-009",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-010",
+      "entityId": "IT-010",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-011",
+      "entityId": "IT-011",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-012",
+      "entityId": "IT-012",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-013",
+      "entityId": "IT-013",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-014",
+      "entityId": "IT-014",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-015",
+      "entityId": "IT-015",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-016",
+      "entityId": "IT-016",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-017",
+      "entityId": "IT-017",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-018",
+      "entityId": "IT-018",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-019",
+      "entityId": "IT-019",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-020",
+      "entityId": "IT-020",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-021",
+      "entityId": "IT-021",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-022",
+      "entityId": "IT-022",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-023",
+      "entityId": "IT-023",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-024",
+      "entityId": "IT-024",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-025",
+      "entityId": "IT-025",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-026",
+      "entityId": "IT-026",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-027",
+      "entityId": "IT-027",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-028",
+      "entityId": "IT-028",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-029",
+      "entityId": "IT-029",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-030",
+      "entityId": "IT-030",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-031",
+      "entityId": "IT-031",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-032",
+      "entityId": "IT-032",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-033",
+      "entityId": "IT-033",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-034",
+      "entityId": "IT-034",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-035",
+      "entityId": "IT-035",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-036",
+      "entityId": "IT-036",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-037",
+      "entityId": "IT-037",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-038",
+      "entityId": "IT-038",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-039",
+      "entityId": "IT-039",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-040",
+      "entityId": "IT-040",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-041",
+      "entityId": "IT-041",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-042",
+      "entityId": "IT-042",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-043",
+      "entityId": "IT-043",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-044",
+      "entityId": "IT-044",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-045",
+      "entityId": "IT-045",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-046",
+      "entityId": "IT-046",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-047",
+      "entityId": "IT-047",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-048",
+      "entityId": "IT-048",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-049",
+      "entityId": "IT-049",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-050",
+      "entityId": "IT-050",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-051",
+      "entityId": "IT-051",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-052",
+      "entityId": "IT-052",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-053",
+      "entityId": "IT-053",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-054",
+      "entityId": "IT-054",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-055",
+      "entityId": "IT-055",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-056",
+      "entityId": "IT-056",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-057",
+      "entityId": "IT-057",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-058",
+      "entityId": "IT-058",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-059",
+      "entityId": "IT-059",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-060",
+      "entityId": "IT-060",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-061",
+      "entityId": "IT-061",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-062",
+      "entityId": "IT-062",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-063",
+      "entityId": "IT-063",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-064",
+      "entityId": "IT-064",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-065",
+      "entityId": "IT-065",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-066",
+      "entityId": "IT-066",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-067",
+      "entityId": "IT-067",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-068",
+      "entityId": "IT-068",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-069",
+      "entityId": "IT-069",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-070",
+      "entityId": "IT-070",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-071",
+      "entityId": "IT-071",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-072",
+      "entityId": "IT-072",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-073",
+      "entityId": "IT-073",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-074",
+      "entityId": "IT-074",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-075",
+      "entityId": "IT-075",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-076",
+      "entityId": "IT-076",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-077",
+      "entityId": "IT-077",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-078",
+      "entityId": "IT-078",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-079",
+      "entityId": "IT-079",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-080",
+      "entityId": "IT-080",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-081",
+      "entityId": "IT-081",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-082",
+      "entityId": "IT-082",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-083",
+      "entityId": "IT-083",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-084",
+      "entityId": "IT-084",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-085",
+      "entityId": "IT-085",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-086",
+      "entityId": "IT-086",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-087",
+      "entityId": "IT-087",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-088",
+      "entityId": "IT-088",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-089",
+      "entityId": "IT-089",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-090",
+      "entityId": "IT-090",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-091",
+      "entityId": "IT-091",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-092",
+      "entityId": "IT-092",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-093",
+      "entityId": "IT-093",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-094",
+      "entityId": "IT-094",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-095",
+      "entityId": "IT-095",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-096",
+      "entityId": "IT-096",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-097",
+      "entityId": "IT-097",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-098",
+      "entityId": "IT-098",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-099",
+      "entityId": "IT-099",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-100",
+      "entityId": "IT-100",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-101",
+      "entityId": "IT-101",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-102",
+      "entityId": "IT-102",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-103",
+      "entityId": "IT-103",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-104",
+      "entityId": "IT-104",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-105",
+      "entityId": "IT-105",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-106",
+      "entityId": "IT-106",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-107",
+      "entityId": "IT-107",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-108",
+      "entityId": "IT-108",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-109",
+      "entityId": "IT-109",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-110",
+      "entityId": "IT-110",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-111",
+      "entityId": "IT-111",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-112",
+      "entityId": "IT-112",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-113",
+      "entityId": "IT-113",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-114",
+      "entityId": "IT-114",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-115",
+      "entityId": "IT-115",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-116",
+      "entityId": "IT-116",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-117",
+      "entityId": "IT-117",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-118",
+      "entityId": "IT-118",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-119",
+      "entityId": "IT-119",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-120",
+      "entityId": "IT-120",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-121",
+      "entityId": "IT-121",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-122",
+      "entityId": "IT-122",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-123",
+      "entityId": "IT-123",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-124",
+      "entityId": "IT-124",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-125",
+      "entityId": "IT-125",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-126",
+      "entityId": "IT-126",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-127",
+      "entityId": "IT-127",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-128",
+      "entityId": "IT-128",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-129",
+      "entityId": "IT-129",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-130",
+      "entityId": "IT-130",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-131",
+      "entityId": "IT-131",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-132",
+      "entityId": "IT-132",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-133",
+      "entityId": "IT-133",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-134",
+      "entityId": "IT-134",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-135",
+      "entityId": "IT-135",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-136",
+      "entityId": "IT-136",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-137",
+      "entityId": "IT-137",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-138",
+      "entityId": "IT-138",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-139",
+      "entityId": "IT-139",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-140",
+      "entityId": "IT-140",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-141",
+      "entityId": "IT-141",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-142",
+      "entityId": "IT-142",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-143",
+      "entityId": "IT-143",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-144",
+      "entityId": "IT-144",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-145",
+      "entityId": "IT-145",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-146",
+      "entityId": "IT-146",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-147",
+      "entityId": "IT-147",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-148",
+      "entityId": "IT-148",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-149",
+      "entityId": "IT-149",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/IT-150",
+      "entityId": "IT-150",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-001",
+      "entityId": "TR-001",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-002",
+      "entityId": "TR-002",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-003",
+      "entityId": "TR-003",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-004",
+      "entityId": "TR-004",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-005",
+      "entityId": "TR-005",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-006",
+      "entityId": "TR-006",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-007",
+      "entityId": "TR-007",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-008",
+      "entityId": "TR-008",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-009",
+      "entityId": "TR-009",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-010",
+      "entityId": "TR-010",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-011",
+      "entityId": "TR-011",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-012",
+      "entityId": "TR-012",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-013",
+      "entityId": "TR-013",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-014",
+      "entityId": "TR-014",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-015",
+      "entityId": "TR-015",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-016",
+      "entityId": "TR-016",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-017",
+      "entityId": "TR-017",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-018",
+      "entityId": "TR-018",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-019",
+      "entityId": "TR-019",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-020",
+      "entityId": "TR-020",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-021",
+      "entityId": "TR-021",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-022",
+      "entityId": "TR-022",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-023",
+      "entityId": "TR-023",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-024",
+      "entityId": "TR-024",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-025",
+      "entityId": "TR-025",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-026",
+      "entityId": "TR-026",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-027",
+      "entityId": "TR-027",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-028",
+      "entityId": "TR-028",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-029",
+      "entityId": "TR-029",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-030",
+      "entityId": "TR-030",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-031",
+      "entityId": "TR-031",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-032",
+      "entityId": "TR-032",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-033",
+      "entityId": "TR-033",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-034",
+      "entityId": "TR-034",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-035",
+      "entityId": "TR-035",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-036",
+      "entityId": "TR-036",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-037",
+      "entityId": "TR-037",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-038",
+      "entityId": "TR-038",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-039",
+      "entityId": "TR-039",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/TR-040",
+      "entityId": "TR-040",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-001",
+      "entityId": "PT-001",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-002",
+      "entityId": "PT-002",
+      "kind": "icon",
+      "stage": "slice",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-003",
+      "entityId": "PT-003",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-004",
+      "entityId": "PT-004",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-005",
+      "entityId": "PT-005",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-006",
+      "entityId": "PT-006",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-007",
+      "entityId": "PT-007",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-008",
+      "entityId": "PT-008",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-009",
+      "entityId": "PT-009",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-010",
+      "entityId": "PT-010",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-011",
+      "entityId": "PT-011",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-012",
+      "entityId": "PT-012",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-013",
+      "entityId": "PT-013",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-014",
+      "entityId": "PT-014",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-015",
+      "entityId": "PT-015",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-016",
+      "entityId": "PT-016",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-017",
+      "entityId": "PT-017",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-018",
+      "entityId": "PT-018",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-019",
+      "entityId": "PT-019",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-020",
+      "entityId": "PT-020",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-021",
+      "entityId": "PT-021",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-022",
+      "entityId": "PT-022",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-023",
+      "entityId": "PT-023",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/PT-024",
+      "entityId": "PT-024",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-001",
+      "entityId": "RU-001",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-002",
+      "entityId": "RU-002",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-003",
+      "entityId": "RU-003",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-004",
+      "entityId": "RU-004",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-005",
+      "entityId": "RU-005",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-006",
+      "entityId": "RU-006",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-007",
+      "entityId": "RU-007",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-008",
+      "entityId": "RU-008",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-009",
+      "entityId": "RU-009",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-010",
+      "entityId": "RU-010",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-011",
+      "entityId": "RU-011",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-012",
+      "entityId": "RU-012",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-013",
+      "entityId": "RU-013",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-014",
+      "entityId": "RU-014",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-015",
+      "entityId": "RU-015",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-016",
+      "entityId": "RU-016",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-017",
+      "entityId": "RU-017",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-018",
+      "entityId": "RU-018",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-019",
+      "entityId": "RU-019",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-020",
+      "entityId": "RU-020",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-021",
+      "entityId": "RU-021",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-022",
+      "entityId": "RU-022",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-023",
+      "entityId": "RU-023",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "icon/RU-024",
+      "entityId": "RU-024",
+      "kind": "icon",
+      "stage": "later",
+      "frameBox": [
+        24,
+        24
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/S01",
+      "entityId": "S01",
+      "kind": "tileset",
+      "stage": "slice",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/S02",
+      "entityId": "S02",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/S03",
+      "entityId": "S03",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/S04",
+      "entityId": "S04",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/S05",
+      "entityId": "S05",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/S06",
+      "entityId": "S06",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/S07",
+      "entityId": "S07",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/F01",
+      "entityId": "F01",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/F02",
+      "entityId": "F02",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/F03",
+      "entityId": "F03",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/D01",
+      "entityId": "D01",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/D02",
+      "entityId": "D02",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/D03",
+      "entityId": "D03",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/W01",
+      "entityId": "W01",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/W02",
+      "entityId": "W02",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/W03",
+      "entityId": "W03",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/V01",
+      "entityId": "V01",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/V02",
+      "entityId": "V02",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/V03",
+      "entityId": "V03",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/A01",
+      "entityId": "A01",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/A02",
+      "entityId": "A02",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/A03",
+      "entityId": "A03",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/N01",
+      "entityId": "N01",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/N02",
+      "entityId": "N02",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "tileset/N03",
+      "entityId": "N03",
+      "kind": "tileset",
+      "stage": "later",
+      "tileSize": [
+        16,
+        16
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "form/SET01",
+      "entityId": "SET01",
+      "kind": "form_overlay",
+      "stage": "slice",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "form/SET02",
+      "entityId": "SET02",
+      "kind": "form_overlay",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "form/SET03",
+      "entityId": "SET03",
+      "kind": "form_overlay",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "form/SET04",
+      "entityId": "SET04",
+      "kind": "form_overlay",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "form/SET05",
+      "entityId": "SET05",
+      "kind": "form_overlay",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "form/SET06",
+      "entityId": "SET06",
+      "kind": "form_overlay",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "form/SET07",
+      "entityId": "SET07",
+      "kind": "form_overlay",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "form/SET08",
+      "entityId": "SET08",
+      "kind": "form_overlay",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    },
+    {
+      "assetId": "form/SET09",
+      "entityId": "SET09",
+      "kind": "form_overlay",
+      "stage": "later",
+      "frameBox": [
+        48,
+        48
+      ],
+      "status": "planned"
+    }
+  ],
+  "notes": "Все размеры/палитры кандидатные; нет PNG/атласов. Реестр является очередью производства и не включает каждый слой одежды, эффекты, HUD или звук. Не использовать как оценку числа файлов. Физические размеры определяются отдельно."
+}

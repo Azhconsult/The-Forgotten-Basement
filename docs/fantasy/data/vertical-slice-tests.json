@@ -1,0 +1,544 @@
+{
+  "schemaVersion": "research-0.1",
+  "status": "planned_fantasy_runtime_acceptance_not_executed",
+  "dataBlobShas": {
+    "items-draft.json": "49c919ae29d928ccceb287aaae7ba6e2d9dbcfca",
+    "items-expansion-draft.json": "3733cd25ccc3df1105934835b7529d8338624545",
+    "trinkets-consumables-draft.json": "2d0bc38382b6989efbe337818043ea4576e31b7d",
+    "bestiary-draft.json": "da9548f4c12e00552c7259c382b2188b5294792a",
+    "bosses-draft.json": "730a9321ce0ad8d130cd3c4946c29fba064fd979",
+    "synergy-cases.json": "8617717c09cc140ad4cf133b8e0d1a2d6a57c79e",
+    "sets-draft.json": "052cb634c46dff0494a7bd2c6a800c5ed09fb14f",
+    "art-direction-draft.json": "13d7f9e1365605be482e0e34a81a10e43227b8a6",
+    "magic-draft.json": "150337716a890894e23983c31558d0e6d7a8e0eb",
+    "legacy-regression-isolate.json": "2e5edae74f82bccfdda44b2c4a1159826d900774",
+    "physical-balance-results.json": "088676eed823f7be85fd712cf2bf2d36a907dcdf"
+  },
+  "scope": {
+    "regionId": "S01",
+    "heroClassIds": [
+      "C01",
+      "C02"
+    ],
+    "itemIds": [
+      "IT-001",
+      "IT-002",
+      "IT-003",
+      "IT-004",
+      "IT-011",
+      "IT-012",
+      "IT-013",
+      "IT-016",
+      "IT-021",
+      "IT-022",
+      "IT-023",
+      "IT-024",
+      "IT-025",
+      "IT-031",
+      "IT-041",
+      "IT-051"
+    ],
+    "baseResourceIds": [
+      "PT-001",
+      "PT-002"
+    ],
+    "enemyIds": [
+      "EN01",
+      "EN02",
+      "EN03",
+      "EN04"
+    ],
+    "roomCompositionIds": [
+      "RC01",
+      "RC02",
+      "RC03"
+    ],
+    "bossId": "BS001",
+    "setId": "SET01",
+    "portal": "test destination, not whole route"
+  },
+  "counts": {
+    "legacySuites": 11,
+    "legacyPass": 11,
+    "synergyVectors": 32,
+    "additionalVectors": 30,
+    "totalFantasyVectors": 62,
+    "slice": 44,
+    "later": 18
+  },
+  "checks": [
+    {
+      "name": "catalog IDs",
+      "pass": true,
+      "details": {
+        "size": 238
+      }
+    },
+    {
+      "name": "slice inventory",
+      "pass": true,
+      "details": {
+        "ids": [
+          "IT-001",
+          "IT-002",
+          "IT-003",
+          "IT-004",
+          "IT-011",
+          "IT-012",
+          "IT-013",
+          "IT-016",
+          "IT-021",
+          "IT-022",
+          "IT-023",
+          "IT-024",
+          "IT-025",
+          "IT-031",
+          "IT-041",
+          "IT-051"
+        ]
+      }
+    },
+    {
+      "name": "synergy vectors reference supported IDs",
+      "pass": true,
+      "details": {
+        "total": 32
+      }
+    },
+    {
+      "name": "slice synergy vectors use slice IDs only",
+      "pass": true,
+      "details": {
+        "slice": 22
+      }
+    },
+    {
+      "name": "slice enemy count",
+      "pass": true,
+      "details": {
+        "ids": [
+          "EN01",
+          "EN02",
+          "EN03",
+          "EN04"
+        ]
+      }
+    },
+    {
+      "name": "slice boss count",
+      "pass": true,
+      "details": {
+        "ids": [
+          "BS001"
+        ]
+      }
+    },
+    {
+      "name": "slice room compositions",
+      "pass": true,
+      "details": {
+        "ids": [
+          "RC01",
+          "RC02",
+          "RC03"
+        ]
+      }
+    },
+    {
+      "name": "slice art registry",
+      "pass": true,
+      "details": {
+        "count": 25
+      }
+    },
+    {
+      "name": "set slice members sufficient",
+      "pass": true,
+      "details": {
+        "id": "SET01"
+      }
+    },
+    {
+      "name": "test IDs unique",
+      "pass": true,
+      "details": {
+        "total": 30
+      }
+    }
+  ],
+  "synergySource": "synergy-cases.json",
+  "cases": [
+    {
+      "id": "VT01",
+      "stage": "slice",
+      "domain": "world",
+      "requirementIds": [
+        "GEN-03",
+        "ARC-03"
+      ],
+      "fixture": "6006+historical seed cases on fantasy adapter; generate twice, try red cells adjacent to boss",
+      "expected": "All main rooms connected, doors reciprocal, exactly one adjacent occupied cell for boss, three forbidden cells remain empty; repeat seed same map; no invalid red creation.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT02",
+      "stage": "slice",
+      "domain": "world",
+      "requirementIds": [
+        "GEN-04",
+        "ARC-05"
+      ],
+      "fixture": "100000 isolated weighted draws on synthetic candidates with 4,3,2 neighbors; separate no-candidate case",
+      "expected": "Ratios 100:30:5 within five standard errors; one-neighbor candidate only if others empty; no invalid candidate chosen.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT03",
+      "stage": "slice",
+      "domain": "world",
+      "requirementIds": [
+        "ROUTE-01",
+        "ARC-03"
+      ],
+      "fixture": "S01 boss defeated; interact with portal twice, save/restore before transition",
+      "expected": "Portal already in existing arena, explicit action only; next test region entered once; no map cell added, HP/mana/permanent state retained.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT04",
+      "stage": "slice",
+      "domain": "content",
+      "requirementIds": [
+        "ARC-04",
+        "ART-15"
+      ],
+      "fixture": "Load 16 approved slice definitions; inject malformed IDs, unsupported effect/asset or duplicated ID",
+      "expected": "Malformed data rejected before run; no later item issued; fallback diagnostic without silent substitution.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT05",
+      "stage": "slice",
+      "domain": "economy",
+      "requirementIds": [
+        "BAL-04",
+        "ARC-09"
+      ],
+      "fixture": "Generate offers in two rooms, reserve same item, decline offer, acquire once, reload",
+      "expected": "No simultaneous duplicate offer, reservation released only on decline, no duplicate acquired ID, pickup atomic.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT06",
+      "stage": "slice",
+      "domain": "economy",
+      "requirementIds": [
+        "ECO-01",
+        "ARC-09"
+      ],
+      "fixture": "Take treasure + extra + boss item, then attempt fourth permanent pickup; additional offers present",
+      "expected": "Three accepted at most after boss; fourth is resource alternative or not available; no hidden charge; pre-generated offer not budget use.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT07",
+      "stage": "slice",
+      "domain": "resources",
+      "requirementIds": [
+        "MAN-01",
+        "MAN-02"
+      ],
+      "fixture": "Hunter 4 mana, mage 5; cast basic attack, use active, clear and re-enter same room, take blue potion",
+      "expected": "Basic attacks free; active cost deducted exactly once; first clear +1, repeat 0; blue +2 capped; no portal refill.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT08",
+      "stage": "slice",
+      "domain": "resources",
+      "requirementIds": [
+        "MAN-05",
+        "ARC-10"
+      ],
+      "fixture": "HP 6, shield 1, incoming 2 HP; then red potion at missing and full HP; fractional storage case",
+      "expected": "Shield absorbs 1; HP loses 1; red +1 capped; invalid pickup preserved; integer half-HP storage if adopted, no legacy heart alias.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT09",
+      "stage": "slice",
+      "domain": "resources",
+      "requirementIds": [
+        "MAN-06",
+        "CNS-06"
+      ],
+      "fixture": "IT-051 with insufficient mana, full HP, then valid heal twice, third in same region",
+      "expected": "Failed casts do not spend mana; each valid +1 HP costs3 mana; third rejected; save/restore retains cap.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT10",
+      "stage": "slice",
+      "domain": "combat",
+      "requirementIds": [
+        "ARC-02",
+        "BAL-05"
+      ],
+      "fixture": "Unmodified standard hero, 3600 ticks firing; run with render at 30/60 FPS",
+      "expected": "Expected nominal F0=.9/.23; count within 1 shot of 3600/60*F0; same results by render FPS; D0=1.08 candidate, no second nerf.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT11",
+      "stage": "slice",
+      "domain": "combat",
+      "requirementIds": [
+        "PET-01",
+        "PET-02",
+        "ARC-08"
+      ],
+      "fixture": "Equip attacking pet, then apply multishot and statuses to hero; attempt second pet",
+      "expected": "Pet independent .25D0/.5F0 plus explicit class bonus only; no inherited proc; cap1 and explicit rejection/replacement.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT12",
+      "stage": "slice",
+      "domain": "combat",
+      "requirementIds": [
+        "SYN-14",
+        "SYN-15",
+        "ARC-07"
+      ],
+      "fixture": "Synthetic root budget16, depth2; consume all optional events, create lethal primary event",
+      "expected": "No optional overrun, depth>2 rejected; primary damage/death/clear preserved; no silent mandatory cull.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT13",
+      "stage": "slice",
+      "domain": "encounter",
+      "requirementIds": [
+        "ENM-01",
+        "ENM-20"
+      ],
+      "fixture": "All 3 slice room compositions in all compatible layouts; enter at each actual door",
+      "expected": "1 second grace, all enemies reachable, no spawn on hero, all required paths accessible; invalid layout rejected with bounded fallback.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT14",
+      "stage": "slice",
+      "domain": "encounter",
+      "requirementIds": [
+        "ENM-07",
+        "ART-06"
+      ],
+      "fixture": "Charge/aim/zone patterns using baseline speed; move during windup",
+      "expected": "Danger stays at locked geometry, visual marker matches collision; no instant untelegraphed damage; verified escape route.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT15",
+      "stage": "slice",
+      "domain": "boss",
+      "requirementIds": [
+        "BST-03",
+        "BST-06"
+      ],
+      "fixture": "BS001 HP100%, hit across 50%, then lethal hit across threshold; compare restore mid-transition",
+      "expected": "Threshold transition once, no damage truncation or invulnerability; lethal hit prioritizes death; no replay.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT16",
+      "stage": "slice",
+      "domain": "boss",
+      "requirementIds": [
+        "BST-07",
+        "BST-11"
+      ],
+      "fixture": "BS001 has active hazards at death; repeat death event / reward input and restore",
+      "expected": "Cancel hazards safely; one clear, mana and reward once; no late damage caused by dead boss.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT17",
+      "stage": "slice",
+      "domain": "sets",
+      "requirementIds": [
+        "SET-02",
+        "SET-03"
+      ],
+      "fixture": "Acquire 2 then 3 distinct SET01 members, equip/extract/same-ID retry",
+      "expected": "Two-piece resonance once; 3-piece form once; no duplicate credit, no hitbox change or bonus refresh on re-entry.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT18",
+      "stage": "slice",
+      "domain": "save",
+      "requirementIds": [
+        "ARC-12",
+        "BST-15"
+      ],
+      "fixture": "Load valid fantasy save, corrupt IDs/version/checksum/HP/mana/ledger and load old v3 slot",
+      "expected": "Valid snapshot round-trip same next 60 ticks; invalid fails atomically; old mode slot remains unchanged.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT19",
+      "stage": "slice",
+      "domain": "render",
+      "requirementIds": [
+        "ART-02",
+        "ART-04",
+        "ART-05"
+      ],
+      "fixture": "Change crown and weapon, extract weapon enchant, bow+hammer rune, compare hitbox",
+      "expected": "Visuals follow equipped layers; extract preserves weapon; bow shoots hammer; collision and release count unaffected.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT20",
+      "stage": "slice",
+      "domain": "render",
+      "requirementIds": [
+        "ART-06",
+        "ART-07",
+        "ART-08"
+      ],
+      "fixture": "Maximum supported projectile density with reduce-effects; 720p/1080p/1440p; map undiscovered secret",
+      "expected": "Threats and markers visible, no secret leak, skull not Ж, HUD fits, no mandatory event discarded.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT21",
+      "stage": "slice",
+      "domain": "release",
+      "requirementIds": [
+        "ARC-13",
+        "ARC-14",
+        "ARC-16"
+      ],
+      "fixture": "Offline file://, no network, reload/continue, automated two-class and manual player sessions",
+      "expected": "Works without server or CDN; old artifact remains usable; both classes can reach portal without debug; native Node suites and actual browsers required.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT22",
+      "stage": "slice",
+      "domain": "balance",
+      "requirementIds": [
+        "BAL-06",
+        "BAL-12"
+      ],
+      "fixture": "Measured actual boss TTK by class, 3 build fixtures, accuracy bands; record HP loss, phase skip, clear count",
+      "expected": "Compare baseline vs candidate HP/offense; target rank1 typical 20–45s; no artificial immunity or scaling. Failed target requires reviewed tuning, not hidden override.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT23",
+      "stage": "later",
+      "domain": "economy",
+      "requirementIds": [
+        "ECO-09",
+        "TRK-01",
+        "TRK-02"
+      ],
+      "fixture": "Drop/swap/re-pick same TR instance twice; save/reload; trigger once-per-region reward",
+      "expected": "Only equipped stats; persistent cooldown/ledger, no duplicate resource or passive.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT24",
+      "stage": "later",
+      "domain": "consumables",
+      "requirementIds": [
+        "CNS-01",
+        "CNS-02",
+        "CNS-03"
+      ],
+      "fixture": "PT-003 and PT-004, swap with rune, use while invalid and valid, portal",
+      "expected": "One shared held slot, same buff channel replaces, 12s strength expiry, no consume on invalid, portal clears temporary buff.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT25",
+      "stage": "later",
+      "domain": "consumables",
+      "requirementIds": [
+        "CNS-04",
+        "CNS-05"
+      ],
+      "fixture": "PT-005 kills ordinary/summon; RU-013 same offer twice; RU-014 original and copy",
+      "expected": "Only eligible ordinary kills count; heal at most1 per region; reroll once; no copy of permanent or recursive resource.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT26",
+      "stage": "later",
+      "domain": "economy",
+      "requirementIds": [
+        "BAL-04",
+        "ECO-09"
+      ],
+      "fixture": "Five-region run with all available additional sources, key/bomb purchases, save before last claim",
+      "expected": "14 permanent max, one extra per region; final no item; TR/PT/RU replace resource roll, not extra permanent.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT27",
+      "stage": "later",
+      "domain": "boss",
+      "requirementIds": [
+        "BST-10",
+        "BST-12",
+        "BST-13",
+        "BST-14"
+      ],
+      "fixture": "Six final boss pools, phase crossing 70/35, summon/temporary seal, optional miniboss",
+      "expected": "One fixed final per route, max2 living and 4 lifetime summons, no mandatory immunity; miniboss not blocking route.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT28",
+      "stage": "later",
+      "domain": "world",
+      "requirementIds": [
+        "ENM-17",
+        "ENM-19",
+        "ENM-22",
+        "BAL-09"
+      ],
+      "fixture": "1000 seeds per rank1 region, all 25 region catalogs, varied room counts; optional guest substitution",
+      "expected": "Local compatible pools, no repeat while alternatives remain, guest same rank and at most1, no budget/geometry violation.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT29",
+      "stage": "later",
+      "domain": "combat",
+      "requirementIds": [
+        "SYN-21",
+        "BAL-17"
+      ],
+      "fixture": "IT-025+096, IT-029/030/106/107, IT-022+105, TR bonuses and independent rune",
+      "expected": "Latest emission conflict, explicit delivery adapter, one root split; no extra pet/hero inheritance; unsupported combo disabled until reviewed.",
+      "status": "planned_runtime_not_executed"
+    },
+    {
+      "id": "VT30",
+      "stage": "later",
+      "domain": "balance",
+      "requirementIds": [
+        "BAL-13",
+        "BAL-15",
+        "BAL-16"
+      ],
+      "fixture": "150 permanent, 40 TR, 24 PT, 24 RU in measured full-route simulations with HP/mana/mortality",
+      "expected": "Report survival, distribution TTK and damage, resource exhaustion, forms; no invented win rate; candidate +2 membership with 15–35% target revisited.",
+      "status": "planned_runtime_not_executed"
+    }
+  ]
+}
