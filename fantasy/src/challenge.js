@@ -4,7 +4,8 @@ const Challenge=(()=>{
  let stage=-1,clears=[],score=0,ended=false,seed=1,layouts=[]
  const active=()=>stage>=0
  function stop(){stage=-1;ended=false;clears=[];score=0}
- function start(value){
+ function start(value,retain=false){
+  Relics.begin(retain)
   stop()
   seed=Number(value)>>>0
   let x=seed
@@ -12,7 +13,7 @@ const Challenge=(()=>{
   layouts=[0,1,2]
   for(let i=2;i>=1;i--){const j=roll(i+1);[layouts[i],layouts[j]]=[layouts[j],layouts[i]]}
   FX.resetConfig();refreshFx()
-  for(const key in slots)slots[key]=null
+  if(!retain)for(const key in slots)slots[key]=null
   refreshGear()
   stage=0;enter(true)
  }
@@ -37,7 +38,7 @@ const Challenge=(()=>{
   r.zones.length=0;r.arrows.length=0
   clears[stage]={id:order[stage],seconds:+r.time.toFixed(2),hp:HurtRig.state().hp}
   score++
-  HurtRig.heal(1)
+  Relics.clear(stage);HurtRig.heal(1)
  }
  function use(){
   if(!active()||!clears[stage]||ended||HurtRig.busy()||RogueActions.active())return false

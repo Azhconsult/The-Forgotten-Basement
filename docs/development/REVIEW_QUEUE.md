@@ -7,3 +7,4 @@ V5.9.0 · [RC02](https://chatgpt.com/library?file_id=libfile_d3d1e6a0561881918f9
 V5.9.1 · [RC03 и EN03](https://chatgpt.com/library?file_id=libfile_cc626dc699d081919d5593a493cf6030&account_id=personal). AWAITING_USER_REVIEW. Оценить читаемость наведения и стрелы при нескольких противниках.
 V5.10.0 · [S01](https://chatgpt.com/library?file_id=libfile_4c4288da4b08819180b2e6e153dbe184&account_id=personal). AWAITING_USER_REVIEW. Оценить обзор и преграды на Опушке, Старом тракте и в Руинах.
 V5.10.1 · [3 комнаты](https://chatgpt.com/library?file_id=libfile_d8d49e48fff48191aca9578081688e05&account_id=personal) · AWAITING_USER_REVIEW. Начать кнопкой «Пройти 3 комнаты», E у северного выхода. Проверить темп и читаемость.
+V5.11.0 · [Предметы](https://chatgpt.com/library?file_id=libfile_f73d36339b908191b849a7ea2e6b930b&account_id=personal). AWAITING_USER_REVIEW. Проверить подбор, смену профиля, читаемость реакций, силу питомца. Для переноса используйте «Маршрут со сборкой».

@@ -3,7 +3,7 @@ const WolfLab=(()=>{
  const room=Encounters.world()
  let enabled=false,showHP=false
  function reset(){
-  room.reset()
+  room.reset();Relics.resetPet()
   Heath.setup(room,enabled?Number(document.getElementById('landscape').value):-1)
  }
  function enable(value){enabled=!!value;room.reset('duel')}
@@ -12,7 +12,8 @@ const WolfLab=(()=>{
  function advance(dt,hero){
   if(room.blocks.length)Terrain.correct(hero,room.blocks,16)
   const slots=room.targets()
-  const n=FX.step(dt,projectiles,slots,true,(actor,amount)=>room.damage(actor,amount))
+  const n=FX.step(dt,projectiles,slots,true,(actor,amount,a)=>{room.damage(actor,amount);Conditions.apply(actor,a,room)})
+  Relics.pet(dt,room)
   room.step(dt,hero,(dx,dy,amount)=>HurtRig.hit(hero,amount,dx,dy,interruptForDamage),HurtRig.state().dead)
   Challenge.tick()
   return n
@@ -28,5 +29,5 @@ const WolfLab=(()=>{
  }
  return {room,select,enable,reset,advance,caption,state,enabled:()=>enabled,setShowHP:v=>showHP=!!v,
   step:(...a)=>{if(enabled)room.step(...a)},targets:()=>enabled?room.targets():[],
-  damage:n=>{if(enabled)room.damage(room.actors[0],n)},draw:(c,y,front)=>room.draw(c,y,front,showHP)}
+  damage:n=>{if(enabled)room.damage(room.actors[0],n)},draw:(c,y,front)=>room.draw(c,y,front,showHP||Relics.has(901))}
 })()

@@ -31,3 +31,5 @@ if __name__=='__main__':
         target=out/(mode+'.html')
         target.write_text(page.read_text().replace('ready=true;refresh();refreshGear();',f'ready=true;refresh();refreshGear();chooseRoom("{mode}");'))
         assert target.read_bytes()!=page.read_bytes()
+    (out/'items.html').write_text(page.read_text().replace("  $('claim').onclick=", "  choose('IT-001');\n  $('claim').onclick="))
+    assert digest(out/'items.html')!=digest(page)

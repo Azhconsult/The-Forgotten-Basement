@@ -9,3 +9,4 @@ V5.9.0. Добавлены tools/pack-actors.cjs, tests/en01.cjs и автоно
 V5.9.1. Добавлены tools/arrow.cjs, tests/en03.cjs, archer и ambush. Дальше E и F по ART-001 v3. Преграды передаются через room.blocks.
 V5.10.0. Для экспорта S01 — node fantasy/tools/terrain.cjs. После сборки запускать node fantasy/dist/heath.cjs. Следом F10–20, тестовый маршрут из трёх комнат. Это лаборатория C07, не K.
 V5.10.1 · python3 fantasy/tools/regress.py. Повтор по seed 2093922135. Дальше G, список scope.itemIds. Восстановление по GitHub, теги приёмки не ставить.
+V5.11.0 · node fantasy/tools/items.cjs для экспорта. Далее R-005C по источникам, затем BS001, не менять V5.5.6.

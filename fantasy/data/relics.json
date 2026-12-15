@@ -1,0 +1,417 @@
+{
+  "entries": [
+    {
+      "id": "IT-001",
+      "name": "Лук ледяной лозы",
+      "category": "weapon",
+      "rarity": "rare",
+      "tags": [
+        "cold",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "shop"
+      ],
+      "weaponProfileId": "WP01",
+      "visualSlot": "weapon",
+      "designEffect": "Холод при попадании",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-002",
+      "name": "Посох тлеющего янтаря",
+      "category": "weapon",
+      "rarity": "rare",
+      "tags": [
+        "fire",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "shop"
+      ],
+      "weaponProfileId": "WP02",
+      "visualSlot": "weapon",
+      "designEffect": "Горение при попадании",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-003",
+      "name": "Лук следопыта",
+      "category": "weapon",
+      "rarity": "common",
+      "tags": [
+        "range",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": "WP01",
+      "visualSlot": "weapon",
+      "designEffect": "+5% дальности",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-004",
+      "name": "Посох мерцающей руды",
+      "category": "weapon",
+      "rarity": "common",
+      "tags": [
+        "arcane",
+        "weapon"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": "WP02",
+      "visualSlot": "weapon",
+      "designEffect": "+5% скорости снаряда",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-011",
+      "name": "Походные сапоги",
+      "category": "equipment",
+      "rarity": "common",
+      "tags": [
+        "speed"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "feet",
+      "designEffect": "+5% скорости",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-012",
+      "name": "Кожаный жилет",
+      "category": "equipment",
+      "rarity": "common",
+      "tags": [
+        "health",
+        "armor"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "body",
+      "designEffect": "+1 максимального HP без лечения",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-013",
+      "name": "Корона песчаных часов",
+      "category": "equipment",
+      "rarity": "uncommon",
+      "tags": [
+        "shield",
+        "time"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "head",
+      "designEffect": "После 4 новых боевых комнат щит 1 HP, максимум 1",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-016",
+      "name": "Медные наручи",
+      "category": "equipment",
+      "rarity": "common",
+      "tags": [
+        "metal",
+        "damage"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "hands",
+      "designEffect": "+5% урона аддитивно",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-021",
+      "name": "Печать летящего молота",
+      "category": "rune",
+      "rarity": "rare",
+      "tags": [
+        "shape",
+        "arcane"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Замена формы на молот, приоритет 10",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-022",
+      "name": "Призма расщепления",
+      "category": "rune",
+      "rarity": "rare",
+      "tags": [
+        "split",
+        "arcane"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Первое допустимое попадание за весь первичный выпуск (rootCast): 2 осколка по 20% D_cast, depth 1; не поражают исходную цель, наследуют только burn/chill, без новых proc и RX (предложение R-007)",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-023",
+      "name": "Руна точного пути",
+      "category": "rune",
+      "rarity": "rare",
+      "tags": [
+        "homing",
+        "arcane"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Ограниченный поворот первичного снаряда до 90°/с",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-024",
+      "name": "Руна полой иглы",
+      "category": "rune",
+      "rarity": "uncommon",
+      "tags": [
+        "pierce"
+      ],
+      "pools": [
+        "treasure",
+        "shop"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "+1 пробитая цель, однократное попадание на цель",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-025",
+      "name": "Печать двух ветров",
+      "category": "rune",
+      "rarity": "rare",
+      "tags": [
+        "multishot",
+        "wind"
+      ],
+      "pools": [
+        "treasure",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Два первичных снаряда по 0.6 D_cast вместо одного",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-031",
+      "name": "Янтарное кольцо",
+      "category": "jewelry",
+      "rarity": "common",
+      "tags": [
+        "damage"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "boss"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": "ring",
+      "designEffect": "+5% урона аддитивно",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-041",
+      "name": "Янтарное яйцо",
+      "category": "companion",
+      "rarity": "rare",
+      "tags": [
+        "pet",
+        "nature"
+      ],
+      "pools": [
+        "treasure",
+        "shop",
+        "secret"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Постоянный питомец 0.25 D0 и 0.50 F0, независимый профиль",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "IT-051",
+      "name": "Фляга лесного лекаря",
+      "category": "artifact",
+      "rarity": "uncommon",
+      "tags": [
+        "heal",
+        "nature"
+      ],
+      "pools": [
+        "treasure",
+        "shop"
+      ],
+      "weaponProfileId": null,
+      "visualSlot": null,
+      "designEffect": "Актив 3 маны: +1 HP, только при неполном HP",
+      "baseWeight": 1,
+      "stackRule": "unique_per_run",
+      "stage": "slice",
+      "implementationStatus": "proposal"
+    },
+    {
+      "id": "PT-001",
+      "name": "Красное зелье",
+      "kind": "potion",
+      "rarity": "common",
+      "group": "instant",
+      "designEffect": "+1 HP до максимума; немедленный ресурс",
+      "stage": "slice",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "immediate_resource",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "PT-002",
+      "name": "Синее зелье",
+      "kind": "potion",
+      "rarity": "common",
+      "group": "instant",
+      "designEffect": "+2 маны до максимума; немедленный ресурс",
+      "stage": "slice",
+      "implementationStatus": "proposal",
+      "pools": [
+        "room_resource",
+        "shop_resource",
+        "chest",
+        "secret"
+      ],
+      "slot": "immediate_resource",
+      "stackRule": "single_use",
+      "baseWeight": 1
+    },
+    {
+      "id": "IT-901",
+      "name": "Око дозорного",
+      "category": "artifact_passive",
+      "rarity": "uncommon",
+      "designEffect": "Показывает здоровье противников",
+      "implementationStatus": "candidate",
+      "stackRule": "unique_per_run",
+      "pools": []
+    }
+  ],
+  "cells": [
+    "IT-001",
+    "IT-002",
+    "IT-003",
+    "IT-004",
+    "IT-021",
+    "IT-022",
+    "IT-023",
+    "IT-024",
+    "IT-025",
+    "IT-031",
+    "IT-041",
+    "IT-051",
+    "PT-001",
+    "PT-002",
+    "IT-901",
+    "firefly"
+  ],
+  "gear": {
+    "IT-011": "boots",
+    "IT-012": "vest",
+    "IT-013": "crown",
+    "IT-016": "bracers"
+  }
+}

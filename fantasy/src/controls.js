@@ -1,7 +1,7 @@
 $('landscape').onchange=()=>chooseRoom(WolfLab.enabled()?WolfLab.room.mode:'ambush')
 $('startTrail').onclick=()=>Challenge.start($('roomSeed').value)
 function chooseRoom(id){
- Challenge.stop()
+ Challenge.stop();Relics.cancel()
  if(id==='targets')$('landscape').value='-1'
  if(id==='targets')WolfLab.enable(false)
  else WolfLab.select(id)
@@ -13,5 +13,5 @@ function chooseRoom(id){
 }
 $('formation').onchange=()=>chooseRoom($('formation').value)
 $('wolfToggle').onclick=()=>chooseRoom(WolfLab.enabled()?'targets':'duel')
-$('wolfReset').onclick=()=>Challenge.active()?Challenge.start($('roomSeed').value):chooseRoom(WolfLab.enabled()?WolfLab.room.mode:'duel')
+$('wolfReset').onclick=()=>Challenge.active()?Challenge.start($('roomSeed').value,Relics.state().keep):chooseRoom(WolfLab.enabled()?WolfLab.room.mode:'duel')
 $('wolfHP').onchange=()=>{WolfLab.setShowHP($('wolfHP').checked);cv.focus()}

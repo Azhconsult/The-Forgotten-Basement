@@ -11,7 +11,7 @@ const Encounters=(()=>{
   w.angle=a
   if(w.facing==null||Math.abs(diff(a,(w.facing-2)*Math.PI/4))>Math.PI/8+.07)w.facing=WolfArt.indexFor(a)
  }
- function move(w,dist){
+ function move(w,dist){if(w.chilled&&w.phase!=='charge')dist*=.8
   const x=w.x,y=w.y
   w.x=clamp(x+Math.cos(w.angle)*dist,80,880)
   w.y=clamp(y+Math.sin(w.angle)*dist,115,475)
@@ -66,7 +66,7 @@ const Encounters=(()=>{
    const strikes=[],touch=[],live=[]
    for(const w of actors){
     w.age+=dt;w.flash=Math.max(0,w.flash-dt);w.contactWait=Math.max(0,w.contactWait-dt);w.moving=false
-    if(!w.hp||dead)continue
+    Conditions.step(w,api);if(!w.hp||dead)continue
     live.push(w)
     const dx=hero.x-w.x,dy=hero.y-w.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx)
     const strike=()=>strikes.push([w,w.angle,w.spec.damage])
@@ -99,7 +99,7 @@ const Encounters=(()=>{
    const sorted=actors.filter(w=>!w.hidden&&((w.hp>0&&w.y>y)===front))
    for(const b of blocks)if((b.y>y)===front)sorted.push({...b,hp:1})
    sorted.sort((a,b)=>(!!a.hp)-(!!b.hp)||a.y-b.y||a.id-b.id)
-   for(const w of sorted){if(w.kind){Heath.block(c,w);continue}types.get(w.type).art.draw(c,w,w.spec,debug);if(w.hp)FX.targetMark(c,w)}
+   for(const w of sorted){if(w.kind){Heath.block(c,w);continue}types.get(w.type).art.draw(c,w,w.spec,debug);if(w.hp){FX.targetMark(c,w);Conditions.draw(c,w,time)}}
   }
   function speedAt(hero){
    let slow=0
