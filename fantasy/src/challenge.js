@@ -7,7 +7,7 @@ const Challenge=(()=>{
  function start(value,retain=false){
   Relics.begin(retain)
   stop()
-  seed=Number(value)>>>0
+  seed=Number(value)>>>0;Spoils.reset(seed)
   let x=seed
   const roll=n=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return Math.floor(x/4294967296*n)}
   layouts=[0,1,2]
@@ -18,6 +18,7 @@ const Challenge=(()=>{
   stage=0;enter(true)
  }
  function enter(first){
+  Spoils.dismiss()
   const mode=order[stage]
   $('landscape').value=String(layouts[stage]);$('formation').value=mode
   $('species').value=['wolf','boar','archer'][stage];$('species').onchange()
@@ -37,11 +38,12 @@ const Challenge=(()=>{
   if(r.kills!==r.actors.length)return
   r.zones.length=0;r.arrows.length=0
   clears[stage]={id:order[stage],seconds:+r.time.toFixed(2),hp:HurtRig.state().hp}
-  score++
+  score++;if(stage===0)Spoils.open('treasure')
   Relics.clear(stage);HurtRig.heal(1)
  }
  function use(){
   if(!active()||!clears[stage]||ended||HurtRig.busy()||RogueActions.active())return false
+  if(Spoils.take())return true
   if(Math.hypot(p.x-480,p.y-115)>48)return false
   if(stage===2){ended=true;return true}
   stage++;enter(false);return true

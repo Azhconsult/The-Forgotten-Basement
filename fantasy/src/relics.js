@@ -48,8 +48,8 @@ const Relics=(()=>{
   $('relicInfo').textContent=item.name+' · '+({common:'обычный',uncommon:'необычный',rare:'редкий'})[item.rarity]+' · '+(item.weaponProfileId?((profile||'C07')+' → '+item.weaponProfileId+' · '):'')+item.designEffect
   sync(selected?'На постаменте':'Уже получено')
  }
- function take(extract=false){
-  if(!selected||WolfLab.enabled()||HurtRig.locked()||RogueActions.active()||Math.hypot(p.x-532,p.y-285)>73)return false
+ function take(extract=false,reward=false){
+  if(!selected||!reward&&WolfLab.enabled()||HurtRig.locked()||RogueActions.active()||!reward&&Math.hypot(p.x-532,p.y-285)>73)return false
   const item=selected,id=item.id
   if(owned.has(id)||extract&&!item.weaponProfileId)return false
   if(id==='PT-001'&&!HurtRig.heal()||id==='PT-002'&&!RogueActions.refill()){sync('Запас полон');return false}
@@ -57,7 +57,7 @@ const Relics=(()=>{
   if(!id.startsWith('PT-'))owned.add(id)
   if(id==='IT-012')HurtRig.capacity(6)
   if(gear[id])wear(gear[id])
-  RogueActions.collect({x:532,y:255,key:id,name:item.name},'relic')
+  RogueActions.collect({x:reward?430:532,y:255,key:id,name:item.name},'relic')
   selected=null;sync(item.name)
   return true
  }
@@ -119,7 +119,7 @@ const Relics=(()=>{
   $('keepTrail').onclick=()=>Challenge.start($('roomSeed').value,true)
   sync()
  }
- return {init,has,stats,compose,choose,take,drink,clear,boss,begin,resetPet,tick,pet,draw,icon,art,arrow,
+ return {reward:(id,extract)=>{selected=entries.find(x=>x.id===id);const ok=take(extract,true);selected=null;return ok},init,has,stats,compose,choose,take,drink,clear,boss,begin,resetPet,tick,pet,draw,icon,art,arrow,
   ready:()=>art.complete&&art.naturalWidth===256,canCast:()=>lock<1e-8,pending:()=>!!selected,cancel:()=>{selected=null;sync()},
   state:()=>({owned:[...owned],profile,uses,keep,petShots,clears:cleared.size,crown})}
 })()

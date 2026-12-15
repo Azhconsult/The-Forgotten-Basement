@@ -6,7 +6,7 @@ dist=root/'dist'
 def run(*cmd): subprocess.run(cmd,cwd=root,check=True)
 run(sys.executable,'tools/build.py')
 run('node','tools/check.cjs')
-for suite in 'modes en02 group en04 en01 en03 heath challenge agent relics statuses'.split():
+for suite in 'modes en02 group en04 en01 en03 heath challenge agent relics statuses loot'.split():
     run('node','dist/'+suite+'.cjs')
 with tempfile.TemporaryDirectory() as folder:
     if 'ROGUE_BASELINE_DIR' not in os.environ:

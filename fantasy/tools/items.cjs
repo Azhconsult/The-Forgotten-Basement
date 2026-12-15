@@ -23,3 +23,8 @@ async function pack(){
  fs.writeFileSync('data/relics.json',JSON.stringify({entries,cells,gear:{'IT-011':'boots','IT-012':'vest','IT-013':'crown','IT-016':'bracers'}},null,2)+'\n')
 }
 pack()
+const data=cfg('room-loot-quality-expanded')
+const pool=data.permanent.filter(x=>itemIds.includes(x.id))
+assert.equal(pool.length,16)
+const rows=Object.fromEntries(['treasure','boss','shop'].map(k=>[k,data.probabilitiesPercent.permanent[k][0]]))
+fs.writeFileSync('data/loot.json',JSON.stringify({pool,rows,prices:data.policy.shopPriceByQuality},null,2)+'\n')

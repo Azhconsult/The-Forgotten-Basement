@@ -1,0 +1,287 @@
+{
+  "pool": [
+    {
+      "id": "IT-003",
+      "name": "Лук следопыта",
+      "quality": 1,
+      "rarity": "common",
+      "source": "treasure",
+      "stage": "slice",
+      "category": "weapon",
+      "tags": [
+        "range",
+        "weapon"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "+5% дальности"
+    },
+    {
+      "id": "IT-004",
+      "name": "Посох мерцающей руды",
+      "quality": 1,
+      "rarity": "common",
+      "source": "treasure",
+      "stage": "slice",
+      "category": "weapon",
+      "tags": [
+        "arcane",
+        "weapon"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "+5% скорости снаряда"
+    },
+    {
+      "id": "IT-001",
+      "name": "Лук ледяной лозы",
+      "quality": 2,
+      "rarity": "rare",
+      "source": "treasure",
+      "stage": "slice",
+      "category": "weapon",
+      "tags": [
+        "cold",
+        "weapon"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "Холод при попадании"
+    },
+    {
+      "id": "IT-002",
+      "name": "Посох тлеющего янтаря",
+      "quality": 2,
+      "rarity": "rare",
+      "source": "treasure",
+      "stage": "slice",
+      "category": "weapon",
+      "tags": [
+        "fire",
+        "weapon"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "Горение при попадании"
+    },
+    {
+      "id": "IT-024",
+      "name": "Руна полой иглы",
+      "quality": 2,
+      "rarity": "uncommon",
+      "source": "treasure",
+      "stage": "slice",
+      "category": "rune",
+      "tags": [
+        "pierce"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "+1 пробитая цель, однократное попадание на цель"
+    },
+    {
+      "id": "IT-021",
+      "name": "Печать летящего молота",
+      "quality": 3,
+      "rarity": "rare",
+      "source": "treasure",
+      "stage": "slice",
+      "category": "rune",
+      "tags": [
+        "shape",
+        "arcane"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "Замена формы на молот, приоритет 10"
+    },
+    {
+      "id": "IT-023",
+      "name": "Руна точного пути",
+      "quality": 3,
+      "rarity": "rare",
+      "source": "treasure",
+      "stage": "slice",
+      "category": "rune",
+      "tags": [
+        "homing",
+        "arcane"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "Ограниченный поворот первичного снаряда до 90°/с"
+    },
+    {
+      "id": "IT-025",
+      "name": "Печать двух ветров",
+      "quality": 3,
+      "rarity": "rare",
+      "source": "treasure",
+      "stage": "slice",
+      "category": "rune",
+      "tags": [
+        "multishot",
+        "wind"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "Два первичных снаряда по 0.6 D_cast вместо одного"
+    },
+    {
+      "id": "IT-041",
+      "name": "Янтарное яйцо",
+      "quality": 3,
+      "rarity": "rare",
+      "source": "treasure",
+      "stage": "slice",
+      "category": "companion",
+      "tags": [
+        "pet",
+        "nature"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "Постоянный питомец 0.25 D0 и 0.50 F0, независимый профиль"
+    },
+    {
+      "id": "IT-022",
+      "name": "Призма расщепления",
+      "quality": 4,
+      "rarity": "rare",
+      "source": "treasure",
+      "stage": "slice",
+      "category": "rune",
+      "tags": [
+        "split",
+        "arcane"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "Первое допустимое попадание за весь первичный выпуск (rootCast): 2 осколка по 20% D_cast, depth 1; не поражают исходную цель, наследуют только burn/chill, без новых proc и RX (предложение R-007)"
+    },
+    {
+      "id": "IT-051",
+      "name": "Фляга лесного лекаря",
+      "quality": 3,
+      "rarity": "uncommon",
+      "source": "shop",
+      "stage": "slice",
+      "category": "artifact",
+      "tags": [
+        "heal",
+        "nature"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "Актив 3 маны: +1 HP, только при неполном HP"
+    },
+    {
+      "id": "IT-011",
+      "name": "Походные сапоги",
+      "quality": 1,
+      "rarity": "common",
+      "source": "boss",
+      "stage": "slice",
+      "category": "equipment",
+      "tags": [
+        "speed"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "+5% скорости"
+    },
+    {
+      "id": "IT-016",
+      "name": "Медные наручи",
+      "quality": 1,
+      "rarity": "common",
+      "source": "boss",
+      "stage": "slice",
+      "category": "equipment",
+      "tags": [
+        "metal",
+        "damage"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "+5% урона аддитивно"
+    },
+    {
+      "id": "IT-031",
+      "name": "Янтарное кольцо",
+      "quality": 1,
+      "rarity": "common",
+      "source": "boss",
+      "stage": "slice",
+      "category": "jewelry",
+      "tags": [
+        "damage"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "+5% урона аддитивно"
+    },
+    {
+      "id": "IT-012",
+      "name": "Кожаный жилет",
+      "quality": 2,
+      "rarity": "common",
+      "source": "boss",
+      "stage": "slice",
+      "category": "equipment",
+      "tags": [
+        "health",
+        "armor"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "+1 максимального HP без лечения"
+    },
+    {
+      "id": "IT-013",
+      "name": "Корона песчаных часов",
+      "quality": 2,
+      "rarity": "uncommon",
+      "source": "boss",
+      "stage": "slice",
+      "category": "equipment",
+      "tags": [
+        "shield",
+        "time"
+      ],
+      "baseWeight": 1,
+      "qualityStatus": "candidate_manual_review",
+      "effect": "После 4 новых боевых комнат щит 1 HP, максимум 1"
+    }
+  ],
+  "rows": {
+    "treasure": [
+      64,
+      27,
+      7.5,
+      1.4,
+      0.1
+    ],
+    "boss": [
+      58,
+      31,
+      9.45,
+      1.5,
+      0.05
+    ],
+    "shop": [
+      75,
+      22.9,
+      2,
+      0.1,
+      0
+    ]
+  },
+  "prices": [
+    12,
+    12,
+    16,
+    20,
+    24
+  ]
+}

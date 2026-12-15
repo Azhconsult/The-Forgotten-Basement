@@ -21,9 +21,9 @@ modules+='const SPIDER_META='+(p/'spider.json').read_text()+',SPIDER_PNG='+png('
 modules+='const BOAR_META='+(p/'boar.json').read_text()+',BOAR_PNG='+png('boar.png')+';\n'
 modules+='const ARCHER_META='+(p/'archer.json').read_text()+',ARCHER_PNG='+png('archer.png')+',ARROW_PNG='+png('arrow.png')+';\n'
 modules+='const REGION='+(p/'region.json').read_text()+',REGION_PNG='+png('s01.png')+',FLOOR_PNG='+png('floor.png')+';\n'
-modules+='const RELICS='+(p/'relics.json').read_text()+',RELIC_PNG='+png('relics.png')+';\n'
+modules+='const LOOT='+(p/'loot.json').read_text()+',RELICS='+(p/'relics.json').read_text()+',RELIC_PNG='+png('relics.png')+';\n'
 modules+='const WOLF_ATLAS_B64='+png('wolf-animation-atlas.png')+';\n'
-modules+='\n'.join((p/(m+'.js')).read_text() for m in ['wolf-art','encounters','wolf','spider','actors','archer','region','geometry','lab','challenge','relics','statuses'])
+modules+='\n'.join((p/(m+'.js')).read_text() for m in ['wolf-art','encounters','wolf','spider','actors','archer','region','geometry','lab','challenge','relics','statuses','loot'])
 replace('// V5.4.4 attack composition sandbox.',modules+'\n// V5.4.4 attack composition sandbox.')
 replace("const sp=+$('speed').value,stride=", "const sp=+$('speed').value*(WolfLab.enabled()?WolfLab.room.speedAt(p):1),stride=")
 replace("ctx.drawImage(bg,0,0);drawGroundGear();","if(WolfLab.enabled()&&WolfLab.room.layout>=0){Heath.ground(ctx,WolfLab.room);Challenge.gate(ctx)}else{ctx.drawImage(bg,0,0);drawGroundGear()}if(WolfLab.enabled()){SpiderArt.ground(ctx,WolfLab.room);ArrowArt.guide(ctx,WolfLab.room);for(const w of WolfLab.room.actors)drawCharge(ctx,w);}")
@@ -50,8 +50,8 @@ replace('hits+=FX.step(dt,projectiles,targets,targetsEnabled);','hits+=WolfLab.e
 replace('if(targetsEnabled)for(const t of targets){drawTarget(t);FX.targetMark(ctx,t);}','if(WolfLab.enabled())WolfLab.draw(ctx,p.y,false);else if(targetsEnabled)for(const t of targets){drawTarget(t);FX.targetMark(ctx,t);}')
 replace('drawHero(sc);drawCombat();','drawHero(sc);if(WolfLab.enabled()){WolfLab.draw(ctx,p.y,true);ArrowArt.draw(ctx,WolfLab.room);}drawCombat();')
 replace('function tick(t){',(p/'controls.js').read_text()+'\nfunction tick(t){')
-replace('draw();drawGallery();requestAnimationFrame(tick)','draw();Challenge.draw(ctx);$("wolfState").textContent=Challenge.active()?Challenge.caption():WolfLab.caption();drawGallery();WolfArt.gallery($("wolfGallery"));requestAnimationFrame(tick)')
-s=s.replace('Разбойник · V5.5.6','Разбойник · V5.11.0').replace('C07 · V5.5.6 / урон и атаки','C07 · V5.11.0 / S01').replace('<title>Разбойник V5.5.6','<title>Разбойник V5.11.0')
+replace('draw();drawGallery();requestAnimationFrame(tick)','draw();Challenge.draw(ctx);Spoils.label(ctx);$("wolfState").textContent=Challenge.active()?Challenge.caption():WolfLab.caption();drawGallery();WolfArt.gallery($("wolfGallery"));requestAnimationFrame(tick)')
+s=s.replace('Разбойник · V5.5.6','Разбойник · V5.11.1').replace('C07 · V5.5.6 / урон и атаки','C07 · V5.11.1 / S01').replace('<title>Разбойник V5.5.6','<title>Разбойник V5.11.1')
 s=s.replace('Утверждённый V5.5.3 · лаборатория подбора и классовой способности','Вересковые рубежи · лаборатория противников')
 a=s.index('<section class="fxlab"')
 b=s.index('<section class="fxlab" id="arena">')
@@ -63,11 +63,11 @@ replace('<canvas id="gallery"',(p/'relics.html').read_text()+'<canvas id="galler
 replace('ready=true;refresh();refreshGear();','ready=true;refresh();refreshGear();if(Relics.ready())Relics.init();else Relics.art.onload=Relics.init;')
 replace('function pickGear(){','function pickGear(){if(Relics.pending())return Relics.take();')
 replace('function drawGroundGear(){','function drawGroundGear(){if(Relics.pending())return;')
-replace('drawHero(sc);if(WolfLab.enabled())','Relics.draw(ctx);drawHero(sc);if(WolfLab.enabled())')
+replace('drawHero(sc);if(WolfLab.enabled())','Spoils.draw(ctx);Relics.draw(ctx);drawHero(sc);if(WolfLab.enabled())')
 replace("if(a.kind==='gear'){","if(a.kind==='relic')Relics.icon(c,a.key,x,y,40);else if(a.kind==='gear'){")
 replace("return {reset,start,pre,move,collect","return {changeMana:n=>{mana=Math.min(cap,Math.max(0,mana+n))},reset,start,pre,move,collect")
 replace('function smokeStep(){','function smokeStep(){if(!Relics.canCast())return false;')
-replace('KeyQ:smokeStep','KeyF:Relics.drink,KeyQ:smokeStep')
+replace('KeyQ:smokeStep','KeyX:()=>Spoils.take(true),KeyF:Relics.drink,KeyQ:smokeStep')
 replace('function update(dt){RogueActions','function update(dt){Relics.tick(dt);RogueActions')
 replace("const sp=+$('speed').value*","const sp=+$('speed').value*Relics.stats().speed*")
 replace('const raw=options.spec||snapshot(),','const raw=Relics.compose(options.spec||snapshot()),')

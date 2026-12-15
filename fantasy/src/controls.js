@@ -1,7 +1,7 @@
 $('landscape').onchange=()=>chooseRoom(WolfLab.enabled()?WolfLab.room.mode:'ambush')
 $('startTrail').onclick=()=>Challenge.start($('roomSeed').value)
 function chooseRoom(id){
- Challenge.stop();Relics.cancel()
+ Challenge.stop();Relics.cancel();Spoils.dismiss()
  if(id==='targets')$('landscape').value='-1'
  if(id==='targets')WolfLab.enable(false)
  else WolfLab.select(id)
