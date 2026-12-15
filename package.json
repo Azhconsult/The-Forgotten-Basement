@@ -1,0 +1,14 @@
+{
+  "name":"forgotten-basement","private":true,"version":"0.1.0","type":"module",
+  "engines":{"node":"24.24.0"},"packageManager":"npm@11.21.3",
+  "scripts":{
+    "prepare:game":"python3 migration/tools/extract.py",
+    "dev":"npm run prepare:game && vite",
+    "typecheck":"tsc --noEmit",
+    "build":"npm run prepare:game && npm run typecheck && vite build && node migration/tools/offline.mjs",
+    "preview":"vite preview",
+    "test":"node --test migration/tests/*.test.mjs"
+  },
+  "dependencies":{"phaser":"3.90.0"},
+  "devDependencies":{"vite":"7.3.1","typescript":"5.9.3","playwright-core":"1.53.2","@napi-rs/canvas":"1.2.1"}
+}

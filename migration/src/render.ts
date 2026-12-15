@@ -1,0 +1,123 @@
+import Phaser from 'phaser'
+import type {Combat} from './core'
+type C=CanvasRenderingContext2D
+type Render=Phaser.Renderer.Canvas.CanvasRenderer
+type Camera=Phaser.Cameras.Scene2D.Camera
+type Source=HTMLCanvasElement|HTMLImageElement
+export interface View extends Combat {
+ terrain(c:C):void
+ actors(c:C,front:boolean):void
+ hero(c:C):void
+ effects(c:C):void
+ hud(c:C):void
+}
+// Vector passes share the Phaser camera. Sprite calls are separate display-list
+// objects and never rasterized into a viewport-sized intermediate texture.
+class Ink extends Phaser.GameObjects.Graphics{
+ ops:((c:C)=>void)[]=[]
+ constructor(scene:Phaser.Scene){super(scene)}
+ renderCanvas(renderer:Render,_src:this,camera:Camera){
+  const c=renderer.currentContext
+  c.save()
+  const matrix=(camera as Camera & {matrix: Phaser.GameObjects.Components.TransformMatrix}).matrix
+  matrix.setToContext(c)
+  c.translate(-camera.scrollX,-camera.scrollY)
+  for(const op of this.ops)op(c)
+  c.restore()
+ }
+}
+class Sheet extends Phaser.GameObjects.Sprite{
+ filter='none'
+ renderCanvas(r:Render,src:this,camera:Camera){
+  const c=r.currentContext
+  c.save(); c.filter=this.filter
+  camera.addToRenderList(src)
+  r.batchSprite(src,src.frame,camera)
+  c.restore()
+ }
+}
+type Style=Record<string,unknown>
+type Pen={matrix:DOMMatrix,style:Style}
+export class Display{
+ private names=new WeakMap<Source,string>()
+ private sprites:Sheet[]=[]
+ private paths:Ink[]=[]
+ private dynamic=0
+ private si=0
+ private pi=0
+ private z=0
+ private ink?:Ink
+ private pen:Pen={matrix:new DOMMatrix(),style:{}}
+ private stack:Pen[]=[]
+ readonly commands:C
+ constructor(private scene:Phaser.Scene,images:Record<string,HTMLImageElement>){
+  for(const [name,img] of Object.entries(images))this.names.set(img,name)
+  const gradients=document.createElement('canvas').getContext('2d')!
+  const special:Record<string,unknown>={
+   drawImage:this.sprite.bind(this),
+   save:()=>{this.stack.push(this.pen);this.pen={matrix:new DOMMatrix(this.pen.matrix.toString()),style:{...this.pen.style}}},
+   restore:()=>{this.pen=this.stack.pop()!;this.ink=undefined},
+   translate:(x:number,y:number)=>this.pen.matrix.translateSelf(x,y),
+   rotate:(angle:number)=>this.pen.matrix.rotateSelf(angle*180/Math.PI),
+   scale:(x:number,y:number)=>this.pen.matrix.scaleSelf(x,y),
+   createRadialGradient:gradients.createRadialGradient.bind(gradients),
+   createLinearGradient:gradients.createLinearGradient.bind(gradients)
+  }
+  this.commands=new Proxy({} as C,{
+   get:(_,k:string)=>special[k]??this.pen.style[k]??((...args:unknown[])=>this.vector(k,args)),
+   set:(_,k:string,v)=>{this.pen.style[k]=v;return true}
+  })
+ }
+ private vector(k:string,args:unknown[]){
+  if(!this.ink){
+   const obj=this.paths[this.pi]??=this.scene.add.existing(new Ink(this.scene))
+   this.pi++;obj.ops.length=0;obj.setVisible(true).setDepth(this.z++)
+   this.ink=obj
+  }
+  const {matrix:m,style}=this.pen
+  const transform=[m.a,m.b,m.c,m.d,m.e,m.f] as const,props={...style}
+  this.ink.ops.push(c=>{
+   c.save();c.transform(...transform);Object.assign(c,props)
+   Reflect.apply(Reflect.get(c,k),c,args)
+   c.restore()
+  })
+ }
+ private sprite(image:Source,...args:number[]){
+  this.ink=undefined
+  let name=this.names.get(image)
+  if(!name){
+   if(!(image instanceof HTMLCanvasElement))throw Error('Unknown texture')
+   name='rig'+this.dynamic++
+   this.scene.textures.addCanvas(name,image)
+   this.names.set(image,name)
+  }
+  const texture=this.scene.textures.get(name)
+  const [u,v,w,h,x,y,dw,dh]=args.length===8?args:[0,0,image.width,image.height,...args,image.width,image.height]
+  const id=[u,v,w,h].join(':')
+  if(!texture.has(id))texture.add(id,0,u,v,w,h)
+  const {matrix:m,style}=this.pen
+  const s=this.sprites[this.si]??=this.scene.add.existing(new Sheet(this.scene,0,0,name))
+  this.si++
+  const scale=Math.hypot(m.a,m.b)
+  s.filter=String(style.filter??'none')
+  s.setVisible(true).setTexture(name,id).setOrigin(0)
+   .setPosition(m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f)
+   .setRotation(Math.atan2(m.b,m.a))
+   .setScale(scale*dw/w,(m.a*m.d-m.b*m.c)/scale*dh/h)
+   .setAlpha(Number(style.globalAlpha??1)).setDepth(this.z++)
+ }
+ present(v:View){
+  this.si=this.pi=this.z=0;this.ink=undefined
+  this.pen={matrix:new DOMMatrix(),style:{}}
+  const c=this.commands,{p,health}=v.snapshot(),z=v.settings.zoom/100
+  v.terrain(c);v.actors(c,false)
+  if(!health.dead){
+   c.fillStyle='rgba(20,16,12,.48)';c.beginPath();c.ellipse(p.x,p.y-2,20*z,7*z,0,0,Math.PI*2);c.fill()
+  }
+  v.hero(c);v.actors(c,true);v.effects(c);v.hud(c)
+  c.fillStyle='#ded0b5';c.font='12px system-ui';c.fillText('C07 · V5.11.1 / S01',690,69)
+  if(this.stack.length)throw Error('Unbalanced art state')
+  for(let i=this.si;i<this.sprites.length;i++)this.sprites[i].setVisible(false)
+  for(let i=this.pi;i<this.paths.length;i++)this.paths[i].setVisible(false)
+ }
+}
