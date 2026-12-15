@@ -1,0 +1,2042 @@
+{
+  "schemaVersion": "research-0.2-expanded",
+  "status": "executed_abstract_loot_simulation_not_playtest",
+  "seedRange": [
+    1,
+    10000
+  ],
+  "dataBlobShas": {
+    "room-loot-quality-expanded.json": "569ac8fc022e22804f91630f2af255a3b97027ba",
+    "sets-draft.json": "052cb634c46dff0494a7bd2c6a800c5ed09fb14f",
+    "balance-set-sensitivity.json": "17461f1057c220ae8b095dc9e0779fbb449aa6ee"
+  },
+  "assumptions": {
+    "route": "S01/S04/F01/F02/F03",
+    "rooms": "8 ordinary per rank, rush5",
+    "noDeaths": true,
+    "trialSuccess": 0.8,
+    "vowSuccess": 0.6,
+    "ultraOpportunity": 0.1,
+    "secretAccess": "bomb and .65/.30",
+    "specialSlot": "one type assumed available each region",
+    "shop": "one permanent offer, no accessory sales simulated",
+    "resource": "8% TR/12% held/80% legacy; if empty legacy; no consumable effects, key/copy/reroll omitted; ordinary accessories only",
+    "pact": "abstract maxHP starting6, no damage simulation, red healing; no survival estimate",
+    "quality": "manual ordinal candidate; not DPS or rarity",
+    "flatBaseline": "all eligible ranks use rank3 quality row; final boss still no reward",
+    "reservation": "same-region preview IDs reserved, released unchosen before boss; no permanent if extra used; choose highest quality only in quality strategy",
+    "set": "R-011A +2 each as common baseline; candidate additions 0/up to2/up to4, disjoint IDs; weight1, no changes to historical set catalogue",
+    "unlock": "all 378 types assumed unlocked; IDEA-001 not active",
+    "newEffects": "IT-169 one-time key counted; other newly proposed item/TR effects not simulated"
+  },
+  "checks": [
+    {
+      "name": "all permanent caps",
+      "pass": true
+    },
+    {
+      "name": "no upward fallback, unique acquired IDs and valid prices",
+      "pass": true
+    },
+    {
+      "name": "rank 5 no main boss reward",
+      "pass": true
+    },
+    {
+      "name": "ordinary no permanent pool",
+      "pass": true
+    },
+    {
+      "name": "ranked quality progression",
+      "pass": true
+    },
+    {
+      "name": "same loot across membership variants",
+      "pass": true
+    },
+    {
+      "name": "pet cap and HP floor",
+      "pass": true
+    },
+    {
+      "name": "expanded permanent and accessory counts",
+      "pass": true
+    },
+    {
+      "name": "no positive empty trinket tier in full catalogue",
+      "pass": true
+    },
+    {
+      "name": "all 39 conditional tier rows within 5 sigma",
+      "pass": true
+    }
+  ],
+  "drawAudit": [
+    {
+      "source": "treasure",
+      "rank": 1,
+      "n": 100000,
+      "counts": [
+        63936,
+        26969,
+        7587,
+        1417,
+        91
+      ],
+      "maxZ": 1.045
+    },
+    {
+      "source": "treasure",
+      "rank": 2,
+      "n": 100000,
+      "counts": [
+        48885,
+        34169,
+        13018,
+        3535,
+        393
+      ],
+      "maxZ": 1.128
+    },
+    {
+      "source": "treasure",
+      "rank": 3,
+      "n": 100000,
+      "counts": [
+        34161,
+        36893,
+        20925,
+        7032,
+        989
+      ],
+      "maxZ": 1.075
+    },
+    {
+      "source": "treasure",
+      "rank": 4,
+      "n": 100000,
+      "counts": [
+        22036,
+        34126,
+        29801,
+        11472,
+        2565
+      ],
+      "maxZ": 1.373
+    },
+    {
+      "source": "treasure",
+      "rank": 5,
+      "n": 100000,
+      "counts": [
+        12096,
+        29111,
+        37755,
+        16024,
+        5014
+      ],
+      "maxZ": 1.596
+    },
+    {
+      "source": "shop",
+      "rank": 1,
+      "n": 100000,
+      "counts": [
+        75112,
+        22780,
+        2020,
+        88,
+        0
+      ],
+      "maxZ": 1.201
+    },
+    {
+      "source": "shop",
+      "rank": 2,
+      "n": 100000,
+      "counts": [
+        59930,
+        32648,
+        6989,
+        433,
+        0
+      ],
+      "maxZ": 1.653
+    },
+    {
+      "source": "shop",
+      "rank": 3,
+      "n": 100000,
+      "counts": [
+        43737,
+        41158,
+        14123,
+        982,
+        0
+      ],
+      "maxZ": 1.675
+    },
+    {
+      "source": "shop",
+      "rank": 4,
+      "n": 100000,
+      "counts": [
+        29882,
+        44952,
+        22121,
+        3045,
+        0
+      ],
+      "maxZ": 0.924
+    },
+    {
+      "source": "shop",
+      "rank": 5,
+      "n": 100000,
+      "counts": [
+        17998,
+        44104,
+        30787,
+        7111,
+        0
+      ],
+      "maxZ": 1.456
+    },
+    {
+      "source": "boss",
+      "rank": 1,
+      "n": 100000,
+      "counts": [
+        57831,
+        31247,
+        9407,
+        1456,
+        59
+      ],
+      "maxZ": 1.689
+    },
+    {
+      "source": "boss",
+      "rank": 2,
+      "n": 100000,
+      "counts": [
+        42867,
+        36070,
+        16823,
+        4086,
+        154
+      ],
+      "maxZ": 1.388
+    },
+    {
+      "source": "boss",
+      "rank": 3,
+      "n": 100000,
+      "counts": [
+        29063,
+        35889,
+        26452,
+        8112,
+        484
+      ],
+      "maxZ": 1.306
+    },
+    {
+      "source": "boss",
+      "rank": 4,
+      "n": 100000,
+      "counts": [
+        17876,
+        33048,
+        33580,
+        14012,
+        1484
+      ],
+      "maxZ": 1.021
+    },
+    {
+      "source": "sanctuary",
+      "rank": 1,
+      "n": 100000,
+      "counts": [
+        0,
+        86965,
+        11843,
+        998,
+        194
+      ],
+      "maxZ": 0.425
+    },
+    {
+      "source": "sanctuary",
+      "rank": 2,
+      "n": 100000,
+      "counts": [
+        0,
+        73178,
+        22217,
+        3898,
+        707
+      ],
+      "maxZ": 1.646
+    },
+    {
+      "source": "sanctuary",
+      "rank": 3,
+      "n": 100000,
+      "counts": [
+        0,
+        54980,
+        32879,
+        10117,
+        2024
+      ],
+      "maxZ": 1.233
+    },
+    {
+      "source": "sanctuary",
+      "rank": 4,
+      "n": 100000,
+      "counts": [
+        0,
+        39990,
+        40808,
+        15140,
+        4062
+      ],
+      "maxZ": 1.24
+    },
+    {
+      "source": "sanctuary",
+      "rank": 5,
+      "n": 100000,
+      "counts": [
+        0,
+        28030,
+        44024,
+        19943,
+        8003
+      ],
+      "maxZ": 0.451
+    },
+    {
+      "source": "pact",
+      "rank": 1,
+      "n": 100000,
+      "counts": [
+        40230,
+        47702,
+        9968,
+        2028,
+        72
+      ],
+      "maxZ": 3.112
+    },
+    {
+      "source": "pact",
+      "rank": 2,
+      "n": 100000,
+      "counts": [
+        25001,
+        49995,
+        20755,
+        4044,
+        205
+      ],
+      "maxZ": 0.71
+    },
+    {
+      "source": "pact",
+      "rank": 3,
+      "n": 100000,
+      "counts": [
+        14962,
+        44955,
+        30250,
+        9044,
+        789
+      ],
+      "maxZ": 0.486
+    },
+    {
+      "source": "pact",
+      "rank": 4,
+      "n": 100000,
+      "counts": [
+        7896,
+        36994,
+        36955,
+        16189,
+        1966
+      ],
+      "maxZ": 1.63
+    },
+    {
+      "source": "pact",
+      "rank": 5,
+      "n": 100000,
+      "counts": [
+        3903,
+        28085,
+        38169,
+        24883,
+        4960
+      ],
+      "maxZ": 1.565
+    },
+    {
+      "source": "trial",
+      "rank": 1,
+      "n": 100000,
+      "counts": [
+        0,
+        86223,
+        12100,
+        1553,
+        124
+      ],
+      "maxZ": 2.878
+    },
+    {
+      "source": "trial",
+      "rank": 2,
+      "n": 100000,
+      "counts": [
+        0,
+        71860,
+        22502,
+        5116,
+        522
+      ],
+      "maxZ": 1.683
+    },
+    {
+      "source": "trial",
+      "rank": 3,
+      "n": 100000,
+      "counts": [
+        0,
+        53946,
+        34519,
+        10051,
+        1484
+      ],
+      "maxZ": 0.538
+    },
+    {
+      "source": "trial",
+      "rank": 4,
+      "n": 100000,
+      "counts": [
+        0,
+        38133,
+        42584,
+        15808,
+        3475
+      ],
+      "maxZ": 1.656
+    },
+    {
+      "source": "trial",
+      "rank": 5,
+      "n": 100000,
+      "counts": [
+        0,
+        25695,
+        44243,
+        24134,
+        5928
+      ],
+      "maxZ": 2.199
+    },
+    {
+      "source": "secret",
+      "rank": 1,
+      "n": 100000,
+      "counts": [
+        56128,
+        31869,
+        9988,
+        1864,
+        151
+      ],
+      "maxZ": 0.888
+    },
+    {
+      "source": "secret",
+      "rank": 2,
+      "n": 100000,
+      "counts": [
+        39958,
+        39085,
+        14965,
+        5389,
+        603
+      ],
+      "maxZ": 0.551
+    },
+    {
+      "source": "secret",
+      "rank": 3,
+      "n": 100000,
+      "counts": [
+        26000,
+        38301,
+        23661,
+        10096,
+        1942
+      ],
+      "maxZ": 2.51
+    },
+    {
+      "source": "secret",
+      "rank": 4,
+      "n": 100000,
+      "counts": [
+        15938,
+        33984,
+        30902,
+        14129,
+        5047
+      ],
+      "maxZ": 1.176
+    },
+    {
+      "source": "secret",
+      "rank": 5,
+      "n": 100000,
+      "counts": [
+        8059,
+        27755,
+        33915,
+        20146,
+        10125
+      ],
+      "maxZ": 1.726
+    },
+    {
+      "source": "ultra",
+      "rank": 1,
+      "n": 100000,
+      "counts": [
+        39811,
+        38148,
+        17046,
+        4698,
+        297
+      ],
+      "maxZ": 1.22
+    },
+    {
+      "source": "ultra",
+      "rank": 2,
+      "n": 100000,
+      "counts": [
+        25884,
+        39052,
+        24139,
+        9908,
+        1017
+      ],
+      "maxZ": 1.029
+    },
+    {
+      "source": "ultra",
+      "rank": 3,
+      "n": 100000,
+      "counts": [
+        15960,
+        33863,
+        32063,
+        15090,
+        3024
+      ],
+      "maxZ": 0.915
+    },
+    {
+      "source": "ultra",
+      "rank": 4,
+      "n": 100000,
+      "counts": [
+        7987,
+        28122,
+        37126,
+        19707,
+        7058
+      ],
+      "maxZ": 2.316
+    },
+    {
+      "source": "ultra",
+      "rank": 5,
+      "n": 100000,
+      "counts": [
+        4108,
+        19892,
+        38946,
+        25134,
+        11920
+      ],
+      "maxZ": 1.743
+    }
+  ],
+  "results": {
+    "set_plus0": {
+      "config": {
+        "id": "set_plus0",
+        "policy": "shop_first",
+        "memberLimit": 0
+      },
+      "runs": 10000,
+      "items": {
+        "mean": 13.5852,
+        "p50": 14,
+        "p90": 14,
+        "max": 14
+      },
+      "meanQuality": {
+        "mean": 2.0141,
+        "p50": 2,
+        "p90": 2.3076923076923075,
+        "max": 3
+      },
+      "anyQ5Pct": 16.58,
+      "formsPct": 6.11,
+      "extra": {
+        "mean": 4.5868,
+        "p50": 5,
+        "p90": 5,
+        "max": 5
+      },
+      "treasureMiss": {
+        "mean": 0.0016,
+        "p50": 0,
+        "p90": 0,
+        "max": 1
+      },
+      "trinkets": {
+        "mean": 3.1814,
+        "p50": 3,
+        "p90": 5,
+        "max": 11
+      },
+      "consumables": {
+        "mean": 4.7822,
+        "p50": 5,
+        "p90": 7,
+        "max": 14
+      },
+      "accessoryFallback": {
+        "mean": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "pactCost": {
+        "mean": 0.272,
+        "p50": 0,
+        "p90": 1,
+        "max": 4
+      },
+      "maxHP": {
+        "mean": 5.7881,
+        "p50": 6,
+        "p90": 6,
+        "max": 6
+      },
+      "rank": [
+        {
+          "rank": 1,
+          "offers": [
+            22822,
+            14781,
+            3237,
+            543,
+            28
+          ],
+          "acquired": [
+            15768,
+            9197,
+            2466,
+            437,
+            21
+          ],
+          "trinkets": [
+            4486,
+            1540,
+            195,
+            0,
+            0
+          ],
+          "consumables": [
+            6576,
+            2292,
+            650,
+            0,
+            0
+          ],
+          "permanent": {
+            "mean": 2.7889,
+            "p50": 3,
+            "p90": 3,
+            "max": 3
+          },
+          "meanQuality": {
+            "mean": 1.5521,
+            "p50": 1.5,
+            "p90": 2,
+            "max": 3.5
+          },
+          "runsWithQ4plusPct": 4.49,
+          "runsWithQ5Pct": 0.21
+        },
+        {
+          "rank": 2,
+          "offers": [
+            17742,
+            17721,
+            6378,
+            1514,
+            135
+          ],
+          "acquired": [
+            14139,
+            10583,
+            3752,
+            907,
+            70
+          ],
+          "trinkets": [
+            3774,
+            2187,
+            510,
+            0,
+            0
+          ],
+          "consumables": [
+            4954,
+            3242,
+            1258,
+            0,
+            0
+          ],
+          "permanent": {
+            "mean": 2.9451,
+            "p50": 3,
+            "p90": 3,
+            "max": 3
+          },
+          "meanQuality": {
+            "mean": 1.7166,
+            "p50": 1.6666666666666667,
+            "p90": 2.3333333333333335,
+            "max": 4
+          },
+          "runsWithQ4plusPct": 9.55,
+          "runsWithQ5Pct": 0.7
+        },
+        {
+          "rank": 3,
+          "offers": [
+            12486,
+            18082,
+            10498,
+            3066,
+            378
+          ],
+          "acquired": [
+            9708,
+            11364,
+            6308,
+            1855,
+            216
+          ],
+          "trinkets": [
+            2792,
+            2715,
+            935,
+            0,
+            0
+          ],
+          "consumables": [
+            3492,
+            3749,
+            2310,
+            0,
+            0
+          ],
+          "permanent": {
+            "mean": 2.9451,
+            "p50": 3,
+            "p90": 3,
+            "max": 3
+          },
+          "meanQuality": {
+            "mean": 2.0342,
+            "p50": 2,
+            "p90": 2.6666666666666665,
+            "max": 4.666666666666667
+          },
+          "runsWithQ4plusPct": 19.27,
+          "runsWithQ5Pct": 2.15
+        },
+        {
+          "rank": 4,
+          "offers": [
+            8160,
+            16641,
+            14189,
+            5223,
+            1065
+          ],
+          "acquired": [
+            6384,
+            11021,
+            8433,
+            3102,
+            579
+          ],
+          "trinkets": [
+            1897,
+            2863,
+            1637,
+            0,
+            0
+          ],
+          "consumables": [
+            2312,
+            3893,
+            3413,
+            0,
+            0
+          ],
+          "permanent": {
+            "mean": 2.9519,
+            "p50": 3,
+            "p90": 3,
+            "max": 3
+          },
+          "meanQuality": {
+            "mean": 2.3395,
+            "p50": 2.3333333333333335,
+            "p90": 3,
+            "max": 4.5
+          },
+          "runsWithQ4plusPct": 32.62,
+          "runsWithQ5Pct": 5.72
+        },
+        {
+          "rank": 5,
+          "offers": [
+            3578,
+            11440,
+            13140,
+            5829,
+            1798
+          ],
+          "acquired": [
+            2663,
+            6890,
+            6519,
+            2593,
+            877
+          ],
+          "trinkets": [
+            1239,
+            2748,
+            2296,
+            0,
+            0
+          ],
+          "consumables": [
+            1382,
+            3648,
+            4651,
+            0,
+            0
+          ],
+          "permanent": {
+            "mean": 1.9542,
+            "p50": 2,
+            "p90": 2,
+            "max": 2
+          },
+          "meanQuality": {
+            "mean": 2.6007,
+            "p50": 2.5,
+            "p90": 3.5,
+            "max": 5
+          },
+          "runsWithQ4plusPct": 31.97,
+          "runsWithQ5Pct": 8.62
+        }
+      ],
+      "sources": {
+        "treasure": {
+          "offers": 49984,
+          "acquired": 49984,
+          "requested": [
+            18050,
+            16082,
+            10945,
+            3971,
+            936
+          ],
+          "actual": [
+            18050,
+            16082,
+            10945,
+            3971,
+            936
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "shop": {
+          "offers": 50000,
+          "acquired": 25585,
+          "requested": [
+            22468,
+            18592,
+            7792,
+            1148,
+            0
+          ],
+          "actual": [
+            22468,
+            18592,
+            7792,
+            1148,
+            0
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "boss": {
+          "offers": 40000,
+          "acquired": 40000,
+          "requested": [
+            14817,
+            13583,
+            8731,
+            2635,
+            234
+          ],
+          "actual": [
+            14817,
+            13583,
+            8731,
+            2635,
+            234
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "sanctuary": {
+          "offers": 11511,
+          "acquired": 1451,
+          "requested": [
+            0,
+            6502,
+            3494,
+            1172,
+            343
+          ],
+          "actual": [
+            0,
+            6502,
+            3494,
+            1172,
+            343
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "pact": {
+          "offers": 12244,
+          "acquired": 2463,
+          "requested": [
+            2150,
+            4985,
+            3407,
+            1490,
+            212
+          ],
+          "actual": [
+            2150,
+            4985,
+            3407,
+            1490,
+            212
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "trial": {
+          "offers": 17180,
+          "acquired": 2919,
+          "requested": [
+            0,
+            9080,
+            5509,
+            2180,
+            411
+          ],
+          "actual": [
+            0,
+            9080,
+            5509,
+            2180,
+            411
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "secret": {
+          "offers": 24621,
+          "acquired": 12201,
+          "requested": [
+            6336,
+            8275,
+            6128,
+            2865,
+            1017
+          ],
+          "actual": [
+            6334,
+            8275,
+            6128,
+            2865,
+            1017
+          ],
+          "downgrade": 0,
+          "empty": 2
+        },
+        "ultra": {
+          "offers": 4936,
+          "acquired": 1249,
+          "requested": [
+            969,
+            1566,
+            1436,
+            714,
+            251
+          ],
+          "actual": [
+            969,
+            1566,
+            1436,
+            714,
+            251
+          ],
+          "downgrade": 0,
+          "empty": 0
+        }
+      },
+      "fallbacks": 0,
+      "extraAttempts": 47620,
+      "failedTrial": 737,
+      "failedVow": 1015,
+      "invariantViolations": 0
+    },
+    "set_plus2": {
+      "config": {
+        "id": "set_plus2",
+        "policy": "shop_first",
+        "memberLimit": 2
+      },
+      "runs": 10000,
+      "items": {
+        "mean": 13.5852,
+        "p50": 14,
+        "p90": 14,
+        "max": 14
+      },
+      "meanQuality": {
+        "mean": 2.0141,
+        "p50": 2,
+        "p90": 2.3076923076923075,
+        "max": 3
+      },
+      "anyQ5Pct": 16.58,
+      "formsPct": 12.69,
+      "extra": {
+        "mean": 4.5868,
+        "p50": 5,
+        "p90": 5,
+        "max": 5
+      },
+      "treasureMiss": {
+        "mean": 0.0016,
+        "p50": 0,
+        "p90": 0,
+        "max": 1
+      },
+      "trinkets": {
+        "mean": 3.1814,
+        "p50": 3,
+        "p90": 5,
+        "max": 11
+      },
+      "consumables": {
+        "mean": 4.7822,
+        "p50": 5,
+        "p90": 7,
+        "max": 14
+      },
+      "accessoryFallback": {
+        "mean": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "pactCost": {
+        "mean": 0.272,
+        "p50": 0,
+        "p90": 1,
+        "max": 4
+      },
+      "maxHP": {
+        "mean": 5.7881,
+        "p50": 6,
+        "p90": 6,
+        "max": 6
+      },
+      "rank": [
+        {
+          "rank": 1,
+          "offers": [
+            22822,
+            14781,
+            3237,
+            543,
+            28
+          ],
+          "acquired": [
+            15768,
+            9197,
+            2466,
+            437,
+            21
+          ],
+          "trinkets": [
+            4486,
+            1540,
+            195,
+            0,
+            0
+          ],
+          "consumables": [
+            6576,
+            2292,
+            650,
+            0,
+            0
+          ],
+          "permanent": {
+            "mean": 2.7889,
+            "p50": 3,
+            "p90": 3,
+            "max": 3
+          },
+          "meanQuality": {
+            "mean": 1.5521,
+            "p50": 1.5,
+            "p90": 2,
+            "max": 3.5
+          },
+          "runsWithQ4plusPct": 4.49,
+          "runsWithQ5Pct": 0.21
+        },
+        {
+          "rank": 2,
+          "offers": [
+            17742,
+            17721,
+            6378,
+            1514,
+            135
+          ],
+          "acquired": [
+            14139,
+            10583,
+            3752,
+            907,
+            70
+          ],
+          "trinkets": [
+            3774,
+            2187,
+            510,
+            0,
+            0
+          ],
+          "consumables": [
+            4954,
+            3242,
+            1258,
+            0,
+            0
+          ],
+          "permanent": {
+            "mean": 2.9451,
+            "p50": 3,
+            "p90": 3,
+            "max": 3
+          },
+          "meanQuality": {
+            "mean": 1.7166,
+            "p50": 1.6666666666666667,
+            "p90": 2.3333333333333335,
+            "max": 4
+          },
+          "runsWithQ4plusPct": 9.55,
+          "runsWithQ5Pct": 0.7
+        },
+        {
+          "rank": 3,
+          "offers": [
+            12486,
+            18082,
+            10498,
+            3066,
+            378
+          ],
+          "acquired": [
+            9708,
+            11364,
+            6308,
+            1855,
+            216
+          ],
+          "trinkets": [
+            2792,
+            2715,
+            935,
+            0,
+            0
+          ],
+          "consumables": [
+            3492,
+            3749,
+            2310,
+            0,
+            0
+          ],
+          "permanent": {
+            "mean": 2.9451,
+            "p50": 3,
+            "p90": 3,
+            "max": 3
+          },
+          "meanQuality": {
+            "mean": 2.0342,
+            "p50": 2,
+            "p90": 2.6666666666666665,
+            "max": 4.666666666666667
+          },
+          "runsWithQ4plusPct": 19.27,
+          "runsWithQ5Pct": 2.15
+        },
+        {
+          "rank": 4,
+          "offers": [
+            8160,
+            16641,
+            14189,
+            5223,
+            1065
+          ],
+          "acquired": [
+            6384,
+            11021,
+            8433,
+            3102,
+            579
+          ],
+          "trinkets": [
+            1897,
+            2863,
+            1637,
+            0,
+            0
+          ],
+          "consumables": [
+            2312,
+            3893,
+            3413,
+            0,
+            0
+          ],
+          "permanent": {
+            "mean": 2.9519,
+            "p50": 3,
+            "p90": 3,
+            "max": 3
+          },
+          "meanQuality": {
+            "mean": 2.3395,
+            "p50": 2.3333333333333335,
+            "p90": 3,
+            "max": 4.5
+          },
+          "runsWithQ4plusPct": 32.62,
+          "runsWithQ5Pct": 5.72
+        },
+        {
+          "rank": 5,
+          "offers": [
+            3578,
+            11440,
+            13140,
+            5829,
+            1798
+          ],
+          "acquired": [
+            2663,
+            6890,
+            6519,
+            2593,
+            877
+          ],
+          "trinkets": [
+            1239,
+            2748,
+            2296,
+            0,
+            0
+          ],
+          "consumables": [
+            1382,
+            3648,
+            4651,
+            0,
+            0
+          ],
+          "permanent": {
+            "mean": 1.9542,
+            "p50": 2,
+            "p90": 2,
+            "max": 2
+          },
+          "meanQuality": {
+            "mean": 2.6007,
+            "p50": 2.5,
+            "p90": 3.5,
+            "max": 5
+          },
+          "runsWithQ4plusPct": 31.97,
+          "runsWithQ5Pct": 8.62
+        }
+      ],
+      "sources": {
+        "treasure": {
+          "offers": 49984,
+          "acquired": 49984,
+          "requested": [
+            18050,
+            16082,
+            10945,
+            3971,
+            936
+          ],
+          "actual": [
+            18050,
+            16082,
+            10945,
+            3971,
+            936
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "shop": {
+          "offers": 50000,
+          "acquired": 25585,
+          "requested": [
+            22468,
+            18592,
+            7792,
+            1148,
+            0
+          ],
+          "actual": [
+            22468,
+            18592,
+            7792,
+            1148,
+            0
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "boss": {
+          "offers": 40000,
+          "acquired": 40000,
+          "requested": [
+            14817,
+            13583,
+            8731,
+            2635,
+            234
+          ],
+          "actual": [
+            14817,
+            13583,
+            8731,
+            2635,
+            234
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "sanctuary": {
+          "offers": 11511,
+          "acquired": 1451,
+          "requested": [
+            0,
+            6502,
+            3494,
+            1172,
+            343
+          ],
+          "actual": [
+            0,
+            6502,
+            3494,
+            1172,
+            343
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "pact": {
+          "offers": 12244,
+          "acquired": 2463,
+          "requested": [
+            2150,
+            4985,
+            3407,
+            1490,
+            212
+          ],
+          "actual": [
+            2150,
+            4985,
+            3407,
+            1490,
+            212
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "trial": {
+          "offers": 17180,
+          "acquired": 2919,
+          "requested": [
+            0,
+            9080,
+            5509,
+            2180,
+            411
+          ],
+          "actual": [
+            0,
+            9080,
+            5509,
+            2180,
+            411
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "secret": {
+          "offers": 24621,
+          "acquired": 12201,
+          "requested": [
+            6336,
+            8275,
+            6128,
+            2865,
+            1017
+          ],
+          "actual": [
+            6334,
+            8275,
+            6128,
+            2865,
+            1017
+          ],
+          "downgrade": 0,
+          "empty": 2
+        },
+        "ultra": {
+          "offers": 4936,
+          "acquired": 1249,
+          "requested": [
+            969,
+            1566,
+            1436,
+            714,
+            251
+          ],
+          "actual": [
+            969,
+            1566,
+            1436,
+            714,
+            251
+          ],
+          "downgrade": 0,
+          "empty": 0
+        }
+      },
+      "fallbacks": 0,
+      "extraAttempts": 47620,
+      "failedTrial": 737,
+      "failedVow": 1015,
+      "invariantViolations": 0
+    },
+    "set_plus4": {
+      "config": {
+        "id": "set_plus4",
+        "policy": "shop_first",
+        "memberLimit": 4
+      },
+      "runs": 10000,
+      "items": {
+        "mean": 13.5852,
+        "p50": 14,
+        "p90": 14,
+        "max": 14
+      },
+      "meanQuality": {
+        "mean": 2.0141,
+        "p50": 2,
+        "p90": 2.3076923076923075,
+        "max": 3
+      },
+      "anyQ5Pct": 16.58,
+      "formsPct": 15.88,
+      "extra": {
+        "mean": 4.5868,
+        "p50": 5,
+        "p90": 5,
+        "max": 5
+      },
+      "treasureMiss": {
+        "mean": 0.0016,
+        "p50": 0,
+        "p90": 0,
+        "max": 1
+      },
+      "trinkets": {
+        "mean": 3.1814,
+        "p50": 3,
+        "p90": 5,
+        "max": 11
+      },
+      "consumables": {
+        "mean": 4.7822,
+        "p50": 5,
+        "p90": 7,
+        "max": 14
+      },
+      "accessoryFallback": {
+        "mean": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "pactCost": {
+        "mean": 0.272,
+        "p50": 0,
+        "p90": 1,
+        "max": 4
+      },
+      "maxHP": {
+        "mean": 5.7881,
+        "p50": 6,
+        "p90": 6,
+        "max": 6
+      },
+      "rank": [
+        {
+          "rank": 1,
+          "offers": [
+            22822,
+            14781,
+            3237,
+            543,
+            28
+          ],
+          "acquired": [
+            15768,
+            9197,
+            2466,
+            437,
+            21
+          ],
+          "trinkets": [
+            4486,
+            1540,
+            195,
+            0,
+            0
+          ],
+          "consumables": [
+            6576,
+            2292,
+            650,
+            0,
+            0
+          ],
+          "permanent": {
+            "mean": 2.7889,
+            "p50": 3,
+            "p90": 3,
+            "max": 3
+          },
+          "meanQuality": {
+            "mean": 1.5521,
+            "p50": 1.5,
+            "p90": 2,
+            "max": 3.5
+          },
+          "runsWithQ4plusPct": 4.49,
+          "runsWithQ5Pct": 0.21
+        },
+        {
+          "rank": 2,
+          "offers": [
+            17742,
+            17721,
+            6378,
+            1514,
+            135
+          ],
+          "acquired": [
+            14139,
+            10583,
+            3752,
+            907,
+            70
+          ],
+          "trinkets": [
+            3774,
+            2187,
+            510,
+            0,
+            0
+          ],
+          "consumables": [
+            4954,
+            3242,
+            1258,
+            0,
+            0
+          ],
+          "permanent": {
+            "mean": 2.9451,
+            "p50": 3,
+            "p90": 3,
+            "max": 3
+          },
+          "meanQuality": {
+            "mean": 1.7166,
+            "p50": 1.6666666666666667,
+            "p90": 2.3333333333333335,
+            "max": 4
+          },
+          "runsWithQ4plusPct": 9.55,
+          "runsWithQ5Pct": 0.7
+        },
+        {
+          "rank": 3,
+          "offers": [
+            12486,
+            18082,
+            10498,
+            3066,
+            378
+          ],
+          "acquired": [
+            9708,
+            11364,
+            6308,
+            1855,
+            216
+          ],
+          "trinkets": [
+            2792,
+            2715,
+            935,
+            0,
+            0
+          ],
+          "consumables": [
+            3492,
+            3749,
+            2310,
+            0,
+            0
+          ],
+          "permanent": {
+            "mean": 2.9451,
+            "p50": 3,
+            "p90": 3,
+            "max": 3
+          },
+          "meanQuality": {
+            "mean": 2.0342,
+            "p50": 2,
+            "p90": 2.6666666666666665,
+            "max": 4.666666666666667
+          },
+          "runsWithQ4plusPct": 19.27,
+          "runsWithQ5Pct": 2.15
+        },
+        {
+          "rank": 4,
+          "offers": [
+            8160,
+            16641,
+            14189,
+            5223,
+            1065
+          ],
+          "acquired": [
+            6384,
+            11021,
+            8433,
+            3102,
+            579
+          ],
+          "trinkets": [
+            1897,
+            2863,
+            1637,
+            0,
+            0
+          ],
+          "consumables": [
+            2312,
+            3893,
+            3413,
+            0,
+            0
+          ],
+          "permanent": {
+            "mean": 2.9519,
+            "p50": 3,
+            "p90": 3,
+            "max": 3
+          },
+          "meanQuality": {
+            "mean": 2.3395,
+            "p50": 2.3333333333333335,
+            "p90": 3,
+            "max": 4.5
+          },
+          "runsWithQ4plusPct": 32.62,
+          "runsWithQ5Pct": 5.72
+        },
+        {
+          "rank": 5,
+          "offers": [
+            3578,
+            11440,
+            13140,
+            5829,
+            1798
+          ],
+          "acquired": [
+            2663,
+            6890,
+            6519,
+            2593,
+            877
+          ],
+          "trinkets": [
+            1239,
+            2748,
+            2296,
+            0,
+            0
+          ],
+          "consumables": [
+            1382,
+            3648,
+            4651,
+            0,
+            0
+          ],
+          "permanent": {
+            "mean": 1.9542,
+            "p50": 2,
+            "p90": 2,
+            "max": 2
+          },
+          "meanQuality": {
+            "mean": 2.6007,
+            "p50": 2.5,
+            "p90": 3.5,
+            "max": 5
+          },
+          "runsWithQ4plusPct": 31.97,
+          "runsWithQ5Pct": 8.62
+        }
+      ],
+      "sources": {
+        "treasure": {
+          "offers": 49984,
+          "acquired": 49984,
+          "requested": [
+            18050,
+            16082,
+            10945,
+            3971,
+            936
+          ],
+          "actual": [
+            18050,
+            16082,
+            10945,
+            3971,
+            936
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "shop": {
+          "offers": 50000,
+          "acquired": 25585,
+          "requested": [
+            22468,
+            18592,
+            7792,
+            1148,
+            0
+          ],
+          "actual": [
+            22468,
+            18592,
+            7792,
+            1148,
+            0
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "boss": {
+          "offers": 40000,
+          "acquired": 40000,
+          "requested": [
+            14817,
+            13583,
+            8731,
+            2635,
+            234
+          ],
+          "actual": [
+            14817,
+            13583,
+            8731,
+            2635,
+            234
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "sanctuary": {
+          "offers": 11511,
+          "acquired": 1451,
+          "requested": [
+            0,
+            6502,
+            3494,
+            1172,
+            343
+          ],
+          "actual": [
+            0,
+            6502,
+            3494,
+            1172,
+            343
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "pact": {
+          "offers": 12244,
+          "acquired": 2463,
+          "requested": [
+            2150,
+            4985,
+            3407,
+            1490,
+            212
+          ],
+          "actual": [
+            2150,
+            4985,
+            3407,
+            1490,
+            212
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "trial": {
+          "offers": 17180,
+          "acquired": 2919,
+          "requested": [
+            0,
+            9080,
+            5509,
+            2180,
+            411
+          ],
+          "actual": [
+            0,
+            9080,
+            5509,
+            2180,
+            411
+          ],
+          "downgrade": 0,
+          "empty": 0
+        },
+        "secret": {
+          "offers": 24621,
+          "acquired": 12201,
+          "requested": [
+            6336,
+            8275,
+            6128,
+            2865,
+            1017
+          ],
+          "actual": [
+            6334,
+            8275,
+            6128,
+            2865,
+            1017
+          ],
+          "downgrade": 0,
+          "empty": 2
+        },
+        "ultra": {
+          "offers": 4936,
+          "acquired": 1249,
+          "requested": [
+            969,
+            1566,
+            1436,
+            714,
+            251
+          ],
+          "actual": [
+            969,
+            1566,
+            1436,
+            714,
+            251
+          ],
+          "downgrade": 0,
+          "empty": 0
+        }
+      },
+      "fallbacks": 0,
+      "extraAttempts": 47620,
+      "failedTrial": 737,
+      "failedVow": 1015,
+      "invariantViolations": 0
+    }
+  },
+  "candidateMembership": [
+    {
+      "setId": "SET01",
+      "newIds": [
+        "IT-183",
+        "IT-185",
+        "IT-191",
+        "IT-202"
+      ]
+    },
+    {
+      "setId": "SET02",
+      "newIds": [
+        "IT-219",
+        "IT-222",
+        "IT-224"
+      ]
+    },
+    {
+      "setId": "SET03",
+      "newIds": [
+        "IT-154",
+        "IT-188"
+      ]
+    },
+    {
+      "setId": "SET04",
+      "newIds": [
+        "IT-158",
+        "IT-190",
+        "IT-231",
+        "IT-237"
+      ]
+    },
+    {
+      "setId": "SET05",
+      "newIds": [
+        "IT-216",
+        "IT-220",
+        "IT-223",
+        "IT-244"
+      ]
+    },
+    {
+      "setId": "SET06",
+      "newIds": [
+        "IT-200",
+        "IT-203",
+        "IT-206",
+        "IT-212"
+      ]
+    },
+    {
+      "setId": "SET07",
+      "newIds": [
+        "IT-204",
+        "IT-207",
+        "IT-208",
+        "IT-210"
+      ]
+    },
+    {
+      "setId": "SET08",
+      "newIds": [
+        "IT-163",
+        "IT-166",
+        "IT-243",
+        "IT-246"
+      ]
+    },
+    {
+      "setId": "SET09",
+      "newIds": [
+        "IT-162",
+        "IT-232"
+      ]
+    }
+  ],
+  "membershipCounts": {
+    "set_plus0": 61,
+    "set_plus2": 79,
+    "set_plus4": 92
+  }
+}
