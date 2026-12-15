@@ -26,7 +26,8 @@ jobs:
       - run: npm run build
       - run: npm test | tee dist/tests.log
         shell: bash
-      - run: python3 migration/tools/check-archive.py
+      - run: python3 -m pip install Pillow==11.3.0
+      - run: python3 migration/tools/check-archive.py || { cat dist/archive.log; exit 1; }
       - run: node_modules/.bin/playwright-core install --with-deps chromium
       - run: node migration/tests/browser.mjs
         env:
