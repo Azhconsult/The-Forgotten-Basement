@@ -3,3 +3,4 @@
 Сборка V5.6.3 — python3 fantasy/tools/build.py → fantasy/dist/preview.html. Запускать тесты из dist. Для test_actions_v560.py задать ROGUE_BASELINE_DIR на распакованную V5.5.6. Состояние M0 см. BLOCKERS.
 Повтор тестов без браузера — fantasy/tests/offline.py и canvas.cjs копируются сборщиком в dist, запускать оттуда.
 V5.6.4 — node fantasy/tools/pack.cjs при переэкспорте, python3 fantasy/tools/build.py и node fantasy/dist/en02.cjs. Далее общая система противников B и EN04.
+V5.7.0. Добавлять тип через Encounters.define и register, UI через arena.html. Проверить group.cjs после каждой смены FX. Следом C01–C19.

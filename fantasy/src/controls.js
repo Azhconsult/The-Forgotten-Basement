@@ -1,0 +1,11 @@
+function chooseRoom(id){
+ if(id==='targets')WolfLab.enable(false)
+ else WolfLab.select(id)
+ reset();$('formation').value=id
+ $('wolfToggle').textContent=WolfLab.enabled()?'К мишеням':'Начать бой с волком'
+ cv.focus()
+}
+$('formation').onchange=()=>chooseRoom($('formation').value)
+$('wolfToggle').onclick=()=>chooseRoom(WolfLab.enabled()?'targets':'duel')
+$('wolfReset').onclick=()=>chooseRoom(WolfLab.enabled()?WolfLab.room.mode:'duel')
+$('wolfHP').onchange=()=>{WolfLab.setShowHP($('wolfHP').checked);cv.focus()}
