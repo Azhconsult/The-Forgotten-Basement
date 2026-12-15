@@ -1,3 +1,9 @@
+## TECH 0.5.0 · контрольная точка 16.12.2026
+
+Текущая 0.5.0 CI прошла. Закрытая публикация 0.5.0 и вход владельца не подтверждены (нет инструмента обновления). Сохраняются исходный M0 XFAIL, исторические несовместимые тесты, неполное покрытие визуала/SC/SET01, техническое наполнение спецкомнат. RunState не восстановление боя; file:// профиль в памяти. Не заявлять MIG-08 завершённым.
+
+---
+
 ## MIGRATION-001 v2 · dev/phaser-migration · 0.5.0
 
 MIG-07 · TECH 0.5.0 · TESTING: versioned ProfileState/HubLoadout/RunState, IndexedDB transaction with explicit laboratory loadout save/restore and JSON import/export, memory fallback for file://, idempotent reward ledger infrastructure (no automatic rewards), technical room checkpoint (not a resumable combat save). Laboratory tuning reset on new expedition. Added profile and browser tests; CI result pending for this commit. No graphics, balance values, or source branches changed. Next: verify CI, MIG-08 audit, complete remaining adapter/coverage and private delivery.

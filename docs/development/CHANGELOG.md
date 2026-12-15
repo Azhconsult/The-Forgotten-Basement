@@ -1,3 +1,10 @@
+## TECH 0.5.0 · контрольная точка 16.12.2026
+
+Проверенный игровой SHA 82f0382a4b23fe2a5a1083a17eefecea3632987b; [Actions 49650316583](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49650316583) — success; [артефакт](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49650316583/artifacts/16932125806). 15/15 тестов, 6012 карт, исходная регрессия, Chromium и профиль прошли. Подробный [аудит](../../migration/AUDIT.md).
+Профиль, IndexedDB, JSON, журнал выдачи, два изолированных игровых экземпляра, TS генератор, полный донорский регресс. Четыре игровых коммита после Work; перечень в AUDIT.
+
+---
+
 ## MIGRATION-001 v2 · dev/phaser-migration · 0.5.0
 
 MIG-07 · TECH 0.5.0 · TESTING: versioned ProfileState/HubLoadout/RunState, IndexedDB transaction with explicit laboratory loadout save/restore and JSON import/export, memory fallback for file://, idempotent reward ledger infrastructure (no automatic rewards), technical room checkpoint (not a resumable combat save). Laboratory tuning reset on new expedition. Added profile and browser tests; CI result pending for this commit. No graphics, balance values, or source branches changed. Next: verify CI, MIG-08 audit, complete remaining adapter/coverage and private delivery.
