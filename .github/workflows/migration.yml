@@ -28,8 +28,11 @@ jobs:
         shell: bash
       - run: python3 -m pip install Pillow==11.3.0
       - run: python3 migration/tools/check-archive.py || { cat dist/archive.log; exit 1; }
-      - run: node_modules/.bin/playwright-core install --with-deps chromium
-      - run: node migration/tests/browser.mjs
+      - run: |
+          export BROWSER_PATH="$(command -v google-chrome)"
+          "$BROWSER_PATH" --version
+          node migration/tests/browser.mjs
+          node migration/tests/equivalence.mjs
         env:
           REPORT_DIR: dist/browser
       - uses: actions/upload-artifact@v4

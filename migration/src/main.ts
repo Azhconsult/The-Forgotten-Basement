@@ -1,3 +1,4 @@
+import {controls,selected} from './lab'
 import Phaser from 'phaser'
 import urls from '../.generated/assets.js'
 import {create} from '../.generated/combat.js'
@@ -20,9 +21,10 @@ class HeathScene extends Phaser.Scene{
   this.cameras.main.setViewport(0,0,960,540).setRoundPixels(false)
   const images=Object.fromEntries(Object.keys(urls).map(k=>[k,this.textures.get(k).getSourceImage() as HTMLImageElement]))
   this.display=new Display(this,images)
-  const game=this.controller=create(images,()=>document.createElement('canvas'),{layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1}) as unknown as View
+  const game=this.controller=create(images,()=>document.createElement('canvas'),{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1}) as unknown as View
   const pause=(value:boolean)=>{this.clock.paused=value;el('pause').textContent=value?'Продолжить':'Пауза'}
-  const restart=()=>{game.start('duel');this.clock.remainder=0;pause(false)}
+  const restart=()=>{game.start(selected(game));this.clock.remainder=0;pause(false)}
+  const sync=controls(game,restart)
   restart()
   el('pause').onclick=()=>pause(!this.clock.paused)
   el('restart').onclick=restart
@@ -40,6 +42,11 @@ class HeathScene extends Phaser.Scene{
    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
    if(e.code==='KeyP')pause(!this.clock.paused)
    if(e.code==='KeyR')restart()
+   if(e.code==='KeyQ')game.action('smoke')
+   if(e.code==='KeyH')game.action('hit')
+   if(e.code==='KeyK')game.action('kill')
+   if(e.code==='KeyJ')game.action('shot')
+   if(e.code==='KeyE'){game.action('use');sync()}
    if(map[e.code])game.key(map[e.code],true)
   })
   keyboard.on('keyup',(e:KeyboardEvent)=>{if(map[e.code])game.key(map[e.code],false)})

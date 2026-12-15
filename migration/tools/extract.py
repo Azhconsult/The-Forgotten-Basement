@@ -2,6 +2,7 @@
 No page, old main loop, input handlers or scene canvas in the client.
 Use the archive's official patch pipeline for FX receipts, dash, and attack timings.
 """
+from lab import training
 import json,re,hashlib,subprocess,sys
 from pathlib import Path
 src=Path('fantasy/src')
@@ -35,6 +36,7 @@ fx=fx.replace('Relics.compose(options.spec||snapshot())','(options.spec||snapsho
 combat=cut('function update(dt){Relics.tick', "for(const button of document.querySelectorAll('[data-aim]')")
 combat=combat.replace('Relics.tick(dt);','').replace('Relics.stats().speed*','').replace('*Relics.stats().rate','')
 units=[
+
  'export function create(images,surface,settings){let ctx;',
  'const REGION='+meta('region')+',WOLF_META='+meta('wolf-extra'),
  atlas,wolf,enc,js('wolf').split("Encounters.register('pack'")[0],
@@ -46,7 +48,7 @@ units=[
  cut('function clearInput()', "addEventListener('blur'"),combat,
  line('function drawCombat()'),line('const gearDefs='),line('function gearDef('),line('function wear('),
  line('function drawGear('),cut('function sprite(dir,frame,px','function draw(){ctx.imageSmoothing'),
- line('function interruptForDamage()'),
+ line('function interruptForDamage()'),*training(cut,line),
  Path('migration/src/bridge.js').read_text(),'}']
 code='\n'.join(units).replace("document.createElement('canvas')",'surface()').replace('cv.focus()','').replace('refreshGear();','').replace('refresh()','')
 code=re.sub(r"\+\$\('(\w+)'\)\.value",r'settings.\1',code)

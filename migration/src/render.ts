@@ -55,7 +55,7 @@ export class Display{
   const gradients=document.createElement('canvas').getContext('2d')!
   const special:Record<string,unknown>={
    drawImage:this.sprite.bind(this),
-   save:()=>{this.stack.push(this.pen);this.pen={matrix:new DOMMatrix(this.pen.matrix.toString()),style:{...this.pen.style}}},
+   save:()=>{this.stack.push(this.pen);this.pen={matrix:DOMMatrix.fromMatrix(this.pen.matrix),style:{...this.pen.style}}},
    restore:()=>{this.pen=this.stack.pop()!;this.ink=undefined},
    translate:(x:number,y:number)=>this.pen.matrix.translateSelf(x,y),
    rotate:(angle:number)=>this.pen.matrix.rotateSelf(angle*180/Math.PI),
@@ -69,6 +69,10 @@ export class Display{
   })
  }
  private vector(k:string,args:unknown[]){
+  // Leave clip and dash in effect until this Ink pass ends on restore().
+  // Beam and half-heart paths share a transform with the following fill.
+  if(k==='clip'&&this.ink){this.ink.ops.push(c=>c.clip());return}
+
   if(!this.ink){
    const obj=this.paths[this.pi]??=this.scene.add.existing(new Ink(this.scene))
    this.pi++;obj.ops.length=0;obj.setVisible(true).setDepth(this.z++)
@@ -76,6 +80,7 @@ export class Display{
   }
   const {matrix:m,style}=this.pen
   const transform=[m.a,m.b,m.c,m.d,m.e,m.f] as const,props={...style}
+  if(k==='setLineDash'){this.ink.ops.push(c=>c.setLineDash(args[0] as number[]));return}
   this.ink.ops.push(c=>{
    c.save();c.transform(...transform);Object.assign(c,props)
    Reflect.apply(Reflect.get(c,k),c,args)
