@@ -32,7 +32,7 @@ const WolfArt=(()=>{
  const button=id=>document.getElementById(id)
  button('species').onchange=()=>{elapsed=0;playback(true)}
  function period(mode){
-  if(mode==='paw'||mode==='bite')return ({spider:2.2,boar:2.67})[button('species').value]||1.15
+  if(mode==='paw'||mode==='bite')return ({spider:2.2,boar:2.67,archer:1.5})[button('species').value]||1.15
   return periods[mode]
  }
  function playback(toggle){playing=toggle;button('playWolf').textContent=playing?'Пауза':'Продолжить'}
@@ -46,6 +46,7 @@ const WolfArt=(()=>{
   if(playing&&last!==null)elapsed+=Math.min(.1,now-last)*(+button('wolfRate').value||1)
   const spider=button('species').value==='spider'
   const cast=mode==='paw'||mode==='bite'
+  const archer=button('species').value==='archer'
   const boar=button('species').value==='boar',cycle=period(mode)
   last=now;elapsed%=cycle
   button('wolfTime').value=Math.floor(elapsed/cycle*1000)
@@ -67,7 +68,12 @@ const WolfArt=(()=>{
     age:cast&&t>=.75?t-.75:t,flash:mode==='hurt'&&t<.15?.15-t:0})
    if(mode==='walk'||mode==='run')row=Math.floor(4*t/cycle)
   }
-  const active=cast&&(boar?t>=.75&&t<1.57:spider?t>=.95&&t<1.09:t>=.35&&t<.49)
+  if(archer){
+   row=ArcherArt.pose({phase:mode==='death'?'dead':cast?t<.6?'windup':'recovery':'chase',
+    age:cast&&t>=.6?t-.6:t,flash:mode==='hurt'&&t<.15?.15-t:0})
+   if(mode==='walk'||mode==='run')row=Math.floor(4*t/cycle)
+  }
+  const active=cast&&(archer?t>=.6&&t<.75:boar?t>=.75&&t<1.57:spider?t>=.95&&t<1.09:t>=.35&&t<.49)
   button('wolfFrame').textContent=t.toFixed(3)+' с  ·  '+(active?(spider?'Сеть  ·  ':'Удар  ·  '):'')+'ряд '+row
   c.imageSmoothingEnabled=false;c.font='bold 12px system-ui';c.textAlign='center'
   for(let i=0;i<8;i++){
@@ -75,7 +81,7 @@ const WolfArt=(()=>{
    c.fillStyle=i%2?'#362f29':'#2e2924';c.fillRect(x-60,0,120,canvas.height)
    c.fillStyle=active?'#ffb16d':'#dbc89f';c.fillText(names[k],x,18)
    c.fillStyle='#504638';c.fillRect(x-42,119,84,1);c.fillRect(x-42,230,84,1)
-   if(boar)BoarArt.sprite(c,k,row,x,118);else if(spider)SpiderArt.sprite(c,k,row,x,118);else sprite(c,k,row,x,118)
+   if(archer)ArcherArt.sprite(c,k,row,x,118);else if(boar)BoarArt.sprite(c,k,row,x,118);else if(spider)SpiderArt.sprite(c,k,row,x,118);else sprite(c,k,row,x,118)
    for(const key of ['neutral',...['feet','torso','arms','head','face','eyes'].map(a=>slots[a]&&slots[a]+'_neutral')]){
     if(key&&images[key])c.drawImage(images[key],d*192,0,192,192,x-54,132,108,108)
    }

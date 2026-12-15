@@ -11,7 +11,7 @@ async function actor(id,name,action){
   for(let i=0;i<8;i++)for(let f=0;f<4;f++){
    const j=k*4+f,src=get(i*4+f)
    const size=i%4===2||j>=10?84:i%2?77:74
-   const scale=Math.min(76/src.height,size/Math.max(src.width,src.height))
+   const scale=name==='archer'?Math.min(76/src.height, (j>=9?82:88)/src.width,j>=9?.39:1):Math.min(76/src.height,size/Math.max(src.width,src.height))
    meta.frames.push({...stamp(c,src,i,j,src.width*scale,src.height*scale),source:type})
   }
  }
@@ -20,3 +20,4 @@ async function actor(id,name,action){
  fs.writeFileSync('data/'+name+'.json',JSON.stringify(meta,null,2))
 }
 actor('EN01','boar','charge')
+actor('EN03','archer','shot')

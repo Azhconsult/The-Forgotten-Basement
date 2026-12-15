@@ -6,3 +6,4 @@ V5.6.4 — node fantasy/tools/pack.cjs при переэкспорте, python3 
 V5.7.0. Добавлять тип через Encounters.define и register, UI через arena.html. Проверить group.cjs после каждой смены FX. Следом C01–C19.
 V5.8.0. Сборка также выдаёт spider и mixed. Следующий шаг D — P02 с фиксацией направления, остановкой у стены и одним токеном по R-009. Проверить C19 в браузере при его доступности.
 V5.9.0. Добавлены tools/pack-actors.cjs, tests/en01.cjs и автономные boar, trail. Дальше EN03, линии видимости и RC03.
+V5.9.1. Добавлены tools/arrow.cjs, tests/en03.cjs, archer и ambush. Дальше E и F по ART-001 v3. Преграды передаются через room.blocks.

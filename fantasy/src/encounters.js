@@ -30,9 +30,9 @@ const Encounters=(()=>{
  }
  function world(){
   let actors=[],events=[],zones=[],time=0,mode='duel',kills=0
-  const blocks=[]
+  const blocks=[],arrows=[],sparks=[]
   function reset(next=mode){
-   blocks.length=0
+   blocks.length=arrows.length=sparks.length=0
    if(!formations.has(next))throw Error('Unknown encounter '+next)
    mode=next;events=[];zones=[];time=kills=0
    actors=formations.get(mode).layout.map(([type,x,y],id)=>{
@@ -62,6 +62,7 @@ const Encounters=(()=>{
    const due=events.filter(e=>e.at<=time+1e-9)
    events=events.filter(e=>e.at>time+1e-9)
    for(const e of due)if(!e.owner||e.owner.hp>0)e.run()
+   ArrowArt.advance(api,dt,hero,hit,dead)
    const strikes=[],touch=[],live=[]
    for(const w of actors){
     w.age+=dt;w.flash=Math.max(0,w.flash-dt);w.contactWait=Math.max(0,w.contactWait-dt);w.moving=false
@@ -93,7 +94,7 @@ const Encounters=(()=>{
    for(const z of zones)if(Math.hypot(z.x-hero.x,z.y-hero.y)<=z.radius)slow=Math.max(slow,z.slow)
    return 1-slow
   }
-  const api={blocks,speedAt,reset,damage,targets,step,draw,schedule,get actors(){return actors},get time(){return time},
+  const api={arrows,sparks,blocks,speedAt,reset,damage,targets,step,draw,schedule,get actors(){return actors},get time(){return time},
    get mode(){return mode},get kills(){return kills},get zones(){return zones},get pending(){return events.length}}
   reset();return api
  }
