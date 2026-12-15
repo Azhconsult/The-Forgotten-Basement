@@ -2,11 +2,15 @@
 const WolfLab=(()=>{
  const room=Encounters.world()
  let enabled=false,showHP=false
- function reset(){room.reset()}
+ function reset(){
+  room.reset()
+  Heath.setup(room,enabled?Number(document.getElementById('landscape').value):-1)
+ }
  function enable(value){enabled=!!value;room.reset('duel')}
  function select(id){enabled=true;room.reset(id)}
  function state(){return {...room.actors[0],enabled,showHP,kills:room.kills}}
  function advance(dt,hero){
+  if(room.blocks.length)Terrain.correct(hero,room.blocks,16)
   const slots=room.targets()
   const n=FX.step(dt,projectiles,slots,true,(actor,amount)=>room.damage(actor,amount))
   room.step(dt,hero,(dx,dy,amount)=>HurtRig.hit(hero,amount,dx,dy,interruptForDamage),HurtRig.state().dead)

@@ -5,3 +5,4 @@ V5.7.0 — [Стая](https://chatgpt.com/library?file_id=libfile_8cbd5222c11081
 V5.8.0 — [EN04](https://chatgpt.com/library?file_id=libfile_452540b27a5081918d8d7d520cd941ac&account_id=personal) и [смешанный бой](https://chatgpt.com/library?file_id=libfile_698881d3db1c8191acadc43eb68f99ce&account_id=personal). AWAITING_USER_REVIEW. Оценить читаемость ног, оранжевой границы и паутины.
 V5.9.0 · [RC02](https://chatgpt.com/library?file_id=libfile_d3d1e6a0561881918f906dc3e64f7204&account_id=personal). AWAITING_USER_REVIEW. Проверить направление и читаемость предупреждения.
 V5.9.1 · [RC03 и EN03](https://chatgpt.com/library?file_id=libfile_cc626dc699d081919d5593a493cf6030&account_id=personal). AWAITING_USER_REVIEW. Оценить читаемость наведения и стрелы при нескольких противниках.
+V5.10.0 · [S01](https://chatgpt.com/library?file_id=libfile_4c4288da4b08819180b2e6e153dbe184&account_id=personal). AWAITING_USER_REVIEW. Оценить обзор и преграды на Опушке, Старом тракте и в Руинах.

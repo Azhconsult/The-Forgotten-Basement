@@ -34,7 +34,7 @@ const Encounters=(()=>{
   function reset(next=mode){
    blocks.length=arrows.length=sparks.length=0
    if(!formations.has(next))throw Error('Unknown encounter '+next)
-   mode=next;events=[];zones=[];time=kills=0
+   api.layout=-1;mode=next;events=[];zones=[];time=kills=0
    actors=formations.get(mode).layout.map(([type,x,y],id)=>{
     const {spec}=types.get(type)
     return {type,spec,id,x,y,hp:spec.hp,phase:'chase',age:0,walk:0,angle:Math.PI,
@@ -70,9 +70,20 @@ const Encounters=(()=>{
     live.push(w)
     const dx=hero.x-w.x,dy=hero.y-w.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx)
     const strike=()=>strikes.push([w,w.angle,w.spec.damage])
+    const chargeIntoCover=w.type==='EN01'&&d<=w.spec.reach&&chargeLength({...w,angle:a},blocks)>80
+    if(blocks.length&&!chargeIntoCover&&w.phase==='chase'&&!Terrain.clear(blocks,w,hero,w.spec.radius-.01)){
+     const waypoint=Terrain.route(w,hero,blocks)
+     const vx=waypoint.x-w.x,vy=waypoint.y-w.y
+     turn(w,Math.atan2(vy,vx));move(w,Math.min(w.spec.speed*dt,Math.hypot(vx,vy)))
+     Terrain.correct(w,blocks,w.spec.radius)
+     continue
+    }
     types.get(w.type).ai({w,s:w.spec,dt,hero,d,a,strike,world:api})
    }
-   for(let pass=0;pass<8;pass++)for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++)split(live[i],live[j])
+   for(let pass=0;pass<8;pass++){
+    for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++)split(live[i],live[j])
+    if(blocks.length)for(const w of live)Terrain.correct(w,blocks,w.spec.radius)
+   }
    for(const w of live){
     const dx=hero.x-w.x,dy=hero.y-w.y,d=Math.hypot(dx,dy)
     if(w.spec.contactDamage&&w.contactWait<=1e-8&&d<=w.spec.contactRadius+1e-6&&!strikes.some(([attacker])=>attacker===w))
@@ -86,8 +97,9 @@ const Encounters=(()=>{
   }
   function draw(c,y,front,debug){
    const sorted=actors.filter(w=>!w.hidden&&((w.hp>0&&w.y>y)===front))
+   for(const b of blocks)if((b.y>y)===front)sorted.push({...b,hp:1})
    sorted.sort((a,b)=>(!!a.hp)-(!!b.hp)||a.y-b.y||a.id-b.id)
-   for(const w of sorted){types.get(w.type).art.draw(c,w,w.spec,debug);if(w.hp)FX.targetMark(c,w)}
+   for(const w of sorted){if(w.kind){Heath.block(c,w);continue}types.get(w.type).art.draw(c,w,w.spec,debug);if(w.hp)FX.targetMark(c,w)}
   }
   function speedAt(hero){
    let slow=0

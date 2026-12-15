@@ -20,22 +20,34 @@ replace('<section class="fxlab"><div class="gearhead" style="margin:0"><h2>Ко�
 modules+='const SPIDER_META='+(p/'spider.json').read_text()+',SPIDER_PNG='+png('spider.png')+';\n'
 modules+='const BOAR_META='+(p/'boar.json').read_text()+',BOAR_PNG='+png('boar.png')+';\n'
 modules+='const ARCHER_META='+(p/'archer.json').read_text()+',ARCHER_PNG='+png('archer.png')+',ARROW_PNG='+png('arrow.png')+';\n'
+modules+='const REGION='+(p/'region.json').read_text()+',REGION_PNG='+png('s01.png')+',FLOOR_PNG='+png('floor.png')+';\n'
 modules+='const WOLF_ATLAS_B64='+png('wolf-animation-atlas.png')+';\n'
-modules+='\n'.join((p/(m+'.js')).read_text() for m in ['wolf-art','encounters','wolf','spider','actors','archer','lab'])
+modules+='\n'.join((p/(m+'.js')).read_text() for m in ['wolf-art','encounters','wolf','spider','actors','archer','region','geometry','lab'])
 replace('// V5.4.4 attack composition sandbox.',modules+'\n// V5.4.4 attack composition sandbox.')
 replace("const sp=+$('speed').value,stride=", "const sp=+$('speed').value*(WolfLab.enabled()?WolfLab.room.speedAt(p):1),stride=")
-replace("ctx.drawImage(bg,0,0);drawGroundGear();","ctx.drawImage(bg,0,0);drawGroundGear();if(WolfLab.enabled()){SpiderArt.ground(ctx,WolfLab.room);ArrowArt.guide(ctx,WolfLab.room);for(const w of WolfLab.room.actors)drawCharge(ctx,w);}")
+replace("ctx.drawImage(bg,0,0);drawGroundGear();","if(WolfLab.enabled()&&WolfLab.room.layout>=0)Heath.ground(ctx,WolfLab.room);else{ctx.drawImage(bg,0,0);drawGroundGear()}if(WolfLab.enabled()){SpiderArt.ground(ctx,WolfLab.room);ArrowArt.guide(ctx,WolfLab.room);for(const w of WolfLab.room.actors)drawCharge(ctx,w);}")
+replace('function pickGear(){','function pickGear(){if(WolfLab.enabled()&&WolfLab.room.layout>=0)return false;')
+# Limit the dash at its origin, including the no-spend test for a fully blocked move.
+replace('const ex=Math.max(80,Math.min(880,p.x+dx*distance)),ey=Math.max(115,Math.min(475,p.y+dy*distance));',
+        'const travel=Terrain.blocks().length?chargeLength({x:p.x,y:p.y,angle:Math.atan2(dy,dx),spec:{radius:16,range:distance}},Terrain.blocks()):distance;const ex=Math.max(80,Math.min(880,p.x+dx*travel)),ey=Math.max(115,Math.min(475,p.y+dy*travel));')
+replace('HurtRig.hud(ctx);if(!HurtRig.state().dead)RogueActions.hud(ctx);','ctx.save();if(WolfLab.enabled()&&WolfLab.room.layout>=0)ctx.translate(0,-50);HurtRig.hud(ctx);if(!HurtRig.state().dead)RogueActions.hud(ctx);ctx.restore();')
 replace('function resetCombat(){','function resetCombat(){WolfLab.reset();')
 # Inject a per-target receipt into the unmodified V5.5.6 FX source. Preserve slot keys.
 replace('function step(dt,out,targets,enabled){','function step(dt,out,targets,enabled,receipt){')
 assert s.count('areaHit(a,t,j);hitCount++')==3
 s=s.replace('areaHit(a,t,j);hitCount++','areaHit(a,t,j);receipt?.(t,a.damage);hitCount++')
 replace('if(onContact(a,targets[j],j,out,spawn))','const consumed=onContact(a,targets[j],j,out,spawn);receipt?.(targets[j],a.damage);if(consumed)')
+replace("guide(a,targets,dt,'beam');","guide(a,targets,dt,'beam');Terrain.clip(a);")
+replace("a.history.push([ox,oy]);","if(!Terrain.visible(ox,oy,a.x,a.y)){cue(ox,oy,a.spec.elements);out.splice(i,1);continue}a.history.push([ox,oy]);")
+replace("fields.push({x:clamp", "if(Terrain.visible(x,y,x+ux*100-Math.sin(angle)*lateral*.55,y+uy*100+Math.cos(angle)*lateral*.55))fields.push({x:clamp")
+replace("const move=Math.min(best.d,115*dt);","const move=Math.min(best.d,115*dt);if(!Terrain.visible(a.x,a.y,a.x+best.dx/best.d*move,a.y+best.dy/best.d*move))return;")
+assert s.count(".filter(({j,d})=>!a.hitTargets.includes(j)")==2
+s=s.replace(".filter(({j,d})=>!a.hitTargets.includes(j)",".filter(({j,d,t})=>Terrain.visible(a.x,a.y,t.x,t.y-26)&&!a.hitTargets.includes(j)")
 replace('hits+=FX.step(dt,projectiles,targets,targetsEnabled);','hits+=WolfLab.enabled()?WolfLab.advance(dt,p):FX.step(dt,projectiles,targets,targetsEnabled);')
 replace('if(targetsEnabled)for(const t of targets){drawTarget(t);FX.targetMark(ctx,t);}','if(WolfLab.enabled())WolfLab.draw(ctx,p.y,false);else if(targetsEnabled)for(const t of targets){drawTarget(t);FX.targetMark(ctx,t);}')
 replace('drawHero(sc);drawCombat();','drawHero(sc);if(WolfLab.enabled()){WolfLab.draw(ctx,p.y,true);ArrowArt.draw(ctx,WolfLab.room);}drawCombat();')
 replace('function tick(t){',(p/'controls.js').read_text()+'\nfunction tick(t){')
 replace('draw();drawGallery();requestAnimationFrame(tick)','draw();$("wolfState").textContent=WolfLab.caption();drawGallery();WolfArt.gallery($("wolfGallery"));requestAnimationFrame(tick)')
-s=s.replace('Разбойник · V5.5.6','Разбойник · V5.9.1').replace('C07 · V5.5.6 / урон и атаки','C07 · V5.9.1 / S01').replace('<title>Разбойник V5.5.6','<title>Разбойник V5.9.1')
+s=s.replace('Разбойник · V5.5.6','Разбойник · V5.10.0').replace('C07 · V5.5.6 / урон и атаки','C07 · V5.10.0 / S01').replace('<title>Разбойник V5.5.6','<title>Разбойник V5.10.0')
 s=s.replace('Утверждённый V5.5.3 · лаборатория подбора и классовой способности','Вересковые рубежи · лаборатория противников')
 (p/'preview.html').write_text(s)

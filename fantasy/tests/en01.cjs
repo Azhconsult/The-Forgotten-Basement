@@ -12,7 +12,7 @@ load('preview.html').then(({ev,nodes,step})=>{
   check(w.phase==='recovery'&&!hits.length&&w.y===285,'sidestep')
   hero.y=285;r.reset('boar');run(100);check(hits.length===1&&hits[0]===1,'one charge')
   r.reset('boar');r.blocks.push({x:600,y:285,radius:25});run(100)
-  check(r.actors[0].x===650&&hits.length===1,'obstacle')
+  check(Math.abs(r.actors[0].x-650)<.002&&hits.length===1,'obstacle')
   r.reset('boar');r.actors[0].x=240;hero.x=90;run(100)
   check(r.actors[0].x===80,'wall')
   r.reset('trail');hero.x=480
