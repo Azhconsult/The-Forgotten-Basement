@@ -1,3 +1,9 @@
+# The Forgotten Basement · dev/phaser-migration
+
+Приоритет имеет [MIGRATION-001 v2](docs/development/MIGRATION_PROMPT.md). Работа только в dev/phaser-migration, без слияния, публичной публикации и новой приёмки. Сначала [RESUME](docs/development/RESUME.md) и [матрица](migration/MATRIX.md). Эталоны и архивы не менять. Node 24.24.0, Python 3.11+, npm ci, npm run dev, npm test, npm run build, npm run preview по мере реализации. Новый клиент в migration/. Архив fantasy — python3 fantasy/tools/build.py и fantasy/dist/preview.html. Корневой index.html и tests/ оставлены для сверки донора.
+
+## Историческая инструкция
+
 # The Forgotten Basement · 0.2
 
 Одиночный пиксельный roguelike на русском языке. Найдите выход из подвала, пройдите четыре этажа и победите последнего хранителя.
