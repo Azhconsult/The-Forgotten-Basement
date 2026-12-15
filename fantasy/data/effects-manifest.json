@@ -1,0 +1,37 @@
+{
+  "version": "5.4.4",
+  "status": "prototype_review",
+  "source": "V5.4.3 standalone HTML",
+  "shapes": [
+    "knife",
+    "hammer",
+    "orb",
+    "triangle",
+    "square",
+    "diamond",
+    "disc"
+  ],
+  "deliveries": [
+    "projectile",
+    "beam",
+    "ring",
+    "field"
+  ],
+  "emissionDamageFactors": {
+    "1": 1,
+    "2": 0.6,
+    "3": 0.42
+  },
+  "homing": {
+    "beamDegreesPerSecond": 90,
+    "beamConeDegrees": 60,
+    "areaCenterSpeed": 115,
+    "areaRadius": 134.75
+  },
+  "areaContactCapPerBranch": 3,
+  "fieldLifetimeSeconds": 1.15,
+  "checks": 66,
+  "pngOccurrencesPreserved": 50,
+  "uniquePngUrls": 47,
+  "scope": "visual and hit fixtures; not full statuses or balance"
+}
