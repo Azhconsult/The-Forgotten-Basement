@@ -1,0 +1,1985 @@
+{
+  "schemaVersion": "research-0.1",
+  "status": "design_only_not_runtime",
+  "sourceBlobs": {
+    "bestiary": "da9548f4c12e00552c7259c382b2188b5294792a",
+    "bosses": "730a9321ce0ad8d130cd3c4946c29fba064fd979"
+  },
+  "guardians": [
+    {
+      "id": "TG-001",
+      "regionId": "S01",
+      "rank": 1,
+      "name": "Рогатый вожак",
+      "patternIds": [
+        "BP02",
+        "BP01"
+      ],
+      "hpD0": 32,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP02",
+            "BP01"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-002",
+      "regionId": "S01",
+      "rank": 1,
+      "name": "Страж верескового камня",
+      "patternIds": [
+        "BP03",
+        "BP05"
+      ],
+      "hpD0": 32,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP03",
+            "BP05"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-003",
+      "regionId": "S02",
+      "rank": 1,
+      "name": "Глыбный бурильщик",
+      "patternIds": [
+        "BP02",
+        "BP15"
+      ],
+      "hpD0": 32,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP02",
+            "BP15"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-004",
+      "regionId": "S02",
+      "rank": 1,
+      "name": "Караульный медных ворот",
+      "patternIds": [
+        "BP01",
+        "BP14"
+      ],
+      "hpD0": 32,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP01",
+            "BP14"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-005",
+      "regionId": "S03",
+      "rank": 1,
+      "name": "Снежный рогач",
+      "patternIds": [
+        "BP02",
+        "BP03"
+      ],
+      "hpD0": 32,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP02",
+            "BP03"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-006",
+      "regionId": "S03",
+      "rank": 1,
+      "name": "Хозяин белого следа",
+      "patternIds": [
+        "BP08",
+        "BP15"
+      ],
+      "hpD0": 32,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP08",
+            "BP15"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-007",
+      "regionId": "S04",
+      "rank": 2,
+      "name": "Трясинный ловчий",
+      "patternIds": [
+        "BP05",
+        "BP15"
+      ],
+      "hpD0": 50,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP05",
+            "BP15"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-008",
+      "regionId": "S04",
+      "rank": 2,
+      "name": "Клыкастый утопленник",
+      "patternIds": [
+        "BP02",
+        "BP01"
+      ],
+      "hpD0": 50,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP02",
+            "BP01"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-009",
+      "regionId": "S05",
+      "rank": 2,
+      "name": "Знаменосец заставы",
+      "patternIds": [
+        "BP01",
+        "BP14"
+      ],
+      "hpD0": 50,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP01",
+            "BP14"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-010",
+      "regionId": "S05",
+      "rank": 2,
+      "name": "Беглый дуэлянт",
+      "patternIds": [
+        "BP02",
+        "BP08"
+      ],
+      "hpD0": 50,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP02",
+            "BP08"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-011",
+      "regionId": "S06",
+      "rank": 2,
+      "name": "Страж приливного колокола",
+      "patternIds": [
+        "BP05",
+        "BP03"
+      ],
+      "hpD0": 50,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP05",
+            "BP03"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-012",
+      "regionId": "S06",
+      "rank": 2,
+      "name": "Каменный рак",
+      "patternIds": [
+        "BP01",
+        "BP02"
+      ],
+      "hpD0": 50,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP01",
+            "BP02"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-013",
+      "regionId": "S07",
+      "rank": 2,
+      "name": "Лесной палач",
+      "patternIds": [
+        "BP01",
+        "BP05"
+      ],
+      "hpD0": 50,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP01",
+            "BP05"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-014",
+      "regionId": "S07",
+      "rank": 2,
+      "name": "Сумеречный охотник",
+      "patternIds": [
+        "BP08",
+        "BP14"
+      ],
+      "hpD0": 50,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP08",
+            "BP14"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-015",
+      "regionId": "F01",
+      "rank": 3,
+      "name": "Пепельный бродяга",
+      "patternIds": [
+        "BP02",
+        "BP15"
+      ],
+      "hpD0": 72,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP02",
+            "BP15"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-016",
+      "regionId": "F01",
+      "rank": 3,
+      "name": "Осколочный ткач",
+      "patternIds": [
+        "BP03",
+        "BP10"
+      ],
+      "hpD0": 72,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP03",
+            "BP10"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-017",
+      "regionId": "F02",
+      "rank": 4,
+      "name": "Караульный горновой цепи",
+      "patternIds": [
+        "BP01",
+        "BP11"
+      ],
+      "hpD0": 94,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP01",
+            "BP11"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-018",
+      "regionId": "F02",
+      "rank": 4,
+      "name": "Медный заклинатель",
+      "patternIds": [
+        "BP09",
+        "BP05"
+      ],
+      "hpD0": 94,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP09",
+            "BP05"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-019",
+      "regionId": "F03",
+      "rank": 5,
+      "name": "Стержень перегрева",
+      "patternIds": [
+        "BP09",
+        "BP13"
+      ],
+      "hpD0": 115,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP09",
+            "BP13"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-020",
+      "regionId": "F03",
+      "rank": 5,
+      "name": "Клинок плавильной камеры",
+      "patternIds": [
+        "BP14",
+        "BP10"
+      ],
+      "hpD0": 115,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP14",
+            "BP10"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-021",
+      "regionId": "D01",
+      "rank": 3,
+      "name": "Сторож надгробий",
+      "patternIds": [
+        "BP01",
+        "BP10"
+      ],
+      "hpD0": 72,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP01",
+            "BP10"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-022",
+      "regionId": "D01",
+      "rank": 3,
+      "name": "Певец глухого колокола",
+      "patternIds": [
+        "BP05",
+        "BP15"
+      ],
+      "hpD0": 72,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP05",
+            "BP15"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-023",
+      "regionId": "D02",
+      "rank": 4,
+      "name": "Костяной переписчик",
+      "patternIds": [
+        "BP09",
+        "BP12"
+      ],
+      "hpD0": 94,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP09",
+            "BP12"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-024",
+      "regionId": "D02",
+      "rank": 4,
+      "name": "Праховый дуэлянт",
+      "patternIds": [
+        "BP02",
+        "BP14"
+      ],
+      "hpD0": 94,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP02",
+            "BP14"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-025",
+      "regionId": "D03",
+      "rank": 5,
+      "name": "Сосуд невозвращённых",
+      "patternIds": [
+        "BP10",
+        "BP11"
+      ],
+      "hpD0": 115,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP10",
+            "BP11"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-026",
+      "regionId": "D03",
+      "rank": 5,
+      "name": "Провожатый душ",
+      "patternIds": [
+        "BP13",
+        "BP15"
+      ],
+      "hpD0": 115,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP13",
+            "BP15"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-027",
+      "regionId": "W01",
+      "rank": 3,
+      "name": "Клюв грозового перевала",
+      "patternIds": [
+        "BP02",
+        "BP03"
+      ],
+      "hpD0": 72,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP02",
+            "BP03"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-028",
+      "regionId": "W01",
+      "rank": 3,
+      "name": "Камнекрылый дозорный",
+      "patternIds": [
+        "BP15",
+        "BP05"
+      ],
+      "hpD0": 72,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP15",
+            "BP05"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-029",
+      "regionId": "W02",
+      "rank": 4,
+      "name": "Зеркальный полоз",
+      "patternIds": [
+        "BP08",
+        "BP09"
+      ],
+      "hpD0": 94,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP08",
+            "BP09"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-030",
+      "regionId": "W02",
+      "rank": 4,
+      "name": "Кристальная гарпия",
+      "patternIds": [
+        "BP14",
+        "BP15"
+      ],
+      "hpD0": 94,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP14",
+            "BP15"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-031",
+      "regionId": "W03",
+      "rank": 5,
+      "name": "Страж облачного яйца",
+      "patternIds": [
+        "BP09",
+        "BP10"
+      ],
+      "hpD0": 115,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP09",
+            "BP10"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-032",
+      "regionId": "W03",
+      "rank": 5,
+      "name": "Громовая виверна",
+      "patternIds": [
+        "BP02",
+        "BP13"
+      ],
+      "hpD0": 115,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP02",
+            "BP13"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-033",
+      "regionId": "V01",
+      "rank": 3,
+      "name": "Хищник малой трещины",
+      "patternIds": [
+        "BP08",
+        "BP02"
+      ],
+      "hpD0": 72,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP08",
+            "BP02"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-034",
+      "regionId": "V01",
+      "rank": 3,
+      "name": "Око сумеречного порога",
+      "patternIds": [
+        "BP09",
+        "BP05"
+      ],
+      "hpD0": 72,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP09",
+            "BP05"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-035",
+      "regionId": "V02",
+      "rank": 4,
+      "name": "Страж обратной арки",
+      "patternIds": [
+        "BP11",
+        "BP09"
+      ],
+      "hpD0": 94,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP11",
+            "BP09"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-036",
+      "regionId": "V02",
+      "rank": 4,
+      "name": "Зеркальный копейщик",
+      "patternIds": [
+        "BP01",
+        "BP14"
+      ],
+      "hpD0": 94,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP01",
+            "BP14"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-037",
+      "regionId": "V03",
+      "rank": 5,
+      "name": "Сгусток разорванной границы",
+      "patternIds": [
+        "BP12",
+        "BP13"
+      ],
+      "hpD0": 115,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP12",
+            "BP13"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-038",
+      "regionId": "V03",
+      "rank": 5,
+      "name": "Собиратель осколков пустоты",
+      "patternIds": [
+        "BP09",
+        "BP10"
+      ],
+      "hpD0": 115,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP09",
+            "BP10"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-039",
+      "regionId": "A01",
+      "rank": 3,
+      "name": "Страж солнечного песка",
+      "patternIds": [
+        "BP09",
+        "BP01"
+      ],
+      "hpD0": 72,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP09",
+            "BP01"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-040",
+      "regionId": "A01",
+      "rank": 3,
+      "name": "Меридианный скорпион",
+      "patternIds": [
+        "BP02",
+        "BP15"
+      ],
+      "hpD0": 72,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP02",
+            "BP15"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-041",
+      "regionId": "A02",
+      "rank": 4,
+      "name": "Караульный золотых мозаик",
+      "patternIds": [
+        "BP11",
+        "BP03"
+      ],
+      "hpD0": 94,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP11",
+            "BP03"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-042",
+      "regionId": "A02",
+      "rank": 4,
+      "name": "Золотой линзовик",
+      "patternIds": [
+        "BP09",
+        "BP10"
+      ],
+      "hpD0": 94,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP09",
+            "BP10"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-043",
+      "regionId": "A03",
+      "rank": 5,
+      "name": "Малый часовой узел",
+      "patternIds": [
+        "BP12",
+        "BP14"
+      ],
+      "hpD0": 115,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP12",
+            "BP14"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-044",
+      "regionId": "A03",
+      "rank": 5,
+      "name": "Страж последнего деления",
+      "patternIds": [
+        "BP13",
+        "BP09"
+      ],
+      "hpD0": 115,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP13",
+            "BP09"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-045",
+      "regionId": "N01",
+      "rank": 3,
+      "name": "Грибной костолом",
+      "patternIds": [
+        "BP01",
+        "BP15"
+      ],
+      "hpD0": 72,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP01",
+            "BP15"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-046",
+      "regionId": "N01",
+      "rank": 3,
+      "name": "Ловец спор",
+      "patternIds": [
+        "BP03",
+        "BP05"
+      ],
+      "hpD0": 72,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP03",
+            "BP05"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-047",
+      "regionId": "N02",
+      "rank": 4,
+      "name": "Корневой капканщик",
+      "patternIds": [
+        "BP05",
+        "BP11"
+      ],
+      "hpD0": 94,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP05",
+            "BP11"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-048",
+      "regionId": "N02",
+      "rank": 4,
+      "name": "Сторож дикой лозы",
+      "patternIds": [
+        "BP02",
+        "BP14"
+      ],
+      "hpD0": 94,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP02",
+            "BP14"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-049",
+      "regionId": "N03",
+      "rank": 5,
+      "name": "Побег древнего стебля",
+      "patternIds": [
+        "BP13",
+        "BP11"
+      ],
+      "hpD0": 115,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP13",
+            "BP11"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    },
+    {
+      "id": "TG-050",
+      "regionId": "N03",
+      "rank": 5,
+      "name": "Семенной колосс",
+      "patternIds": [
+        "BP01",
+        "BP10"
+      ],
+      "hpD0": 115,
+      "damageHP": 1,
+      "phases": [
+        {
+          "enterAtHpFraction": 1,
+          "patternIds": [
+            "BP01",
+            "BP10"
+          ]
+        }
+      ],
+      "stage": "later",
+      "weight": 1,
+      "kind": "trial_guardian",
+      "reward": "none_individually",
+      "status": "proposal"
+    }
+  ],
+  "trialRegions": [
+    {
+      "regionId": "S01",
+      "rank": 1,
+      "guardianIds": [
+        "TG-001",
+        "TG-002"
+      ],
+      "compositionIds": [
+        "RC01",
+        "RC02",
+        "RC03",
+        "RC016",
+        "RC017",
+        "RC018",
+        "RC019",
+        "RC020",
+        "RC021",
+        "RC022",
+        "RC023",
+        "RC024",
+        "RC025",
+        "RC026",
+        "RC027",
+        "RC028"
+      ],
+      "waveCount": 2,
+      "guardianCount": 1,
+      "hardVariant": null
+    },
+    {
+      "regionId": "S02",
+      "rank": 1,
+      "guardianIds": [
+        "TG-003",
+        "TG-004"
+      ],
+      "compositionIds": [
+        "RC029",
+        "RC030",
+        "RC031",
+        "RC032",
+        "RC033",
+        "RC034",
+        "RC035",
+        "RC036",
+        "RC037",
+        "RC038",
+        "RC039",
+        "RC040",
+        "RC041",
+        "RC042",
+        "RC043",
+        "RC044"
+      ],
+      "waveCount": 2,
+      "guardianCount": 1,
+      "hardVariant": null
+    },
+    {
+      "regionId": "S03",
+      "rank": 1,
+      "guardianIds": [
+        "TG-005",
+        "TG-006"
+      ],
+      "compositionIds": [
+        "RC045",
+        "RC046",
+        "RC047",
+        "RC048",
+        "RC049",
+        "RC050",
+        "RC051",
+        "RC052",
+        "RC053",
+        "RC054",
+        "RC055",
+        "RC056",
+        "RC057",
+        "RC058",
+        "RC059",
+        "RC060"
+      ],
+      "waveCount": 2,
+      "guardianCount": 1,
+      "hardVariant": null
+    },
+    {
+      "regionId": "S04",
+      "rank": 2,
+      "guardianIds": [
+        "TG-007",
+        "TG-008"
+      ],
+      "compositionIds": [
+        "RC04",
+        "RC05",
+        "RC06",
+        "RC061",
+        "RC062",
+        "RC063",
+        "RC064",
+        "RC065",
+        "RC066",
+        "RC067"
+      ],
+      "waveCount": 2,
+      "guardianCount": 1,
+      "hardVariant": null
+    },
+    {
+      "regionId": "S05",
+      "rank": 2,
+      "guardianIds": [
+        "TG-009",
+        "TG-010"
+      ],
+      "compositionIds": [
+        "RC068",
+        "RC069",
+        "RC070",
+        "RC071",
+        "RC072",
+        "RC073",
+        "RC074",
+        "RC075",
+        "RC076",
+        "RC077"
+      ],
+      "waveCount": 2,
+      "guardianCount": 1,
+      "hardVariant": null
+    },
+    {
+      "regionId": "S06",
+      "rank": 2,
+      "guardianIds": [
+        "TG-011",
+        "TG-012"
+      ],
+      "compositionIds": [
+        "RC078",
+        "RC079",
+        "RC080",
+        "RC081",
+        "RC082",
+        "RC083",
+        "RC084",
+        "RC085",
+        "RC086",
+        "RC087"
+      ],
+      "waveCount": 2,
+      "guardianCount": 1,
+      "hardVariant": null
+    },
+    {
+      "regionId": "S07",
+      "rank": 2,
+      "guardianIds": [
+        "TG-013",
+        "TG-014"
+      ],
+      "compositionIds": [
+        "RC088",
+        "RC089",
+        "RC090",
+        "RC091",
+        "RC092",
+        "RC093",
+        "RC094",
+        "RC095",
+        "RC096",
+        "RC097"
+      ],
+      "waveCount": 2,
+      "guardianCount": 1,
+      "hardVariant": null
+    },
+    {
+      "regionId": "F01",
+      "rank": 3,
+      "guardianIds": [
+        "TG-015",
+        "TG-016"
+      ],
+      "compositionIds": [
+        "RC07",
+        "RC08",
+        "RC09",
+        "RC098",
+        "RC099",
+        "RC100",
+        "RC101",
+        "RC102",
+        "RC103",
+        "RC104"
+      ],
+      "waveCount": 2,
+      "guardianCount": 1,
+      "hardVariant": null
+    },
+    {
+      "regionId": "F02",
+      "rank": 4,
+      "guardianIds": [
+        "TG-017",
+        "TG-018"
+      ],
+      "compositionIds": [
+        "RC10",
+        "RC11",
+        "RC12",
+        "RC105",
+        "RC106",
+        "RC107",
+        "RC108",
+        "RC109",
+        "RC110",
+        "RC111"
+      ],
+      "waveCount": 3,
+      "guardianCount": 1,
+      "hardVariant": {
+        "candidateChance": 0.15,
+        "guardianCount": 2,
+        "sequence": "distinct guardians sequentially, each HP x0.65; second only after first death",
+        "sameReward": true
+      }
+    },
+    {
+      "regionId": "F03",
+      "rank": 5,
+      "guardianIds": [
+        "TG-019",
+        "TG-020"
+      ],
+      "compositionIds": [
+        "RC13",
+        "RC14",
+        "RC15",
+        "RC112",
+        "RC113",
+        "RC114",
+        "RC115",
+        "RC116",
+        "RC117",
+        "RC118"
+      ],
+      "waveCount": 3,
+      "guardianCount": 1,
+      "hardVariant": {
+        "candidateChance": 0.15,
+        "guardianCount": 2,
+        "sequence": "distinct guardians sequentially, each HP x0.65; second only after first death",
+        "sameReward": true
+      }
+    },
+    {
+      "regionId": "D01",
+      "rank": 3,
+      "guardianIds": [
+        "TG-021",
+        "TG-022"
+      ],
+      "compositionIds": [
+        "RC119",
+        "RC120",
+        "RC121",
+        "RC122",
+        "RC123",
+        "RC124",
+        "RC125",
+        "RC126",
+        "RC127",
+        "RC128"
+      ],
+      "waveCount": 2,
+      "guardianCount": 1,
+      "hardVariant": null
+    },
+    {
+      "regionId": "D02",
+      "rank": 4,
+      "guardianIds": [
+        "TG-023",
+        "TG-024"
+      ],
+      "compositionIds": [
+        "RC129",
+        "RC130",
+        "RC131",
+        "RC132",
+        "RC133",
+        "RC134",
+        "RC135",
+        "RC136",
+        "RC137",
+        "RC138"
+      ],
+      "waveCount": 3,
+      "guardianCount": 1,
+      "hardVariant": {
+        "candidateChance": 0.15,
+        "guardianCount": 2,
+        "sequence": "distinct guardians sequentially, each HP x0.65; second only after first death",
+        "sameReward": true
+      }
+    },
+    {
+      "regionId": "D03",
+      "rank": 5,
+      "guardianIds": [
+        "TG-025",
+        "TG-026"
+      ],
+      "compositionIds": [
+        "RC139",
+        "RC140",
+        "RC141",
+        "RC142",
+        "RC143",
+        "RC144",
+        "RC145",
+        "RC146",
+        "RC147",
+        "RC148"
+      ],
+      "waveCount": 3,
+      "guardianCount": 1,
+      "hardVariant": {
+        "candidateChance": 0.15,
+        "guardianCount": 2,
+        "sequence": "distinct guardians sequentially, each HP x0.65; second only after first death",
+        "sameReward": true
+      }
+    },
+    {
+      "regionId": "W01",
+      "rank": 3,
+      "guardianIds": [
+        "TG-027",
+        "TG-028"
+      ],
+      "compositionIds": [
+        "RC149",
+        "RC150",
+        "RC151",
+        "RC152",
+        "RC153",
+        "RC154",
+        "RC155",
+        "RC156",
+        "RC157",
+        "RC158"
+      ],
+      "waveCount": 2,
+      "guardianCount": 1,
+      "hardVariant": null
+    },
+    {
+      "regionId": "W02",
+      "rank": 4,
+      "guardianIds": [
+        "TG-029",
+        "TG-030"
+      ],
+      "compositionIds": [
+        "RC159",
+        "RC160",
+        "RC161",
+        "RC162",
+        "RC163",
+        "RC164",
+        "RC165",
+        "RC166",
+        "RC167",
+        "RC168"
+      ],
+      "waveCount": 3,
+      "guardianCount": 1,
+      "hardVariant": {
+        "candidateChance": 0.15,
+        "guardianCount": 2,
+        "sequence": "distinct guardians sequentially, each HP x0.65; second only after first death",
+        "sameReward": true
+      }
+    },
+    {
+      "regionId": "W03",
+      "rank": 5,
+      "guardianIds": [
+        "TG-031",
+        "TG-032"
+      ],
+      "compositionIds": [
+        "RC169",
+        "RC170",
+        "RC171",
+        "RC172",
+        "RC173",
+        "RC174",
+        "RC175",
+        "RC176",
+        "RC177",
+        "RC178"
+      ],
+      "waveCount": 3,
+      "guardianCount": 1,
+      "hardVariant": {
+        "candidateChance": 0.15,
+        "guardianCount": 2,
+        "sequence": "distinct guardians sequentially, each HP x0.65; second only after first death",
+        "sameReward": true
+      }
+    },
+    {
+      "regionId": "V01",
+      "rank": 3,
+      "guardianIds": [
+        "TG-033",
+        "TG-034"
+      ],
+      "compositionIds": [
+        "RC179",
+        "RC180",
+        "RC181",
+        "RC182",
+        "RC183",
+        "RC184",
+        "RC185",
+        "RC186",
+        "RC187",
+        "RC188"
+      ],
+      "waveCount": 2,
+      "guardianCount": 1,
+      "hardVariant": null
+    },
+    {
+      "regionId": "V02",
+      "rank": 4,
+      "guardianIds": [
+        "TG-035",
+        "TG-036"
+      ],
+      "compositionIds": [
+        "RC189",
+        "RC190",
+        "RC191",
+        "RC192",
+        "RC193",
+        "RC194",
+        "RC195",
+        "RC196",
+        "RC197",
+        "RC198"
+      ],
+      "waveCount": 3,
+      "guardianCount": 1,
+      "hardVariant": {
+        "candidateChance": 0.15,
+        "guardianCount": 2,
+        "sequence": "distinct guardians sequentially, each HP x0.65; second only after first death",
+        "sameReward": true
+      }
+    },
+    {
+      "regionId": "V03",
+      "rank": 5,
+      "guardianIds": [
+        "TG-037",
+        "TG-038"
+      ],
+      "compositionIds": [
+        "RC199",
+        "RC200",
+        "RC201",
+        "RC202",
+        "RC203",
+        "RC204",
+        "RC205",
+        "RC206",
+        "RC207",
+        "RC208"
+      ],
+      "waveCount": 3,
+      "guardianCount": 1,
+      "hardVariant": {
+        "candidateChance": 0.15,
+        "guardianCount": 2,
+        "sequence": "distinct guardians sequentially, each HP x0.65; second only after first death",
+        "sameReward": true
+      }
+    },
+    {
+      "regionId": "A01",
+      "rank": 3,
+      "guardianIds": [
+        "TG-039",
+        "TG-040"
+      ],
+      "compositionIds": [
+        "RC209",
+        "RC210",
+        "RC211",
+        "RC212",
+        "RC213",
+        "RC214",
+        "RC215",
+        "RC216",
+        "RC217",
+        "RC218"
+      ],
+      "waveCount": 2,
+      "guardianCount": 1,
+      "hardVariant": null
+    },
+    {
+      "regionId": "A02",
+      "rank": 4,
+      "guardianIds": [
+        "TG-041",
+        "TG-042"
+      ],
+      "compositionIds": [
+        "RC219",
+        "RC220",
+        "RC221",
+        "RC222",
+        "RC223",
+        "RC224",
+        "RC225",
+        "RC226",
+        "RC227",
+        "RC228"
+      ],
+      "waveCount": 3,
+      "guardianCount": 1,
+      "hardVariant": {
+        "candidateChance": 0.15,
+        "guardianCount": 2,
+        "sequence": "distinct guardians sequentially, each HP x0.65; second only after first death",
+        "sameReward": true
+      }
+    },
+    {
+      "regionId": "A03",
+      "rank": 5,
+      "guardianIds": [
+        "TG-043",
+        "TG-044"
+      ],
+      "compositionIds": [
+        "RC229",
+        "RC230",
+        "RC231",
+        "RC232",
+        "RC233",
+        "RC234",
+        "RC235",
+        "RC236",
+        "RC237",
+        "RC238"
+      ],
+      "waveCount": 3,
+      "guardianCount": 1,
+      "hardVariant": {
+        "candidateChance": 0.15,
+        "guardianCount": 2,
+        "sequence": "distinct guardians sequentially, each HP x0.65; second only after first death",
+        "sameReward": true
+      }
+    },
+    {
+      "regionId": "N01",
+      "rank": 3,
+      "guardianIds": [
+        "TG-045",
+        "TG-046"
+      ],
+      "compositionIds": [
+        "RC239",
+        "RC240",
+        "RC241",
+        "RC242",
+        "RC243",
+        "RC244",
+        "RC245",
+        "RC246",
+        "RC247",
+        "RC248"
+      ],
+      "waveCount": 2,
+      "guardianCount": 1,
+      "hardVariant": null
+    },
+    {
+      "regionId": "N02",
+      "rank": 4,
+      "guardianIds": [
+        "TG-047",
+        "TG-048"
+      ],
+      "compositionIds": [
+        "RC249",
+        "RC250",
+        "RC251",
+        "RC252",
+        "RC253",
+        "RC254",
+        "RC255",
+        "RC256",
+        "RC257",
+        "RC258"
+      ],
+      "waveCount": 3,
+      "guardianCount": 1,
+      "hardVariant": {
+        "candidateChance": 0.15,
+        "guardianCount": 2,
+        "sequence": "distinct guardians sequentially, each HP x0.65; second only after first death",
+        "sameReward": true
+      }
+    },
+    {
+      "regionId": "N03",
+      "rank": 5,
+      "guardianIds": [
+        "TG-049",
+        "TG-050"
+      ],
+      "compositionIds": [
+        "RC259",
+        "RC260",
+        "RC261",
+        "RC262",
+        "RC263",
+        "RC264",
+        "RC265",
+        "RC266",
+        "RC267",
+        "RC268"
+      ],
+      "waveCount": 3,
+      "guardianCount": 1,
+      "hardVariant": {
+        "candidateChance": 0.15,
+        "guardianCount": 2,
+        "sequence": "distinct guardians sequentially, each HP x0.65; second only after first death",
+        "sameReward": true
+      }
+    }
+  ],
+  "policy": {
+    "roomType": "trial",
+    "optional": true,
+    "explicitStart": true,
+    "previewReward": true,
+    "allowLeaveBeforeStart": true,
+    "afterStart": "lock until clear or death; safe exit after successful clear",
+    "waves": "select distinct region-local compositions from existing budget; respect early gate; no guest unless separately approved; actual compatible layout required; do not spawn next wave until all required enemies and dangerous leftovers resolved",
+    "waveGraceSeconds": 1,
+    "guardianGraceSeconds": 1.2,
+    "guardianAfterAllWaves": true,
+    "wholeTrialRoomClearCount": 1,
+    "intermediateKills": "no ordinary room-clear mana/reward; normal kill effects only eligible original enemies, no summoned farm",
+    "onePermanentOffer": "trial pool only and shared extra slot not yet used; if slot spent preview resource alternative before start",
+    "hp": "candidate physical-time HP in D0 units; not tested with actual AI",
+    "noMapMutation": true,
+    "noMainBossReuse": true,
+    "noMandatoryTrial": true
+  },
+  "notes": "50 distinct trial guardians (2 per region), in addition to existing 69 main bosses and 10 minibosses, not implemented. Shared patterns require individual animation/parameters. 25 region pools reference existing room compositions. Hard variant is sequential, not simultaneous boss spam."
+}
