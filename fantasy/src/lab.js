@@ -18,7 +18,7 @@ const WolfLab=(()=>{
   if(HurtRig.state().dead)return 'Поражение · R'
   if(!alive.length)return 'Комната зачищена'
   const phase={chase:'погоня',windup:'подготовка',recovery:'восстановление'}
-  return (alive.length>1?'Врагов '+alive.length:phase[alive[0].phase])+
+  return (room.speedAt(p)<1?'Паутина −20% · ':'')+(alive.length>1?'Врагов '+alive.length:phase[alive[0].phase])+
    (showHP?' · HP '+alive.map(w=>w.hp.toFixed(2)).join(' / '):'')
  }
  return {room,select,enable,reset,advance,caption,state,enabled:()=>enabled,setShowHP:v=>showHP=!!v,

@@ -8,3 +8,4 @@ BASE · TECHNICALLY_VERIFIED для воспроизводимости. V5.6.3 �
 TEST-01 · TECHNICALLY_VERIFIED в Node + Skia. Браузер остаётся в очереди.
 A01–A14 · V5.6.4 · AWAITING_USER_REVIEW, автоматизация Skia 171 + 180. Анимации бега и переходы на север оставлены для визуальной оценки. Далее B.
 B01–08, B10–12, B14 · V5.7.0 · TECHNICALLY_VERIFIED для EN02 в Skia. B09/B13 и F14/17/18 · IN_PROGRESS. Следующий потребитель — P05.
+B13 · TECHNICALLY_VERIFIED для атласов EN02/04. C01–18 · V5.8.0 · AWAITING_USER_REVIEW. C19 · TESTING, остаток — браузер. C15 ограничен P05. Дальше EN01.

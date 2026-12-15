@@ -30,17 +30,21 @@ const WolfArt=(()=>{
  let playing=true,elapsed=0,last=null
  const periods={stand:1.34,walk:4/8.2875,run:4/11,turn:2.4,paw:1.15,bite:1.15,hurt:.78,death:1.65}
  const button=id=>document.getElementById(id)
+ button('species').onchange=()=>{elapsed=0;playback(true)}
  function playback(toggle){playing=toggle;button('playWolf').textContent=playing?'Пауза':'Продолжить'}
  button('playWolf').onclick=()=>playback(!playing)
  button('stepWolf').onclick=()=>{playback(false);elapsed+=1/60}
- button('wolfTime').oninput=()=>{playback(false);elapsed=+button('wolfTime').value/1000*periods[button('wolfAnimation').value]}
+ button('wolfTime').oninput=()=>{playback(false);const mode=button('wolfAnimation').value;elapsed=+button('wolfTime').value/1000*(button('species').value==='spider'&&['paw','bite'].includes(mode)?2.2:periods[mode])}
  button('wolfAnimation').onchange=()=>{elapsed=0;playback(true)}
  function gallery(canvas){
   if(!canvas||!ready())return
   const c=canvas.getContext('2d'),mode=button('wolfAnimation').value||'walk',now=performance.now()/1000
   if(playing&&last!==null)elapsed+=Math.min(.1,now-last)*(+button('wolfRate').value||1)
-  last=now;elapsed%=periods[mode]
-  button('wolfTime').value=Math.floor(elapsed/periods[mode]*1000)
+  const spider=button('species').value==='spider'
+  const cast=mode==='paw'||mode==='bite'
+  const cycle=spider&&cast?2.2:periods[mode]
+  last=now;elapsed%=cycle
+  button('wolfTime').value=Math.floor(elapsed/cycle*1000)
   const t=elapsed
   let row=0
   if(mode==='walk'||mode==='run')row=1+Math.floor(t/periods[mode]*4)
@@ -48,15 +52,21 @@ const WolfArt=(()=>{
   else if(mode==='death')row=pose({phase:'dead',age:t})
   else if(mode==='hurt')row=t<.15?Atlas.at(WOLF_META.hurt,t):0
   else if(mode==='stand')row=Atlas.at(WOLF_META.idle,t)
-  const active=(mode==='paw'||mode==='bite')&&t>=.35&&t<.49
-  button('wolfFrame').textContent=t.toFixed(3)+' с  ·  '+(active?'Удар  ·  ':'')+'ряд '+row
+  if(spider){
+   if(mode==='death')row=SpiderArt.pose({phase:'dead',age:t})
+   else if(cast)row=SpiderArt.pose({phase:t<.95?'windup':'recovery',age:t<.95?t:t-.95})
+   else if(mode==='hurt')row=t<.15?8:0
+   else if(mode==='stand')row=SpiderArt.pose({phase:'chase',age:t})
+  }
+  const active=cast&&(spider?t>=.95&&t<1.09:t>=.35&&t<.49)
+  button('wolfFrame').textContent=t.toFixed(3)+' с  ·  '+(active?(spider?'Сеть  ·  ':'Удар  ·  '):'')+'ряд '+row
   c.imageSmoothingEnabled=false;c.font='bold 12px system-ui';c.textAlign='center'
   for(let i=0;i<8;i++){
    const k=mode==='turn'?(i+Math.floor(t/.3))%8:i,x=60+120*i,d=(k+4)%8
    c.fillStyle=i%2?'#362f29':'#2e2924';c.fillRect(x-60,0,120,canvas.height)
    c.fillStyle=active?'#ffb16d':'#dbc89f';c.fillText(names[k],x,18)
    c.fillStyle='#504638';c.fillRect(x-42,119,84,1);c.fillRect(x-42,230,84,1)
-   sprite(c,k,row,x,118)
+   if(spider)SpiderArt.sprite(c,k,row,x,118);else sprite(c,k,row,x,118)
    for(const key of ['neutral',...['feet','torso','arms','head','face','eyes'].map(a=>slots[a]&&slots[a]+'_neutral')]){
     if(key&&images[key])c.drawImage(images[key],d*192,0,192,192,x-54,132,108,108)
    }

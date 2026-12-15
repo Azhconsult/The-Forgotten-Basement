@@ -4,3 +4,4 @@
 Повтор тестов без браузера — fantasy/tests/offline.py и canvas.cjs копируются сборщиком в dist, запускать оттуда.
 V5.6.4 — node fantasy/tools/pack.cjs при переэкспорте, python3 fantasy/tools/build.py и node fantasy/dist/en02.cjs. Далее общая система противников B и EN04.
 V5.7.0. Добавлять тип через Encounters.define и register, UI через arena.html. Проверить group.cjs после каждой смены FX. Следом C01–C19.
+V5.8.0. Сборка также выдаёт spider и mixed. Следующий шаг D — P02 с фиксацией направления, остановкой у стены и одним токеном по R-009. Проверить C19 в браузере при его доступности.

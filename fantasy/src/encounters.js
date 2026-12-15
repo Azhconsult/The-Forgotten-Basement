@@ -85,7 +85,12 @@ const Encounters=(()=>{
    sorted.sort((a,b)=>(!!a.hp)-(!!b.hp)||a.y-b.y||a.id-b.id)
    for(const w of sorted){types.get(w.type).art.draw(c,w,w.spec,debug);if(w.hp)FX.targetMark(c,w)}
   }
-  const api={reset,damage,targets,step,draw,schedule,get actors(){return actors},get time(){return time},
+  function speedAt(hero){
+   let slow=0
+   for(const z of zones)if(Math.hypot(z.x-hero.x,z.y-hero.y)<=z.radius)slow=Math.max(slow,z.slow)
+   return 1-slow
+  }
+  const api={speedAt,reset,damage,targets,step,draw,schedule,get actors(){return actors},get time(){return time},
    get mode(){return mode},get kills(){return kills},get zones(){return zones},get pending(){return events.length}}
   reset();return api
  }
