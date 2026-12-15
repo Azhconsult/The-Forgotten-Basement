@@ -1,0 +1,62 @@
+import {test} from 'node:test'
+import fs from 'node:fs'
+import {createCanvas} from '@napi-rs/canvas'
+import assert from 'node:assert/strict'
+import {Expedition} from '../src/run.ts'
+const src=fs.readFileSync('migration/.generated/combat.js','utf8')
+const agent=fs.readFileSync('fantasy/tests/agent.cjs','utf8').split('tick++){')[1].split('update(1/60)')[0]
+// Inject only the original agent's steering into a private simulation. No direct damage.
+const create=Function('return '+src.slice(src.indexOf('function create')).replace('return {start,key,clearInput','return {steer(){'+agent+'},start,key,clearInput'))()
+function init(){
+ const game=create({},()=>createCanvas(1,1),{speed:105,stride:84,zoom:100,layout:0,rate:3.9,chargeRate:1})
+ game.start('duel')
+ game.wear('hood',true)
+ return new Expedition(game,2093922135)
+}
+function fight(run){
+ const g=run.game
+ assert(!run.room.cleared)
+ assert(!run.move(run.room.doors[0]-run.room.id))
+ for(let i=0;i<2700&&!run.room.cleared&&!g.snapshot().health.dead;i++){g.steer();run.step()}
+ assert(run.room.cleared,'room '+run.room.id+' hp '+g.snapshot().health.hp)
+ assert(!g.snapshot().arrows.length&&!g.snapshot().zones.length)
+ for(let i=0;i<50;i++)run.step()
+}
+test('2093922135: travel, fight, unclaimed return, claim once, backtrack, technical end',()=>{
+ const run=init(),g=run.game
+ assert(!Object.values(g.snapshot().slots).some(Boolean))
+ const go=d=>{assert(run.move(d),'cannot exit '+run.room.id);const s=g.snapshot();assert(!s.projectiles.length&&!s.zones.length&&!s.arrows.length&&!s.pending)}
+ go(1);go(-13);fight(run);go(1)
+ const offer=g.inventory().spoils.offer
+ assert(offer)
+ go(-1);assert(!g.snapshot().actors.length);go(1)
+ assert.deepEqual(g.inventory().spoils.offer,offer)
+ assert(run.claim());assert(!run.claim())
+ for(let i=0;i<60;i++)run.step()
+ go(-1);go(1)
+ assert(!g.inventory().spoils.offer)
+ assert.equal(g.inventory().spoils.count,1)
+ go(-1);go(-1);fight(run);go(-13);fight(run);go(-1)
+ assert(run.ended);assert.equal(run.clears,3)
+ assert(!run.move(1))
+})
+test('real movement, death, reset, deterministic discovery and secret rules',()=>{
+ let run=init()
+ run.game.key('w',true)
+ for(let i=0;i<120;i++)run.step()
+ run.use()
+ assert.equal(run.room.id,71)
+ run.game.action('kill')
+ for(let i=0;i<110;i++)run.step()
+ assert(run.game.snapshot().health.dead)
+ assert(!run.move(13))
+ run=new Expedition(run.game,run.seed)
+ assert.equal(run.game.snapshot().health.hp,5)
+ assert(!run.map.rooms[71].visited)
+ assert(run.move(13,'door'))
+ fight(run)
+ assert(run.move(1,'red'));assert(run.move(1))
+ assert(run.map.rooms[111].discovered);assert(run.move(13))
+ assert.equal(run.room.id,111)
+ assert(!run.move(-1,'red'))
+})

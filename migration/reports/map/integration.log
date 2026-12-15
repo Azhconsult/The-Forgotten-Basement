@@ -1,0 +1,63 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> forgotten-basement@0.4.0 build
+> npm run prepare:game && npm run typecheck && vite build && node migration/tools/offline.mjs
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> forgotten-basement@0.4.0 prepare:game
+> python3 migration/tools/extract.py
+
+/workspace/scratch/c8b621585cf5/game/fantasy/dist/preview.html f759b72aaf5855aa9d99d36571f0f52cb079e43a8655954ed65861d9a7cd1a6b
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> forgotten-basement@0.4.0 typecheck
+> tsc --noEmit
+
+vite v7.3.1 building client environment for production...
+transforming...
+✓ 14 modules transformed.
+rendering chunks...
+../dist/index.html                     6.78 kB
+../dist/assets/index-DMfRi6da.js  10,482.90 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 33.40s
+{ before: [ 1, 1, 1, 4 ], after: [ 1, 1, 1, 4 ], visits: 2 }
+Chromium W E, death, R, lab return OK
+138.0.7204.0 file:///workspace/scratch/c8b621585cf5/game/dist/Forgotten.html
+TECH  0.4.0 / aef2c1658 7 8619
+frame 0 0
+frame 9 0
+frame 17 0
+frame 20 0
+frame 28 0
+frame 46 0
+frame 65 0
+frame 90 0
+frame 125 0
+frame 180 0
+frame 240 0
+end 2 1 []
+{"meta":{"sha":"aef2c1658f69af5cd0d547e2a9fa84fc6d9691f5","version":"TECH  0.4.0 / aef2c1658","ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/138.0.7204.0 Safari/537.36","renderer":1,"canvas":1,"sprites":7,"assets":["walk","idle","dagger","throw0","throw1","throw2","deathPoses","boots_death","vest_death","bracers_death","crown_death","hood_death","mask_death","monocle_death","crown_walk","crown_idle","crown_throw0","crown_throw1","crown_throw2","crown_icon","vest_walk","vest_idle","vest_throw0","vest_throw1","vest_throw2","vest_icon","boots_walk","boots_idle","boots_throw0","boots_throw1","boots_throw2","boots_icon","bracers_walk","bracers_idle","bracers_throw0","bracers_throw1","bracers_throw2","bracers_icon","hood_walk","hood_idle","hood_throw0","hood_throw1","hood_throw2","hood_icon","mask_walk","mask_idle","mask_throw0","mask_throw1","mask_throw2","mask_icon","monocle_walk","monocle_idle","monocle_throw0","monocle_throw1","monocle_throw2","monocle_icon","fxhammer","fxorb","neutral","crown_neutral","hood_neutral","vest_neutral","boots_neutral","bracers_neutral","mask_neutral","monocle_neutral","archer","boar","spider","relics","arrow","wolf","extra","props","grass","rig0","rig1"],"ready":8619,"heap":47400000},"steps":240,"digest":"16a4f43b242838f310c7a21ea742831d9d0cefd653013b5b6144c2fc46040403","frames":[{"i":0,"different":0},{"i":9,"different":0},{"i":17,"different":0},{"i":20,"different":0},{"i":28,"different":0},{"i":46,"different":0},{"i":65,"different":0},{"i":90,"different":0},{"i":125,"different":0},{"i":180,"different":0},{"i":240,"different":0}],"hits":2,"kills":1,"timing":{"median":35.89999999990687,"p95":142.20000000018626,"heap":47400000},"errors":[]}
+✔ 60Hz, pause, capped catch-up (40.676217ms)
+✔ 6006 + 6 control maps, topology and every mix/roll in order (25297.076057ms)
+✔ weighted secret ticket boundaries and fallback (1.917881ms)
+✔ 2093922135: travel, fight, unclaimed return, claim once, backtrack, technical end (3742.096609ms)
+✔ real movement, death, reset, deterministic discovery and secret rules (852.734794ms)
+✔ en02.cjs checked block: 180 combinations (1305.623671ms)
+✔ heath.cjs result block: 27 layouts, visibility, navigation, dash (6707.508507ms)
+✔ agent.cjs: same nine autopilot victories (3125.919118ms)
+✔ loot.cjs stats block: 10000 seeds, three sources, rejection, cap and fallback (574.292379ms)
+✔ group.cjs result block: attacks, separation and sparse targets (339.519593ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27142.939132
