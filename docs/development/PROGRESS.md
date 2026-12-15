@@ -1,3 +1,9 @@
+## MIGRATION-001 v2 · dev/phaser-migration · 0.3.0
+
+MIG-00–02 выполнены до частных проверок доставки и CI. MIG-03–04 TESTING. Результаты по кадрам и действиям см. migration/MATRIX.md и migration/reports/group.
+
+---
+
 # Состояние · dev/fantasy-slice
 - APPROVED — C07 V5.5.6, бой EN02 V5.6.1 и композиция ART-001 v3.
 - AWAITING_USER_REVIEW — графика EN02 V5.6.3.

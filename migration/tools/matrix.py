@@ -8,7 +8,7 @@ def entry(p):
  if p.startswith('fantasy/assets/export/') and p.split('/')[-1] in data:
   return ('PNG','src/render.ts','browser.mjs','loaded; visual coverage sampled')
  if p.startswith('fantasy/src/'):
-  if Path(p).name in ['stage.html','idle.js','health.js','death.js','rogue-actions.js','effects.js','wolf-art.js','wolf.js','lab.js','region.js','geometry.js','encounters.js','atlas.js','statuses.js']:
+  if Path(p).name in ['stage.html','idle.js','health.js','death.js','rogue-actions.js','effects.js','wolf-art.js','wolf.js','lab.js','region.js','geometry.js','encounters.js','atlas.js','statuses.js','spider.js','archer.js','actors.js','challenge.js','loot.js','relics.js']:
    return ('V5.11.1','tools/extract.py + src/bridge.js','equivalence.mjs','subset; see MATRIX.md')
  if p.startswith('fantasy/tests/') or p.startswith('tests/'):return ('tests','archived','reports/*.log','baseline only')
  return ('archive','','inventory.py','no integration claimed')

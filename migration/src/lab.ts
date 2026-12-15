@@ -6,7 +6,7 @@ export function controls(v:View,restart:()=>void){
  mode.onchange=()=>{
   if(mode.value==='targets')layout.value='-1'
   else if(layout.value==='-1')layout.value='0'
-  restart()
+  restart();sync()
  }
  layout.onchange=restart
  const select=(k:keyof Attack,opts:string[],names:string[])=>{
@@ -45,7 +45,7 @@ export function controls(v:View,restart:()=>void){
  get('normal').onclick=()=>{v.preset({});sync()}
  for(const b of document.querySelectorAll<HTMLButtonElement>('[data-action]'))b.onclick=()=>{
   const a=b.dataset.action as Action
-  if(a==='gear'||a==='runes'){mode.value='targets';layout.value='-1';restart()}
+  if(a==='empty'||a==='gear'||a==='runes'){mode.value='targets';layout.value='-1';restart()}
   v.action(a);sync()
  }
  for(const [name,title,min,max,step] of [['speed','Скорость',65,180,5],['stride','Шаг',42,126,6],['zoom','Масштаб',75,135,5],['rate','Темп',1,6,.1],['chargeRate','Заряд',.6,1.6,.1]] as const){

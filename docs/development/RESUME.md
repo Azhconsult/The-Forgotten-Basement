@@ -1,3 +1,9 @@
+## MIGRATION-001 v2 · dev/phaser-migration · 0.3.0
+
+Продолжать с HEAD dev/phaser-migration. Прочитать MIGRATION_PROMPT.md, migration/MATRIX.md, DELIVERY.md. Node из .nvmrc, Python 3.12, npm ci, npm run build, npm test. С BROWSER_PATH на Chrome выполнить node migration/tests/browser.mjs и node migration/tests/equivalence.mjs. Следующий шаг MIG-05, проверять журнал ниже только в части без конфликтов с v2.
+
+---
+
 # Продолжение
 Ветка dev/fantasy-slice. Начать с PROGRESS, BLOCKERS, BACKLOG и SESSION. Восстановление V5.6.3 из [архива](https://chatgpt.com/library?file_id=libfile_382a6df42a188191bcd0c43432ef5fb9&account_id=personal), SHA256 5271dd695c9addf9a750a29ed4dff3d23882514364571350989961a842063aec. После BASE собирать из GitHub. Базовые ветки не менять. Далее A01–A14.
 Сборка V5.6.3 — python3 fantasy/tools/build.py → fantasy/dist/preview.html. Запускать тесты из dist. Для test_actions_v560.py задать ROGUE_BASELINE_DIR на распакованную V5.5.6. Состояние M0 см. BLOCKERS.

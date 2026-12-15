@@ -5,6 +5,7 @@ type Render=Phaser.Renderer.Canvas.CanvasRenderer
 type Camera=Phaser.Cameras.Scene2D.Camera
 type Source=HTMLCanvasElement|HTMLImageElement
 export interface View extends Combat {
+ gallery(c:C,species:string,mode:string,time:number,seek:number|null):{caption:string,elapsed:number,cycle:number}
  terrain(c:C):void
  actors(c:C,front:boolean):void
  hero(c:C):void
@@ -111,16 +112,19 @@ export class Display{
    .setScale(scale*dw/w,(m.a*m.d-m.b*m.c)/scale*dh/h)
    .setAlpha(Number(style.globalAlpha??1)).setDepth(this.z++)
  }
- present(v:View){
+ present(v:View,preview?: (c:C)=>void){
   this.si=this.pi=this.z=0;this.ink=undefined
   this.pen={matrix:new DOMMatrix(),style:{}}
   const c=this.commands,{p,health}=v.snapshot(),z=v.settings.zoom/100
+  if(preview)preview(c)
+  else {
   v.terrain(c);v.actors(c,false)
   if(!health.dead){
    c.fillStyle='rgba(20,16,12,.48)';c.beginPath();c.ellipse(p.x,p.y-2,20*z,7*z,0,0,Math.PI*2);c.fill()
   }
   v.hero(c);v.actors(c,true);v.effects(c);v.hud(c)
   c.fillStyle='#ded0b5';c.font='12px system-ui';c.fillText('C07 · V5.11.1 / S01',690,69)
+  }
   if(this.stack.length)throw Error('Unbalanced art state')
   for(let i=this.si;i<this.sprites.length;i++)this.sprites[i].setVisible(false)
   for(let i=this.pi;i<this.paths.length;i++)this.paths[i].setVisible(false)

@@ -2,6 +2,7 @@
 No page, old main loop, input handlers or scene canvas in the client.
 Use the archive's official patch pipeline for FX receipts, dash, and attack timings.
 """
+from gallery import gallery
 from lab import training
 import json,re,hashlib,subprocess,sys
 from pathlib import Path
@@ -21,28 +22,39 @@ def replace(s,a,b):
  return s.replace(a,b)
 stage=(src/'stage.html').read_text()
 aliases=dict(re.findall(r'"(\w+)"(?:\]=|:\s*)"@@([\w-]+).png@@"',stage))
+aliases.update({k:k for k in ('archer','boar','spider','relics','arrow')})
 aliases.update({'wolf':'wolf-animation-atlas','extra':'wolf-extra','props':'s01','grass':'floor'})
 (out/'assets.js').write_text('export default {\n'+',\n'.join(f'{k}:new URL("../../fantasy/assets/export/{v}.png",import.meta.url).href' for k,v in aliases.items())+'\n}')
 atlas=js('atlas').replace(cut('const image=new Image()', 'function ready()',js('atlas')),'const image=bytes;')
-wolf=js('wolf-art').split(' let playing=')[0]+' return {ready,indexFor,pose,draw,sprite}})()'
+wolf=js('wolf-art').split(' let playing=')[0]+gallery(js,cut)+' return {ready,indexFor,pose,draw,sprite,gallery}})()'
 wolf=replace(wolf,cut('const image=new Image()', 'const extra=',wolf),'const image=images.wolf;').replace('WOLF_EXTRA','images.extra')
 region=js('region')
 region=replace(region,cut('const props=', 'const ready=',region),'const {props,grass}=images,tiles=new Map(REGION.frames.map(f=>[f.name,f.rect]));')
 region=region.replace('if(!ready()){c.drawImage(bg,0,0);return}',"if(!ready())throw Error('S01 texture')")
-enc=js('encounters').replace('ArrowArt.advance(api,dt,hero,hit,dead)','').replace("const chargeIntoCover=w.type==='EN01'&&d<=w.spec.reach&&chargeLength({...w,angle:a},blocks)>80","const chargeIntoCover=false")
-lab=js('lab').replace("document.getElementById('landscape').value",'settings.layout').replace('Relics.resetPet()','').replace('Relics.pet(dt,room)','').replace('Challenge.tick()','').replace('||Relics.has(901)','')
+enc=js('encounters')
+lab=js('lab').replace("document.getElementById('landscape').value",'settings.layout')
 fx=cut('const FX =','const sources=')
-fx=fx.replace('Relics.compose(options.spec||snapshot())','(options.spec||snapshot())').replace("if(a.spec.shape==='arrow')c.drawImage(Relics.arrow,-18,-7,36,14);else ",'')
 combat=cut('function update(dt){Relics.tick', "for(const button of document.querySelectorAll('[data-aim]')")
-combat=combat.replace('Relics.tick(dt);','').replace('Relics.stats().speed*','').replace('*Relics.stats().rate','')
+actors=js('actors').replace('BOAR_PNG','images.boar')
+archer=js('archer').replace('ARCHER_PNG','images.archer')
+archer=replace(archer,cut('const image=new Image()', 'function advance',archer),'const image=images.arrow;')
+challenge=js('challenge')
+challenge=replace(challenge,cut("$('landscape')",'WolfLab.select(mode)',challenge),'settings.layout=layouts[stage];')
+challenge=challenge.replace("$('wolfToggle').textContent='К мишеням'",'').replace('refreshGear()','').replace('refreshFx()','')
+items=js('relics')
+items=replace(items,cut('const art=new Image()', 'let selected',items),'const art=images.relics,arrow=images.arrow;')
+items=replace(items,cut("function sync(", "function choose(id)",items),"function sync(msg=''){notice=msg}\n")
+items=replace(items,cut("  $('relicInfo')", "  sync(selected",items),"")
+items=replace(items,cut(" function init()", " return {reward:",items),"").replace('},init,has,','},has,').replace("chooseRoom('targets')","start('targets')")
 units=[
 
  'export function create(images,surface,settings){let ctx;',
  'const REGION='+meta('region')+',WOLF_META='+meta('wolf-extra'),
- atlas,wolf,enc,js('wolf').split("Encounters.register('pack'")[0],
- cut('function segmentDistance','function drawCharge',js('actors')),cut('function sees','Encounters.define',js('archer')),region,js('geometry'),js('statuses'),lab,fx,
+ 'let notice="";const BOAR_META='+meta('boar')+',SPIDER_META='+meta('spider')+',ARCHER_META='+meta('archer')+',LOOT='+meta('loot')+',RELICS='+meta('relics'),
+ atlas,wolf,enc,js('wolf'),js('spider').replace('SPIDER_PNG','images.spider'),actors,archer,
+ region,js('geometry'),js('statuses'),lab,challenge,items,js('loot'),fx,
  line('const handAnchors='),js('idle'),js('death'),
- cut('const RogueActions=', 'const HurtRig=').replace("if(a.kind==='relic')Relics.icon(c,a.key,x,y,40);else ",''),
+ cut('const RogueActions=', 'const HurtRig='),
  cut('const HurtRig=', 'const images={}'),cut("const dirs=['S'",'function refresh(){'),
  cut('function reset(){RogueActions.reset()',"$('reset').onclick"),
  cut('function clearInput()', "addEventListener('blur'"),combat,
@@ -52,6 +64,6 @@ units=[
  Path('migration/src/bridge.js').read_text(),'}']
 code='\n'.join(units).replace("document.createElement('canvas')",'surface()').replace('cv.focus()','').replace('refreshGear();','').replace('refresh()','')
 code=re.sub(r"\+\$\('(\w+)'\)\.value",r'settings.\1',code)
-for token in ['document','window.','requestAnimationFrame','new Image(','Date.now','Math.random','data:image','$(\'','Relics.','Challenge.','<canvas','function draw(){ctx.']:
+for token in ['document','window.','requestAnimationFrame','new Image(','Date.now','Math.random','data:image','$(\'','<canvas','function draw(){ctx.']:
  assert token not in code,token
 (out/'combat.js').write_text(code)

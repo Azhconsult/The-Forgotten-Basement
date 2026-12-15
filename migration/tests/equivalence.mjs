@@ -26,7 +26,7 @@ try{
   assert.equal(b,a,name)
   let pixels=null
   if(shot){
-   await old.evaluate('draw()')
+   await old.evaluate('draw();Challenge.draw(ctx);Spoils.label(ctx)')
    await port.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))
    const png=await port.evaluate(()=>document.querySelector('#play canvas').toDataURL())
    const ref=await old.evaluate('cv.toDataURL()')
@@ -63,6 +63,25 @@ try{
   await compare('release'+i,'attackKeys.clear()','lab.key("arrowright",false)',90)
  }
  await compare('lab',"clearInput();chooseRoom('targets');preset({})","lab.start('targets');lab.preset({})",20,true)
+ for(const [i,mode] of ['pack','boar','trail','archer','spider','brood','mixed','ambush'].entries()){
+  const l=i%3
+  await compare(mode,`clearInput();$('landscape').value='${l}';chooseRoom('${mode}');preset({});`,`lab.settings.layout=${l};lab.start('${mode}');lab.preset({})`,85,['trail','ambush','brood'].includes(mode))
+  await compare(mode+'-contact','','',175)
+ }
+ await compare('items',"clearInput();chooseRoom('targets');for(const id of ['IT-001','IT-011','IT-012','IT-013','IT-041']){Relics.choose(id);Relics.take()}","lab.start('targets');for(const id of ['IT-001','IT-011','IT-012','IT-013','IT-041']){lab.choose(id);lab.claim(false)}",13,true)
+ await compare('route',"Challenge.start(2093922135,true)","lab.trail(2093922135,true)",160,true)
+ assert.deepEqual(await port.evaluate(()=>lab.inventory().owned),await old.evaluate('Relics.state().owned'))
+ assert.deepEqual(await port.evaluate(()=>lab.inventory().route),await old.evaluate('Challenge.state()'))
+ await port.locator('#gallery summary').click()
+ for(const species of ['archer','boar','spider','wolf']){
+  await port.selectOption('#species',species)
+  await port.selectOption('#pose','death')
+  await port.waitForFunction(()=>document.getElementById('row').textContent.length>0)
+  await port.click('#advance')
+  await port.waitForFunction(()=>!scene.playing)
+ }
+ await port.locator('#play canvas').screenshot({path:folder+'/gallery.png'})
+ await port.locator('#gallery summary').click()
  assert.deepEqual(errors,[])
  fs.writeFileSync(folder+'/comparison.json',JSON.stringify(reports,null,2))
 }finally{await browser.close()}

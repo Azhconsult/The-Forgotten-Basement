@@ -1,13 +1,19 @@
 export type Gear='crown'|'hood'|'bracers'|'vest'|'mask'|'boots'|'monocle'
-export type Mode='duel'|'targets'
+export type Mode='duel'|'spider'|'brood'|'boar'|'trail'|'archer'|'pack'|'mixed'|'ambush'|'targets'
 export type Settings={hitSource:string,layout:number,speed:number,stride:number,zoom:number,rate:number,chargeRate:number}
 export type Snapshot={
  p:{x:number,y:number,dir:number,frame:number,pose:string}, health:{dead:boolean,hp:number},
  actors:{hp:number,x:number,y:number}[],time:number,kills:number,hits:number,shots:number,slots:Record<string,Gear|null>
 }
 export type Attack={profile:string,emission:number,shape:string,motion:string,delivery:string,charge:boolean,split:boolean,pierce:boolean,elements:string[]}
-export type Action='smoke'|'heal'|'shield'|'refill'|'hit'|'kill'|'shot'|'use'|'breath'|'gear'|'runes'|'clear'|'all'
+export type Action='empty'|'drink'|'extract'|'smoke'|'heal'|'shield'|'refill'|'hit'|'kill'|'shot'|'use'|'breath'|'gear'|'runes'|'clear'|'all'
+export type ItemID=`IT-${string}`|`PT-${string}`|`TR-${string}`
 export interface Combat {
+ catalog:ReadonlyArray<{id:ItemID,name:string,designEffect:string}>
+ inventory():{owned:ItemID[],notice:string,route:{stage:number,ended:boolean,score:number},spoils:{count:number},profile:string}
+ choose(id:ItemID):void
+ claim(extract:boolean):boolean
+ trail(seed:number,retain:boolean):void
  action(id:Action):void
  preset(cfg:Partial<Attack>):void
  config():Attack
