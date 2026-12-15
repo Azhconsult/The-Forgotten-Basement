@@ -34,12 +34,18 @@ class HeathScene extends Phaser.Scene{
   this.cameras.main.setViewport(0,0,960,540).setRoundPixels(false)
   const images=Object.fromEntries(Object.keys(urls).map(k=>[k,this.textures.get(k).getSourceImage() as HTMLImageElement]))
   this.display=new Display(this,images)
-  const game=this.controller=create(images,()=>document.createElement('canvas'),{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1}) as unknown as View
+  const makeGame=()=>create(images,()=>document.createElement('canvas'),{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1}) as unknown as View
+  // One reusable simulation per context. Both consume the same archived combat code and textures.
+  const laboratory=makeGame()
+  let expeditionGame:View|undefined
+  let game=this.controller=laboratory
   const pause=(value:boolean)=>{this.clock.paused=value;el('pause').textContent=value?'Продолжить':'Пауза'}
   const mode=el('mode') as HTMLSelectElement,layout=el('layout') as HTMLSelectElement
   const restart=()=>{
+   game.clearInput()
    this.expedition=undefined
    const running=mode.value==='dungeon'
+   game=this.controller=running?(expeditionGame??=makeGame()):laboratory
    el('guide').hidden=!running
    el('profile-tools').hidden=running
    layout.disabled=running
@@ -47,8 +53,10 @@ class HeathScene extends Phaser.Scene{
    if(running)this.expedition=new Expedition(game,Number((el('seed') as HTMLInputElement).value))
    else if(mode.value.startsWith('route'))game.trail(Number((el('seed') as HTMLInputElement).value),mode.value==='route-keep')
    else game.start(selected(game))
+   game.showHP((el('hp') as HTMLInputElement).checked)
    this.clock.remainder=0;pause(false)}
-  const sync=controls(game,restart)
+  const sync=controls(laboratory,restart)
+  el('hp').onchange=e=>game.showHP((e.target as HTMLInputElement).checked)
   const profileNotice=el('profile-notice')
   const store=openStore().catch((e:unknown)=>{profileNotice.textContent='Хранилище недоступно: '+String(e);return new MemoryStore()})
   const showError=(e:unknown)=>{profileNotice.textContent='Ошибка: '+String(e)}
@@ -104,6 +112,9 @@ class HeathScene extends Phaser.Scene{
   el('seek').oninput=()=>{play(false);this.seek=Number((el('seek') as HTMLInputElement).value)/1000}
   el('pose').onchange=el('species').onchange=()=>{this.galleryTime=0;play(true)}
   el('gallery').ontoggle=()=>{game.clearInput();this.clock.remainder=0}
+  const profileJson=el('profile-json')
+  profileJson.addEventListener('focus',()=>game.clearInput())
+  for(const name of ['keydown','keyup'])profileJson.addEventListener(name,e=>e.stopPropagation())
   const keyboard=this.input.keyboard!
   keyboard.addCapture(['UP','DOWN','LEFT','RIGHT','SPACE'])
   // Phaser replays queued events if multiple DOM inputs arrive between frames.
@@ -111,7 +122,7 @@ class HeathScene extends Phaser.Scene{
   keyboard.on('keydown',(e:KeyboardEvent)=>{
    if(seen.has(e))return
    seen.add(e)
-   if(e.target instanceof HTMLInputElement&&e.target.type==='number')return
+   if(e.target instanceof HTMLTextAreaElement||(e.target instanceof HTMLInputElement&&e.target.type==='number'))return
    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
    if(e.code==='KeyP')pause(!this.clock.paused)
    if(e.code==='KeyR'){restart();sync()}
@@ -137,7 +148,8 @@ class HeathScene extends Phaser.Scene{
   this.events.once('shutdown',()=>this.game.events.off('blur',blur))
   if(location.search.includes('replay')){
    pause(true)
-   Object.assign(window,{lab:game,scene:this,profileQA:{read:async()=> (await store).read(),grant:async(event:string,id:import('./core').ItemID)=>saveReward(await store,event,id)}})
+   Object.defineProperty(window,'lab',{get:()=>this.controller,configurable:true})
+   Object.assign(window,{scene:this,profileQA:{read:async()=> (await store).read(),grant:async(event:string,id:import('./core').ItemID)=>saveReward(await store,event,id)}})
   }
  }
  update(_:number,delta:number){
