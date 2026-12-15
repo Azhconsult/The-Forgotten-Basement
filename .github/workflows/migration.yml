@@ -1,0 +1,39 @@
+name: Private Phaser checks
+on:
+  push:
+    branches: [dev/phaser-migration]
+  pull_request:
+    branches: [dev/phaser-migration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npm test | tee dist/tests.log
+        shell: bash
+      - run: python3 migration/tools/check-archive.py
+      - run: node_modules/.bin/playwright-core install --with-deps chromium
+      - run: node migration/tests/browser.mjs
+        env:
+          REPORT_DIR: dist/browser
+      - uses: actions/upload-artifact@v4
+        with:
+          name: technical-${{ github.sha }}
+          path: dist/
+          retention-days: 14
+          if-no-files-found: error
