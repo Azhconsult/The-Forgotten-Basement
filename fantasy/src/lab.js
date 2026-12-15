@@ -14,6 +14,7 @@ const WolfLab=(()=>{
   const slots=room.targets()
   const n=FX.step(dt,projectiles,slots,true,(actor,amount)=>room.damage(actor,amount))
   room.step(dt,hero,(dx,dy,amount)=>HurtRig.hit(hero,amount,dx,dy,interruptForDamage),HurtRig.state().dead)
+  Challenge.tick()
   return n
  }
  function caption(){

@@ -6,3 +6,4 @@ Python 3.11+, Node 22+, npm install --no-save @napi-rs/canvas@0.1.100. Для п
 После сборки запускать node fantasy/dist/group.cjs (группа и адресация урона) и node fantasy/dist/en02.cjs (галерея, 180 комбинаций). В тесте group расстояние измеряется по игровым центрам. hits — число обращений к синтетическому приёмнику без неуязвимости. В сцене дополнительно проверяется общий HurtRig.
 
 V5.8.0 — node fantasy/tools/pack-spider.cjs для экспорта из пяти исходников. node fantasy/tools/check.cjs сверяет размеры, хеши, ячейки, опору и прозрачные границы. После сборки запускать node fantasy/dist/en04.cjs и node fantasy/dist/modes.cjs. Автономные страницы spider.html и mixed.html открывают нужный состав сразу.
+Полный прогон без браузера — python3 fantasy/tools/regress.py. Если ROGUE_BASELINE_DIR пропущен, берётся собранная копия V5.5.6, сверенная по SHA256. На проверку независимого архива указать его каталог абсолютным путём.
