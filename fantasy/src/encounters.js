@@ -22,14 +22,17 @@ const Encounters=(()=>{
   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),gap=a.spec.radius+b.spec.radius-d
   if(gap<=1e-6)return
   const ux=d?dx/d:1,uy=d?dy/d:0
-  const k=a.phase==='windup'&&b.phase!=='windup'?0:b.phase==='windup'&&a.phase!=='windup'?1:.5
+  const pinned=w=>w.phase==='windup'||w.phase==='charge'
+  const k=pinned(a)&&!pinned(b)?0:pinned(b)&&!pinned(a)?1:.5
   for(const [w,q] of [[a,-k],[b,1-k]]){
    w.x=clamp(w.x+ux*q*gap,80,880);w.y=clamp(w.y+uy*q*gap,115,475)
   }
  }
  function world(){
   let actors=[],events=[],zones=[],time=0,mode='duel',kills=0
+  const blocks=[]
   function reset(next=mode){
+   blocks.length=0
    if(!formations.has(next))throw Error('Unknown encounter '+next)
    mode=next;events=[];zones=[];time=kills=0
    actors=formations.get(mode).layout.map(([type,x,y],id)=>{
@@ -90,7 +93,7 @@ const Encounters=(()=>{
    for(const z of zones)if(Math.hypot(z.x-hero.x,z.y-hero.y)<=z.radius)slow=Math.max(slow,z.slow)
    return 1-slow
   }
-  const api={speedAt,reset,damage,targets,step,draw,schedule,get actors(){return actors},get time(){return time},
+  const api={blocks,speedAt,reset,damage,targets,step,draw,schedule,get actors(){return actors},get time(){return time},
    get mode(){return mode},get kills(){return kills},get zones(){return zones},get pending(){return events.length}}
   reset();return api
  }

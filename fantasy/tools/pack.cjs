@@ -4,12 +4,27 @@ const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:pat
 process.chdir(path.join(__dirname,'..'))
 const sha=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')
 const dirs=['N','NE','E','SE','S','SW','W','NW']
-async function sheet(file,columns,rows){
+async function sheet(file,columns,rows,clean=false){
  const im=await loadImage(file),ctx=createCanvas(im.width,im.height).getContext('2d')
  ctx.drawImage(im,0,0)
  return index=>{
   const w=Math.floor(im.width/columns),h=Math.floor(im.height/rows)
   const data=ctx.getImageData(index%columns*w,Math.floor(index/columns)*h,w,h).data
+  // Reject stray pixels and fragments belonging to adjacent cells.
+  if(clean){
+   const flags=new Uint8Array(w*h);let best=[]
+   for(let p=0;p<flags.length;p++){
+    if(flags[p]||data[p*4+3]<120)continue
+    const queue=[p];flags[p]=1
+    for(const k of queue)for(const q of [k-1,k+1,k-w,k+w]){
+     if(q<0||q>=flags.length||flags[q]||Math.abs(q%w-k%w)>1||data[q*4+3]<120)continue
+     flags[q]=1;queue.push(q)
+    }
+    if(queue.length>best.length)best=queue
+   }
+   for(const p of best)flags[p]=2
+   for(let p=0;p<flags.length;p++)if(flags[p]!==2)data[p*4+3]=0
+  }
   let left=w,right=0,top=h,bottom=0
   for(let i=0;i<w*h;i++)if(data[i*4+3]>150){
    const x=i%w,y=Math.floor(i/w)

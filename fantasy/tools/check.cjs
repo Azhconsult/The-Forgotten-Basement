@@ -22,4 +22,4 @@ async function check(file){
  }
  console.log(file,cells.size,'poses OK')
 }
-Promise.all(['wolf-art-manifest','wolf-extra','spider'].map(check))
+Promise.all(['wolf-art-manifest','wolf-extra','spider','boar'].map(check))

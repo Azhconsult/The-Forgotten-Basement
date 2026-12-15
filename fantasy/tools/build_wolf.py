@@ -16,13 +16,14 @@ def replace(a,b):
  assert s.count(a)==1,(a[:80],s.count(a))
  s=s.replace(a,b)
 replace('<canvas id="scene"',(p/'arena.html').read_text()+'<canvas id="scene"')
-replace('<section class="fxlab"><div class="gearhead" style="margin:0"><h2>Конструктор атаки', '<section class="fxlab"><h2>Галерея анимаций</h2><label>Противник <select id="species"><option value="wolf">Серый волк</option><option value="spider">Вересковый паук</option></select></label><label>Анимация <select id="wolfAnimation"><option value="walk">Шаги</option><option value="run">Бег · ускоренный цикл</option><option value="stand">Покой</option><option value="turn">Повороты</option><option value="paw">Лапа / паутина</option><option value="bite">Укус / паутина</option><option value="hurt">Получение урона</option><option value="death">Смерть</option></select></label><div class="gearhead"><button id="playWolf">Пауза</button><button id="stepWolf">+ 1/60 с</button><select aria-label="Скорость показа" id="wolfRate"><option value="1">1×</option><option value="0.5">0,5×</option><option value="0.25">0,25×</option></select><input id="wolfTime" type="range" min="0" max="999" value="0" aria-label="Позиция в цикле"><output id="wolfFrame"></output></div><canvas id="wolfGallery" width="960" height="248" aria-label="Восемь ракурсов волка и Разбойника"></canvas></section><section class="fxlab"><div class="gearhead" style="margin:0"><h2>Конструктор атаки')
+replace('<section class="fxlab"><div class="gearhead" style="margin:0"><h2>Конструктор атаки', '<section class="fxlab"><h2>Галерея анимаций</h2><label>Противник <select id="species"><option value="wolf">Серый волк</option><option value="spider">Вересковый паук</option><option value="boar">Вересковый кабан</option></select></label><label>Анимация <select id="wolfAnimation"><option value="walk">Шаги</option><option value="run">Бег · ускоренный цикл</option><option value="stand">Покой</option><option value="turn">Повороты</option><option value="paw">Основная атака</option><option value="bite">Вторая атака волка</option><option value="hurt">Получение урона</option><option value="death">Смерть</option></select></label><div class="gearhead"><button id="playWolf">Пауза</button><button id="stepWolf">+ 1/60 с</button><select aria-label="Скорость показа" id="wolfRate"><option value="1">1×</option><option value="0.5">0,5×</option><option value="0.25">0,25×</option></select><input id="wolfTime" type="range" min="0" max="999" value="0" aria-label="Позиция в цикле"><output id="wolfFrame"></output></div><canvas id="wolfGallery" width="960" height="248" aria-label="Восемь ракурсов волка и Разбойника"></canvas></section><section class="fxlab"><div class="gearhead" style="margin:0"><h2>Конструктор атаки')
 modules+='const SPIDER_META='+(p/'spider.json').read_text()+',SPIDER_PNG='+png('spider.png')+';\n'
+modules+='const BOAR_META='+(p/'boar.json').read_text()+',BOAR_PNG='+png('boar.png')+';\n'
 modules+='const WOLF_ATLAS_B64='+png('wolf-animation-atlas.png')+';\n'
-modules+='\n'.join((p/(m+'.js')).read_text() for m in ['wolf-art','encounters','wolf','spider','lab'])
+modules+='\n'.join((p/(m+'.js')).read_text() for m in ['wolf-art','encounters','wolf','spider','actors','lab'])
 replace('// V5.4.4 attack composition sandbox.',modules+'\n// V5.4.4 attack composition sandbox.')
 replace("const sp=+$('speed').value,stride=", "const sp=+$('speed').value*(WolfLab.enabled()?WolfLab.room.speedAt(p):1),stride=")
-replace("ctx.drawImage(bg,0,0);drawGroundGear();","ctx.drawImage(bg,0,0);drawGroundGear();if(WolfLab.enabled())SpiderArt.ground(ctx,WolfLab.room);")
+replace("ctx.drawImage(bg,0,0);drawGroundGear();","ctx.drawImage(bg,0,0);drawGroundGear();if(WolfLab.enabled()){SpiderArt.ground(ctx,WolfLab.room);for(const w of WolfLab.room.actors)drawCharge(ctx,w);}")
 replace('function resetCombat(){','function resetCombat(){WolfLab.reset();')
 # Inject a per-target receipt into the unmodified V5.5.6 FX source. Preserve slot keys.
 replace('function step(dt,out,targets,enabled){','function step(dt,out,targets,enabled,receipt){')
@@ -34,6 +35,6 @@ replace('if(targetsEnabled)for(const t of targets){drawTarget(t);FX.targetMark(c
 replace('drawHero(sc);drawCombat();','drawHero(sc);if(WolfLab.enabled())WolfLab.draw(ctx,p.y,true);drawCombat();')
 replace('function tick(t){',(p/'controls.js').read_text()+'\nfunction tick(t){')
 replace('draw();drawGallery();requestAnimationFrame(tick)','draw();$("wolfState").textContent=WolfLab.caption();drawGallery();WolfArt.gallery($("wolfGallery"));requestAnimationFrame(tick)')
-s=s.replace('Разбойник · V5.5.6','Разбойник · V5.8.0').replace('C07 · V5.5.6 / урон и атаки','C07 · V5.8.0 / S01').replace('<title>Разбойник V5.5.6','<title>Разбойник V5.8.0')
+s=s.replace('Разбойник · V5.5.6','Разбойник · V5.9.0').replace('C07 · V5.5.6 / урон и атаки','C07 · V5.9.0 / S01').replace('<title>Разбойник V5.5.6','<title>Разбойник V5.9.0')
 s=s.replace('Утверждённый V5.5.3 · лаборатория подбора и классовой способности','Вересковые рубежи · лаборатория противников')
 (p/'preview.html').write_text(s)

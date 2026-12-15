@@ -26,7 +26,7 @@ if __name__=='__main__':
     page=assemble()
     assert digest(out/'wolf-extra.png')==json.loads((out/'wolf-extra.json').read_text())['sha256']
     print(page,digest(page))
-    for mode in ('spider','mixed'):
+    for mode in ('spider','mixed','boar','trail'):
         target=out/(mode+'.html')
         target.write_text(page.read_text().replace('ready=true;refresh();refreshGear();',f'ready=true;refresh();refreshGear();chooseRoom("{mode}");'))
         assert target.read_bytes()!=page.read_bytes()
