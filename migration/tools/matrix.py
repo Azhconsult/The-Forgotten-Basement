@@ -5,6 +5,7 @@ reports=Path('migration/reports')
 inventory=json.loads((reports/'inventory.json').read_text())
 data=Path('migration/.generated/assets.js').read_text()
 def entry(p):
+ if p=='index.html':return ('donor','src/dungeon.js + src/run.ts','dungeon.test.mjs + travel.mjs','topology, passage predicates; no legacy art')
  if p.startswith('fantasy/assets/export/') and p.split('/')[-1] in data:
   return ('PNG','src/render.ts','browser.mjs','loaded; visual coverage sampled')
  if p.startswith('fantasy/src/'):

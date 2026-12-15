@@ -33,6 +33,7 @@ jobs:
           "$BROWSER_PATH" --version
           node migration/tests/browser.mjs
           node migration/tests/equivalence.mjs
+          node migration/tests/travel.mjs
         env:
           REPORT_DIR: dist/browser
       - uses: actions/upload-artifact@v4

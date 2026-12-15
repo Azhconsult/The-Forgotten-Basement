@@ -1,3 +1,4 @@
+import {Expedition} from './run'
 import {controls,selected} from './lab'
 import Phaser from 'phaser'
 import urls from '../.generated/assets.js'
@@ -8,11 +9,17 @@ declare const __VERSION__:string,__SHA__:string
 const el=(id:string)=>document.getElementById(id)!
 el('build').textContent='TECH  '+__VERSION__+' / '+__SHA__.slice(0,9)
 el('build').title=__SHA__
+if(location.protocol==='https:'&&!location.pathname.includes('/previous/')){
+ const link=document.createElement('a')
+ link.href='./previous/index.html';link.textContent='Предыдущая версия';link.style.color='#f5cb88'
+ el('build').after(link)
+}
 const map:Record<string,string>={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowLeft:'arrowleft',ArrowRight:'arrowright',ArrowUp:'arrowup',ArrowDown:'arrowdown',Space:' '}
 class HeathScene extends Phaser.Scene{
  controller!:View
  display!:Display
  clock=new FixedClock()
+ expedition?:Expedition
  galleryTime=0
  seek:number|null=null
  playing=true
@@ -28,7 +35,13 @@ class HeathScene extends Phaser.Scene{
   const pause=(value:boolean)=>{this.clock.paused=value;el('pause').textContent=value?'Продолжить':'Пауза'}
   const mode=el('mode') as HTMLSelectElement,layout=el('layout') as HTMLSelectElement
   const restart=()=>{
-   if(mode.value.startsWith('route'))game.trail(Number((el('seed') as HTMLInputElement).value),mode.value==='route-keep')
+   this.expedition=undefined
+   const running=mode.value==='dungeon'
+   el('guide').hidden=!running
+   layout.disabled=running
+   for(const node of document.querySelectorAll<HTMLDetailsElement>('details:not(#gallery)'))node.hidden=running
+   if(running)this.expedition=new Expedition(game,Number((el('seed') as HTMLInputElement).value))
+   else if(mode.value.startsWith('route'))game.trail(Number((el('seed') as HTMLInputElement).value),mode.value==='route-keep')
    else game.start(selected(game))
    this.clock.remainder=0;pause(false)}
   const sync=controls(game,restart)
@@ -41,12 +54,13 @@ class HeathScene extends Phaser.Scene{
   }
   el("take").onclick=()=>game.claim(false)
   el("enchant").onclick=()=>game.claim(true)
+  el("dungeon").onclick=()=>{mode.value="dungeon";restart();sync()}
   el("route").onclick=()=>{mode.value="route";restart();sync()}
   el("keep").onclick=()=>{mode.value="route-keep";restart();sync()}
   restart()
   el('pause').onclick=()=>pause(!this.clock.paused)
   el('restart').onclick=restart
-  el('step').onclick=()=>{pause(true);game.step()}
+  el('step').onclick=()=>{pause(true);(this.expedition?.step??game.step)()}
   for(const {key,name} of game.gearDefs){
    const b=document.createElement('button'),icon=document.createElement('img')
    icon.src=images[key+'_icon'].src
@@ -62,21 +76,32 @@ class HeathScene extends Phaser.Scene{
   el('gallery').ontoggle=()=>{game.clearInput();this.clock.remainder=0}
   const keyboard=this.input.keyboard!
   keyboard.addCapture(['UP','DOWN','LEFT','RIGHT','SPACE'])
+  // Phaser replays queued events if multiple DOM inputs arrive between frames.
+  const seen=new WeakSet<KeyboardEvent>()
   keyboard.on('keydown',(e:KeyboardEvent)=>{
+   if(seen.has(e))return
+   seen.add(e)
    if(e.target instanceof HTMLInputElement&&e.target.type==='number')return
    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
    if(e.code==='KeyP')pause(!this.clock.paused)
    if(e.code==='KeyR')restart()
-   if(e.code==='KeyX')game.action('extract')
+   if((el('gallery') as HTMLDetailsElement).open)return
+   if(this.expedition){
+    if(this.clock.paused||this.expedition.ended)return
+    if(e.code==='KeyX')this.expedition.claim(true)
+    if(e.code==='KeyE')this.expedition.use()
+    if(e.code==='KeyB')this.expedition.use('secret')
+    if(e.code==='KeyV')this.expedition.use('red')
+   }else if(e.code==='KeyX')game.action('extract')
    if(e.code==='KeyF')game.action('drink')
    if(e.code==='KeyQ')game.action('smoke')
-   if(e.code==='KeyH')game.action('hit')
-   if(e.code==='KeyK')game.action('kill')
-   if(e.code==='KeyJ')game.action('shot')
-   if(e.code==='KeyE'){game.action('use');sync()}
+   if(!this.expedition&&e.code==='KeyH')game.action('hit')
+   if(!this.expedition&&e.code==='KeyK')game.action('kill')
+   if(!this.expedition&&e.code==='KeyJ')game.action('shot')
+   if(!this.expedition&&e.code==='KeyE'){game.action('use');sync()}
    if(map[e.code])game.key(map[e.code],true)
   })
-  keyboard.on('keyup',(e:KeyboardEvent)=>{if(map[e.code])game.key(map[e.code],false)})
+  keyboard.on('keyup',(e:KeyboardEvent)=>{if(seen.has(e))return;seen.add(e);if(map[e.code])game.key(map[e.code],false)})
   const blur=()=>{game.clearInput();this.clock.remainder=0}
   this.game.events.on('blur',blur)
   this.events.once('shutdown',()=>this.game.events.off('blur',blur))
@@ -99,9 +124,10 @@ class HeathScene extends Phaser.Scene{
    })
    return
   }
-  this.clock.advance(delta,game.step)
+  this.clock.advance(delta,this.expedition?.step??game.step)
   this.display.present(game)
-  const text=(this.clock.paused?'Ⅱ · ':'')+game.caption()
+  this.expedition?.draw(this.display.commands)
+  const text=(this.clock.paused?'Ⅱ · ':'')+(this.expedition?.caption()??game.caption())
   if(el('status').textContent!==text)el('status').textContent=text
   const bag=game.inventory()
   const info=[bag.profile||'C07',...bag.owned,bag.notice].filter(Boolean).join(' · ')

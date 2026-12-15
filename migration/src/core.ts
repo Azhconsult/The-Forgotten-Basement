@@ -9,6 +9,11 @@ export type Attack={profile:string,emission:number,shape:string,motion:string,de
 export type Action='empty'|'drink'|'extract'|'smoke'|'heal'|'shield'|'refill'|'hit'|'kill'|'shot'|'use'|'breath'|'gear'|'runes'|'clear'|'all'
 export type ItemID=`IT-${string}`|`PT-${string}`|`TR-${string}`
 export interface Combat {
+ newRun(seed:number):void
+ enter(mode:'quiet'|'pack'|'trail'|'ambush',layout:number,reward:boolean):void
+ canTravel():boolean
+ complete(index:number):void
+ collect(extract:boolean):boolean
  catalog:ReadonlyArray<{id:ItemID,name:string,designEffect:string}>
  inventory():{owned:ItemID[],notice:string,route:{stage:number,ended:boolean,score:number},spoils:{count:number},profile:string}
  choose(id:ItemID):void

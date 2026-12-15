@@ -1,0 +1,46 @@
+import {chromium} from 'playwright-core'
+import fs from 'node:fs'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({executablePath:process.env.BROWSER_PATH,args:['--disable-gpu','--no-sandbox','--disable-dev-shm-usage']})
+const folder=process.env.REPORT_DIR||'dist/qa'
+fs.mkdirSync(folder,{recursive:true})
+const errors=[]
+try{
+ const page=await browser.newPage({viewport:{width:1280,height:920}})
+ page.setDefaultTimeout(60000)
+ page.on('pageerror',e=>{errors.push(e.message);if(errors.length<3)console.error(e.message)})
+ page.on('console',e=>{if(e.type()==='error')errors.push(e.text())})
+ await page.goto(pathToFileURL('dist/Forgotten.html').href+'?replay')
+ await page.waitForFunction(()=>window.lab)
+ await page.click('#dungeon')
+ await page.waitForFunction(()=>scene.expedition?.room.id===84)
+ const shot=async label=>{await page.locator('#play canvas').screenshot({path:folder+'/'+label+'.png'})}
+ await shot('map')
+ const check=await page.evaluate(()=>{
+  const count=()=>[scene.input.keyboard.listenerCount('keydown'),scene.input.keyboard.listenerCount('keyup'),scene.game.scene.scenes.length,scene.game.events.listenerCount('blur')]
+  const before=count(),r=scene.expedition
+  for(let i=0;i<48;i++){
+   if(!r.move(1)||!r.move(-1))throw Error('locked')
+  }
+  for(let i=0;i<12;i++)document.querySelector('#restart').click()
+  return {before,after:count(),visits:Object.values(r.map.rooms).filter(q=>q.visited).length}
+ })
+ console.log(check)
+ assert.deepEqual(check.before,check.after);assert.equal(check.visits,2)
+ await page.keyboard.down('w')
+ await page.waitForFunction(()=>lab.snapshot().p.y<=118)
+ await page.keyboard.up('w')
+ await page.keyboard.press('e')
+ await page.waitForFunction(()=>scene.expedition.room.id===71)
+ await shot('battle')
+ await page.evaluate(()=>lab.action('kill'))
+ await page.waitForFunction(()=>lab.snapshot().health.dead)
+ await page.keyboard.press('r')
+ await page.waitForFunction(()=>scene.expedition.room.id===84&&!lab.snapshot().health.dead)
+ await page.selectOption('#mode','duel')
+ await page.waitForFunction(()=>!scene.expedition&&lab.snapshot().actors.length===1)
+ assert.deepEqual(errors,[])
+ fs.writeFileSync(folder+'/travel.json',JSON.stringify({browser:browser.version(),check,seed:2093922135,transitions:96,errors},null,2))
+ console.log('Chromium W E, death, R, lab return OK')
+}finally{await browser.close()}

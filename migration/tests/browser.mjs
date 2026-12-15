@@ -85,10 +85,9 @@ try{
  await port.keyboard.down('a')
  await port.waitForFunction(()=>lab.snapshot().p.x<478)
  await port.keyboard.up('a')
- await port.keyboard.down('p')
+ await port.keyboard.press('p')
  // Phaser consumes DOM key events at the next PRE_UPDATE. Start measuring after the pause event.
  await port.waitForFunction(()=>scene.clock.paused&&document.getElementById('pause').textContent==='Продолжить')
- await port.keyboard.up('p')
  const freeze=await port.evaluate(()=>lab.snapshot().time)
  await port.waitForTimeout(160)
  assert.equal(await port.evaluate(()=>lab.snapshot().time),freeze)

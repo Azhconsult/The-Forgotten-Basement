@@ -55,7 +55,7 @@ units=[
  region,js('geometry'),js('statuses'),lab,challenge,items,js('loot'),fx,
  line('const handAnchors='),js('idle'),js('death'),
  cut('const RogueActions=', 'const HurtRig='),
- cut('const HurtRig=', 'const images={}'),cut("const dirs=['S'",'function refresh(){'),
+ cut('const HurtRig=', 'const images={}').replace('return {capacity:', 'return {clearHazards:()=>{bolts=[];warnings=[];flashes=[]},capacity:'),cut("const dirs=['S'",'function refresh(){'),
  cut('function reset(){RogueActions.reset()',"$('reset').onclick"),
  cut('function clearInput()', "addEventListener('blur'"),combat,
  line('function drawCombat()'),line('const gearDefs='),line('function gearDef('),line('function wear('),

@@ -3,12 +3,12 @@
 
 |ID|Путь и исходный статус|Модуль|Тест|Интеграция и ограничение|
 |---|---|---|---|---|
-|C07|fantasy/assets/export, approved-hero-png-sha256 · V5.5.6 APPROVED|—|tools/build.py|PLANNED|
-|EN02|wolf.js бой V5.6.1 APPROVED, wolf-art.js графика V5.6.3 AWAITING_USER_REVIEW|—|en02.cjs|PLANNED|
-|S01|region.js композиция ART-001 v3 APPROVED, реализация TESTING|—|heath.cjs|PLANNED|
-|EN01/03/04|actors/archer/spider.js AWAITING_USER_REVIEW|—|en01/03/04, group|PLANNED|
-|F/G|challenge/relics/loot/statuses.js TESTING|—|одноимённые cjs, agent|PLANNED|
-|M0|index.html и tests из aaca9ef, историческая приёмка отдельно не установлена|—|dungeon/run/game|PLANNED, только генератор и связанные системы|
+|C07|fantasy/assets/export, approved-hero-png-sha256 · V5.5.6 APPROVED|main.ts, lab.ts, bridge.js|tools/build.py|TESTING|
+|EN02|wolf.js бой V5.6.1 APPROVED, wolf-art.js графика V5.6.3 AWAITING_USER_REVIEW|bridge.js, render.ts|en02.cjs|TESTING|
+|S01|region.js композиция ART-001 v3 APPROVED, реализация TESTING|bridge.js, render.ts|heath.cjs|TESTING|
+|EN01/03/04|actors/archer/spider.js AWAITING_USER_REVIEW|bridge.js, gallery.py|en01/03/04, group|TESTING|
+|F/G|challenge/relics/loot/statuses.js TESTING|bridge.js, run.ts|одноимённые cjs, agent|TESTING|
+|M0|index.html и tests из aaca9ef, историческая приёмка отдельно не установлена|dungeon.js, run.ts|dungeon/run/game|TESTING, только генератор и связанные системы|
 |архив|docs, fantasy/results, tests, research, остальные исходники, каталоги и PNG|архив|inventory.py|сохранены, статус см. docs/development/PROGRESS.md и REVIEW_QUEUE.md, интеграция не подтверждена|
 
 ## Журнал
@@ -30,3 +30,6 @@ Chromium 138, отчёты group/*. Снимки проверены визуал
 
 MIG-04 сохранён 937758ef8a0ce5bac9844666e9348cbd55ac3669.
 MIG-05a · src/dungeon.js TESTING. Извлечены чистые функции генерации, проверки скрытых стен, красных ходов и ворот без ассетов и игрового цикла донора. Временный JS локализован. Перед переводом текста на TS оставить frozen oracle и проверку каждого RNG-вызова. node --test migration/tests/dungeon.test.mjs, код 0, reports/donor.log. Сравнение JSON полного результата, входов roll, состояний LCG и результатов mix, тест оригинального тела функций, веса 5/30/100 и резерв 1. 6006 карт с принудительной резервной для нуля плюс 2093922135 на всех шести парах. В каждой проверены изоляция босса, стартовый шлюз и подходы к ультрасекретке. Здесь нет изменений рендера.
+
+MIG-05b · TECH 0.4.0 TESTING, генератор aef2c1658f69af5cd0d547e2a9fa84fc6d9691f5. На первой карте seed из поля «Открыть подземелье», E у стрелки, B/V у стены для проверки скрытых/алых связей без новой экономики. Известны только открытые соседи. Переходы по шлюзам донора, точка входа и зачистка как в испытании S01. Тип fight или trial → [pack,trail,ambush][room.seed % 3], планировка floor(room.seed / 3) % 3. Сокровищница резервирует штатный treasure, забрать E, извлечь X. Остальные спецкомнаты обозначены без заполнения. Босс — техническое окончание у ворот. Новых моделей нет. Глубокие этажи проверены в ядре, не выведены в игровой выбор.
+Chromium 138 travel.mjs, выход 0, снимки reports/map. На входе 4 стрелки, в бою вместо них замки. Проверены W, E, смерть, R, смена режима. При 96 переходах и 12 перезапусках без роста числа сцен и обработчиков. Actions 49634230300 на 0.3.0 воспроизвёл повторную обработку P между кадрами. В KeyboardManager DOM-событие ставится в очередь и вызывает MANAGER_PROCESS для всей очереди. Теперь каждое событие обрабатывается один раз (WeakSet), восстановлен тест короткого нажатия P.

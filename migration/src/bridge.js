@@ -20,6 +20,25 @@ function snapshot(){
     actors:r.actors,kills:r.kills,time:r.time,zones:r.zones,arrows:r.arrows,pending:r.pending}
 }
 return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step:()=>update(1/60),snapshot,
+  newRun(seed){
+   Challenge.stop();Relics.begin(false);Spoils.reset(seed)
+   FX.resetConfig();for(const key in slots)slots[key]=null
+   Encounters.register('quiet','Переход',[])
+   clearInput();reset()
+  },
+  enter(mode,layout,reward){
+   Spoils.dismiss();settings.layout=layout;WolfLab.select(mode)
+   clearInput();resetCombat();RogueActions.interrupt();IdleRig.reset();HurtRig.clearHazards()
+   Object.assign(p,{x:480,y:285,moving:false,dir:0,frame:0,pose:'idle',hold:0})
+   if(reward)Spoils.open('treasure')
+  },
+  canTravel:()=>!HurtRig.state().dead&&!HurtRig.busy()&&!RogueActions.active(),
+  collect:Spoils.take,
+  complete(index){
+   const r=WolfLab.room
+   r.zones.length=r.arrows.length=0;HurtRig.clearHazards()
+   Relics.clear(index);HurtRig.heal(1)
+  },
   caption:()=>Challenge.active()?Challenge.caption():WolfLab.caption(),
   catalog:RELICS.entries,choose:Relics.choose,claim:Relics.take,
   inventory:()=>({...Relics.state(),notice,route:Challenge.state(),spoils:Spoils.state()}),

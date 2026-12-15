@@ -1,0 +1,21 @@
+{
+  "browser": "138.0.7204.0",
+  "check": {
+    "before": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "after": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "visits": 2
+  },
+  "seed": 2093922135,
+  "transitions": 96,
+  "errors": []
+}
