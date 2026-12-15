@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "research-0.1",
+  "status": "release_planning_not_legal_clearance",
+  "asOf": "2026-12-15",
+  "legacy": {
+    "ref": "aaca9ef16d6a5ab0a1fd97b63d6c28ac0a2f5df3",
+    "indexBlob": "e8a5e0a8a72d601876b82f828567f241e669f9dd",
+    "licenseFilesChecked": [
+      "LICENSE",
+      "LICENSE.md"
+    ],
+    "licenseFilesFound": [],
+    "scan": {
+      "externalResourceTags": 0,
+      "networkApiPatternMatches": 0,
+      "referenceNameMatches": 0
+    },
+    "limitations": "Limited static scan of index.html only; not a full repository/history/dependency/provenance audit. No network calls observed in static patterns; no proof of absence."
+  },
+  "titleCandidates": [
+    {
+      "name": "The Forgotten Basement",
+      "status": "internal_only",
+      "reason": "Original legacy project title no longer represents multi-region fantasy world; exact name used for an ArtStation environment",
+      "evidence": [
+        "https://najimcg.artstation.com/projects/0xVk4",
+        "https://store.steampowered.com/app/3396730/Under_The_Basement/"
+      ]
+    },
+    {
+      "name": "Oath of the Sundered Gates",
+      "ru": "Обет расколотых врат",
+      "status": "preferred_candidate_not_cleared",
+      "reason": "Own world gates and vows; no exact title in returned indexed search results, not a registry search"
+    },
+    {
+      "name": "Vaults of the Meridian",
+      "ru": "Хранилища меридиана",
+      "status": "hold",
+      "reason": "Nearby Meridian Vaults name in Legend: Legacy of the Dragons",
+      "evidence": [
+        "https://warofdragons.com/info/news/index.php/index.php?id=6563&show=news"
+      ]
+    },
+    {
+      "name": "Ashen Meridian",
+      "status": "reject_candidate",
+      "reason": "Existing same-name artistic works and near-title game",
+      "evidence": [
+        "https://rockear.co/ashen-meridian/",
+        "https://mktcode.itch.io/ashes-of-meridian"
+      ]
+    },
+    {
+      "name": "Embervault",
+      "status": "reject_candidate",
+      "reason": "Existing game and game-save software",
+      "evidence": [
+        "https://www.gamepix.com/fi/play/embervault",
+        "https://embervault.app/"
+      ]
+    }
+  ],
+  "rightsPolicy": {
+    "code": "closed_source_candidate_pending_owner_confirmation",
+    "assetPrefer": [
+      "original_human_authored",
+      "commissioned_with_documented_rights",
+      "verified_CC0",
+      "verified_CC_BY_4_0"
+    ],
+    "reviewRequired": [
+      "AI_assisted",
+      "MIT",
+      "BSD",
+      "Apache-2.0",
+      "OFL-1.1",
+      "marketplace_license",
+      "copyleft",
+      "public_domain_territorial"
+    ],
+    "rejectByDefault": [
+      "unknown_origin",
+      "extracted_game_assets",
+      "noncommercial_for_commercial_release",
+      "no_derivatives_when_modifying",
+      "unlicensed_fan_art"
+    ],
+    "recordsRequired": [
+      "assetId",
+      "path",
+      "sha256",
+      "sourceUrlOrAgreement",
+      "creator",
+      "rightsHolder",
+      "licenseIdAndVersion",
+      "evidencePath",
+      "allowedUses",
+      "attribution",
+      "modifications",
+      "aiToolAndTermsIfApplicable",
+      "humanContribution",
+      "reviewStatus"
+    ],
+    "assetRegistryNote": "Existing art-direction-draft.json lists 563 planned entries; add 140 new item icons and 50 trial guardians at consolidation (753 planning entries excluding hero/UI etc.), no actual assets cleared."
+  },
+  "releaseGates": [
+    {
+      "id": "REL-01",
+      "status": "pending",
+      "requirement": "confirm rights holder, contributor agreements, license model"
+    },
+    {
+      "id": "REL-02",
+      "status": "pending",
+      "requirement": "name and logo clearance in target jurisdictions, classes 9/41 as applicable"
+    },
+    {
+      "id": "REL-03",
+      "status": "pending",
+      "requirement": "asset/code provenance review, notices and disclosure"
+    },
+    {
+      "id": "REL-04",
+      "status": "pending",
+      "requirement": "native Node regression, real browser offline, 44 fantasy slice cases"
+    },
+    {
+      "id": "REL-05",
+      "status": "pending",
+      "requirement": "package checksums, save compatibility and reproducible build"
+    },
+    {
+      "id": "REL-06",
+      "status": "pending",
+      "requirement": "closed test, release content and privacy statements verified"
+    },
+    {
+      "id": "REL-07",
+      "status": "pending",
+      "requirement": "platform onboarding, lawful payment and tax feasibility, age-rating/consumer compliance by territory"
+    },
+    {
+      "id": "REL-08",
+      "status": "pending",
+      "requirement": "store review and release owner approval"
+    }
+  ],
+  "publication": {
+    "recommendedSequence": [
+      "private offline ZIP",
+      "itch.io HTML5 prototype after gates",
+      "commercial desktop distribution only after approval"
+    ],
+    "steam": {
+      "feeUSD": 100,
+      "recoupAdjustedGrossUSD": 1000,
+      "firstTitlesWaitDays": 30,
+      "comingSoonMinDays": 14,
+      "source": "https://partner.steamgames.com/steamdirect",
+      "aiSurvey": "https://partner.steamgames.com/doc/gettingstarted/contentsurvey?language=english"
+    },
+    "itch": {
+      "singleHTML": true,
+      "zipEntry": "index.html",
+      "embeddedHTMLPayments": "donations only per current documentation",
+      "source": "https://itch.io/docs/creators/html5",
+      "aiDisclosure": "https://itch.io/docs/creators/quality-guidelines"
+    },
+    "noAccountsCreated": true,
+    "noReleasePublished": true
+  },
+  "deferred": [
+    "IDEA-001 unlock specification and testing",
+    "rights holder identity and commercialization territory",
+    "final title",
+    "music and audio approval (legacy explicitly excludes sound)",
+    "Steam packaging decision",
+    "unfilled 17 consumable buckets and full effects testing"
+  ]
+}
