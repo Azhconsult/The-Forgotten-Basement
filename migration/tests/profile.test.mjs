@@ -33,3 +33,16 @@ test('run checkpoint is isolated from live room and profile',()=>{
  assert.deepEqual(source.rooms[0].doors,[85]);assert(source.rooms[0].visited)
  assert(!('hub' in a));assert.deepEqual(JSON.parse(JSON.stringify(source)),source)
 })
+
+import {MemoryStore,saveHub,saveReward} from '../src/storage.ts'
+test('memory fallback has atomic mutation and copy isolation',async()=>{
+ const store=new MemoryStore()
+ await saveHub(store,hub)
+ await Promise.all([saveReward(store,'run:1','IT-011'),saveReward(store,'run:1','IT-011'),saveReward(store,'run:2','IT-012')])
+ const a=await store.read()
+ assert.deepEqual(a.profile.collection,['IT-011','IT-012'])
+ await assert.rejects(saveReward(store,'run:1','IT-012'))
+ assert.deepEqual(await store.read(),a)
+ a.profile.collection.length=0
+ assert.equal((await store.read()).profile.collection.length,2)
+})

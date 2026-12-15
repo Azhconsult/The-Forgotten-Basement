@@ -1,6 +1,6 @@
 import {Expedition} from './run'
 import {encodeSave,parseSave,type HubLoadout} from './profile'
-import {openStore,saveHub,MemoryStore} from './storage'
+import {openStore,saveHub,saveReward,MemoryStore} from './storage'
 import type {Gear} from './core'
 import {controls,selected} from './lab'
 import Phaser from 'phaser'
@@ -68,6 +68,7 @@ class HeathScene extends Phaser.Scene{
    try{const s=await (await store).read();if(this.expedition)return;restore(s.hub);profileNotice.textContent=s.hub?'Сборка восстановлена.':'Нет сохранённой сборки.'}catch(e){showError(e)}
   }
   el('profile-export').onclick=async()=>{
+   if(this.expedition)return
    try{const s=await (await store).read();(el('profile-json') as HTMLTextAreaElement).value=encodeSave(s);profileNotice.textContent='JSON готов для копирования.'}catch(e){showError(e)}
   }
   el('profile-import').onclick=async()=>{
@@ -88,7 +89,7 @@ class HeathScene extends Phaser.Scene{
   el("keep").onclick=()=>{mode.value="route-keep";restart();sync()}
   restart()
   el('pause').onclick=()=>pause(!this.clock.paused)
-  el('restart').onclick=restart
+  el('restart').onclick=()=>{restart();sync()}
   el('step').onclick=()=>{pause(true);(this.expedition?.step??game.step)()}
   for(const {key,name} of game.gearDefs){
    const b=document.createElement('button'),icon=document.createElement('img')
@@ -113,7 +114,7 @@ class HeathScene extends Phaser.Scene{
    if(e.target instanceof HTMLInputElement&&e.target.type==='number')return
    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
    if(e.code==='KeyP')pause(!this.clock.paused)
-   if(e.code==='KeyR')restart()
+   if(e.code==='KeyR'){restart();sync()}
    if((el('gallery') as HTMLDetailsElement).open)return
    if(this.expedition){
     if(this.clock.paused||this.expedition.ended)return
@@ -136,7 +137,7 @@ class HeathScene extends Phaser.Scene{
   this.events.once('shutdown',()=>this.game.events.off('blur',blur))
   if(location.search.includes('replay')){
    pause(true)
-   Object.assign(window,{lab:game,scene:this})
+   Object.assign(window,{lab:game,scene:this,profileQA:{read:async()=> (await store).read(),grant:async(event:string,id:import('./core').ItemID)=>saveReward(await store,event,id)}})
   }
  }
  update(_:number,delta:number){

@@ -1,6 +1,6 @@
 import {dungeon,passages} from './dungeon.js'
 import type {Combat} from './core'
-import {copyRun,type RunState} from './profile'
+import {copyRun,type RunState} from './profile.ts'
 type Room={id:number,seed:number,type:string,doors:number[],visited:boolean,discovered:boolean,cleared:boolean,rewardClaimed:boolean}
 type MapData={rooms:Record<number,Room>,main:number[],boss:number,ultra:number,near:(i:number)=>number[],link:(a:Room,b:Room)=>void,room:(id:number,type:string)=>Room}
 const fights=['pack','trail','ambush'] as const

@@ -24,6 +24,9 @@ export function controls(v:View,restart:()=>void){
  select('emission',['1','2','3'],['Один','Два','Три'])
  function sync(){
   const cfg=v.config()
+  for(const s of get('tune').querySelectorAll<HTMLInputElement>('input[data-setting]')){
+   s.value=String(v.settings[s.dataset.setting as keyof typeof v.settings]);const o=s.nextElementSibling as HTMLOutputElement;if(o)o.value=s.value
+  }
   for(const s of get('attack').querySelectorAll('select'))s.value=String(cfg[s.id as keyof Attack])
   for(const b of get('attack').querySelectorAll('button')){
    const field=b.dataset.field as keyof Attack
@@ -50,7 +53,7 @@ export function controls(v:View,restart:()=>void){
  }
  for(const [name,title,min,max,step] of [['speed','Скорость',65,180,5],['stride','Шаг',42,126,6],['zoom','Масштаб',75,135,5],['rate','Темп',1,6,.1],['chargeRate','Заряд',.6,1.6,.1]] as const){
   const l=document.createElement('label'),s=document.createElement('input'),o=document.createElement('output')
-  s.type='range';s.min=String(min);s.max=String(max);s.step=String(step)
+  s.dataset.setting=name;s.type='range';s.min=String(min);s.max=String(max);s.step=String(step)
   s.value=o.value=String(v.settings[name])
   s.oninput=()=>{o.value=s.value;v.settings[name]=s.valueAsNumber}
   l.append(title,s,o);get('tune').append(l)

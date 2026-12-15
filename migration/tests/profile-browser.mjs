@@ -35,6 +35,17 @@ try{
  await page.selectOption('#mode','duel')
  await page.click('#profile-load')
  await page.waitForFunction(()=>lab.snapshot().slots.head==='hood')
+ // The two IndexedDB connections must serialize overlapping read/write transactions.
+ const other=await page.context().newPage();await other.goto(url);await other.waitForFunction(()=>window.profileQA)
+ await Promise.all([page.evaluate(()=>profileQA.grant('test:1','IT-011')),other.evaluate(()=>profileQA.grant('test:1','IT-011')),other.evaluate(()=>profileQA.grant('test:2','IT-012'))])
+ const profile=await page.evaluate(()=>profileQA.read());assert.deepEqual([...profile.profile.collection].sort(),['IT-011','IT-012'])
+ assert.equal(Object.keys(profile.profile.rewardLedger).length,2)
+ await assert.rejects(page.evaluate(()=>profileQA.grant('test:1','IT-012')))
+ assert.deepEqual(await other.evaluate(()=>profileQA.read()),profile)
+ await other.close()
+ await page.locator('#profile-json').fill('{');await page.click('#profile-import')
+ await page.waitForFunction(()=>document.querySelector('#profile-notice').textContent.startsWith('Ошибка:'))
+ assert.deepEqual(await page.evaluate(()=>profileQA.read()),profile)
  assert.deepEqual(errors,[])
  console.log('IndexedDB profile reload, isolated run, explicit hub restore OK')
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

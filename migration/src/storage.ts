@@ -1,4 +1,4 @@
-import {decodeSave,emptySave,grantOnce,withHub,type SaveV1,type HubLoadout} from './profile'
+import {decodeSave,emptySave,grantOnce,withHub,type SaveV1,type HubLoadout} from './profile.ts'
 import type {ItemID} from './core'
 type Mutation=(s:SaveV1)=>SaveV1
 export interface SaveStore{
@@ -11,7 +11,8 @@ export class MemoryStore implements SaveStore{
  async update(m:Mutation){this.state=decodeSave(m(decodeSave(this.state)));return decodeSave(this.state)}
 }
 export class IndexedStore implements SaveStore{
- constructor(private db:IDBDatabase){}
+ private db:IDBDatabase
+ constructor(db:IDBDatabase){this.db=db}
  private transaction(m?:Mutation):Promise<SaveV1>{
   return new Promise((resolve,reject)=>{
    const tx=this.db.transaction('saves',m?'readwrite':'readonly'),store=tx.objectStore('saves')
