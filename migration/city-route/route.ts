@@ -63,7 +63,7 @@ function updateUI(){
  $('horse').hidden=world.area!=='city'
  $('horse').textContent=world.mounted?'Спешиться · M':'В седло · M'
  $('quest').textContent=step===4?'Заказ выполнен · Хранитель печати':step===0?'Доступное задание · Медная печать':'Медная печать · '+g!.action
- $('hint').textContent=job?'Кузнец чеканит знак ордена…':g?.hint||'Новый комплект доступен в экипировке. Можно продолжить прогулку.'
+ $('hint').textContent=job?'Изготавливается медный слиток…':g?.hint||'Новый комплект доступен в экипировке. Можно продолжить прогулку.'
  $('go').hidden=!g||!!near
  $('go').textContent=route.length?'Остановиться':'Идти к цели'
  $('use').textContent=(places[nearbyId()]?.action||f?.name||'Осмотреться')+' · E'
@@ -197,16 +197,17 @@ function create(this:any){
  // Insert the courier and smith into this scene's depth order without changing the original map.
  const layer=art as any,original=layer.object.bind(art)
  scenery.city.push({id:'courier',x:1260,y:1320,width:72},{id:'smith',x:233,y:802,width:95})
- for(const id of ['mining','smithing','vendor'])scenery.city.push({id,x:places[id].x,y:places[id].y,width:72})
+ for(const id of ['mining','smithing','vendor','ore'])scenery.city.push({id,x:places[id].x,y:places[id].y,width:72})
  scenery.lodge.push({id:'keeper',x:480,y:340,width:72});scenery.lodge.sort((a,b)=>a.y-b.y)
  scenery.city.sort((a,b)=>a.y-b.y)
  layer.object=(c:any,o:any,w:any)=>{
   if(o.id==='courier')c.drawImage(npc,112,0,112,112,1221,1247,78,78)
   else if(o.id==='smith')workshop(c)
+  else if(o.id==='ore')c.drawImage(assets.city.station,0,344,344,344,o.x-25,o.y-37,50,50)
   else if(['mining','smithing','vendor','keeper'].includes(o.id)){c.drawImage(npc,112,0,112,112,o.x-39,o.y-73,78,78);c.font='12px Georgia';c.textAlign='center';c.fillStyle='#ffe2a0';c.fillText(places[o.id].action,o.x,o.y-76)}
   else original(c,o,w)
  }
- panels=makePanels(()=>progress,perform,stop,()=>npc);restore();bind();ready=true;updateUI()
+ panels=makePanels(()=>progress,perform,stop,(kind)=>kind==='character'&&page?page.img:npc);restore();bind();ready=true;updateUI()
  tell(step===0?'У южных ворот вас ждёт гонец.':'Оплот странников',2)
  scene.game.events.on('postrender',()=>{
   const c=scene.game.context
