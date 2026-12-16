@@ -56,6 +56,34 @@ export class TownArt{
   this.cache.release(id)
   return img
  }
+ // Combat uses dungeon slots only. Direction order is reversed between the two atlases.
+ combatTroll=(c:C,p:{x:number,y:number,dir:number,moving:boolean},
+  attack:{age:number,duration:number,dir:number,ux:number,uy:number,released:boolean,spec:{shape:string}}|null,
+  hurt:{age:number,dead:boolean,hitDir:number[]},time:number,slots:Record<string,string|null>)=>{
+  const dir=(8-(attack?.dir??p.dir))%8
+  const k=attack?Math.min(1,attack.age/attack.duration):0
+  const frame=hurt.dead?1:p.moving?phase(time*1000,spec.fits.troll.ms):attack?Math.round(k*3):1
+  const coat=slots.torso?'guard':'linen'
+  const page=this.page('troll',coat+':'+Number(!!slots.arms)+':0:'+(slots.torso?'auto':'base'),dir)
+  const impact=Math.max(0,1-hurt.age/.32),fall=hurt.dead?Math.min(1,hurt.age/.56):0
+  c.save();c.translate(Math.round(p.x),Math.round(p.y))
+  if(fall){c.translate(0,-12*fall);c.rotate((hurt.hitDir[0]<0?-1:1)*fall*1.48);c.globalAlpha=1-.6*fall}
+  if(impact>.5)c.filter='brightness(1.65)'
+  const bob=attack?Math.round(4*Math.sin(k*2*Math.PI)):0
+  c.drawImage(page,frame*112,0,112,112,-54,-100+bob,108,108)
+  if(attack&&!hurt.dead){
+   const [x,y]=rig.troll.grip[dir],reach=12*Math.sin(k*Math.PI)
+   c.translate(x+attack.ux*reach,y+bob+attack.uy*reach)
+   c.rotate(Math.atan2(attack.uy,attack.ux))
+   c.fillStyle='#283123';c.fillRect(-6,-5,13,11);c.fillStyle='#92ad5b';c.fillRect(-4,-4,9,7)
+   if(!attack.released){
+    if(attack.spec.shape==='orb'){c.fillStyle='#69dcdb';c.fillRect(4,-6,12,12);c.fillStyle='#d9fff3';c.fillRect(6,-4,5,5)}
+    else if(attack.spec.shape==='hammer'){c.fillStyle='#996039';c.fillRect(0,-2,15,4);c.fillStyle='#b9b3a5';c.fillRect(11,-8,8,16)}
+    else c.drawImage(this.images.dagger,0,-5,23,10)
+   }
+  }
+  c.restore()
+ }
  portrait(id:string){
   const [fit,kit]=npcs[id]
   const c=document.createElement('canvas');c.width=c.height=64

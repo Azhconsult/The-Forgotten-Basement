@@ -14,6 +14,7 @@ function key(k,down){
   else queued=input()
 }
 let momentumX=0,momentumY=0
+let campaignDoll
 let guardianArt
 Encounters.define('keeper',{hp:138,radius:36,speed:0},()=>{},{draw(){}})
 let dungeonStrike
@@ -140,7 +141,12 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
   },
   actors(c,front){if(!front)guardianArt?.(c,images,"body");if(WolfLab.enabled())WolfLab.draw(c,p.y,front)
    else if(!front&&targetsEnabled)for(const t of targets){drawTarget(t);FX.targetMark(c,t)}},
-  hero(c){ctx=c;RogueActions.drawTrail(c);Spoils.draw(c);Relics.draw(c);drawHero(.56*settings.zoom/100)},
+  setDoll(fn){campaignDoll=fn},
+  hero(c){
+   ctx=c;RogueActions.drawTrail(c);Spoils.draw(c);Relics.draw(c)
+   if(campaignDoll)campaignDoll(c,p,attack,HurtRig.state(),WolfLab.room.time,slots)
+   else drawHero(.56*settings.zoom/100)
+  },
   effects(c){ctx=c;if(WolfLab.enabled())ArrowArt.draw(c,WolfLab.room);drawCombat();HurtRig.drawWorld(c,p);RogueActions.drawPickup(c,images,p,.56*settings.zoom/100)},
   hud(c){guardianArt?.(c,images,"hud");c.save();if(dungeonSpace&&!dungeonSpace.legacyFixture&&!HurtRig.state().dead){
     const h=HurtRig.state(),m=RogueActions.state()

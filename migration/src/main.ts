@@ -69,7 +69,8 @@ class HeathScene extends Phaser.Scene{
   setPrisonAtlas(images.mycelium,images.treasury)
   this.display=new Display(this,images)
   this.hubArt=new HubArt(images)
-  this.town=new Town(this.city,new TownArt(images,this.textures,this.display),()=>void interact(),!qa)
+  const wardrobe=new TownArt(images,this.textures,this.display)
+  this.town=new Town(this.city,wardrobe,()=>void interact(),!qa)
   const makeGame=()=>create(images,()=>document.createElement('canvas'),{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1}) as unknown as View
   // One reusable simulation per context. All consume the same archived combat code and textures.
   const laboratory=makeGame()
@@ -111,6 +112,9 @@ class HeathScene extends Phaser.Scene{
    el('guide').textContent='WASD — через открытый проём · E — награда · X — зачарование · Q — бомба · Shift — рывок · Tab — карта'
    if(running||city)(el('gallery') as HTMLDetailsElement).open=false
    game=this.controller=running?(expeditionGame??=makeGame()):laboratory
+   const doll=this.town.s.fit==='troll'?wardrobe.combatTroll:undefined
+   field.view.setDoll(doll)
+   if(running)game.setDoll(production&&fromWorld?doll:undefined)
    el('guide').hidden=!running
    el('hub-guide').hidden=!city
    el('hub-return').hidden=!(running||city)
@@ -232,7 +236,7 @@ class HeathScene extends Phaser.Scene{
    }
    if(q.kind==='dungeon')entryHealth={...field.view.snapshot().health}
    if(q.kind==='exit'||q.kind==='return'||q.kind==='dungeon')field.reset()
-   if(q.kind==='exit')field.sync(hub)
+   if(q.kind==='exit'){field.view.setDoll(this.town.s.fit==='troll'?wardrobe.combatTroll:undefined);field.sync(hub)}
    this.hubNotice=q.id
    el('hub-content').textContent=q.name+' · '+q.description
    if(q.kind==='storage')try{const p=await (await store).read();if(this.hub===hub)el('hub-content').textContent=q.name+' · '+([...new Set([...p.profile.collection,...Object.keys(this.town.s.bag).filter(k=>k.startsWith('IT-'))])].map(k=>items[k as Relic]?.name??k).join(', ')||'Коллекция пока пуста.')}catch(e){if(this.hub===hub)el('hub-content').textContent=String(e)}

@@ -13,6 +13,10 @@ try{
  const wait=fn=>p.waitForFunction(fn,null,{timeout:6000})
  await p.goto(pathToFileURL('dist/Forgotten.html').href+'?world&replay&campaign')
  await wait(()=>window.scene?.hub)
+ await p.keyboard.press('c')
+ const click=key=>p.locator('#pane [data-do="'+key+'"]').click({timeout:3000})
+ await click('fit');await click('style');await snap('fit')
+ await p.keyboard.press('Escape')
  for(const region of ['prison','garden']){
   await p.evaluate(region=>{
    if(region==='prison'){
@@ -25,6 +29,9 @@ try{
   await wait(()=>scene.campaign)
   assert.equal(await p.evaluate(()=>scene.campaign.region),region)
   console.log('entry',region)
+  assert.equal(await p.evaluate(()=>lab.config().shape),'arrow')
+  assert.equal(await p.evaluate(()=>lab.snapshot().health.shield),1)
+  await p.keyboard.down('ArrowRight');await snap('troll-'+region);await p.keyboard.up('ArrowRight')
   const before=await p.evaluate(()=>{scene.expedition.drops.receive('lost',80);return scene.town.s.coins})
   await p.evaluate(()=>{scene.expedition.drops.keys=3;lab.action('kill')})
   await wait(()=>lab.snapshot().health.dead)

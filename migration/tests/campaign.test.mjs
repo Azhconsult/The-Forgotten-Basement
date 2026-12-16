@@ -150,3 +150,22 @@ test('ledger is bounded, deduplicates encounters and covers thirteen future unlo
  assert.deepEqual(l.prison,[63,63,63,63,63])
  l.prison[1]=64;assert(!validLedger(l))
 })
+test('every class can defeat a live guardian with its own projectiles',()=>{
+ // Controlled DPS fixture: auto-line-up and heal the hero. Never touch target HP.
+ for(const [index,[name]] of styles.entries()){
+  const g=game(),r=new Campaign(g,705,'prison').current
+  applyStyle(g,index,'human')
+  r.startGuardianDemo()
+  const {p,actors}=g.snapshot()
+  for(let n=0;n<9000&&!r.guardian.s.defeated;n++){
+   const target=actors[0],left=target.x<164
+   p.x=left?target.x+170:Math.max(83,target.x-160)
+   p.y=target.y
+   g.key('arrowright',!left);g.key('arrowleft',left)
+   g.healDrop(5);r.step()
+  }
+  assert(r.guardian.s.defeated,name)
+  assert(g.snapshot().hits>0&&g.snapshot().shots>0)
+  assert.equal(r.drops.list(r.space.id).filter(d=>d.id==='guardian').length,1)
+ }
+})
