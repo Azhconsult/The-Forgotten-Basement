@@ -7,7 +7,8 @@ export class Guardian{
  moving=false
  tick(game){
   const s=this.s,{actors,p,health}=game.snapshot()
-  if(health.dead||s.defeated)return
+  if(s.defeated){this.age++;return}
+  if(health.dead)return
   this.age++;this.flash=Math.max(0,this.flash-1)
   const target=actors[0]
   if(target&&target.hp<s.hp){hurtGuardian(s,s.hp-target.hp);this.flash=6}
@@ -56,7 +57,7 @@ export class Guardian{
      if(s.attack==='roots'&&!preparing)c.drawImage(images.mycelium,0,64,64,64,q.x-42,q.y-64,84,84)
     }
    }
-   if(s.defeated)c.drawImage(images.portal,595,208,110,110)
+   if(s.defeated)c.drawImage(images.treasury,Math.floor(this.age/9)%4*64,64,64,64,585,169,130,130)
   }else if(layer==='body'){
    const step=Math.floor(this.age/7)%4
    let pose=this.moving?['strideA','idle','strideB','idle'][step]:'idle'

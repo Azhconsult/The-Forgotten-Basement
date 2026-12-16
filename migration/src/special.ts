@@ -51,10 +51,11 @@ export class Special{
   c.save();c.textAlign='center';c.font='bold 14px system-ui'
   for(const o of this.stock.get(r.id)??[]){
    if(o.sold)continue
-   const title=o.item?g.catalog.find(i=>i.id===o.item)?.name:o.resource==='scarlet'?'Алый ключ':o.resource==='key'?'Ключ':'Бомба'
-   c.fillStyle='#191814ed';c.fillRect(o.x-63,o.y+15,126,40)
-   c.fillStyle='#ffdc96';c.fillText(title??'',o.x,o.y+31,118)
-   c.fillText(o.price?'E · '+o.price+' мон.':'E · выбрать',o.x,o.y+48)
+   if(o.price){
+    icon(c,'coin',o.x-11,o.y+27,1.6)
+    c.lineWidth=3;c.strokeStyle='#281926';c.strokeText(String(o.price),o.x+10,o.y+32)
+    c.fillStyle='#ffdc96';c.fillText(String(o.price),o.x+10,o.y+32)
+   }
    if(o.item)g.itemIcon(c,o.item,o.x,o.y-9,46)
    else icon(c,o.resource==='scarlet'?'key':o.resource!,o.x,o.y,4)
   }

@@ -21,10 +21,12 @@ const qa=prisonDemo||guardianDemo||new URLSearchParams(location.search).has('rep
 const labStart=qa&&!prisonDemo&&!guardianDemo&&!new URLSearchParams(location.search).has('world')
 import {setPrisonAtlas} from './drops'
 const textures={
- mycelium:new URL('../art/prison-082/props.png',import.meta.url).href,
+ treasury:new URL('../art/campaign/treasury.png',import.meta.url).href,
+ monsters:new URL('../art/campaign/monsters.png',import.meta.url).href,
+ mycelium:new URL('../art/campaign/props.png',import.meta.url).href,
  relicIcons:new URL('../art/prison-082/items.png',import.meta.url).href,
  fungusBoss:new URL('../art/prison-082/boss.png',import.meta.url).href,
- portal:new URL('../art/dungeon-003/guardian/environment/exit-portal.png',import.meta.url).href,
+
  ...urls,...environment,...artURLs}
 const el=(id:string)=>document.getElementById(id)!
 const heading=document.querySelector('h1')!
@@ -59,7 +61,7 @@ class HeathScene extends Phaser.Scene{
  create(){
   this.cameras.main.setViewport(0,0,960,540).setRoundPixels(false)
   const images=Object.fromEntries(Object.keys(textures).map(k=>[k,this.textures.get(k).getSourceImage() as HTMLImageElement]))
-  setPrisonAtlas(images.mycelium)
+  setPrisonAtlas(images.mycelium,images.treasury)
   this.display=new Display(this,images)
   this.hubArt=new HubArt(images)
   this.town=new Town(this.city,new TownArt(images,this.textures,this.display),()=>void interact(),!qa)

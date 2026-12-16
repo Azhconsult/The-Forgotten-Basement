@@ -254,6 +254,10 @@ export class Expedition{
   if(this.room.type==='boss')return !this.guardian.s.defeated?'Страж грибницы':this.confirming?'E · Вернуться в Оплот     Esc · Остаться':'E · Забрать реликвию слева или выйти через портал справа'
   if(this.special.red&&this.room.cleared)return 'Алый ключ · E у алой метки на стене'
   if(this.drops.message)return this.drops.message
+  if(this.room.type==='treasure'&&!this.room.rewardClaimed){
+   const item=this.game.inventory().spoils.offer
+   if(item)return (this.game.catalog.find(i=>i.id===item.id)?.name??'Сокровище')+' · E взять · X зачарование'
+  }
   const r=this.room
   const hint=r.type==='shop'?' · Подойдите к товару и нажмите E':this.special.stock.get(r.id)?.length===2?' · Святилище · один дар на выбор':''
   return labels[r.type]+hint+' · '+(r.cleared?'Пройдите в открытую дверь':this.game.caption())

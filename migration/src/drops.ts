@@ -101,13 +101,14 @@ export class Drops{
 const colors={coin:'#ffd461',bomb:'#8998a1',heart:'#ef5656',key:'#ffc363',chest:'#b76f39',trinket:'#72daca'}
 const masks={coin:['01110','11211','11211','11211','01110'],heart:['0110110','1111111','1111111','0111110','0011100','0001000'],bomb:['000012','000110','011110','112111','111111','011110'],key:['0111000','1101100','0111000','0011111','0000101'],chest:['0111110','1111111','2222222','1112111','1111111'],trinket:['0001000','0111110','1122211','0111110','0001000']}
 let prisonAtlas:HTMLImageElement|undefined
-export function setPrisonAtlas(image:HTMLImageElement){prisonAtlas=image}
+let treasury:HTMLImageElement
+export function setPrisonAtlas(image:HTMLImageElement,second:HTMLImageElement){prisonAtlas=image;treasury=second}
 export function lock(c:CanvasRenderingContext2D,x:number,y:number){
  if(prisonAtlas)c.drawImage(prisonAtlas,192,0,64,64,x-18,y-18,36,36)
 }
 export function icon(c:CanvasRenderingContext2D,k:Kind,x:number,y:number,z=3){
  const slot=['coin','key','bomb'].indexOf(k)
- if(prisonAtlas&&slot>=0){
+ if(prisonAtlas&&slot>=0&&z>1.8){
   const size=z*10
   c.drawImage(prisonAtlas,slot*64,0,64,64,x-size/2,y-size/2,size,size);return
  }
@@ -120,14 +121,14 @@ export function icon(c:CanvasRenderingContext2D,k:Kind,x:number,y:number,z=3){
  }))
 }
 export function drawDrops(c:CanvasRenderingContext2D,drops:Drops){
- c.fillStyle='#151319db';c.fillRect(46,57,171,26)
+ c.fillStyle='#151319db';c.fillRect(10,34,170,23)
  ;([['coin',drops.coins],['key',drops.keys],['bomb',drops.bombs]] as const).forEach(([k,n],i)=>{
-  icon(c,k,61+56*i,70,2);c.fillStyle='#ffeaca';c.font='bold 14px system-ui';c.fillText(String(n),74+56*i,75)
+  icon(c,k,24+56*i,45,1.7);c.fillStyle='#ffeaca';c.font='bold 14px system-ui';c.fillText(String(n),36+56*i,50)
  })
 }
 
 export function drawDrop(c:CanvasRenderingContext2D,d:Drop){
- if(d.kind!=='chest')return icon(c,d.kind,d.x,d.y)
+ if(d.kind!=='chest')return icon(c,d.kind,d.x,d.y,d.kind==="key"||d.kind==="bomb"?4.6:3)
  c.save();c.translate(d.x,d.y)
  const t=d.opened?1:(d.opening??0)/24
  c.fillStyle='#160f0c';c.fillRect(-18,-9,36,22)

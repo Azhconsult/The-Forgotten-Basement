@@ -85,9 +85,9 @@ export function paintDungeonLarge(c,prisonStamp,floor,space){
    }
   }
   c.restore()
-  const spots=vertical?[114+Math.floor(random()*54),392+Math.floor(random()*46)]:[150+Math.floor(random()*62),730+Math.floor(random()*52)]
+  const spots=vertical?[175+Math.floor(random()*20),345+Math.floor(random()*20)]:[210+Math.floor(random()*62),675+Math.floor(random()*52)]
   for(const n of spots){
-   const u=ox+(vertical?(side===1?899:61):n),v=oy+(vertical?n:side===0?66:478)
+   const u=ox+(vertical?(side===1?859:101):n),v=oy+(vertical?n:side===0?101:439)
    glow(u,v,102,'#ff95265c')
    prisonStamp(c,random()<.24?5:4,u,v,50+Math.floor(random()*18))
    if(!vertical)prisonStamp(c,5,u+48,v+3,42)
