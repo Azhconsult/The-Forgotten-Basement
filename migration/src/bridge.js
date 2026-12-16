@@ -40,6 +40,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
     return doors&&dungeonCrossing!==undefined&&atDungeonDoor(p,dungeonCrossing,doors,space)?dungeonCrossing:undefined
    }finally{dungeonDoors=undefined;dungeonCrossing=undefined}
   },snapshot,
+  nextFloor(seed){Spoils.reset(seed);clearInput()},
   newRun(seed,health){
    guardianArt=undefined;dungeonSpace=undefined;Challenge.stop();Relics.begin(false);Spoils.reset(seed)
    FX.resetConfig();for(const key in slots)slots[key]=null

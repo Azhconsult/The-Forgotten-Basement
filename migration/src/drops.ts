@@ -18,7 +18,7 @@ export interface Wallet{
  balance():number
  reward(id:string,coins:number,item?:ItemID,apply?:()=>boolean):boolean
 }
-export const chestPool:ItemID[]=['IT-011','IT-016','IT-022','IT-024','IT-031']
+export const chestPool:ItemID[]=['IT-011','IT-016','IT-022','IT-024','IT-031','IT-101','IT-102','IT-105','IT-109']
 export class Drops{
  wallet?:Wallet
  private localCoins=0
@@ -27,6 +27,7 @@ export class Drops{
  receive(id:string,coins:number,item?:ItemID,apply?:()=>boolean){
   const ok=this.wallet?this.wallet.reward(id,coins,item,apply):this.localCoins+coins>=0&&(!apply||apply())
   if(ok&&!this.wallet)this.localCoins+=coins
+  if(ok&&item==='IT-104')this.keys+=2
   this.message=ok?'':'Проверьте место в сумке и доступ к сохранениям'
   return ok
  }

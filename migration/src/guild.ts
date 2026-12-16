@@ -23,7 +23,7 @@ export const recipes=[
 export const ranks=[75,150,225,300]
 export const titles=['Ученик','Подмастерье','Умелец','Мастер']
 export function fresh(){
- return {prisonOpen:false,cityBombs:0,lastRun:'',receipts:[] as string[],cut:'auto',quest:'available' as 'available'|'active'|'complete',coins:20,fit:'human' as 'human'|'troll',
+ return {style:0,prisonOpen:false,cityBombs:0,lastRun:'',receipts:[] as string[],cut:'auto',quest:'available' as 'available'|'active'|'complete',coins:20,fit:'human' as 'human'|'troll',
   skills:{mining:0,smithing:0},rank:{mining:0,smithing:0},
   wear:{armor:'pads',back:'cloak',weapon:'knife',coat:'guard'} as Partial<Record<Slot,Item>>,
   bag:{ranger:1,sage:1} as Partial<Record<Item,number>>,
@@ -32,7 +32,7 @@ export function fresh(){
 export type State=ReturnType<typeof fresh>
 export function valid(s:State){
  const nat=(n:number)=>Number.isSafeInteger(n)&&n>=0
- return s&&(s.prisonOpen===undefined||typeof s.prisonOpen==='boolean')&&(s.cityBombs===undefined||nat(s.cityBombs)&&s.cityBombs<=3)&&(s.receipts===undefined||Array.isArray(s.receipts)&&s.receipts.every(k=>typeof k==='string'))&&['auto','guard','ranger','sage','base'].includes(s.cut)&&['human','troll'].includes(s.fit)&&['available','active','complete'].includes(s.quest)&&nat(s.coins)
+ return s&&(s.style===undefined||Number.isInteger(s.style)&&s.style>=0&&s.style<8)&&(s.prisonOpen===undefined||typeof s.prisonOpen==='boolean')&&(s.cityBombs===undefined||nat(s.cityBombs)&&s.cityBombs<=3)&&(s.receipts===undefined||Array.isArray(s.receipts)&&s.receipts.every(k=>typeof k==='string'))&&['auto','guard','ranger','sage','base'].includes(s.cut)&&['human','troll'].includes(s.fit)&&['available','active','complete'].includes(s.quest)&&nat(s.coins)
  &&(['mining','smithing'] as const).every(k=>nat(s.rank[k])&&s.rank[k]<4&&nat(s.skills[k])&&s.skills[k]<=ranks[s.rank[k]])
  &&Array.isArray(s.cells)&&s.cells.length===16&&s.cells.every(i=>i===null||Object.hasOwn(items,i)&&s.bag[i])
  &&Object.keys(s.bag).every(k=>nat(s.bag[k as Item]!)&&s.cells.filter(i=>i===k).length===1)

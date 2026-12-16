@@ -15,6 +15,7 @@ export type DungeonGeometry={region?:'garden'|'prison',depth?:number,id:number,a
 export type Arrival={x:number,y:number,dir:number}
 export type EncounterFormation=[string,number,number][]
 export interface Combat {
+ nextFloor(seed:number):void
  newRun(seed:number,health?:Snapshot['health']):void
  enter(mode:'quiet'|'duel'|'boar'|'spider'|'pack'|'trail'|'ambush',layout:number,reward:boolean,arrival?:Arrival,keepWalking?:boolean,space?:DungeonGeometry,formation?:EncounterFormation):void
  canTravel():boolean
@@ -30,7 +31,7 @@ export interface Combat {
  grantDrop(id:ItemID):boolean
  complete(index:number):void
  collect(extract:boolean):boolean
- catalog:ReadonlyArray<{id:ItemID,name:string,designEffect:string}>
+ catalog:ReadonlyArray<{id:ItemID,name:string,designEffect:string,pools:string[],rarity:string}>
  inventory():{owned:ItemID[],notice:string,route:{stage:number,ended:boolean,score:number},spoils:{count:number,offer?:{id:ItemID}|null},profile:string}
  choose(id:ItemID):void
  claim(extract:boolean):boolean

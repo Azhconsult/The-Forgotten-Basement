@@ -145,6 +145,7 @@ export class Town{
    const styles=['auto','base','guard','ranger','sage']
    s.cut=styles[(styles.indexOf(s.cut)+1)%styles.length]
   }
+  if(cmd==='style'&&p==='hero')s.style=(s.style+1)%8
   if(cmd==='fit'&&p==='hero')s.fit=s.fit==='human'?'troll':'human'
   if(cmd==='accept'&&p==='courier'&&this.at('courier')&&s.quest==='available'){s.quest='active';u.panel='';msg='Задание принято.'}
   if(cmd==='deliver'&&p==='keeper'&&this.at('keeper')){msg=deliver(s);if(s.quest==='complete')u.panel=''}

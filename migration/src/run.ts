@@ -75,7 +75,8 @@ export class Expedition{
    for(const port of g.ports){const to=this.layout.cellOwner[port.to];if(!this.distances.has(to))this.distances.set(to,d+1)}
   }
   if(!route||route.depth===1)game.newRun(this.seed,health)
-  if(route)game.settings.rate=3.15
+  if(route&&route.depth===1)game.settings.rate=3.15
+  if(route&&route.depth>1)game.nextFloor(this.seed)
   this.enter(this.room)
  }
  largeMap=false
@@ -170,7 +171,7 @@ export class Expedition{
    if(!this.guardian.s.defeated)return
    if(!this.room.cleared){
     const reward=this.drops.add(this.space.id,'guardian','trinket',1,this.room.seed,{x:348,y:270})
-    const pool=(['IT-011','IT-016','IT-031','IT-012','IT-013'] as const).filter(i=>!this.game.inventory().owned.includes(i))
+    const pool=(['IT-011','IT-016','IT-031','IT-012','IT-013','IT-101','IT-103','IT-107','IT-108','IT-110','IT-111','IT-112','IT-113'] as const).filter(i=>!this.game.inventory().owned.includes(i))
     reward.item=pool[this.room.seed%pool.length]??'IT-013'
    }
   }

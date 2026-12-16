@@ -81,3 +81,24 @@ test('traps are telegraphed, reachable, active only in combat and clear on exit'
   r.enter(r.map.rooms[84]);assert.equal(r.traps.tiles.length,0)
  }
 })
+import {styles,applyStyle} from '../src/loadouts.ts'
+test('eight starting builds, human and troll, shared rewards',()=>{
+ for(const [i,[,shape,element,rate]] of styles.entries()){
+  const g=game()
+  for(const fit of ['human','troll']){
+   new Campaign(g,701,'garden');applyStyle(g,i,fit)
+   assert.equal(g.config().shape,shape)
+   assert.deepEqual(g.config().elements,element?[element]:[])
+   assert.equal(g.settings.rate,rate)
+   assert.equal(!!g.snapshot().health.shield,fit==='troll')
+  }
+ }
+ for(let i=101;i<=113;i++){
+  const g=game(),c=new Campaign(g,701,'prison'),id='IT-'+i
+  assert(g.catalog.some(q=>q.id===id&&q.pools.includes('treasure')))
+  const d=c.current.drops
+  assert(d.receive('item',0,id,()=>g.grantDrop(id)))
+  assert(g.inventory().owned.includes(id))
+  assert.equal(d.keys,i===104?2:0)
+ }
+})

@@ -1,7 +1,7 @@
 import {distance,icon,stream,type Drops} from './drops.ts'
 import type {Combat,ItemID} from './core'
 import type {DungeonRoom} from './dungeon-core'
-import catalog from '../../fantasy/data/relics.json' with {type:'json'}
+
 type Offer={x:number,y:number,item?:ItemID,resource?:'key'|'bomb'|'scarlet',price:number,sold?:boolean}
 export class Special{
  stock=new Map<number,Offer[]>()
@@ -19,10 +19,10 @@ export class Special{
    d.add(r.id,'heal','heart',1,r.seed,{x:430,y:270})
    offers.push({x:530,y:270,price:0,resource:'scarlet'})
   }else if(r.type==='ULTRA_SECRET'){
-   const pool=catalog.entries.filter(i=>(i.pools as string[]).includes('secret')&&i.rarity==='rare'&&!owned.includes(i.id as ItemID))
+   const pool=game.catalog.filter(i=>(i.pools as string[]).includes('secret')&&i.rarity==='rare'&&!owned.includes(i.id as ItemID))
    if(pool.length)add(480,pool[roll(pool.length)].id as ItemID)
   }else if(r.type==='shop'){
-   const pool=catalog.entries.filter(i=>(i.pools as string[]).includes('shop')&&!owned.includes(i.id as ItemID))
+   const pool=game.catalog.filter(i=>(i.pools as string[]).includes('shop')&&!owned.includes(i.id as ItemID))
    const pick=pool[roll(pool.length)]
    if(pick)add(480,pick.id as ItemID,pick.rarity==='rare'?20+roll(6):15)
    offers.push({x:330,y:235,resource:'bomb',price:3+roll(3)},{x:630,y:235,resource:'key',price:3+roll(3)})

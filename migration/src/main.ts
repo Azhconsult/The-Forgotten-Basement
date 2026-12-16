@@ -1,3 +1,4 @@
+import {applyStyle,styles} from './loadouts'
 import {Campaign,Recovery,type Region} from './campaign'
 import {items,type Relic} from './guild'
 import {Town} from './town-controller'
@@ -122,10 +123,11 @@ class HeathScene extends Phaser.Scene{
     const seed=qa?Number((el('seed') as HTMLInputElement).value):crypto.getRandomValues(new Uint32Array(1))[0]
     if(production&&fromWorld){
      const campaign=this.campaign=new Campaign(game,seed,region)
+     applyStyle(game,this.town.s.style,this.town.s.fit)
      const run=crypto.randomUUID()
      const bind=()=>{
       const active=this.expedition=campaign.current
-      heading.textContent=campaign.title
+      heading.textContent=campaign.title+' · '+styles[this.town.s.style][0]
       active.exitEarly=()=>{
        if(active!==this.expedition||!active.guardian.s.defeated||game.snapshot().health.dead)return
        if(!campaign.purse.settle(n=>qa||this.town.reward(run,'return',n))){

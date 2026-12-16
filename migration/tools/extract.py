@@ -102,11 +102,35 @@ code_walk='''if(dungeonDoors){
  const from={x:p.x,y:p.y},dx=x/n*sp*dt,dy=y/n*sp*dt,next=limitDungeonWalk(from,{x:from.x+dx,y:from.y+dy},dungeonDoors,dungeonSpace);
  Object.assign(p,next);dungeonCrossing=crossedDungeonDoor(from,next,dx,dy,dungeonDoors,dungeonSpace)
 }else{p.x=clamp(p.x+x/n*sp*dt,80,880);p.y=clamp(p.y+y/n*sp*dt,115,475)}'''
+# Common development catalogue. Historical data files stay immutable.
+relics=json.loads(meta('relics'))
+loot=json.loads(meta('loot'))
+for frame,(key,name,effect,q,region_id) in enumerate(json.loads(Path('migration/data/rewards.json').read_text())):
+ tags=[region_id]
+ pools=['treasure','boss']+(['shop'] if q<4 else ['secret'])
+ relics['entries'].append(dict(id=key,name=name,category='charm',rarity='rare' if q>=3 else 'uncommon',tags=tags,pools=pools,designEffect=effect,frame=15 if frame==12 else frame))
+ for pool in pools:
+  loot['pool'].append(dict(id=key,quality=q,source=pool,tags=tags,baseWeight=1))
+items=replace(items,".05*(has(16)+has(31))",".05*(has(16)+has(31))+.08*has(101)+.04*has(108)+.12*has(111)+.16*has(113)")
+items=replace(items,"rate:profile==='WP02'?.9:1","rate:(profile==='WP02'?.9:1)*(has(112)?1.1:1)")
+items=replace(items,"(has(3)?1.05:1)","(has(3)?1.05:1)*(has(107)?1.2:1)")
+items=replace(items,"(has(4)?1.05:1)","(has(4)?1.05:1)*(has(105)?1.18:1)")
+items=replace(items,".05*(has(11)+(set()>=2))",".05*(has(11)+(set()>=2))+.12*has(109)-.04*has(111)")
+items=replace(items,"if(has(2))e.add('fire')","if(has(2))e.add('fire');if(has(102)||has(110))e.add('poison');if(has(113))e.add('shadow')")
+items=replace(items,"if(has(22))","if(has(22)||has(110))")
+items=replace(items,"if(has(24))","if(has(24)||has(108))")
+items=replace(items,"if(gear[id])wear(gear[id])","""if(gear[id])wear(gear[id])
+  if(id==='IT-103')HurtRig.addShield()
+  if(id==='IT-106'){HurtRig.heal(2);RogueActions.changeMana(1)}""")
+items=replace(items,' function icon(c,id,x,y,size){',""" function icon(c,id,x,y,size){
+  const special=entries.find(i=>i.id===id)?.frame
+  if(special!==undefined)return prisonStamp(c,special,x,y,size,images.rewards)""")
+fx=replace(fx,"['knife','hammer','orb','triangle','square','diamond','disc']","['knife','arrow','hammer','orb','triangle','square','diamond','disc']")
 units=[
 
  'export function create(images,surface,settings){let ctx,dungeonSpace;const dungeonMaxX=()=>(dungeonSpace?.width??960)-80,dungeonMaxY=()=>(dungeonSpace?.height??540)-65;',
  'const REGION='+meta('region')+',WOLF_META='+meta('wolf-extra'),
- 'let notice="";const BOAR_META='+meta('boar')+',SPIDER_META='+meta('spider')+',ARCHER_META='+meta('archer')+',LOOT='+meta('loot')+',RELICS='+meta('relics'),
+ 'let notice="";const BOAR_META='+meta('boar')+',SPIDER_META='+meta('spider')+',ARCHER_META='+meta('archer')+',LOOT='+json.dumps(loot)+',RELICS='+json.dumps(relics),
  atlas,wolf,enc,js('wolf'),js('spider').replace('SPIDER_PNG','images.spider'),actors,archer,
  obstacles,region,geometry,door_walk,'let dungeonDoors,dungeonCrossing;',js('statuses'),lab,challenge,items,js('loot'),fx,
  line('const handAnchors='),js('idle'),js('death'),
