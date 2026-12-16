@@ -67,13 +67,22 @@ items=replace(items,cut('const art=new Image()', 'let selected',items),'const ar
 items=replace(items,cut("function sync(", "function choose(id)",items),"function sync(msg=''){notice=msg}\n")
 items=replace(items,cut("  $('relicInfo')", "  sync(selected",items),"")
 items=replace(items,cut(" function init()", " return {reward:",items),"").replace('},init,has,','},has,').replace("chooseRoom('targets')","start('targets')")
+# DUNGEON-003.02: extend only the hero's ordinary walk through real open portals.
+# The pinned archive is untouched; lab/field use the original clamp.
+door_walk=re.sub(r'^export ', '',Path('migration/src/dungeon-walk.js').read_text(),flags=re.M)
+geometry=js('geometry')
+geometry=replace(geometry,'  w.x=clamp(w.x,80,880);w.y=clamp(w.y,115,475)','  if(dungeonDoors&&w===p)Object.assign(w,limitDungeonWalk(w,w,dungeonDoors));else{w.x=clamp(w.x,80,880);w.y=clamp(w.y,115,475)}')
+code_walk='''if(dungeonDoors){
+ const from={x:p.x,y:p.y},dx=x/n*sp*dt,dy=y/n*sp*dt,next=limitDungeonWalk(from,{x:from.x+dx,y:from.y+dy},dungeonDoors);
+ Object.assign(p,next);dungeonCrossing=crossedDungeonDoor(from,next,dx,dy,dungeonDoors)
+}else{p.x=clamp(p.x+x/n*sp*dt,80,880);p.y=clamp(p.y+y/n*sp*dt,115,475)}'''
 units=[
 
  'export function create(images,surface,settings){let ctx;',
  'const REGION='+meta('region')+',WOLF_META='+meta('wolf-extra'),
  'let notice="";const BOAR_META='+meta('boar')+',SPIDER_META='+meta('spider')+',ARCHER_META='+meta('archer')+',LOOT='+meta('loot')+',RELICS='+meta('relics'),
  atlas,wolf,enc,js('wolf'),js('spider').replace('SPIDER_PNG','images.spider'),actors,archer,
- region,js('geometry'),js('statuses'),lab,challenge,items,js('loot'),fx,
+ region,geometry,door_walk,'let dungeonDoors,dungeonCrossing;',js('statuses'),lab,challenge,items,js('loot'),fx,
  line('const handAnchors='),js('idle'),js('death'),
  cut('const RogueActions=', 'const HurtRig='),
  cut('const HurtRig=', 'const images={}').replace('return {capacity:', 'return {clearHazards:()=>{bolts=[];warnings=[];flashes=[]},capacity:'),cut("const dirs=['S'",'function refresh(){'),
@@ -84,6 +93,7 @@ units=[
  line('function interruptForDamage()'),*training(cut,line),
  Path('migration/src/bridge.js').read_text(),'}']
 code='\n'.join(units).replace("document.createElement('canvas')",'surface()').replace('cv.focus()','').replace('refreshGear();','').replace('refresh()','')
+code=replace(code,'p.x=clamp(p.x+x/n*sp*dt,80,880);p.y=clamp(p.y+y/n*sp*dt,115,475)',code_walk)
 code=re.sub(r"\+\$\('(\w+)'\)\.value",r'settings.\1',code)
 for token in ['document','window.','requestAnimationFrame','new Image(','Date.now','Math.random','data:image','$(\'','<canvas','function draw(){ctx.']:
  assert token not in code,token

@@ -26,7 +26,7 @@ export interface Combat {
  showHP(value:boolean):void
  settings:Settings
  start(mode:Mode):void
- step():void
+ step(doors?:readonly ('wall'|'open'|'shut')[]):void|number
  key(k:string,down:boolean):void
  clearInput():void
  wear(k:Gear,toggle:boolean):void

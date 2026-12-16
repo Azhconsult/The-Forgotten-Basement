@@ -32,12 +32,13 @@ export class Expedition{
  }
  step=()=>{
   if(this.ended)return
-  this.game.step()
+  const travel=this.game.step(this.doorStates())
   const s=this.game.snapshot()
   if(!this.room.cleared&&!s.health.dead&&s.kills===s.actors.length){
    this.room.cleared=true
    this.game.complete(this.clears++)
   }
+  if(travel!==undefined&&!s.health.dead)this.move(travel)
  }
  claim(extract=false){
   if(this.ended||this.game.snapshot().health.dead||this.room.rewardClaimed||this.room.type!=='treasure')return false
@@ -57,7 +58,8 @@ export class Expedition{
   this.enter(m.rooms[id]);return true
  }
  use(kind:'door'|'red'|'secret'='door'){
-  if(kind==='door'&&this.claim())return
+  if(kind==='door'){this.claim();return}
+  if(!this.room.cleared)return
   const {p}=this.game.snapshot()
   for(const [d,x,y] of exits)if(Math.hypot(p.x-x,p.y-y)<=48)this.move(d,kind)
  }
@@ -69,7 +71,7 @@ export class Expedition{
   if(this.game.snapshot().health.dead)return 'Поражение · R — повтор'
   const r=this.room
   const hint=['start','fight','treasure'].includes(r.type)?'':r.type==='trial'?' · бой S01':' · без наполнения'
-  return labels[r.type]+hint+' · '+(r.cleared?'E у выхода':this.game.caption())
+  return labels[r.type]+hint+' · '+(r.cleared?'Пройдите в открытую дверь':this.game.caption())
  }
  // Persistent gate state only. Brief input locks during attacks do not alter the artwork.
  doorStates():DoorState[]{

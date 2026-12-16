@@ -46,8 +46,7 @@ try{
  await p.keyboard.up('d');await p.keyboard.up('ArrowRight');await shot('cave')
  await press('e');await until(()=>scene.expedition?.room.id===84)
  assert.equal(await p.evaluate(()=>lab.snapshot().health.hp),5)
- await p.keyboard.down('w');await until(()=>lab.snapshot().p.y<=120);await p.keyboard.up('w')
- await press('e');await until(()=>scene.expedition.room.id===71)
+ await p.keyboard.down('w');await until(()=>scene.expedition.room.id===71);await p.keyboard.up('w')
  // Aim only with arrow keys. The enemies close the gap themselves.
  await p.keyboard.down('s')
  let held=[]
@@ -65,6 +64,8 @@ try{
   })
   assert(hp>0,'fell in room 71')
   if(!keys.length)break
+  // Don't hold a movement key after reaching the combat boundary: a clear opens the door.
+  if(await p.evaluate(()=>lab.snapshot().p.y>=465))await p.keyboard.up('s')
   for(const key of held)if(!keys.includes(key))await p.keyboard.up(key)
   for(const key of keys)if(!held.includes(key))await p.keyboard.down(key)
   held=keys
@@ -74,8 +75,9 @@ try{
  await p.keyboard.up('s');await shot('cleared')
  await until(()=>scene.expedition.room.cleared)
  console.log('Room 71 cleared',await p.evaluate(()=>lab.snapshot().health.hp))
- await p.keyboard.down('s');await until(()=>lab.snapshot().p.y>=471);await p.keyboard.up('s')
- await press('e');await until(()=>scene.expedition.room.id===84)
+ if(await p.evaluate(()=>scene.expedition.room.id!==84)){
+  await p.keyboard.down('s');await until(()=>scene.expedition.room.id===84);await p.keyboard.up('s')
+ }
  await p.click('#hub-return')
  await until(()=>scene.hub?.area==='city')
  await walk('s','y',1400);await press('e')

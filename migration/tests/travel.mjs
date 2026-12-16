@@ -30,10 +30,14 @@ try{
  console.log(check)
  assert.deepEqual(check.before,check.after);assert.equal(check.visits,2)
  await page.keyboard.down('w')
- await page.waitForFunction(()=>lab.snapshot().p.y<=118)
+ await page.waitForFunction(()=>scene.expedition.room.id===84&&lab.snapshot().p.y<=100)
  await page.keyboard.up('w')
  await page.keyboard.press('e')
+ assert.equal(await page.evaluate(()=>scene.expedition.room.id),84)
+ await shot('door-approach')
+ await page.keyboard.down('w')
  await page.waitForFunction(()=>scene.expedition.room.id===71)
+ await page.keyboard.up('w')
  await shot('battle')
  assert.deepEqual(await page.evaluate(()=>scene.expedition.doorStates()),['shut','shut','shut','wall'])
  // Force only the visual-state input, then restore it before the unchanged death test.
@@ -53,7 +57,7 @@ try{
  await page.waitForFunction(()=>!scene.expedition&&lab.snapshot().actors.length===1)
  assert.deepEqual(errors,[])
  fs.writeFileSync(folder+'/travel.json',JSON.stringify({browser:browser.version(),check,seed:2093922135,transitions:96,errors},null,2))
- console.log('Chromium W E, death, R, lab return OK')
+ console.log('Chromium W through door, E cannot bypass, death, R, lab return OK')
 }finally{await browser.close()}
 
 await import('./profile-browser.mjs')

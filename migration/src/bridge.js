@@ -19,7 +19,13 @@ function snapshot(){
     death:DeathRig.state(),fx:FX.state(),projectiles,attack,chargeState,shots,hits,cd,lastRelease,
     actors:r.actors,kills:r.kills,time:r.time,zones:r.zones,arrows:r.arrows,pending:r.pending}
 }
-return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step:()=>update(1/60),snapshot,
+return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step:(doors)=>{
+   dungeonDoors=doors;dungeonCrossing=undefined
+   try{
+    update(1/60)
+    return doors&&dungeonCrossing!==undefined&&atDungeonDoor(p,dungeonCrossing,doors)?dungeonCrossing:undefined
+   }finally{dungeonDoors=undefined;dungeonCrossing=undefined}
+  },snapshot,
   newRun(seed){
    Challenge.stop();Relics.begin(false);Spoils.reset(seed)
    FX.resetConfig();for(const key in slots)slots[key]=null
