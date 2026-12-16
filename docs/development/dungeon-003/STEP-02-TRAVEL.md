@@ -7,3 +7,30 @@
 Новые модульные тесты: 8 сценариев на четыре направления, блокировки, боковой подход и движение по коридору. Реальная симуляция и браузерные тесты используют ход вместо E. Лаборатория, открытый мир, архивная реализация, графика, алгоритм генерации и остальные механики не изменены. Визуальный проём 84px, рабочая ширина 48px — временное техническое решение для существующих одиночных комнат, не новые параметры генерации.
 
 Локальные модульные тесты 8/8 прошли. Проверочный автономный HTML — целевой патч проверочной сборки 003.01, не новая Vite-сборка. CI и результаты браузера будут указаны в журнале после получения фактических результатов. Не публиковать без приёмки. Следующая задача только после явного разрешения — 03 (позиция появления).
+
+## Фактические результаты локальной проверки
+
+Chromium 144.0.7559.96, seed 2093922135: W/D/S/A — 84→71/85/97/83, позиция в назначении (480,285). Нажатие E при (480,87.25) не меняет комнату. Движение севернее внутренней границы вне проёма при x=551.75 остановилось на y=115. Западная стена комнаты 71 остановила героя на x=80. Возврат в лабораторию проверен, ошибок страницы нет. Снимки просмотрены. 8/8 чистых модульных тестов Node 22.16.0. SHA Git blob модуля dungeon-walk.js совпадает с локальным файлом. Проверочный HTML SHA-256 0ab1570f92dfc7f102233849d47a065099257cd782f025d097bf161cbd4b8410; целевой патч предыдущего HTML, не артефакт Vite.
+
+- [HTML](https://chatgpt.com/library?file_id=libfile_80f4e6bb00048191bb216ac4551cb823)
+- [QA ZIP, снимки, тесты, журнал](https://chatgpt.com/library?file_id=libfile_5672e96b48fc8191b5431cad622f0183)
+- [Коммит реализации](https://github.com/Azhconsult/The-Forgotten-Basement/commit/09b6889ef46bb4c9dc2674193d50e5a49d89c455)
+- [CI](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49804370086)
+
+Состояние CI при фиксации:
+```
+Set up job: success
+Run actions/checkout@v4: success
+Run actions/setup-node@v4: success
+Run actions/setup-python@v5: success
+Run npm ci --no-audit --no-fund: success
+Run npm run build: success
+Run npm test | tee dist/tests.log: success
+Run python3 -m pip install Pillow==11.3.0: success
+Run python3 migration/tools/check-archive.py || { cat dist/archive.log; exit 1; }: in_progress
+Run export BROWSER_PATH="$(command -v google-chrome)": pending
+Run actions/upload-artifact@v4: pending
+Post Run actions/setup-python@v5: pending
+Post Run actions/setup-node@v4: pending
+Post Run actions/checkout@v4: pending
+```
