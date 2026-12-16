@@ -1,6 +1,8 @@
 import {dungeon,passages,type DungeonRoom as Room,type DungeonMap as MapData} from './dungeon-core.ts'
-import type {Combat,Arrival,DungeonGeometry} from './core'
+import type {Combat,Arrival,DungeonGeometry,EncounterFormation,Snapshot} from './core'
 import {buildFootprints,ensureFootprint,footprintOf,geometryFor,arrivalAt,portId} from './dungeon-footprints.js'
+import {buildObstacles} from './dungeon-obstacles.js'
+import {encounterFor} from './dungeon-encounters.js'
 import {copyRun,type RunState} from './profile.ts'
 const fights=['pack','trail','ambush'] as const
 const labels:Record<string,string>={start:'Вход',fight:'Бой',trial:'Испытание',boss:'Врата босса',shop:'Лавка',treasure:'Сокровищница',red:'Алый ход',ULTRA_SECRET:'Алый алтарь',SECRET:'Тайник',SUPER_SECRET:'Дальний тайник',curse:'Проклятие',pact:'Сделка',altar:'Алтарь',choice:'Выбор',exchange:'Обмен'}
@@ -16,12 +18,18 @@ export class Expedition{
  clears=0
  ended=false
  private travelLock=0
- constructor(game:Combat,seed:number,singleCell=false){
+ private distances=new Map<number,number>()
+ constructor(game:Combat,seed:number,singleCell=false,health?:Snapshot['health']){
   this.game=game;this.seed=seed>>>0
   this.map=dungeon(this.seed,1,0)
   this.layout=buildFootprints(this.map,this.seed,{singleCell})
   this.room=this.map.rooms[84]
-  game.newRun(this.seed)
+  this.distances.set(this.layout.cellOwner[84],0)
+  for(const [id,d] of this.distances){
+   const g=geometryFor(this.layout,this.map,this.layout.rooms[id].anchor) as DungeonGeometry
+   for(const port of g.ports){const to=this.layout.cellOwner[port.to];if(!this.distances.has(to))this.distances.set(to,d+1)}
+  }
+  game.newRun(this.seed,health)
   this.enter(this.room)
  }
  private enter(r:Room,arrival?:Arrival,keepWalking=false){
@@ -37,7 +45,8 @@ export class Expedition{
   this.ended=this.room.type==='boss'
   this.refreshGeometry()
   const main=this.room
-  g.enter(battle?fights[main.seed%3]:'quiet',Math.floor(main.seed/3)%3,main.type==='treasure'&&!main.rewardClaimed,arrival,keepWalking,this.space)
+  const formation=battle&&!this.space.legacyFixture?encounterFor(this.space,this.distances.get(this.space.id)??1,buildObstacles(this.space)).formation as EncounterFormation:undefined
+  g.enter(battle?fights[main.seed%3]:'quiet',Math.floor(main.seed/3)%3,main.type==='treasure'&&!main.rewardClaimed,arrival,keepWalking,this.space,formation)
   this.travelLock=arrival?15:0
  }
  refreshGeometry(){
@@ -48,7 +57,7 @@ export class Expedition{
   if(this.travelLock>0)this.travelLock--
   const travel=this.game.step(this.doorStates(),this.space)
   const s=this.game.snapshot()
-  if(!this.room.cleared&&!s.health.dead&&s.kills===s.actors.length){
+  if(!this.room.cleared&&!s.health.dead&&s.actors.every(a=>a.hp<=0)){
    for(const id of this.space.members)this.map.rooms[id].cleared=true
    this.game.complete(this.clears++)
    this.refreshGeometry()

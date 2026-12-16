@@ -26,20 +26,21 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
     return doors&&dungeonCrossing!==undefined&&atDungeonDoor(p,dungeonCrossing,doors,space)?dungeonCrossing:undefined
    }finally{dungeonDoors=undefined;dungeonCrossing=undefined}
   },snapshot,
-  newRun(seed){
+  newRun(seed,health){
    dungeonSpace=undefined;Challenge.stop();Relics.begin(false);Spoils.reset(seed)
    FX.resetConfig();for(const key in slots)slots[key]=null
    // Laboratory tuning is not a permanent stat or a run benefit.
    Object.assign(settings,{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1})
    Encounters.register('quiet','Переход',[])
-   clearInput();reset()
+   clearInput();reset();if(health)HurtRig.restoreDungeon(health)
   },
-  enter(mode,layout,reward,arrival,keepWalking=false,space){
+  enter(mode,layout,reward,arrival,keepWalking=false,space,formation){
    dungeonSpace=space
+   if(formation){Encounters.register('dungeon-fight','Подземелье',formation);mode='dungeon-fight'}
    const held=keepWalking?[...keys].filter(k=>['w','a','s','d'].includes(k)):[]
    Spoils.dismiss();settings.layout=layout;WolfLab.select(mode)
    clearInput();resetCombat();RogueActions.interrupt();IdleRig.reset();HurtRig.clearHazards()
-   if(space&&space.cells.length>1)for(const w of WolfLab.room.actors){w.x+=(space.width-960)/2;w.y+=(space.height-540)/2;Terrain.correct(w,WolfLab.room.blocks,w.spec.radius)}
+   if(space&&space.cells.length>1&&!formation)for(const w of WolfLab.room.actors){w.x+=(space.width-960)/2;w.y+=(space.height-540)/2;Terrain.correct(w,WolfLab.room.blocks,w.spec.radius)}
    Object.assign(p,{x:480,y:285,moving:false,dir:0,frame:0,pose:'idle',hold:0},arrival||{})
    for(const k of held)keys.add(k)
    if(reward)Spoils.open('treasure')
@@ -49,7 +50,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
   complete(index){
    const r=WolfLab.room
    r.zones.length=r.arrows.length=0;HurtRig.clearHazards()
-   Relics.clear(index);HurtRig.heal(1)
+   Relics.clear(index);if(dungeonSpace?.legacyFixture)HurtRig.heal(1)
   },
   caption:()=>Challenge.active()?Challenge.caption():WolfLab.caption(),
   catalog:RELICS.entries,choose:Relics.choose,claim:Relics.take,

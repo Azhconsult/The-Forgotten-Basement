@@ -6,7 +6,7 @@ import {Frontier} from './frontier'
 import {HubArt,environment} from './hub-art'
 import {encodeSave,parseSave,type HubLoadout} from './profile'
 import {openStore,saveHub,saveReward,MemoryStore} from './storage'
-import type {Gear} from './core'
+import type {Gear,Snapshot} from './core'
 import {controls,selected} from './lab'
 import Phaser from 'phaser'
 import urls from '../.generated/assets.js'
@@ -58,6 +58,7 @@ class HeathScene extends Phaser.Scene{
   this.cityView=makeGame()
   const field=this.frontier=new Frontier(makeGame())
   let expeditionGame:View|undefined
+  let entryHealth:Snapshot['health']|undefined
   let game=this.controller=laboratory
   const pause=(value:boolean)=>{this.clock.paused=value;this.town.pause(value);if(value){field.clear();game.clearInput();this.hub?.clear()}el('pause').textContent=value?'Продолжить':'Пауза'}
   const mode=el('mode') as HTMLSelectElement,layout=el('layout') as HTMLSelectElement
@@ -84,7 +85,7 @@ class HeathScene extends Phaser.Scene{
    heading.textContent=running?'Подземелье':city?'Оплот Странников':'Боевая лаборатория'
    if(running){
     const seed=qa?Number((el('seed') as HTMLInputElement).value):crypto.getRandomValues(new Uint32Array(1))[0]
-    this.expedition=new Expedition(game,seed)
+    this.expedition=new Expedition(game,seed,false,entryHealth);entryHealth=undefined
    }
    else if(city){this.hubNotice='';(el('gallery') as HTMLDetailsElement).open=false;el('hub-content').textContent='Исследуйте город. Подойдите к объекту и нажмите E.'}
    else if(mode.value.startsWith('route'))game.trail(Number((el('seed') as HTMLInputElement).value),mode.value==='route-keep')
@@ -150,6 +151,7 @@ class HeathScene extends Phaser.Scene{
    if(hub.area!=='woodland'&&this.town.use())return
    const q=hub.interact();if(!q)return
    this.town.show(hub.area!=='woodland');this.town.save()
+   if(q.kind==='dungeon')entryHealth={...field.view.snapshot().health}
    if(q.kind==='exit'||q.kind==='return'||q.kind==='dungeon')field.reset()
    if(q.kind==='exit')field.sync(hub)
    this.hubNotice=q.id
@@ -160,7 +162,7 @@ class HeathScene extends Phaser.Scene{
   }
   el('hub-interact').onclick=()=>{void interact()}
   el('pause').onclick=()=>pause(!this.clock.paused)
-  const repeat=()=>{if(this.hub?.area==='woodland'){home();return}restart();sync()}
+  const repeat=()=>{if(this.hub?.area==='woodland'){home();return}if(this.expedition&&!qa){if(game.snapshot().health.dead)home();return}restart();sync()}
   el('restart').onclick=repeat
   el('step').onclick=()=>{pause(true);(this.hub?()=>this.tickWorld(this.hub!):this.expedition?.step??game.step)()}
   for(const {key,name} of game.gearDefs){

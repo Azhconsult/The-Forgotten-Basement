@@ -44,8 +44,9 @@ try{
  }
  await until(()=>scene.hub.nearby()?.kind==='dungeon')
  await p.keyboard.up('d');await p.keyboard.up('ArrowRight');await shot('cave')
+ const incomingHP=await p.evaluate(()=>scene.frontier.view.snapshot().health.hp)
  await press('e');await until(()=>scene.expedition?.room.id===84)
- assert.equal(await p.evaluate(()=>lab.snapshot().health.hp),5)
+ assert.equal(await p.evaluate(()=>lab.snapshot().health.hp),incomingHP)
  await p.keyboard.down('w');await until(()=>scene.expedition.space.members.includes(71));await p.keyboard.up('w')
  // Aim only with arrow keys. The enemies close the gap themselves.
  await p.keyboard.down('s')

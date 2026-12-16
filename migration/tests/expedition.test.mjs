@@ -111,3 +111,21 @@ test('live composite chamber has reciprocal arrival and continuous traversal acr
  assert(g.snapshot().p.x>960,'hero cannot cross the old internal x=960 seam')
  const cp=run.checkpoint();assert.equal(cp.genVersion,2);assert.equal(cp.currentLogical,run.space.id);assert(cp.footprints.some(r=>r.cols===2&&r.rows===2))
 })
+
+test('actual dungeon: incoming health preserved, activation delay, no automatic clear/door heal',()=>{
+ const run=init(false),g=run.game
+ g.newRun(run.seed,{hp:3.5,shield:.5,dead:false})
+ assert.equal(g.snapshot().health.hp,3.5)
+ assert.equal(g.snapshot().health.shield,.5)
+ assert(run.move(-13))
+ assert.equal(g.snapshot().health.hp,3.5)
+ const before=g.snapshot().actors.map(a=>[a.x,a.y,a.hp])
+ assert(before.length>=4)
+ for(let i=0;i<35;i++)run.step()
+ assert.deepEqual(g.snapshot().actors.map(a=>[a.x,a.y,a.hp]),before)
+ g.complete(0)
+ assert.equal(g.snapshot().health.hp,3.5)
+ assert.equal(g.snapshot().health.shield,.5)
+ g.enter('quiet',0,false,{x:480,y:285,dir:0},false,run.space)
+ assert.equal(g.snapshot().health.hp,3.5)
+})

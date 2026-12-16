@@ -1,0 +1,30 @@
+// DUNGEON-003.10–14: room composition and safe deterministic spawn positions.
+const kinds=[{id:'EN02',cost:1,radius:23,weight:38},{id:'EN04',cost:1,radius:21,weight:32},{id:'EN01',cost:2,radius:25,weight:17},{id:'EN03',cost:2,radius:19,weight:13}]
+const rng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+export function threatBudget(g,d){return clamp(3+Math.floor(d/2)+g.cells.length-1,3,8)}
+function weighted(list,r){let t=r*list.reduce((s,k)=>s+k.weight,0);for(const k of list)if((t-=k.weight)<0)return k;return list.at(-1)}
+export function encounterFor(g,d,blocks=[],budgetOverride){
+ const random=rng((g.seed^0x10d003)>>>0),size=g.cells.length,min=size===1?2:size===2?3:4,max=size===1?5:size===2?7:9
+ const base=budgetOverride??threatBudget(g,d),v=random(),budget=budgetOverride??clamp(base+(v<.2?-1:v>.8?1:0),min,8)
+ let left=budget;const roster=[],counts={}
+ while(left>0&&roster.length<max){
+  const reserve=Math.max(0,min-roster.length-1)
+  const allowed=kinds.filter(k=>k.cost<=left-reserve&&!(k.cost===2&&(counts[k.id]??0)>=2))
+  if(!allowed.length)break
+  const kind=weighted(allowed,random());roster.push(kind);counts[kind.id]=(counts[kind.id]??0)+1;left-=kind.cost
+ }
+ const ports=g.ports.map(p=>({[p.axis]:p.plane,[p.cross]:p.center})),spawn=[]
+ const safe=(p,k)=>p.x>=100&&p.x<=g.width-100&&p.y>=135&&p.y<=g.height-85&&ports.every(q=>distance(p,q)>=180)&&blocks.every(b=>distance(p,b)>=b.radius+k.radius+18)&&spawn.every(q=>distance(p,q)>=75)
+ for(const k of roster){
+  let p
+  for(let n=0;n<200;n++){
+   const q={x:100+Math.floor(random()*(g.width-200)),y:135+Math.floor(random()*(g.height-220))}
+   if(safe(q,k)){p=q;break}
+  }
+  if(!p)outer:for(let y=135;y<=g.height-85;y+=32)for(let x=100;x<=g.width-100;x+=32){if(safe({x,y},k)){p={x,y};break outer}}
+  if(p)spawn.push({...p,type:k.id,cost:k.cost,radius:k.radius})
+ }
+ return {budget,roster:spawn,formation:spawn.map(p=>[p.type,p.x,p.y])}
+}

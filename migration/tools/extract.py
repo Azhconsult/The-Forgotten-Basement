@@ -76,6 +76,7 @@ region=replace(region,'  for(const [kind,x,y,radius] of plans[index])room.blocks
   else for(const [kind,x,y,radius] of plans[index])room.blocks.push({kind,x,y,radius})''')
 region=replace(region,"  prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)","  if(dungeonSpace&&!dungeonSpace.legacyFixture){const size=b.kind==='column'?90:Math.max(58,b.radius*2.7);prop(c,b.kind,b.x,b.y-size*.28,size)}else prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)")
 enc=js('encounters')
+enc=replace(enc,'Conditions.step(w,api);if(!w.hp||dead)continue','Conditions.step(w,api);if(!w.hp||dead||(dungeonSpace&&!dungeonSpace.legacyFixture&&time<.65))continue')
 lab=js('lab').replace("document.getElementById('landscape').value",'settings.layout')
 fx=cut('const FX =','const sources=')
 combat=cut('function update(dt){Relics.tick', "for(const button of document.querySelectorAll('[data-aim]')")
@@ -109,7 +110,7 @@ units=[
  obstacles,region,geometry,door_walk,'let dungeonDoors,dungeonCrossing;',js('statuses'),lab,challenge,items,js('loot'),fx,
  line('const handAnchors='),js('idle'),js('death'),
  cut('const RogueActions=', 'const HurtRig='),
- cut('const HurtRig=', 'const images={}').replace('return {capacity:', 'return {clearHazards:()=>{bolts=[];warnings=[];flashes=[]},capacity:'),cut("const dirs=['S'",'function refresh(){'),
+ cut('const HurtRig=', 'const images={}').replace('return {capacity:', 'return {restoreDungeon:s=>{if(Number.isFinite(s.hp)&&s.hp>0){hp=Math.min(cap,s.hp);shield=Math.max(0,Math.min(2,Number(s.shield)||0))}},clearHazards:()=>{bolts=[];warnings=[];flashes=[]},capacity:'),cut("const dirs=['S'",'function refresh(){'),
  cut('function reset(){RogueActions.reset()',"$('reset').onclick"),
  cut('function clearInput()', "addEventListener('blur'"),combat,
  line('function drawCombat()'),line('const gearDefs='),line('function gearDef('),line('function wear('),

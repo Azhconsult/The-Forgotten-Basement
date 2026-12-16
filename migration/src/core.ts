@@ -2,7 +2,7 @@ export type Gear='crown'|'hood'|'bracers'|'vest'|'mask'|'boots'|'monocle'
 export type Mode='duel'|'spider'|'brood'|'boar'|'trail'|'archer'|'pack'|'mixed'|'ambush'|'targets'
 export type Settings={hitSource:string,layout:number,speed:number,stride:number,zoom:number,rate:number,chargeRate:number}
 export type Snapshot={
- p:{x:number,y:number,dir:number,frame:number,pose:string}, health:{dead:boolean,hp:number},
+ p:{x:number,y:number,dir:number,frame:number,pose:string}, health:{dead:boolean,hp:number,shield?:number,maxHP?:number},
  actors:{hp:number,x:number,y:number}[],time:number,kills:number,hits:number,shots:number,slots:Record<string,Gear|null>
 }
 export type Attack={profile:string,emission:number,shape:string,motion:string,delivery:string,charge:boolean,split:boolean,pierce:boolean,elements:string[]}
@@ -13,9 +13,10 @@ export type DungeonPort={id:number,from:number,to:number,otherPort:number,side:n
 export type DungeonSegment={cell:number,side:number,ox:number,oy:number,state:GateState,port?:number}
 export type DungeonGeometry={id:number,anchor:number,cells:number[],members:number[],x:number,y:number,cols:number,rows:number,width:number,height:number,seed:number,type:string,legacyFixture:boolean,segments:DungeonSegment[],ports:DungeonPort[]}
 export type Arrival={x:number,y:number,dir:number}
+export type EncounterFormation=[string,number,number][]
 export interface Combat {
- newRun(seed:number):void
- enter(mode:'quiet'|'duel'|'boar'|'spider'|'pack'|'trail'|'ambush',layout:number,reward:boolean,arrival?:Arrival,keepWalking?:boolean,space?:DungeonGeometry):void
+ newRun(seed:number,health?:Snapshot['health']):void
+ enter(mode:'quiet'|'duel'|'boar'|'spider'|'pack'|'trail'|'ambush',layout:number,reward:boolean,arrival?:Arrival,keepWalking?:boolean,space?:DungeonGeometry,formation?:EncounterFormation):void
  canTravel():boolean
  complete(index:number):void
  collect(extract:boolean):boolean
