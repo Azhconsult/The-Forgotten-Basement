@@ -38,6 +38,11 @@ test('2093922135: travel, fight, unclaimed return, claim once, backtrack, techni
  assert(offer)
  go(-1);assert(!g.snapshot().actors.length);go(1)
  assert.deepEqual(g.inventory().spoils.offer,offer)
+ // The reward is no longer within reach from the reciprocal entrance.
+ assert(!run.claim())
+ g.key('d',true)
+ for(let i=0;i<240&&g.snapshot().p.x<410;i++)run.step()
+ g.key('d',false)
  assert(run.claim());assert(!run.claim())
  for(let i=0;i<60;i++)run.step()
  go(-1);go(1)
