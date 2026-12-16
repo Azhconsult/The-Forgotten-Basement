@@ -1,3 +1,9 @@
+## TECH 0.6.1 · PLAYABLE-WORLD-001 · 16.12.2026 · TESTING
+
+AWAITING_USER_REVIEW. Проверить [площадь, мост, зал, вход и бой](../../migration/reports/0.6.1/), ощущение масштаба C07 и читаемость направления на восток. Ранее принятые эталоны не менялись.
+
+---
+
 ## TECH 0.6.0 · HUB-CITY-001 · 16.12.2026
 
 Игровой SHA 964167706f9a5a5607cad9875294ed8e2aebe03d. [CI](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49730007223). CI success. Build, unit and archived regression successful. Browser checks successful. Artifact https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49730007223/artifacts/16967642949

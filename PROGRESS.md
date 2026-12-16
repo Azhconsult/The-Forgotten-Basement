@@ -1,3 +1,11 @@
+## TECH 0.6.1 · PLAYABLE-WORLD-001 · 16.12.2026 · TESTING
+
+[Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/d07b2be2209ce9430e2d69e09a07655dfef05b76) · [CI](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49738655299) · [Сборка](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49738655299/artifacts/16971875704) · [Сайт](https://forgotten-basement-lab-7b3a18.glossykumquat9.chatgpt.site)
+
+В Git перенесены ART-002 и ART-002.1 (7f42a273), все 113 PNG совпали с manifest. Загружаются только три атласа. Город и зал с коллизиями, три участка с волком, кабаном и пауком, изоляция от лаборатории и этажа. 19/19, архив, браузерный CI. Клавиатурный прогон без телепортации на seed 2093922135 прошёл через комнату 71, возврат, смерть и повтор.
+
+---
+
 # Журнал разработки
 
 ## 14.12.2026 · Версия 0.2 в dev/v0.2

@@ -1,3 +1,11 @@
+## TECH 0.6.1 · PLAYABLE-WORLD-001 · 16.12.2026 · TESTING
+
+[Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/d07b2be2209ce9430e2d69e09a07655dfef05b76) · [CI](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49738655299) · [Сборка](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49738655299/artifacts/16971875704) · [Сайт](https://forgotten-basement-lab-7b3a18.glossykumquat9.chatgpt.site)
+
+Игровой SHA d07b2be2209ce9430e2d69e09a07655dfef05b76. Оплот → опушка → тракт → руины → E у пещеры → Expedition → В город. Обычный вход в город, лаборатория через кнопку, ?replay для прежнего QA. Проверка маршрута с клавиатуры — BROWSER_PATH=/path/to/chrome node migration/tests/playable-world.mjs после сборки. [Снимки и журнал](../../migration/reports/0.6.1/). Следующий шаг — пользовательская приёмка масштаба, проходов и боя. MIG-08 отдельно.
+
+---
+
 ## TECH 0.6.0 · HUB-CITY-001 · 16.12.2026
 
 Игровой SHA 964167706f9a5a5607cad9875294ed8e2aebe03d. [CI](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49730007223). CI success. Build, unit and archived regression successful. Browser checks successful. Artifact https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49730007223/artifacts/16967642949

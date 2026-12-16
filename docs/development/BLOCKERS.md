@@ -1,3 +1,9 @@
+## TECH 0.6.1 · PLAYABLE-WORLD-001 · 16.12.2026 · TESTING
+
+Перенос ART-002.1 и закрытая публикация выполнены. Алтарь остаётся информационным, перелёты и тюрьма закрыты, у ворот босса технический конец. Бои не сохраняются. MIG-08 остаётся в работе. Сессии владельца в браузере не было, проверка после авторизации не выполнена.
+
+---
+
 ## TECH 0.6.0 · HUB-CITY-001 · 16.12.2026
 
 Игровой SHA 964167706f9a5a5607cad9875294ed8e2aebe03d. [CI](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49730007223). CI success. Build, unit and archived regression successful. Browser checks successful. Artifact https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49730007223/artifacts/16967642949

@@ -1,3 +1,11 @@
+## TECH 0.6.1 · PLAYABLE-WORLD-001 · 16.12.2026 · TESTING
+
+[Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/d07b2be2209ce9430e2d69e09a07655dfef05b76) · [CI](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49738655299) · [Сборка](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49738655299/artifacts/16971875704) · [Сайт](https://forgotten-basement-lab-7b3a18.glossykumquat9.chatgpt.site)
+
+Проверенный SHA d07b2be2209ce9430e2d69e09a07655dfef05b76, Site source 8d7f12780f8fc6e97aa1859068b9bd2234e39731, private deployment appgdep_6b2236133d3481919087df95d6f30edb. Только владелец, без групп и гостей. GET без cookie по /, /build.json, JS, PNG и /previous/index.html вернул 401. В браузере отображается вход через ChatGPT. Сессии владельца в браузере не было, проверка после авторизации не выполнена. [Предыдущая 0.1.0](https://forgotten-basement-lab-7b3a18.glossykumquat9.chatgpt.site/previous/index.html) проверена локально. Откат — повторное закрытое развёртывание сохранённой Site v1 (appgver_973009832d408191b77353bc1662fc27). Статус приёмки ожидает пользователя.
+
+---
+
 # Закрытая приёмка
 Проверка из чистого Git checkout с Node из .nvmrc, Python 3.12, npm ci, npm run build, npm test, python3 migration/tools/check-archive.py, node_modules/.bin/playwright-core install chromium, REPORT_DIR=dist/browser node migration/tests/browser.mjs. Для системного Chromium указать BROWSER_PATH. Локальный preview через npm run preview по loopback. Установщик и аккаунты не требуются. Forgotten.html запускается двойным щелчком после извлечения. Автономный режим не предназначен для постоянного профиля.
 
