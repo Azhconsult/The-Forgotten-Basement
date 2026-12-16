@@ -1,3 +1,9 @@
+## RELEASE-001 v0.1 · 16.12.2026
+
+HUB-001 concept v2: художественное направление одобрено пользователем, масштаб увеличить; игровой хаб/город не реализован и технически не принят. Оригинальные PNG в Library; ссылки и статус переноса в [RELEASE_ROADMAP](RELEASE_ROADMAP.md). Предлагаемый минимальный объём первого релиза подлежит согласованию.
+
+---
+
 ## TECH 0.5.0 · контрольная точка 16.12.2026
 
 Проверенный игровой SHA 82f0382a4b23fe2a5a1083a17eefecea3632987b; [Actions 49650316583](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49650316583) — success; [артефакт](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49650316583/artifacts/16932125806). 15/15 тестов, 6012 карт, исходная регрессия, Chromium и профиль прошли. Подробный [аудит](../../migration/AUDIT.md).

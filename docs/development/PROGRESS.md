@@ -1,3 +1,9 @@
+## RELEASE-001 v0.1 · 16.12.2026
+
+Концептуальное направление подтверждено; R0–R4 PLANNED, код не менялся. TECH 0.5.0 — прежний проверенный игровой checkpoint. [Дорожная карта](RELEASE_ROADMAP.md).
+
+---
+
 ## TECH 0.5.0 · контрольная точка 16.12.2026
 
 Проверенный игровой SHA 82f0382a4b23fe2a5a1083a17eefecea3632987b; [Actions 49650316583](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49650316583) — success; [артефакт](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49650316583/artifacts/16932125806). 15/15 тестов, 6012 карт, исходная регрессия, Chromium и профиль прошли. Подробный [аудит](../../migration/AUDIT.md).

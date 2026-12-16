@@ -1,3 +1,9 @@
+## RELEASE-001 v0.1 · 16.12.2026
+
+Стратегия и актуальная концепция: [RELEASE_ROADMAP](RELEASE_ROADMAP.md), [HUB-001](../fantasy/HUB-001_CONCEPT.md), [WORLD-001](../fantasy/WORLD-001_CONCEPT.md). Проверенная игровая версия остаётся TECH 0.5.0. Следующий Work должен закрыть/изолировать MIG-08 и реализовать первый связный маршрут хаб → регион → подземелье → возврат по отдельному заданию. Концепты PNG в Library, ссылки в roadmap; перенести фактические PNG в Git при наличии доступа.
+
+---
+
 ## TECH 0.5.0 · контрольная точка 16.12.2026
 
 Проверенный игровой SHA 82f0382a4b23fe2a5a1083a17eefecea3632987b; [Actions 49650316583](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49650316583) — success; [артефакт](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49650316583/artifacts/16932125806). 15/15 тестов, 6012 карт, исходная регрессия, Chromium и профиль прошли. Подробный [аудит](../../migration/AUDIT.md).
