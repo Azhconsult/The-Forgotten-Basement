@@ -1,3 +1,7 @@
+## DUNGEON-003.01 · Стены и двери · AWAITING_USER_REVIEW · 16.12.2026
+
+[Шаг 01, изменения и ограничения](dungeon-003/STEP-01-DOORS.md). Пользователь подтвердил план, потребовал строго одну задачу на итерацию. Работа остановлена после реализации визуальных состояний двери и проверки; переходы по E оставлены. Следующий шаг 02 только после явного разрешения. TECH 0.7.0 остаётся последней опубликованной версией; не публиковать промежуточную без приёмки.
+
 ## WORLD-INTEGRATION-002 · TECH 0.7.0 · 16.12.2026 · PUBLISHED / AWAITING_USER_REVIEW
 
 [Основной клиент](https://forgotten-basement-lab-7b3a18.glossykumquat9.chatgpt.site) · [Коммит](https://github.com/Azhconsult/The-Forgotten-Basement/commit/9aafc60879f954bd2e931f0ebebb4398b859ef4c) · [CI успешно](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49784584738) · [Журнал, сборка и ограничения](world-002/README.md)

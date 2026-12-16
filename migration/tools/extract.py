@@ -31,6 +31,27 @@ wolf=replace(wolf,cut('const image=new Image()', 'const extra=',wolf),'const ima
 region=js('region')
 region=replace(region,cut('const props=', 'const ready=',region),'const {props,grass}=images,tiles=new Map(REGION.frames.map(f=>[f.name,f.rect]));')
 region=region.replace('if(!ready()){c.drawImage(bg,0,0);return}',"if(!ready())throw Error('S01 texture')")
+
+# DUNGEON-003 task 01: preserve the pinned source; customize only the generated dungeon terrain.
+# One reusable canvas per combat instance, rather than a texture per gate combination.
+door_art=Path('migration/src/dungeon-doors-art.js').read_text().replace('export function ', 'function ',1)
+region=replace(region,' const layers=new Map()', ' const layers=new Map()\n let dungeonLayer,dungeonKey')
+region=replace(region,' function paint(layout,open){',door_art+'\n function paint(layout,open,doors,target){')
+region=replace(region,"  const cv=document.createElement('canvas');cv.width=960;cv.height=540","  const cv=target||document.createElement('canvas');cv.width=960;cv.height=540")
+old_boundary=cut('  for(let i=0;i<11;i++){','  for(const [id,x,y,s] of ',region)
+region=replace(region,old_boundary,'  if(doors){paintDungeonBoundary(c,prop,doors)}else{\n'+old_boundary+'  }\n')
+region=replace(region,' function ground(c,room){',' function ground(c,room,doors){')
+region=replace(region,'''  if(!layers.has(key))layers.set(key,paint(room.layout,open))
+  c.drawImage(layers.get(key),0,0)''','''  if(doors){
+   const nextKey=room.layout+'-'+doors.join('/')
+   if(nextKey!==dungeonKey){
+    dungeonLayer=paint(room.layout,open,doors,dungeonLayer);dungeonKey=nextKey
+   }
+   c.drawImage(dungeonLayer,0,0)
+  }else{
+   if(!layers.has(key))layers.set(key,paint(room.layout,open))
+   c.drawImage(layers.get(key),0,0)
+  }''')
 enc=js('encounters')
 lab=js('lab').replace("document.getElementById('landscape').value",'settings.layout')
 fx=cut('const FX =','const sources=')

@@ -61,9 +61,9 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    if(moving){sprite(dir,frame,x,y,sc,false);drawGear('walk',dir,frame,x,y,sc)}
    else IdleRig.render(c,images,slots,dir,x,y,sc)
   },
-  terrain(c){
+  terrain(c,doors){
    ctx=c
-   if(WolfLab.enabled()&&WolfLab.room.layout>=0){Heath.ground(c,WolfLab.room);Challenge.gate(c)}
+   if(WolfLab.enabled()&&WolfLab.room.layout>=0){Heath.ground(c,WolfLab.room,doors);Challenge.gate(c)}
    else {c.drawImage(bg,0,0);drawGroundGear()}
    this.groundEffects(c)
   },

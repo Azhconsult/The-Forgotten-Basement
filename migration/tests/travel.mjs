@@ -16,6 +16,7 @@ try{
  await page.click('#dungeon')
  await page.waitForFunction(()=>scene.expedition?.room.id===84)
  const shot=async label=>{await page.locator('#play canvas').screenshot({path:folder+'/'+label+'.png'})}
+ assert.deepEqual(await page.evaluate(()=>scene.expedition.doorStates()),['open','open','open','open'])
  await shot('map')
  const check=await page.evaluate(()=>{
   const count=()=>[scene.input.keyboard.listenerCount('keydown'),scene.input.keyboard.listenerCount('keyup'),scene.game.scene.scenes.length,scene.game.events.listenerCount('blur')]
@@ -34,6 +35,16 @@ try{
  await page.keyboard.press('e')
  await page.waitForFunction(()=>scene.expedition.room.id===71)
  await shot('battle')
+ assert.deepEqual(await page.evaluate(()=>scene.expedition.doorStates()),['shut','shut','shut','wall'])
+ // Force only the visual-state input, then restore it before the unchanged death test.
+ const gates=await page.evaluate(()=>{
+  const r=scene.expedition,old=r.room.cleared
+  r.room.cleared=true
+  const states=r.doorStates()
+  r.room.cleared=old
+  return states
+ })
+ assert.deepEqual(gates,['open','open','open','wall'])
  await page.evaluate(()=>lab.action('kill'))
  await page.waitForFunction(()=>lab.snapshot().health.dead)
  await page.keyboard.press('r')

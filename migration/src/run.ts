@@ -3,6 +3,7 @@ import type {Combat} from './core'
 import {copyRun,type RunState} from './profile.ts'
 const fights=['pack','trail','ambush'] as const
 const labels:Record<string,string>={start:'Вход',fight:'Бой',trial:'Испытание',boss:'Врата босса',shop:'Лавка',treasure:'Сокровищница',red:'Алый ход',ULTRA_SECRET:'Алый алтарь',SECRET:'Тайник',SUPER_SECRET:'Дальний тайник',curse:'Проклятие',pact:'Сделка',altar:'Алтарь',choice:'Выбор',exchange:'Обмен'}
+export type DoorState='wall'|'open'|'shut'
 export const exits=[[-13,480,115],[1,880,285],[13,480,475],[-1,80,285]] as const
 export class Expedition{
  map:MapData
@@ -70,24 +71,17 @@ export class Expedition{
   const hint=['start','fight','treasure'].includes(r.type)?'':r.type==='trial'?' · бой S01':' · без наполнения'
   return labels[r.type]+hint+' · '+(r.cleared?'E у выхода':this.game.caption())
  }
+ // Persistent gate state only. Brief input locks during attacks do not alter the artwork.
+ doorStates():DoorState[]{
+  const rules=passages(this)
+  return exits.map(([d])=>{
+   const id=this.room.id+d
+   return !this.room.doors.includes(id)?'wall':!this.ended&&rules.canLeave(id)?'open':'shut'
+  })
+ }
  draw(c:CanvasRenderingContext2D){
   c.save()
   const r=this.room,m=this.map
-  c.textAlign='center';c.font='bold 17px system-ui'
-  for(const [d,x,y] of exits)if(r.doors.includes(r.id+d)&&!this.ended){
-   c.fillStyle='#131b19e8';c.fillRect(x-19,y-17,38,33)
-   c.fillStyle=r.cleared?'#ffde8a':'#a19f90'
-   const dx=Math.abs(d)===1?Math.sign(d):0,dy=dx?0:Math.sign(d)
-   for(let i=-3;i<=3;i++){
-    if(r.cleared){
-     c.fillRect(x+dx*i*3-1,y+dy*i*3-1,3,3)
-     const t=3-Math.abs(i)
-     c.fillRect(x+3*(t*dx+i*dy)-1,y+3*(t*dy+i*dx)-1,3,3)
-    }else{
-     c.fillRect(x+2*i-1,y+2*i-1,3,3);c.fillRect(x+2*i-1,y-2*i-1,3,3)
-    }
-   }
-  }
   c.translate(828,6);c.fillStyle='#121c1be5';c.fillRect(0,0,124,124)
   const xx=(i:number)=>8+9*(i%13),yy=(i:number)=>8+9*Math.floor(i/13)
   for(const a of Object.values(m.rooms))if(a.discovered){
