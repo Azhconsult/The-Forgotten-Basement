@@ -60,7 +60,7 @@ export class GuildUI{
   const s=this.s,p=this.panel,tr=this.node('tray'),el=this.node('pane')
   this.node('tip').hidden=true
   tr.hidden=!this.bag;el.hidden=!p
-  if(this.bag)tr.innerHTML='<div class="title">Сумка '+coin(s.coins)+btn('bag','×','close')+'</div><div class="grid">'+s.cells.map((i,n)=>this.slot(String(n),i)).join('')+'</div><div class="muted">ПКМ — надеть. Перетащите предмет в ячейку или на героя.</div>'
+  if(this.bag)tr.innerHTML='<div class="title">Сумка '+coin(s.coins)+(s.cityBombs?' · Q × '+s.cityBombs:'')+btn('bag','×','close')+'</div><div class="grid">'+s.cells.map((i,n)=>this.slot(String(n),i)).join('')+'</div><div class="muted">ПКМ — надеть. Перетащите предмет в ячейку или на героя.</div>'
   if(!p)return
   const portrait=['mining','smithing','vendor','courier','keeper'].includes(p)
   const title=portrait?places[p as Place].name:controls.find(a=>a[1]===p)?.[2]
@@ -83,6 +83,7 @@ export class GuildUI{
   }else if(p==='vendor'){
    html+='<div class="flex">Инструменты '+coin(s.coins)+'</div>'
    for(const i of ['pickaxe','hammer'] as const)html+=btn('buy '+i,ico(items[i].icon)+items[i].name+coin(items[i].price),'row')
+   html+=btn('charge','Бомба · Q ('+s.cityBombs+'/3)'+coin(3),'row')
    html+='<h3>Продать из сумки</h3>'
    const sale=s.cells.filter((i):i is Item=>!!i&&!!items[i].price)
    html+=sale.map(i=>btn('sell '+i,ico(items[i].icon)+items[i].name+' × '+count(s,i)+coin(items[i].price/(items[i].slot?1:2)),'row')).join('')||'<p class="muted">Нет товаров для продажи.</p>'

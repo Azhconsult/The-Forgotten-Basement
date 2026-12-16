@@ -2,7 +2,7 @@ import {type HubWorld,CITY_SCALE,passable,type Point} from './hub-world'
 import {places,actors,dist,path,type Place} from './town'
 import {GuildUI} from './guild-ui'
 import {TownArt,duration} from './town-art'
-import {credit,type Relic,valid,fresh,count,objective,items,equip,remove,slots,deliver,trade,train,reason,finish,recipes,type Item,type Slot,type Trade} from './guild'
+import {buyBomb,credit,type Relic,valid,fresh,count,objective,items,equip,remove,slots,deliver,trade,train,reason,finish,recipes,type Item,type Slot,type Trade} from './guild'
 const storageKey='tfb.world.guild.v1'
 const keys:Record<string,string>={KeyB:'bag',KeyC:'hero',KeyI:'hero',KeyP:'jobs',KeyL:'log',Escape:'escape'}
 export class Town{
@@ -22,6 +22,7 @@ export class Town{
     if(restore&&['city','lodge'].includes(data.area)&&data.pos&&passable(data.area,data.pos))w.change(data.area,data.pos)
    }else if(data)throw Error()
   }catch{warning='Не удалось загрузить сохранение.'}
+  w.prisonOpen=this.s.prisonOpen
   this.ui=new GuildUI(this.s,art,a=>this.command(a))
   if(warning)this.ui.tell(warning)
   window.addEventListener('pagehide',()=>this.save())
@@ -49,8 +50,8 @@ export class Town{
   }catch{this.ui.tell('Не удалось сохранить награду.');return false}
  }
  save(){
-  try{localStorage.setItem(storageKey,JSON.stringify({state:this.s,area:this.w.area,pos:this.w.pos}))}
-  catch{this.ui.tell('Браузер не разрешил сохранить прогресс.')}
+  try{localStorage.setItem(storageKey,JSON.stringify({state:this.s,area:this.w.area,pos:this.w.pos}));return true}
+  catch{this.ui.tell('Браузер не разрешил сохранить прогресс.');return false}
  }
  close(){this.ui.panel='';this.ui.bag=false;this.refresh()}
  show(active:boolean){
@@ -102,6 +103,16 @@ export class Town{
   if(i&&(!q||dist(this.w.pos,places[i])<=dist(this.w.pos,q))){this.open(i);return true}
   this.stop();this.close();return false
  }
+ plant(){
+  if(this.job||this.paused||this.ui.panel||this.ui.bag||this.w.area!=='city')return
+  const w=this.w
+  if(!this.s.cityBombs){this.ui.tell('Нет бомб.');return}
+  w.bombs.place(w.pos,w.dir,q=>passable('city',q),()=>{
+   this.s.cityBombs--
+   if(!this.save()){this.s.cityBombs++;return false}
+   return true
+  })
+ }
  key(code:string){
   if(keys[code]){
    if(this.paused&&code!=='Escape')return true
@@ -139,6 +150,7 @@ export class Town{
   if(cmd==='deliver'&&p==='keeper'&&this.at('keeper')){msg=deliver(s);if(s.quest==='complete')u.panel=''}
   if(cmd==='learn'&&(p==='mining'||p==='smithing')&&this.at(p))msg=train(s,p)
   if((cmd==='buy'||cmd==='sell')&&p==='vendor'&&this.at('vendor'))msg=trade(s,item,cmd==='buy')
+  if(cmd==='charge'&&p==='vendor'&&this.at('vendor'))msg=buyBomb(s)
   if(cmd==='equip')msg=equip(s,item)
   if(cmd==='remove')msg=remove(s,slot)
   if(cmd==='move'&&id!==to){
@@ -177,6 +189,7 @@ export class Town{
  }
  tick(){
   const w=this.w,j=this.job
+  if(w.area==='city'&&w.advanceBombs()){this.s.prisonOpen=true;this.save()}
   if(j){
    w.step();j.elapsed+=1000/60
    if(j.elapsed>=duration(j.kind)){

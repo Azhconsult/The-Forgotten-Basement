@@ -5,6 +5,7 @@ import sheet0 from '../art/ART-002.1/atlases/atlas-00.json'
 import sheet1 from '../art/ART-002.1/atlases/atlas-01.json'
 import sheet2 from '../art/ART-002.1/atlases/atlas-02.json'
 export const environment={
+ prison:new URL('../art/dungeon-003/prison/atlas.png',import.meta.url).href,
  land0:new URL('../art/ART-002.1/atlases/atlas-00.png?no-inline',import.meta.url).href,
  land1:new URL('../art/ART-002.1/atlases/atlas-01.png?no-inline',import.meta.url).href,
  land2:new URL('../art/ART-002.1/atlases/atlas-02.png?no-inline',import.meta.url).href
@@ -160,6 +161,12 @@ export class HubArt{
  }
  private object(c:C,o:Scenery,world:HubWorld){
   const {id,x,y,width:w}=o,f=this.frames[id],h=w*f.h/f.w
+  if(id==='gate_closed'){
+   c.save()
+   if(world.pos.y<y-39&&Math.abs(world.pos.x-x)<123)c.globalAlpha=.5
+   c.drawImage(this.images.prison,world.prisonOpen?320:0,0,320,352,x-124,y-246,248,273)
+   c.restore();return
+  }
   const p=world.pos
   c.save()
   if(y>p.y&&p.y>y-h+4&&Math.abs(x-p.x)<w*.48+15)c.globalAlpha=.38
@@ -203,6 +210,7 @@ export class HubArt{
    else this.object(c,o,world)
   }
   if(!drawn)drawHero()
+  if(world.area==='city')world.bombs.draw(c)
   c.restore()
   this.overlay(c,world,true)
  }
@@ -237,12 +245,12 @@ export class HubArt{
     c.fillStyle='#e2c78c';for(const x of [540,1700])rect(x,910,160,150)
     rect(1110,385,180,85)
    }
-   for(const q of m.features)if(q.kind!=='secret')shade(c,mx+q.x*k,my+q.y*k,2.4,2.4,q.kind==='dungeon'||q.kind==='exit'?'#ff9853':'#f3d9a1')
+   for(const q of m.features)if(q.kind!=='secret'&&(q.kind!=='prison'||world.prisonOpen))shade(c,mx+q.x*k,my+q.y*k,2.4,2.4,q.kind==='dungeon'||q.kind==='exit'?'#ff9853':'#f3d9a1')
    shade(c,mx+world.pos.x*k,my+world.pos.y*k,4,4,'#10231a')
    shade(c,mx+world.pos.x*k,my+world.pos.y*k,3,3,'#77ffde')
   }
   const near=world.nearby()
-  if(near&&canUse){
+  if(near&&near.kind!=='prison'&&canUse){
    c.fillStyle='#111f1deb';c.fillRect(326,491,308,34)
    c.strokeStyle='#c59a59';c.strokeRect(326,491,308,34)
    c.textAlign='center';c.font='bold 15px system-ui';c.fillStyle='#ffe1a3';c.fillText('E · '+near.name,480,513)

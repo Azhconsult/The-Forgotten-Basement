@@ -1,6 +1,6 @@
 // DUNGEON-003.06–08: original underground art; one cached ground canvas per shape.
 // All props are independently packed, and only the outside perimeter is drawn.
-export function paintDungeonLarge(c,prop,floor,space,layout){
+export function paintDungeonLarge(c,prop,floor,space,layout,prison){
  const {width:w,height:h}=space
  const rnd=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
  const random=rnd((space.seed^0x6d003)>>>0)
@@ -32,6 +32,10 @@ export function paintDungeonLarge(c,prop,floor,space,layout){
    const x=ox+(side===1?920:side===3?40:480),y=oy+(side===0?40:side===2?500:285)
    c.save();c.translate(x,y);c.rotate(angle);c.fillStyle='#090c0a';c.fillRect(-28,-26,56,52);c.restore()
    prop(c,state==='shut'?'grate':'open',x,y,88,angle)
+  }
+  if(prison&&side===0){
+   for(const x of [ox+120,ox+706])c.drawImage(prison,0,426,320,205,x,0,142,91)
+   c.drawImage(prison,320,425,320,207,ox+265,43,78,50)
   }
   // Non-colliding small decorations stay away from all actual or secret port centres.
   for(let i=0;i<3;i++){

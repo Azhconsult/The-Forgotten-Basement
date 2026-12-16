@@ -1,0 +1,1 @@
+{"id":"prison-001","status":"AWAITING_USER_REVIEW","source":"source.png","atlas":"atlas.png","size":[640,704],"frames":{"closed":[0,0,320,352],"open":[320,0,320,352],"cells":[0,426,320,205],"debris":[320,425,320,207]},"gate":{"anchor":[160,317],"world":[2015,1369]},"build":"sh build.sh (ImageMagick)"}

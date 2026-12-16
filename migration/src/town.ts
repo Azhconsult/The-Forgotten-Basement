@@ -20,7 +20,7 @@ export function path(area:Area,start:Point,end:Point){
  let grid=grids.get(area)
  if(!grid){
   grid=new Uint8Array(total)
-  for(let i=0;i<total;i++)grid[i]=+passable(area,{x:i%cols*10,y:Math.floor(i/cols)*10})
+  for(let i=0;i<total;i++)grid[i]=+[-4,4].every(dx=>[-4,4].every(dy=>passable(area,{x:i%cols*10+dx,y:Math.floor(i/cols)*10+dy})))
   grids.set(area,grid)
  }
  const prev=new Int32Array(total).fill(-1),q:number[]=[]

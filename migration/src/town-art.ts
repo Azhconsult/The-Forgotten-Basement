@@ -1,5 +1,5 @@
 import {LookCache,spec} from '../.generated/doll.js'
-import relics from '../../fantasy/data/relics.json'
+import relics from '../../fantasy/data/relics.json' with {type:'json'}
 import clip from '../art/ANIM-002/manifest.json'
 import rig from '../art/guild/rig.json'
 import type {State,Trade} from './guild'

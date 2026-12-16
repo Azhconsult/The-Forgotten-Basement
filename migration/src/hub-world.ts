@@ -2,6 +2,9 @@
 export type Area='city'|'lodge'|'woodland'
 // City coordinates remain stable for the established routes; a larger rendered world
 // and proportionally slower logical walking preserve screen-space walking speed.
+import {Bombs,inBlast} from './bombs.ts'
+export const GATE={x:2015,y:1369}
+export const RETURN_GATE={x:2015,y:1415}
 export const CITY_SCALE=1.25
 export const CITY_WALK=180
 export const CITY_MOUNT=195
@@ -35,12 +38,12 @@ export const maps:Record<Area,{w:number,h:number,spawn:Point,blocks:Rect[],zones
  {id:'storage',name:'Хранилище',x:1980,y:805,kind:'storage',description:'Собранные реликвии.'},
  {id:'training',name:'Тренировочная площадка',x:668,y:1290,kind:'training',description:'Открыть существующую боевую лабораторию. Награды за тренировку не начисляются.'},
  {id:'lodge',name:'Зал странников',x:1200,y:345,kind:'lodge',description:'Войти в интерьер.'},
- {id:'prison',name:'Городская тюрьма',x:2015,y:1415,kind:'prison',description:'Караул не пропускает посторонних.'},
+ {id:'prison',name:'Старые ворота',x:2015,y:1415,kind:'prison',description:'Петли проржавели.'},
  {id:'flight',name:'Площадка перелётов',x:1780,y:250,kind:'flight',description:'Маршруты пока недоступны.'},
  {id:'secret',name:'Забытый знак',x:300,y:260,kind:'secret',description:'На камне вырезан знак старого ордена. Кто оставил его здесь?'},
  {id:'gate',name:'Выход в Вересковые рубежи',x:1200,y:1405,kind:'exit',description:'Отправиться за город.'}]},
  lodge:{w:960,h:540,spawn:{x:480,y:430},blocks:[{x:0,y:0,w:960,h:108},{x:0,y:0,w:48,h:540},{x:912,y:0,w:48,h:540}],zones:[{id:'lodge',name:'Зал странников',rect:{x:0,y:0,w:960,h:540}}],features:[{id:'lodge-exit',name:'Выход на площадь',x:480,y:485,kind:'return',description:'Вернуться в город.'},{id:'lodge-book',name:'Старинная летопись',x:480,y:340,kind:'secret',description:'Первый путь странника начинается за южными воротами.'}]},
- woodland:{w:1920,h:1080,spawn:{x:110,y:540},blocks:[{x:390,y:0,w:130,h:400},{x:390,y:680,w:130,h:400},{x:960,y:0,w:130,h:360},{x:960,y:720,w:130,h:360},{x:1430,y:0,w:115,h:390},{x:1430,y:690,w:115,h:390}],zones:[{id:'edge',name:'Вересковая опушка',rect:{x:0,y:0,w:640,h:1080}},{id:'road',name:'Старый тракт',rect:{x:640,y:0,w:640,h:1080}},{id:'ruins',name:'Заброшенные руины',rect:{x:1280,y:0,w:640,h:1080}}],features:[{id:'back',name:'Городские ворота',x:65,y:540,kind:'return',description:'Вернуться в Оплот.'},{id:'dungeon',name:'Вход в подземелье',x:1810,y:540,kind:'dungeon',description:'Начать новый процедурный этаж. Сборка хаба не переносится.'}]}
+ woodland:{w:1920,h:1080,spawn:{x:110,y:540},blocks:[{x:390,y:0,w:130,h:400},{x:390,y:680,w:130,h:400},{x:960,y:0,w:130,h:360},{x:960,y:720,w:130,h:360},{x:1430,y:0,w:115,h:390},{x:1430,y:690,w:115,h:390}],zones:[{id:'edge',name:'Вересковая опушка',rect:{x:0,y:0,w:640,h:1080}},{id:'road',name:'Старый тракт',rect:{x:640,y:0,w:640,h:1080}},{id:'ruins',name:'Заброшенные руины',rect:{x:1280,y:0,w:640,h:1080}}],features:[{id:'back',name:'Городские ворота',x:65,y:540,kind:'return',description:'Вернуться в Оплот.'},{id:'dungeon',name:'Лесные руины',x:1810,y:540,kind:'dungeon',description:'Свод обрушился.'}]}
 }
 export type Scenery={id:string,x:number,y:number,width:number}
 export const scenery:Record<'city'|'lodge',Scenery[]>={city:[],lodge:[]}
@@ -135,6 +138,17 @@ export function passable(area:Area,p:Point){
  return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=radius&&p.y>=radius&&p.x<=m.w-radius&&p.y<=m.h-radius&&!m.blocks.some(b=>contains({x:b.x-radius,y:b.y-radius,w:b.w+radius*2,h:b.h+radius*2},p))
 }
 export class HubWorld{
+ prisonOpen=false
+ bombs=new Bombs()
+ advanceBombs(){
+  const old=this.prisonOpen
+  this.bombs.tick(q=>{if(inBlast(q,GATE))this.prisonOpen=true})
+  return this.prisonOpen&&!old
+ }
+ private insideGate(q:Point){
+  return this.area==='city'&&this.prisonOpen&&Math.abs(q.x-GATE.x)<=23&&q.y>=GATE.y-38&&q.y<=GATE.y+16
+ }
+ entering(){return this.insideGate(this.pos)&&this.pos.y<=GATE.y-16}
  area:Area='city'
  pos:Point={...maps.city.spawn}
  dir=0
@@ -162,8 +176,8 @@ export class HubWorld{
   this.dir=(Math.round(Math.atan2(-x,y)/(Math.PI/4))+8)%8
   const speed=this.area==='city'?(this.mounted?CITY_MOUNT:CITY_WALK):105
   const dx=x/n*speed*dt,dy=y/n*speed*dt,old={...this.pos}
-  const a={x:this.pos.x+dx,y:this.pos.y};if(passable(this.area,a))this.pos=a
-  const b={x:this.pos.x,y:this.pos.y+dy};if(passable(this.area,b))this.pos=b
+  const a={x:this.pos.x+dx,y:this.pos.y};if(this.insideGate(a)||passable(this.area,a))this.pos=a
+  const b={x:this.pos.x,y:this.pos.y+dy};if(this.insideGate(b)||passable(this.area,b))this.pos=b
   const d=Math.hypot(this.pos.x-old.x,this.pos.y-old.y)
   this.moving=d>0
   if(this.moving){const frames=this.mounted?4:6;this.phase=(this.phase+d/(this.mounted?100:84))%1;this.frame=Math.min(frames-1,Math.floor(this.phase*frames))}

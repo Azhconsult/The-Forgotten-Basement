@@ -48,11 +48,12 @@ try{
  const gates=await page.evaluate(()=>{
   const r=scene.expedition,old=r.space.members.map(id=>r.map.rooms[id].cleared)
   r.space.members.forEach(id=>r.map.rooms[id].cleared=true);r.refreshGeometry()
-  const states=r.space.ports.map(p=>p.state)
+  const states=r.space.ports.map(p=>({state:p.state,type:r.map.rooms[p.to].type}))
   r.space.members.forEach((id,i)=>r.map.rooms[id].cleared=old[i]);r.refreshGeometry()
   return states
  })
- assert(gates.length>0&&gates.every(p=>p==='open'))
+ assert(gates.some(p=>p.type==='treasure')&&gates.some(p=>p.state==='open'))
+ for(const gate of gates)assert.equal(gate.state,gate.type==='treasure'?'shut':'open')
  await page.evaluate(()=>lab.action('kill'))
  await page.waitForFunction(()=>lab.snapshot().health.dead)
  await page.keyboard.press('r')

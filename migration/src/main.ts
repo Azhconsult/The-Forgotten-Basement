@@ -2,7 +2,7 @@ import {items,type Relic} from './guild'
 import {Town} from './town-controller'
 import {artURLs,TownArt} from './town-art'
 import {Expedition} from './run'
-import {HubWorld} from './hub-world'
+import {HubWorld,RETURN_GATE} from './hub-world'
 import {Frontier} from './frontier'
 import {HubArt,environment} from './hub-art'
 import {encodeSave,parseSave,type HubLoadout} from './profile'
@@ -37,6 +37,7 @@ class HeathScene extends Phaser.Scene{
  hubArt!:HubArt
  hubNotice=''
  frontier!:Frontier
+ private enterPrison=()=>{}
  private city= new HubWorld()
  private cityView!:View
  private town!:Town
@@ -63,11 +64,22 @@ class HeathScene extends Phaser.Scene{
   let game=this.controller=laboratory
   const pause=(value:boolean)=>{this.clock.paused=value;this.town.pause(value);if(value){field.clear();game.clearInput();this.hub?.clear()}el('pause').textContent=value?'Продолжить':'Пауза'}
   const mode=el('mode') as HTMLSelectElement,layout=el('layout') as HTMLSelectElement
+  let fromGate=false
+  this.enterPrison=()=>{
+   this.city.change('city',RETURN_GATE);this.town.save()
+   fromGate=true;mode.value='dungeon';restart();sync()
+  }
+  if(!qa){
+   mode.querySelector('[value=dungeon]')?.remove()
+   el('dungeon').hidden=true
+  }
   const restart=()=>{
    game.clearInput();this.hub?.clear();this.hub?.dismount();field.clear()
    this.hub=undefined
    this.expedition=undefined
-   const running=mode.value==='dungeon',city=mode.value==='hub'
+   if(fromGate&&!qa&&mode.value!=='dungeon')mode.value='hub'
+   const running=fromGate||qa&&mode.value==='dungeon',city=!running&&mode.value==='hub'
+   fromGate=false
    if(city)this.hub=this.city
    this.town.show(city&&this.city.area!=='woodland')
    document.body.classList.toggle('world',!labStart&&(city||running))
@@ -83,7 +95,7 @@ class HeathScene extends Phaser.Scene{
    el('profile-tools').hidden=running
    layout.disabled=running||city
    for(const node of document.querySelectorAll<HTMLDetailsElement>('details:not(#gallery)'))node.hidden=running||city
-   heading.textContent=running?'Подземелье':city?'Оплот Странников':'Боевая лаборатория'
+   heading.textContent=running?'Забытая тюрьма Оплота':city?'Оплот Странников':'Боевая лаборатория'
    if(running){
     const seed=qa?Number((el('seed') as HTMLInputElement).value):crypto.getRandomValues(new Uint32Array(1))[0]
     this.expedition=new Expedition(game,seed,false,entryHealth);entryHealth=undefined
@@ -142,7 +154,7 @@ class HeathScene extends Phaser.Scene{
   }
   el("take").onclick=()=>game.claim(false)
   el("enchant").onclick=()=>game.claim(true)
-  el("dungeon").onclick=()=>{mode.value="dungeon";restart();sync()}
+  if(qa)el("dungeon").onclick=()=>{mode.value="dungeon";restart();sync()}
   el("route").onclick=()=>{mode.value="route";restart();sync()}
   el("keep").onclick=()=>{mode.value="route-keep";restart();sync()}
   if(!labStart)mode.value='hub'
@@ -164,6 +176,7 @@ class HeathScene extends Phaser.Scene{
    if(hub.area!=='woodland'&&this.town.use())return
    const q=hub.interact();if(!q)return
    this.town.show(hub.area!=='woodland');this.town.save()
+   if(q.kind==='prison'||q.kind==='dungeon'&&!qa)return
    if(q.kind==='dungeon')entryHealth={...field.view.snapshot().health}
    if(q.kind==='exit'||q.kind==='return'||q.kind==='dungeon')field.reset()
    if(q.kind==='exit')field.sync(hub)
@@ -208,6 +221,7 @@ class HeathScene extends Phaser.Scene{
    if(e.code==='KeyR'){repeat();return}
    if(this.hub){
     if(this.clock.paused)return
+    if(e.code==='KeyQ'&&this.hub.area==='city')this.town.plant()
     if(e.code==='KeyE')void interact()
     else if(this.hub.area==='woodland'){
      if(e.code==='KeyQ'&&!field.dead)field.view.action('smoke')
@@ -253,14 +267,15 @@ class HeathScene extends Phaser.Scene{
    const areaName=outside?'Вересковые рубежи':hub.area==='lodge'?'Зал странников':'Оплот Странников'
    if(heading.textContent!==areaName)heading.textContent=areaName
    this.clock.advance(delta,()=>this.tickWorld(hub))
+   if(hub.entering()){this.enterPrison();return}
    const near=hub.nearby()
    if(outside)this.display.present(field.view,c=>this.hubArt.wild(c,hub,field))
    else this.display.present(this.cityView,c=>{this.hubArt.draw(c,hub,this.town.hero,this.town.object);this.town.draw(c)})
-   const hint=outside?(field.dead?'Поражение · R — в город':field.safe?(field.sector===2?'Вход в скале · E':'По дороге на восток →'):'Победите противника'):hub.zone()?.id==='gate'?'Южные ворота · к лесу ↓':hub.zone()?.name
+   const hint=outside?(field.dead?'Поражение · R — в город':field.safe?(field.sector===2?'Лесные руины':'По дороге на восток →'):'Победите противника'):hub.zone()?.id==='gate'?'Южные ворота · к лесу ↓':hub.zone()?.name
    const title=(this.clock.paused?'Ⅱ · ':'')+(outside?hub.zone()?.name+' · ':'')+(hint??'Переход')
    if(el('status').textContent!==title)el('status').textContent=title
    if(!labStart){
-    const hidden=!near||outside&&(field.dead||near.kind==='dungeon'&&!field.safe)
+    const hidden=!near||near.kind==='prison'||outside&&(field.dead||near.kind==='dungeon'&&!field.safe)
     if(el('hub-panel').hidden!==hidden)el('hub-panel').hidden=hidden
     if(this.hubNotice!==near?.id){
      this.hubNotice=near?.id??''
