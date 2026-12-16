@@ -123,11 +123,14 @@ export class Expedition{
   }
   return false
  }
+ private portCache=new Map<number,DungeonGeometry>()
  refreshGeometry(){
+  this.portCache.clear()
   this.space=geometryFor(this.layout,this.map,this.room.id,(from:number,to:number)=>this.lockId(from,to)===undefined&&!this.ended&&passages({map:this.map,room:this.map.rooms[from]}).canLeave(to))
  }
  step=()=>{
   if(this.ended)return
+  if(this.confirming){const p=this.game.snapshot().p;if(Math.hypot(p.x-(this.room.type==='boss'?650:480),p.y-270)>60)this.confirming=false}
   if(this.travelLock>0)this.travelLock--
   const travel=this.game.step(this.doorStates(),this.space)
   if(!this.space.legacyFixture)this.debris.tick(this.space)
@@ -284,7 +287,8 @@ export class Expedition{
   const visible=new Set(known.map(q=>q.id))
   for(const a of known){
    const visited=a.members.some((id:number)=>m.rooms[id].visited)
-   const g=geometryFor(layout,m,a.anchor)
+   const g=this.portCache.get(a.id)??geometryFor(layout,m,a.anchor)
+   this.portCache.set(a.id,g)
    for(const p of g.ports)if(visible.has(layout.cellOwner[p.to])&&(visited||m.rooms[p.to].visited)){
     c.fillStyle='#b7ad88';c.fillRect((xx(p.from)+xx(p.to))/2-2,(yy(p.from)+yy(p.to))/2-1,4,3)
    }
