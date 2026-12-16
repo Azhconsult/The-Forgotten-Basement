@@ -169,3 +169,18 @@ test('every class can defeat a live guardian with its own projectiles',()=>{
   assert.equal(r.drops.list(r.space.id).filter(d=>d.id==='guardian').length,1)
  }
 })
+import {FloorTalent} from '../src/loadouts.ts'
+test('talents trigger once under the class condition and refresh on new floors',()=>{
+ for(let style=0;style<8;style++){
+  const t=new FloorTalent(),calls=[]
+  t.style=style
+  const g={snapshot:()=>({health:{hp:2}}),action:a=>calls.push(a),healDrop:n=>calls.push(n)}
+  for(let n=0;n<6;n++)t.onWin(g,n===3,(kind,count)=>calls.push([kind,count]))
+  if(style===0||style===7){assert(t.consume(style));assert(!t.consume(style))}
+  assert.deepEqual(calls,[[],[['bomb',1]],['refill'],['shield'],[['coin',2]],[.5],[1],[]][style])
+  assert(t.used)
+ }
+ const c=new Campaign(game(),705,'prison')
+ c.current.talent.used=true;c.current.guardian.s.defeated=true;c.advance()
+ assert(!c.current.talent.used)
+})

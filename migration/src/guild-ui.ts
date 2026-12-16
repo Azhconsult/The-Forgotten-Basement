@@ -7,7 +7,7 @@ const coin=(n:number)=>'<span class="cash">'+n+ico(12)+'</span>'
 const btn=(a:string,t:string,cls='')=>'<button type="button" class="'+cls+'" data-do="'+a+'">'+t+'</button>'
 const story='В Зале странников ждут медь для печати Оплота. Бран покажет, где искать руду. У Мирона найдутся инструменты, а Торвин научит работать у наковальни.'
 import {discoveries} from './chronicle'
-import {styles} from './loadouts'
+import {styles,talents} from './loadouts'
 const controls=[['B','bag','Сумка',9],['C','hero','Персонаж',6],['P','jobs','Профессии',11],['L','log','Журнал заданий',8]] as const
 const assets=[new URL('../art/guild/items.png?no-inline',import.meta.url),new URL('../art/guild/metal.svg',import.meta.url),new URL('../art/guild/parchment.svg',import.meta.url)]
 export class GuildUI{
@@ -71,7 +71,7 @@ export class GuildUI{
   if(p==='hero'){
    const cuts:Record<string,string>={auto:'По комплекту',base:'Короткая туника',guard:'Латные пластины',ranger:'Разрезной подол',sage:'Мантия'}
    const wear=(k:Slot)=>this.slot(k,s.wear[k])+slots[k]
-   html+='<div class="doll"><div>'+wear('armor')+wear('coat')+wear('back')+'</div><canvas id="figure" width="128" height="140"></canvas><div>'+wear('weapon')+wear('tool')+'</div></div><div class="flex">'+btn('fit',s.fit==='human'?'Человек · сменить на тролля':'Тролль · сменить на человека')+btn('bag','Сумка · B')+'</div><div class="flex">'+btn('style','Класс · '+styles[s.style][0])+btn('cut','Крой · '+cuts[s.cut])+'</div><p class="muted">Перетащите предмет из сумки. ПКМ по надетому предмету — снять.</p>'
+   html+='<div class="doll"><div>'+wear('armor')+wear('coat')+wear('back')+'</div><canvas id="figure" width="128" height="140"></canvas><div>'+wear('weapon')+wear('tool')+'</div></div><div class="flex">'+btn('fit',s.fit==='human'?'Человек · сменить на тролля':'Тролль · сменить на человека')+btn('bag','Сумка · B')+'</div><div class="flex">'+btn('style','Класс · '+styles[s.style][0])+btn('cut','Крой · '+cuts[s.cut])+'</div><p>'+talents[s.style]+'</p><p class="muted">Перетащите предмет из сумки. ПКМ по надетому предмету — снять.</p>'
   }else if(p==='jobs'){
    const r=recipes[this.index],k=this.tab,level=s.skills[k],cap=ranks[s.rank[k]]
    html+='<div class="flex">'+(['smithing','mining'] as const).map(a=>btn('tab '+a,trades[a]+(a===k?' •':''),'tab')).join('')+'</div>'

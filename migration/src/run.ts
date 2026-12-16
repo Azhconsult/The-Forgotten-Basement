@@ -1,3 +1,4 @@
+import {FloorTalent} from './loadouts.ts'
 import {FloorTraps} from './traps.ts'
 import {Guardian} from './guardian.js'
 import {Special} from './special.ts'
@@ -32,6 +33,7 @@ export class Expedition{
  space!:DungeonGeometry
  game:Combat
  seed:number
+ talent=new FloorTalent()
  traps=new FloorTraps()
  hazardRooms=new Set<number>()
  debris=new Debris()
@@ -128,6 +130,7 @@ export class Expedition{
   g.guardArt(arena?this.guardian.art.bind(this.guardian):undefined)
   const formation:EncounterFormation|undefined=arena&&battle?[['keeper',480,295]]:battle&&!this.space.legacyFixture?encounterFor(this.space,this.distances.get(this.space.id)??1,buildObstacles(this.space)).formation as EncounterFormation:undefined
   g.enter(battle?fights[main.seed%3]:'quiet',Math.floor(main.seed/3)%3,main.type==='treasure'&&!main.rewardClaimed,arrival,keepWalking,this.space,formation)
+  if(arena&&battle&&this.talent.consume(7))g.action('shield')
   if(arena&&battle)g.snapshot().actors[0].hp=this.guardian.s.maxHp
   if(!this.space.legacyFixture)g.bindBlocks(this.debris.blocks(this.space),b=>this.debris.strike(this.space,this.drops,b))
   this.traps.reset(this.space,this.debris.blocks(this.space),battle&&this.hazardRooms.has(this.space.id))
@@ -146,8 +149,11 @@ export class Expedition{
   for(const port of this.space.ports){
    const id=this.lockId(port.from,port.to)
    if(id===undefined||Math.hypot(p[port.axis]-port.inner,p[port.cross]-port.center)>54)continue
-   if(!this.drops.keys)return false
-   this.drops.keys--;this.unlocked.add(id);this.refreshGeometry();return true
+   if(!this.talent.consume(0)){
+    if(!this.drops.keys)return false
+    this.drops.keys--
+   }
+   this.unlocked.add(id);this.refreshGeometry();return true
   }
   return false
  }
@@ -197,6 +203,9 @@ export class Expedition{
    if(!this.space.legacyFixture&&this.room.type==='fight'){
     const {id,seed,width,height}=this.space
     this.drops.clear(id,seed,{x:width/2,y:height/2})
+    this.talent.onWin(this.game,this.hazardRooms.has(id),(kind,n)=>{
+     this.drops.add(id,'talent',kind,n,seed,{x:width/2-54,y:height/2})
+    })
     if(this.route&&this.hazardRooms.has(id)){
      const q=this.traps.tiles[0]??{x:width/2,y:height/2}
      this.drops.add(id,'hazard','coin',2+this.route.depth,seed,q)
@@ -296,6 +305,10 @@ export class Expedition{
   if(this.room.type==='trial'&&!this.trial)return this.drops.keys?'E · Открыть за ключ':this.confirming?'E · Начать бой   Esc · Отмена':'Нет ключа · E · Испытание двух волн'
   if(this.room.type==='trial'&&this.trial>0&&this.trial<3)return this.waitWave?'Следующая волна…':'Испытание · волна '+this.trial+' / 2'
   if(this.room.type==='boss')return !this.guardian.s.defeated?(this.guardian.variant?.name??'Страж грибницы'):this.confirming?'E · Вернуться в Оплот     Esc · Остаться':'E · Забрать реликвию слева или выйти через портал справа'
+  if(this.room.cleared&&this.space.ports.some(port=>{
+   const p=this.game.snapshot().p
+   return this.lockId(port.from,port.to)!==undefined&&Math.hypot(p[port.axis]-port.inner,p[port.cross]-port.center)<=54
+  }))return this.talent.style===0&&!this.talent.used?'E · Вскрыть замок':this.drops.keys?'E · Открыть за ключ':'Нужен ключ'
   if(this.special.red&&this.room.cleared)return 'Алый ключ · E у алой метки на стене'
   if(this.drops.message)return this.drops.message
   if(this.room.type==='treasure'&&!this.room.rewardClaimed){

@@ -131,6 +131,7 @@ class HeathScene extends Phaser.Scene{
      const run=crypto.randomUUID()
      const bind=()=>{
       const active=this.expedition=campaign.current
+      active.talent.style=this.town.s.style
       heading.textContent=campaign.title+' · '+styles[this.town.s.style][0]
       active.exitEarly=()=>{
        if(active!==this.expedition||!active.guardian.s.defeated||game.snapshot().health.dead)return
