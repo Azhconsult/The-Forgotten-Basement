@@ -1,6 +1,6 @@
 // DUNGEON-003.06–08: original underground art; one cached ground canvas per shape.
 // All props are independently packed, and only the outside perimeter is drawn.
-export function paintDungeonLarge(c,prop,floor,space,layout,prison){
+export function paintDungeonLarge(c,prisonStamp,floor,space){
  const {width:w,height:h}=space
  const rnd=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
  const random=rnd((space.seed^0x6d003)>>>0)

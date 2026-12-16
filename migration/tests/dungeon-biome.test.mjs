@@ -22,14 +22,18 @@ test('original biome art: source, 16 independent PNGs, atlas and floor verified 
  }
 })
 test('render every actual room shape from the two runtime textures, deterministic and no internal walls',async()=>{
- const atlas=await loadImage(base+'atlas.png'),floor=await loadImage(base+'floor.png'),tiles=new Map(manifest.frames.map(f=>[f.name,f.rect]))
+ const atlas=await loadImage('migration/art/prison-082/props.png'),floor=await loadImage(base+'floor.png')
+ assert.deepEqual([atlas.width,atlas.height],[256,256])
  const shapes=new Map()
  for(let seed=1;seed<100&&shapes.size<4;seed++){
   const m=dungeon(seed,1,0),f=buildFootprints(m,seed)
   for(const r of Object.values(f.rooms)){const g={...geometryFor(f,m,r.anchor),seed:m.rooms[r.anchor].seed};shapes.set(r.cols+'x'+r.rows,g)}
  }
  assert.equal(shapes.size,4)
- const prop=(c,id,x,y,size,angle=0)=>{const [u,v,w,h]=tiles.get(id),s=size/Math.max(w,h);c.save();c.translate(x,y);c.rotate(angle);c.drawImage(atlas,u,v,w,h,-w*s/2,-h*s/2,w*s,h*s);c.restore()}
+ const prop=(c,id,x,y,size)=>{
+  assert([4,5].includes(id))
+  c.drawImage(atlas,id%4*64,Math.floor(id/4)*64,64,64,Math.round(x-size/2),Math.round(y-size/2),size,size)
+ }
  for(const g of shapes.values()){
   const cv=createCanvas(g.width,g.height),c=cv.getContext('2d');paintDungeonLarge(c,prop,floor,g,0)
   const bytes=cv.toBuffer('image/png');assert(bytes.length>10000)

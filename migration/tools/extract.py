@@ -68,7 +68,7 @@ region=replace(region,'  if(doors){\n   const nextKey=room.layout', '''  if(spac
    const size=space.width+'x'+space.height,key=space.type+':'+space.seed+':'+space.id+'-'+room.layout+'-'+space.segments.map(e=>e.cell+':'+e.side+':'+e.state+':'+!!e.breach).join('/')
    let entry=largeLayers.get(size)
    if(!entry){const cv=document.createElement('canvas');cv.width=space.width;cv.height=space.height;entry={cv,key:''};largeLayers.set(size,entry)}
-   if(entry.key!==key){paintDungeonLarge(entry.cv.getContext('2d'),prop,images.biomeFloor,space,room.layout,images.prison);entry.key=key}
+   if(entry.key!==key){paintDungeonLarge(entry.cv.getContext('2d'),prisonStamp,images.biomeFloor,space);entry.key=key}
    c.drawImage(entry.cv,0,0)
   }else if(doors){
    const nextKey=room.layout''')
