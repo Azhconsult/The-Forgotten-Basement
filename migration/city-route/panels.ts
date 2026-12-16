@@ -1,7 +1,7 @@
 import {count} from './progression.mjs'
 const names:Record<string,string>={ore:'Медная руда',ingot:'Медный слиток',pickaxe:'Горняцкая кирка',hammer:'Кузнечный молот'}
 const icons:Record<string,string>={ore:'◆',ingot:'▰',pickaxe:'⛏',hammer:'⚒'}
-export function makePanels(state:()=>any,perform:(a:string,id?:string)=>void,onOpen:()=>void,portrait:()=>CanvasImageSource){
+export function makePanels(state:()=>any,perform:(a:string,id?:string)=>void,onOpen:()=>void,portrait:(kind:string)=>CanvasImageSource){
  const el=document.createElement('div');el.id='modal';el.hidden=true;el.innerHTML='<div class="dialog" role="dialog" aria-modal="true"><button class="close" aria-label="Закрыть">×</button><div class="panel-content"></div></div>';document.getElementById('field')!.append(el)
  const content=el.querySelector('.panel-content') as HTMLElement
  let current=''
@@ -20,7 +20,7 @@ export function makePanels(state:()=>any,perform:(a:string,id?:string)=>void,onO
  if(current==='journal')html='<h2>Журнал заданий</h2><strong>Медная печать</strong><p>'+ (s.quest==='available'?'Поговорите с гонцом Раданом.':s.quest==='complete'?'Выполнено.':'Изучи горное и кузнечное дело, купи и экипируй инструменты, добудь руду за западным мостом, изготовь слиток и отнеси хранителю в Зал странников.')+'</p><p>Горное дело: '+(s.skills.mining?'✓':'—')+' · Кузнечное дело: '+(s.skills.smithing?'✓':'—')+'</p><p>Руда: '+count(s,'ore')+' · Слиток: '+count(s,'ingot')+'</p>'
  if(current==='keeper')html=head('Хранитель Эдрик','Медная печать')+'<p>Принёс медный слиток? Орден благодарит тебя.</p>'+(s.quest==='active'&&count(s,'ingot')?button('Завершить задание','turnIn'):'<p>Задание ещё не готово к сдаче.</p>')
  content.innerHTML=html
- const c=content.querySelector('canvas');if(c){const ctx=c.getContext('2d');const img=portrait();if(ctx&&img)ctx.drawImage(img,112,0,112,112,0,0,76,76)}
+ const c=content.querySelector('canvas');if(c){const ctx=c.getContext('2d');const img=portrait(current);if(ctx&&img)ctx.drawImage(img,112,0,112,112,0,0,76,76)}
  }
  content.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest('button[data-action]') as HTMLButtonElement|null;if(!b)return;const a=b.dataset.action!;if(a==='close'){close();return}perform(a,b.dataset.id);if(['accept','turnIn','craft','wardrobe'].includes(a))close();else render()})
  return {open,close,render,get visible(){return !el.hidden}}
