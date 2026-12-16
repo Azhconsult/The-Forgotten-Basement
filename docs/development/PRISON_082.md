@@ -19,4 +19,6 @@
 
 ## Проверка
 
-60 локальных проверок на подготовленных ресурсах. После npm ci выполнить GUARDIAN_DEMO=1 npm run build, затем node --test migration/tests/*.test.mjs migration/art/dungeon-003/guardian/*.test.mjs. Для Chromium задать BROWSER_PATH. Запустить node migration/tests/prison-review.mjs, node migration/tests/dungeon-visual.mjs и node migration/tests/guardian-demo.mjs. В обзоре seed 9979, переходы 1–6 создают новый тестовый забег. Обычная игра запускается через dist/Forgotten.html.
+62 локальные проверки с архивным биомом. После npm ci выполнить GUARDIAN_DEMO=1 npm run build, затем node --test migration/tests/*.test.mjs migration/art/dungeon-003/guardian/*.test.mjs. Для Chromium задать BROWSER_PATH. Запустить node migration/tests/prison-review.mjs, node migration/tests/dungeon-visual.mjs и node migration/tests/guardian-demo.mjs. В обзоре seed 9979, переходы 1–6 создают новый тестовый забег. Обычная игра запускается через dist/Forgotten.html.
+
+Контроль исправлений. Восстановлены локальные тесты исходного биома, явно передана функция рисования спрайтов в модуль комнаты. При проверке эквивалентности старого боя обнаружено дополнительное поле скорости в лаборатории. Расчёт унаследованной скорости ограничен новым подземельем. В Chromium проверены шесть сцен, городские задания обоих телосложений и маршрут 9979 до возвращения в город. На промежуточной сборке бой в маршруте занял 66,16 с.

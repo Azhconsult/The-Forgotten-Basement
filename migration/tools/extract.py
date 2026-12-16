@@ -127,7 +127,7 @@ code=replace(code,"if(image.complete)c.drawImage(image,-24,-7,30,14)","if(a.spor
 code=replace(code,"const travelled=Math.hypot(p.x-oldX,p.y-oldY);","if(dungeonSpace&&!dungeonSpace.legacyFixture){momentumX=(p.x-oldX)/dt;momentumY=(p.y-oldY)/dt}const travelled=Math.hypot(p.x-oldX,p.y-oldY);")
 code=replace(code,"const emission=FX.emit(projectiles","const first=projectiles.length;const emission=FX.emit(projectiles")
 code=replace(code,"if(!emission)return;shots+=","""if(!emission)return;
- for(let i=first;i<projectiles.length;i++){
+ if(dungeonSpace&&!dungeonSpace.legacyFixture)for(let i=first;i<projectiles.length;i++){
   const q=projectiles[i],v=310*(q.spec.velocity||1),dx=q.ux*v+.55*momentumX,dy=q.uy*v+.55*momentumY
   q.angle=q.baseAngle=Math.atan2(dy,dx);q.inheritedSpeed=Math.hypot(dx,dy)
  }
