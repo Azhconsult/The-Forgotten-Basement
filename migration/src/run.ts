@@ -83,6 +83,7 @@ export class Expedition{
   this.game.enter('pack',0,false,{x,y,dir},false,this.space,formation)
   this.game.bindBlocks(bs,b=>this.debris.strike(this.space,this.drops,b))
  }
+ startGuardianDemo(){this.enter(this.map.rooms[this.map.boss],{x:110,y:285,dir:6})}
  private enter(r:Room,arrival?:Arrival,keepWalking=false){
   const m=this.map,g=this.game,shape=footprintOf(this.layout,r.id)
   this.confirming=false

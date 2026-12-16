@@ -14,7 +14,7 @@ function key(k,down){
   else queued=input()
 }
 let guardianArt
-Encounters.define('keeper',{hp:46,radius:36,speed:0},()=>{},{draw(){}})
+Encounters.define('keeper',{hp:138,radius:36,speed:0},()=>{},{draw(){}})
 let dungeonStrike
 function pruneBroken(){
  const bs=WolfLab.room.blocks

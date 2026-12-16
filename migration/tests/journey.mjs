@@ -1,3 +1,4 @@
+import {guardianInput} from './guardian-input.mjs'
 import {chromium} from 'playwright-core'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
@@ -75,12 +76,29 @@ try{
  await up('ArrowRight')
  if((await info()).y>290)await until('w',s=>s.y<=288)
  await until('d',s=>s.id===87,18000)
- await down('ArrowRight')
  await shot('guardian-start')
- await p.waitForFunction(()=>scene.expedition.guardian.s.phase===2,{},{timeout:35000})
- await shot('guardian-phase')
- await p.waitForFunction(()=>scene.expedition.guardian.s.defeated,{},{timeout:35000})
- await up('ArrowRight');await shot('guardian-defeated')
+ const started=Date.now()
+ let held=[],phaseSeen=false
+ const keyboard=k=>k.replace('arrowright','ArrowRight').replace('arrowleft','ArrowLeft')
+ while(true){
+  const {s,player,dead}=await p.evaluate(()=>({
+   s:scene.expedition.guardian.s,player:{x:lab.snapshot().p.x,y:lab.snapshot().p.y},dead:lab.snapshot().health.dead
+  }))
+  assert(!dead&&Date.now()-started<180000,JSON.stringify(s))
+  if(s.defeated)break
+  const next=guardianInput(s,player).map(keyboard)
+  for(const k of held)if(!next.includes(k))await up(k)
+  for(const k of next)if(!held.includes(k))await down(k)
+  held=next
+  if(!phaseSeen&&s.phase===2){phaseSeen=true;await shot('guardian-phase')}
+  await wait(32)
+ }
+ for(const k of held)await up(k)
+ assert(phaseSeen)
+ console.log('Guardian ms',Date.now()-started)
+ await shot('guardian-defeated')
+ if((await info()).y>295)await until('w',s=>s.y<=290)
+ if((await info()).y<274)await until('s',s=>s.y>=277)
  await until('a',s=>s.id===86)
  await until('d',s=>s.id===87)
  await until('d',s=>s.x>338);await press('e');await wait(1000)

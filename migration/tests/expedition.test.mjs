@@ -222,18 +222,46 @@ test('optional trial, two waves separated by 90 ticks, one persistent chest',()=
  r.use();for(let i=0;i<24;i++)r.drops.tick(t.id)
  assert.equal(list.length,3);assert(list[1].n>=4&&list[1].n<=6)
 })
-test('guardian: actual projectiles, second phase, death delay, backtracking and voluntary portal',()=>{
- const r=init(false),g=r.game,b=r.map.rooms[r.map.boss]
- r.enter(b,{x:170,y:295,dir:6})
+import {guardianInput} from './guardian-input.mjs'
+import {create as createCombat} from '../.generated/combat.js'
+function arena(){
+ const g=createCombat({},()=>createCanvas(1,1),{speed:105,stride:84,zoom:100,layout:0,rate:3.9,chargeRate:1})
+ const r=new Expedition(g,9979)
+ r.startGuardianDemo()
+ assert.equal(g.snapshot().actors[0].hp,r.guardian.s.maxHp)
+ return r
+}
+test('guardian: holding fire at the west entrance cannot clear the arena',()=>{
+ const r=arena(),g=r.game
+ g.key('arrowright',true)
+ for(let i=0;i<3600&&!g.snapshot().health.dead;i++)r.step()
+ assert(g.snapshot().health.dead)
+ assert(!r.room.cleared)
+ assert.equal(r.drops.list(r.room.id).length,0)
+})
+test('guardian: dodges, two phases, death delay, backtracking and voluntary portal',()=>{
+ const r=arena(),g=r.game,b=r.room
  assert(!r.ended);assert(!b.cleared)
  const gate=r.space.ports[0];assert.equal(gate.state,'shut')
- g.key('arrowright',true)
- let dying=0
- for(let tick=0;tick<3600&&!b.cleared;tick++){
+ let dying=0,tick=0,keys=[],phaseAt=0
+ const attacks=new Set()
+ for(;tick<6000&&!b.cleared;tick++){
+  const s=r.guardian.s
+  if(tick%3===0){
+   const next=guardianInput(s,g.snapshot().p)
+   for(const k of keys)if(!next.includes(k))g.key(k,false)
+   for(const k of next)if(!keys.includes(k))g.key(k,true)
+   keys=next
+  }
   r.step()
-  if(r.guardian.s.state==='dying'){dying++;assert(!b.cleared)}
+  if(s.state==='active')attacks.add(s.attack)
+  if(s.phase===2&&!phaseAt)phaseAt=tick
+  if(s.state==='dying'){dying++;assert(!b.cleared)}
  }
- g.key('arrowright',false)
+ for(const k of keys)g.key(k,false)
+ assert.equal(attacks.size,4)
+ assert(tick>=3600&&tick<=6000)
+ assert(phaseAt>1200&&tick-phaseAt>1200)
  assert.equal(r.guardian.s.phase,2);assert(r.guardian.s.defeated);assert(dying>=89)
  assert(!r.ended);assert(b.cleared);assert.equal(r.drops.list(b.id).length,1)
  assert(r.travelPort(gate.id));r.enter(b)

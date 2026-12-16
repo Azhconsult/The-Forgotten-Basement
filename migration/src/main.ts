@@ -15,8 +15,9 @@ import {create} from '../.generated/combat.js'
 import {FixedClock} from './core'
 import {Display,type View} from './render'
 declare const __VERSION__:string,__SHA__:string
-const qa=new URLSearchParams(location.search).has('replay')
-const labStart=qa&&!new URLSearchParams(location.search).has('world')
+const guardianDemo=document.documentElement.hasAttribute("data-guardian-demo")
+const qa=guardianDemo||new URLSearchParams(location.search).has('replay')
+const labStart=qa&&!guardianDemo&&!new URLSearchParams(location.search).has('world')
 const textures={
  guardian:new URL('../art/dungeon-003/guardian/root-guardian-atlas.png',import.meta.url).href,
  motion:new URL('../art/dungeon-003/guardian/motion/atlas.png',import.meta.url).href,
@@ -105,6 +106,11 @@ class HeathScene extends Phaser.Scene{
    if(running){
     const seed=qa?Number((el('seed') as HTMLInputElement).value):crypto.getRandomValues(new Uint32Array(1))[0]
     this.expedition=new Expedition(game,seed,false,entryHealth);entryHealth=undefined
+    if(guardianDemo){
+     const r=this.expedition
+     r.startGuardianDemo()
+     el('guide').textContent='WASD — движение · Стрелки — атака · Shift — рывок · R — начать заново · P — пауза'
+    }
     this.expedition.leave=()=>{this.city.change('city',RETURN_GATE);mode.value='hub';restart();sync();this.town.save()}
     if(!qa){
      const run=crypto.randomUUID()
@@ -164,7 +170,11 @@ class HeathScene extends Phaser.Scene{
   if(qa)el("dungeon").onclick=()=>{mode.value="dungeon";restart();sync()}
   el("route").onclick=()=>{mode.value="route";restart();sync()}
   el("keep").onclick=()=>{mode.value="route-keep";restart();sync()}
-  if(!labStart)mode.value='hub'
+  if(guardianDemo){
+   mode.value='dungeon'
+   const seedInput=el('seed') as HTMLInputElement
+   seedInput.value='9979'
+  }else if(!labStart)mode.value='hub'
   restart()
   const home=()=>{field.reset();this.city.change('city');mode.value='hub';restart();sync()}
   el('lab-toggle').onclick=()=>{

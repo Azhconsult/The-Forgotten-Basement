@@ -18,3 +18,8 @@ const {execSync}=await import('node:child_process')
 const sha=process.env.BUILD_SHA||execSync('git rev-parse HEAD').toString().trim()
 const {createHash}=await import('node:crypto')
 fs.writeFileSync('dist/build.json',JSON.stringify({sha,version:pkg.version,channel:'technical',approved:null,sha256:createHash('sha256').update(s).digest('hex')},null,2))
+if(process.env.GUARDIAN_DEMO==='1'){
+ const demo=s.replace('<html lang="ru">','<html lang="ru" data-guardian-demo>')
+ if(demo===s)throw Error('Missing demo root')
+ fs.writeFileSync('dist/Guardian.html',demo)
+}
