@@ -164,3 +164,20 @@ test('live blocks: blast, normal hit masks, debris, no re-entry respawn',()=>{
  assert.equal(r.drops.list(r.space.id).length,n)
  assert.equal(r.debris.blocks(r.space),blocks)
 })
+test('shop prices, refusal, single debit, shrine choice and return',()=>{
+ const r=init(false),g=r.game,d=r.drops
+ for(const type of ['shop','shrine']){
+  const room=Object.values(r.map.rooms).find(a=>type==='shop'?a.type===type:['pact','altar','curse','choice','exchange'].includes(a.type))
+  r.enter(room)
+  const stock=r.special.stock.get(room.id)
+  assert.equal(stock.length,type==='shop'?3:2)
+  const offer=stock.at(-1)
+  Object.assign(g.snapshot().p,{x:offer.x,y:offer.y})
+  if(type==='shop'){r.use();assert(!offer.sold);d.receive('funds',25);assert(offer.price>=3&&offer.price<=5)}
+  const before=d.coins
+  r.use();r.use()
+  assert(offer.sold);assert.equal(d.coins,before-offer.price)
+  if(type==='shrine')assert(stock.every(i=>i.sold))
+  r.enter(room);assert.equal(stock,r.special.stock.get(room.id))
+ }
+})

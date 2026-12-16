@@ -1,0 +1,53 @@
+import {distance,icon,stream,type Drops} from './drops.ts'
+import type {Combat,ItemID} from './core'
+import type {DungeonRoom} from './dungeon-core'
+import catalog from '../../fantasy/data/relics.json' with {type:'json'}
+type Offer={x:number,y:number,item?:ItemID,resource?:'key'|'bomb',price:number,sold?:boolean}
+export class Special{
+ stock=new Map<number,Offer[]>()
+ red=0
+ enter(r:DungeonRoom,d:Drops,game:Combat){
+  if(this.stock.has(r.id))return
+  const offers:Offer[]=[],roll=stream(r.seed^2203)
+  this.stock.set(r.id,offers)
+  const add=(x:number,item:ItemID,price=0)=>offers.push({x,y:235,item,price})
+  const owned=game.inventory().owned
+  if(r.type==='shop'){
+   const pool=catalog.entries.filter(i=>(i.pools as string[]).includes('shop')&&!owned.includes(i.id as ItemID))
+   const pick=pool[roll(pool.length)]
+   if(pick)add(480,pick.id as ItemID,pick.rarity==='rare'?20+roll(6):15)
+   offers.push({x:330,y:235,resource:'bomb',price:3+roll(3)},{x:630,y:235,resource:'key',price:3+roll(3)})
+  }else if(['altar','choice','curse','exchange','pact'].includes(r.type)){
+   const pool:ItemID[]=['IT-011','IT-013','IT-016','IT-031'].filter(i=>!owned.includes(i as ItemID)) as ItemID[]
+   for(const x of [386,574])if(pool.length)add(x,pool.splice(roll(pool.length),1)[0])
+  }
+ }
+ use(r:DungeonRoom,d:Drops,game:Combat){
+  if(!game.canTravel())return false
+  const list=this.stock.get(r.id)??[]
+  const o=list.find(o=>!o.sold&&distance(o,game.snapshot().p)<55)
+  if(!o)return false
+  if(d.coins<o.price){d.message='Недостаточно монет';return true}
+  const item=o.item
+  if(item&&game.inventory().owned.includes(item)){d.message='Уже в сборке';return true}
+  if(!d.receive(r.id+':offer:'+o.x,-o.price,item,item?()=>game.grantDrop(item):undefined))return true
+  if(o.resource==='bomb')d.bombs++
+  if(o.resource==='key')d.keys++
+  o.sold=true
+  if(!o.price)for(const alt of list)alt.sold=true
+  return true
+ }
+ draw(c:CanvasRenderingContext2D,r:DungeonRoom,g:Combat){
+  c.save();c.textAlign='center';c.font='bold 14px system-ui'
+  for(const o of this.stock.get(r.id)??[]){
+   if(o.sold)continue
+   const title=o.item?g.catalog.find(i=>i.id===o.item)?.name:o.resource==='key'?'Ключ':'Бомба'
+   c.fillStyle='#191814ed';c.fillRect(o.x-63,o.y+15,126,40)
+   c.fillStyle='#ffdc96';c.fillText(title??'',o.x,o.y+31,118)
+   c.fillText(o.price?'E · '+o.price+' мон.':'E · выбрать',o.x,o.y+48)
+   if(o.item)g.itemIcon(c,o.item,o.x,o.y-9,46)
+   else icon(c,o.resource!,o.x,o.y,4)
+  }
+  c.restore()
+ }
+}

@@ -1,3 +1,4 @@
+import {Special} from './special.ts'
 import {Debris} from './breakables.ts'
 import {Bombs,inBlast} from './bombs.ts'
 import {Drops,drawDrops,drawDrop,icon} from './drops.ts'
@@ -36,6 +37,7 @@ export class Expedition{
    if(inBlast(q,port))this.reveal(e.cell,d,'secret',true)
   }
  }
+ special=new Special()
  drops=new Drops()
  clears=0
  ended=false
@@ -71,6 +73,8 @@ export class Expedition{
   const formation=battle&&!this.space.legacyFixture?encounterFor(this.space,this.distances.get(this.space.id)??1,buildObstacles(this.space)).formation as EncounterFormation:undefined
   g.enter(battle?fights[main.seed%3]:'quiet',Math.floor(main.seed/3)%3,main.type==='treasure'&&!main.rewardClaimed,arrival,keepWalking,this.space,formation)
   if(!this.space.legacyFixture)g.bindBlocks(this.debris.blocks(this.space),b=>this.debris.strike(this.space,this.drops,b))
+  this.drops.message=""
+  if(!this.space.legacyFixture)this.special.enter(main,this.drops,g)
   this.travelLock=arrival?15:0
  }
  unlocked=new Set<number>()
@@ -140,7 +144,7 @@ export class Expedition{
   return this.travelPort(portId(this.room.id,this.room.id+delta),keepWalking)
  }
  use(kind:'door'|'red'|'secret'='door'){
-  if(kind==='door'){if(this.unlock())return;if(!this.drops.collect(this.space.id,this.game,true))this.claim();return}
+  if(kind==='door'){if(this.unlock()||this.special.use(this.room,this.drops,this.game))return;if(!this.drops.collect(this.space.id,this.game,true))this.claim();return}
   if(!this.room.cleared)return
   const {p}=this.game.snapshot()
   for(const edge of this.space.segments){
@@ -157,7 +161,7 @@ export class Expedition{
   if(this.game.snapshot().health.dead)return 'Поражение · R — повтор'
   if(this.drops.message)return this.drops.message
   const r=this.room
-  const hint=['start','fight','treasure'].includes(r.type)?'':r.type==='trial'?' · бой S01':' · без наполнения'
+  const hint=r.type==='shop'?' · Подойдите к товару и нажмите E':this.special.stock.get(r.id)?.length?' · Святилище · один дар на выбор':''
   return labels[r.type]+hint+' · '+(r.cleared?'Пройдите в открытую дверь':this.game.caption())
  }
  // Compatibility view of a single donor cell. Actual geometry includes every exterior port.
@@ -173,6 +177,7 @@ export class Expedition{
   if(!this.space.legacyFixture){
    const o=cameraOffset(this.space,this.game.snapshot().p)
    c.save();c.translate(-o.x,-o.y)
+   this.special.draw(c,this.room,this.game)
    this.debris.draw(c,this.space)
    for(const d of this.drops.list(this.space.id))drawDrop(c,d)
    if(this.room.cleared)for(const port of this.space.ports){

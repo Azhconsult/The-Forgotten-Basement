@@ -23,6 +23,7 @@ export interface Combat {
  blast(x:number,y:number):void
  aimDir():number
  healDrop(n:number):boolean
+ itemIcon(c:CanvasRenderingContext2D,id:ItemID,x:number,y:number,size:number):void
  grantDrop(id:ItemID):boolean
  complete(index:number):void
  collect(extract:boolean):boolean
