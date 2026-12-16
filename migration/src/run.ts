@@ -143,7 +143,19 @@ export class Expedition{
   if(kind!=='door')return this.reveal(this.room.id,delta,kind)
   return this.travelPort(portId(this.room.id,this.room.id+delta),keepWalking)
  }
+ private redEdges(){
+  if(!this.special.red||!this.room.cleared)return []
+  const m=this.map
+  return this.space.segments.filter(e=>{
+   const to=e.cell+exits[e.side][0]
+   return e.state==='wall'&&m.via.includes(to)&&this.layout.cellOwner[to]===null&&m.rooms[e.cell]&&passages({map:m,room:m.rooms[e.cell]}).redCell(e.cell,to)
+  })
+ }
  use(kind:'door'|'red'|'secret'='door'){
+  if(kind==='door')for(const e of this.redEdges()){
+   const [d,x,y]=exits[e.side],p=this.game.snapshot().p
+   if(Math.hypot(p.x-x-e.ox,p.y-y-e.oy)<=52&&this.reveal(e.cell,d,'red')){this.special.red--;return}
+  }
   if(kind==='door'){if(this.unlock()||this.special.use(this.room,this.drops,this.game))return;if(!this.drops.collect(this.space.id,this.game,true))this.claim();return}
   if(!this.room.cleared)return
   const {p}=this.game.snapshot()
@@ -159,9 +171,10 @@ export class Expedition{
  caption(){
   if(this.ended)return 'Тестовый маршрут пройден · Босс ещё не реализован · R — повтор'
   if(this.game.snapshot().health.dead)return 'Поражение · R — повтор'
+  if(this.special.red&&this.room.cleared)return 'Алый ключ · E у алой метки на стене'
   if(this.drops.message)return this.drops.message
   const r=this.room
-  const hint=r.type==='shop'?' · Подойдите к товару и нажмите E':this.special.stock.get(r.id)?.length?' · Святилище · один дар на выбор':''
+  const hint=r.type==='shop'?' · Подойдите к товару и нажмите E':this.special.stock.get(r.id)?.length===2?' · Святилище · один дар на выбор':''
   return labels[r.type]+hint+' · '+(r.cleared?'Пройдите в открытую дверь':this.game.caption())
  }
  // Compatibility view of a single donor cell. Actual geometry includes every exterior port.
@@ -183,6 +196,11 @@ export class Expedition{
    if(this.room.cleared)for(const port of this.space.ports){
     if(this.lockId(port.from,port.to)===undefined)continue
     icon(c,'key',port.axis==='x'?port.inner:port.center,port.axis==='y'?port.inner:port.center,4)
+   }
+   for(const e of this.redEdges()){
+    const [,x,y]=exits[e.side]
+    c.fillStyle='#ff4466';c.fillRect(e.ox+x-7,e.oy+y-7,14,14)
+    c.fillStyle='#311320';c.font='bold 12px system-ui';c.fillText('E',e.ox+x-4,e.oy+y+4)
    }
    this.bombs.draw(c)
    c.restore();drawDrops(c,this.drops)

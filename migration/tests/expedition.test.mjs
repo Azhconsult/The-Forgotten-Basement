@@ -181,3 +181,28 @@ test('shop prices, refusal, single debit, shrine choice and return',()=>{
   r.enter(room);assert.equal(stock,r.special.stock.get(room.id))
  }
 })
+test('live Q fuse opens both hidden types, reciprocal links, scarlet key spent once',()=>{
+ const r=init(false),m=r.map,g=r.game
+ for(const q of Object.values(m.rooms))q.cleared=true
+ for(const id of [m.secret,m.sup]){
+  const a=m.near(id).find(n=>m.main.includes(n))
+  r.enter(m.rooms[a])
+  const e=r.space.segments.find(e=>e.cell===a&&[-13,1,13,-1][e.side]===id-a)
+  const p=g.snapshot().p
+  p.x=e.ox+[480,880,480,80][e.side];p.y=e.oy+[115,285,475,285][e.side];p.dir=[4,6,0,2][e.side]
+  r.drops.bombs=1;assert(r.plant());assert(!r.plant())
+  for(let i=0;i<68;i++)r.step()
+  assert(!m.rooms[id].discovered)
+  r.step();assert(m.rooms[id].doors.includes(a));assert(m.rooms[a].doors.includes(id))
+  r.enter(m.rooms[id])
+  for(let i=0;i<60;i++)r.step()
+  assert.equal(r.drops.list(id).length,id===m.secret?2:1)
+ }
+ Object.assign(g.snapshot().p,{x:530,y:270});r.use();r.use();assert.equal(r.special.red,1)
+ const via=m.via[0],from=m.near(via).find(i=>m.main.includes(i))
+ r.enter(m.rooms[from])
+ const edge=r.redEdges().find(e=>e.cell===from&&[-13,1,13,-1][e.side]===via-from)
+ Object.assign(g.snapshot().p,{x:edge.ox+[480,880,480,80][edge.side],y:edge.oy+[115,285,475,285][edge.side]})
+ r.use();assert.equal(r.special.red,0);r.enter(m.rooms[via])
+ assert(r.room.doors.includes(m.ultra));assert.equal(m.near(m.boss).filter(i=>m.rooms[i]).length,1)
+})

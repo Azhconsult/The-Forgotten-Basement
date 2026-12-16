@@ -2,7 +2,7 @@ import {distance,icon,stream,type Drops} from './drops.ts'
 import type {Combat,ItemID} from './core'
 import type {DungeonRoom} from './dungeon-core'
 import catalog from '../../fantasy/data/relics.json' with {type:'json'}
-type Offer={x:number,y:number,item?:ItemID,resource?:'key'|'bomb',price:number,sold?:boolean}
+type Offer={x:number,y:number,item?:ItemID,resource?:'key'|'bomb'|'scarlet',price:number,sold?:boolean}
 export class Special{
  stock=new Map<number,Offer[]>()
  red=0
@@ -12,7 +12,16 @@ export class Special{
   this.stock.set(r.id,offers)
   const add=(x:number,item:ItemID,price=0)=>offers.push({x,y:235,item,price})
   const owned=game.inventory().owned
-  if(r.type==='shop'){
+  if(r.type==='SECRET'){
+   d.add(r.id,'cache','coin',2+roll(3),r.seed,{x:430,y:270})
+   d.add(r.id,'supply',roll(2)?'key':'bomb',1,r.seed,{x:530,y:270})
+  }else if(r.type==='SUPER_SECRET'){
+   d.add(r.id,'heal','heart',1,r.seed,{x:430,y:270})
+   offers.push({x:530,y:270,price:0,resource:'scarlet'})
+  }else if(r.type==='ULTRA_SECRET'){
+   const pool=catalog.entries.filter(i=>(i.pools as string[]).includes('secret')&&i.rarity==='rare'&&!owned.includes(i.id as ItemID))
+   if(pool.length)add(480,pool[roll(pool.length)].id as ItemID)
+  }else if(r.type==='shop'){
    const pool=catalog.entries.filter(i=>(i.pools as string[]).includes('shop')&&!owned.includes(i.id as ItemID))
    const pick=pool[roll(pool.length)]
    if(pick)add(480,pick.id as ItemID,pick.rarity==='rare'?20+roll(6):15)
@@ -28,6 +37,7 @@ export class Special{
   const o=list.find(o=>!o.sold&&distance(o,game.snapshot().p)<55)
   if(!o)return false
   if(d.coins<o.price){d.message='Недостаточно монет';return true}
+  if(o.resource==='scarlet'){this.red++;o.sold=true;return true}
   const item=o.item
   if(item&&game.inventory().owned.includes(item)){d.message='Уже в сборке';return true}
   if(!d.receive(r.id+':offer:'+o.x,-o.price,item,item?()=>game.grantDrop(item):undefined))return true
@@ -41,12 +51,12 @@ export class Special{
   c.save();c.textAlign='center';c.font='bold 14px system-ui'
   for(const o of this.stock.get(r.id)??[]){
    if(o.sold)continue
-   const title=o.item?g.catalog.find(i=>i.id===o.item)?.name:o.resource==='key'?'Ключ':'Бомба'
+   const title=o.item?g.catalog.find(i=>i.id===o.item)?.name:o.resource==='scarlet'?'Алый ключ':o.resource==='key'?'Ключ':'Бомба'
    c.fillStyle='#191814ed';c.fillRect(o.x-63,o.y+15,126,40)
    c.fillStyle='#ffdc96';c.fillText(title??'',o.x,o.y+31,118)
    c.fillText(o.price?'E · '+o.price+' мон.':'E · выбрать',o.x,o.y+48)
    if(o.item)g.itemIcon(c,o.item,o.x,o.y-9,46)
-   else icon(c,o.resource!,o.x,o.y,4)
+   else icon(c,o.resource==='scarlet'?'key':o.resource!,o.x,o.y,4)
   }
   c.restore()
  }
