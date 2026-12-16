@@ -1,3 +1,4 @@
+import {volley} from './volley.js'
 import {selectBoss} from './boss-pool.js'
 import {newGuardian,hurtGuardian,tickGuardian,ATTACKS,direction} from '../art/dungeon-003/guardian/boss-rules.mjs'
 const bounds={left:90,right:870,top:130,bottom:463}
@@ -18,7 +19,7 @@ export class Guardian{
   if(health.dead)return
   this.age++;this.flash=Math.max(0,this.flash-1)
   const v=this.variant,target=actors[0]
-  if(v?.final)for(const orb of game.snapshot().arrows)if(orb.curve)orb.a+=orb.curve
+  if(v)for(const orb of game.snapshot().arrows)if(orb.curve)orb.a+=orb.curve
   if(target&&target.hp<s.hp){hurtGuardian(s,s.hp-target.hp);this.flash=6}
   if(s.hp>0&&Math.hypot(s.x-p.x,s.y-p.y)<52)game.guardHit(.5*(v?.damage??1),p.x-s.x,p.y-s.y)
   this.moving=false
@@ -32,25 +33,16 @@ export class Guardian{
   }
   const active=s.state==='active'
   for(const e of tickGuardian(s,p,bounds)){
-   if(v?.final&&e.type==='attack'&&s.attack==='roots'){
-    // Opposite spirals leave two broad escape lanes, then reverse after the phase change.
+   if(e.type==='attack'){
     const {arrows}=game.snapshot()
-    for(let i=0;i<16;i++){
-     if(i%8<2)continue
-     const a=s.aim+Math.PI*i/8+this.turn*.32
-     arrows.push({x:s.x,y:s.y,a,speed:s.phase===1?116:148,remaining:450,damage:.5,spore:true,curve:s.phase===1?.008:-.012})
-    }
+    const shots=volley(this.route?.region,v,s,this.turn,this.route?.depth??0)
+    arrows.push(...shots.slice(0,Math.max(0,48-arrows.length)))
    }
    if(e.type==='attack'&&s.attack==='roots'&&this.route){
     for(const q of s.targets.slice(-v.minions)){
      const live=actors.filter(w=>w.hp>0).length
      if(live<5)game.summon(this.route.region==='garden'?(v.id===3?'rat':'gnat'):'runner',q.x,q.y)
     }
-   }
-   if(e.type==='attack'&&(s.attack==='slam'||v&&[2,4].includes(v.id)&&s.attack==='sweep')){
-    const {arrows}=game.snapshot()
-    const count=v?.count??8,arc=s.attack==='sweep'?2*Math.PI/3:Math.PI*2
-    for(let i=0;i<count;i++)arrows.push({x:s.x,y:s.y,a:s.aim+(i+.5)*arc/count-(s.attack==='sweep'?arc/2:0),speed:122+8*(this.route?.depth??0),remaining:395,damage:.5,spore:true})
    }
    if(e.type==='damage')game.guardHit(e.halfHearts/2*(v?.damage??1),p.x-s.x,p.y-s.y)
   }
@@ -79,6 +71,20 @@ export class Guardian{
       const size=2+Math.floor(3*power)
       c.fillStyle=i%3?'#ffc547dc':'#ffe6a2'
       c.fillRect(Math.round(x+Math.cos(theta)*rad),Math.round(y+Math.sin(theta)*rad),size,size)
+     }
+    }
+    if(preparing&&this.route&&t<=32){
+     const shots=volley(this.route.region,this.variant,s,this.turn,this.route.depth)
+     for(const q of shots){
+      let x=q.x,y=q.y
+      for(let j=1;j<=6;j++){
+       const a=q.a+q.curve*(j*6-3)
+       x+=Math.cos(a)*q.speed/10;y+=Math.sin(a)*q.speed/10
+       if(x<65||x>895||y<85||y>480)break
+       if(j<3)continue
+       c.fillStyle=j===6?'#fff5b9':this.route.region==='garden'?'#ffaae2':'#ffaf58'
+       c.fillRect(Math.round(x)-2,Math.round(y)-2,4,4)
+      }
      }
     }
     if(s.attack==='charge'){

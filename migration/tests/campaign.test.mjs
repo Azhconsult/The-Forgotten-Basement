@@ -204,3 +204,17 @@ test('seed 3 keeps the corridor open and charges only for a successful pickup',(
   assert.equal(r.talent.used,style===0);assert(!r.claim())
  }
 })
+import {volley} from '../src/volley.js'
+test('ten different slam trajectories, finite, repeatable, bounded',()=>{
+ const patterns=new Set()
+ for(const region of ['prison','garden'])for(let id=0;id<5;id++){
+  const v={id,count:[8,10,7,9,12][id]}
+  const s={x:480,y:285,aim:.4,phase:1,attack:'slam'}
+  const shots=volley(region,v,s,3,2)
+  assert.deepEqual(shots,volley(region,v,s,3,2))
+  assert.equal(shots.length,v.count)
+  assert(shots.every(q=>q.spore&&Number.isFinite(q.a)&&q.speed>0&&q.remaining<=510))
+  patterns.add(JSON.stringify(shots))
+ }
+ assert.equal(patterns.size,10)
+})

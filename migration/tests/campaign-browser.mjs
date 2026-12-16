@@ -53,6 +53,20 @@ try{
    }
    await p.evaluate(()=>scene.expedition.startGuardianDemo())
    if(i===1||i===5)await snap(region+'-boss-'+i)
+   if(i===5){
+    await p.evaluate(()=>{
+     scene.clock.paused=true
+     Object.assign(scene.expedition.guardian.s,{attack:'slam',aim:Math.PI,ticks:17,state:'windup'})
+    })
+    await snap(region+'-tell')
+    const count=await p.evaluate(()=>{
+     for(let j=0;j<68;j++)scene.expedition.step()
+     return lab.snapshot().arrows.length
+    })
+    assert(count>0)
+    await snap(region+'-volley')
+    await p.evaluate(()=>{scene.clock.paused=false})
+   }
    await p.evaluate(()=>{
     const r=scene.expedition
     lab.snapshot().actors[0].hp=0
