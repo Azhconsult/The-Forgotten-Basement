@@ -1,3 +1,8 @@
+## CHAR-SYSTEM-001 · POC-0.1 · 16.12.2026
+User requested a 3D experiment and comparison with prerendered 2D; visual target original stylized fantasy comparable to WoW 3.3.5. [Experiment source and instructions](../../experiments/char-system-001/README.md). TECHNICAL_POC / NOT_ART_APPROVED. Browser test passed, 64 frames, independent camera elevation; no skinning/Blender/game engine performance test. Actual technical atlas PNG, preview PNG, source/test and offline HTML preserved in [permanent Library ZIP](https://chatgpt.com/library?file_id=libfile_3cbfb67cf39c81919cb3a852d8fcd84f), archive SHA256 948cd19fc24bc5295274bc60f39556ecd1205129079ae39bd4b73301c39b909b. Source and manifest in Git; binary PNGs/ZIP not in Git due to text-only upload bridge, retrieve from Library if needed. No original character/assets/game logic modified, no publication. Blender/bpy unavailable in current environment; fal connection pending. Next experimental step: original C07-inspired rigged textured humanoid GLB and fair 2D/3D visual + performance comparison. No engine switch or acceptance yet. Keep existing ANIM-001 and ANIM-002 status.
+
+---
+
 ## ANIM-002 · 16.12.2026
 Три концептуальных листа ковки сохранены в GitHub; статус CONCEPT_ONLY, ещё не готовые кадры и не приёмка. Продолжить ANIM-002 чистыми спрайтами, затем ANIM-003. TECH 0.6.2 не менять/не публиковать пока идёт отрисовка. [Требования](../../migration/art/ANIM-002/README.md).
 
