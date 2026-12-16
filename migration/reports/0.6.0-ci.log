@@ -1,0 +1,37 @@
+Selected actual CI lines
+2026-12-16T05:53:08.8098005Z ✔ 60Hz, pause, capped catch-up (0.83845ms)
+2026-12-16T05:53:11.8798511Z ✔ 6006 + 6 control maps, topology and every mix/roll in order (2954.373674ms)
+2026-12-16T05:53:11.8817295Z ✔ weighted secret ticket boundaries and fallback (0.54229ms)
+2026-12-16T05:53:12.3818086Z ✔ 2093922135: travel, fight, unclaimed return, claim once, backtrack, technical end (244.21431ms)
+2026-12-16T05:53:12.3823380Z ✔ real movement, death, reset, deterministic discovery and secret rules (69.197099ms)
+2026-12-16T05:53:12.5418046Z ✔ city river cannot be crossed outside bridges; both bridges and stairs are traversable (7.170844ms)
+2026-12-16T05:53:12.5419274Z ✔ real paths reach every feature and every zone on all maps (41.948615ms)
+2026-12-16T05:53:12.5464635Z ✔ interior and outdoor route round trip, locked prison, bounded camera (3.656209ms)
+2026-12-16T05:53:13.6798301Z ✔ en02.cjs checked block: 180 combinations (129.03087ms)
+2026-12-16T05:53:13.6812471Z ✔ heath.cjs result block: 27 layouts, visibility, navigation, dash (448.767446ms)
+2026-12-16T05:53:13.6817296Z ✔ agent.cjs: same nine autopilot victories (320.212285ms)
+2026-12-16T05:53:13.6818265Z ✔ loot.cjs stats block: 10000 seeds, three sources, rejection, cap and fallback (89.73688ms)
+2026-12-16T05:53:13.6820107Z ✔ group.cjs result block: attacks, separation and sparse targets (39.904423ms)
+2026-12-16T05:53:13.7833856Z ✔ versioned profile and hub round-trip, without mutable references or run data (1.812541ms)
+2026-12-16T05:53:13.7848960Z ✔ authorized reward event is idempotent and conflicts are rejected (0.680509ms)
+2026-12-16T05:53:13.7867510Z ✔ invalid versions, corrupt entries, conflicting slots and beam settings rejected (0.242997ms)
+2026-12-16T05:53:13.7868307Z ✔ run checkpoint is isolated from live room and profile (0.224289ms)
+2026-12-16T05:53:13.7868976Z ✔ memory fallback has atomic mutation and copy isolation (0.659226ms)
+2026-12-16T05:53:13.7966708Z ℹ pass 18
+2026-12-16T05:53:13.7985855Z ℹ fail 0
+2026-12-16T05:54:10.4988317Z {"meta":{"sha":"964167706f9a5a5607cad9875294ed8e2aebe03d","version":"TECH  0.6.0 / 964167706","ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","renderer":1,"canvas":1,"sprites":7,"assets":["walk","idle","dagger","throw0","throw1","throw2","deathPoses","boots_death","vest_death","bracers_death","crown_death","hood_death","mask_death","monocle_death","crown_walk","crown_idle","crown_throw0","crown_throw1","crown_throw2","crown_icon","vest_walk","vest_idle","vest_throw0","vest_throw1","vest_throw2","vest_icon","boots_walk","boots_idle","boots_throw0","boots_throw1","boots_throw2","boots_icon","bracers_walk","bracers_idle","bracers_throw0","bracers_throw1","bracers_throw2","bracers_icon","hood_walk","hood_idle","hood_throw0","hood_throw1","hood_throw2","hood_icon","mask_walk","mask_idle","mask_throw0","mask_throw1","mask_throw2","mask_icon","monocle_walk","monocle_idle","monocle_throw0","monocle_throw1","monocle_throw2","monocle_icon","fxhammer","fxorb","neutral","crown_neutral","hood_neutral","vest_neutral","boots_neutral","bracers_neutral","mask_neutral","monocle_neutral","archer","boar","spider","relics","arrow","wolf","extra","props","grass","rig0","rig1"],"ready":1659.3999999999942,"heap":37300000},"steps":240,"digest":"16a4f43b242838f310c7a21ea742831d9d0cefd653013b5b6144c2fc46040403","frames":[{"i":0,"different":0},{"i":9,"different":0},{"i":17,"different":0},{"i":20,"different":0},{"i":28,"different":0},{"i":46,"different":0},{"i":65,"different":0},{"i":90,"different":0},{"i":125,"different":0},{"i":180,"different":0},{"i":240,"different":0}],"hits":2,"kills":1,"timing":{"median":16.69999999999709,"p95":17.30000000000291,"heap":37300000},"errors":[]}
+2026-12-16T05:54:13.7926605Z pixels smoke 0
+2026-12-16T05:54:13.9714386Z pixels hit 0
+2026-12-16T05:54:14.1579899Z pixels fatal 0
+2026-12-16T05:54:14.3907790Z pixels cast0 5
+2026-12-16T05:54:14.7678150Z pixels lab 0
+2026-12-16T05:54:15.4378637Z pixels trail 0
+2026-12-16T05:54:15.9388000Z pixels brood 0
+2026-12-16T05:54:16.2887398Z pixels ambush 0
+2026-12-16T05:54:16.3959822Z pixels items 0
+2026-12-16T05:54:16.7291372Z pixels route 3
+2026-12-16T05:54:28.6580051Z HUB city → woodland → expedition → return → interior → city OK
+2026-12-16T05:54:28.8072513Z   if-no-files-found: error
+2026-12-16T05:54:29.6249418Z (node:3489) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-16T05:54:31.3170774Z Artifact technical-964167706f9a5a5607cad9875294ed8e2aebe03d.zip successfully finalized. Artifact ID 16967642949
+2026-12-16T05:54:31.3172132Z Artifact technical-964167706f9a5a5607cad9875294ed8e2aebe03d has been successfully uploaded! Final size is 28449273 bytes. Artifact ID is 16967642949

@@ -1,3 +1,11 @@
+## TECH 0.6.0 · HUB-CITY-001 · 16.12.2026
+
+Игровой SHA 964167706f9a5a5607cad9875294ed8e2aebe03d. [CI](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49730007223). CI success. Build, unit and archived regression successful. Browser checks successful. Artifact https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49730007223/artifacts/16967642949
+
+Город 2400×1620, камера, мосты, лестница, семь зон, интерьер, маршрут через три лесных сектора и существующий Expedition. C07 и S01 переиспользованы; геометрия и оформление временные. Тюрьма и перелёты закрыты, алтарь информационный. Нет новых мобов в открытом мире, постоянного сохранения WorldState, высотной физики, полноценного босса или ручной визуальной приёмки. Следующая задача: завершить проверку и исправить дефекты, затем развить WorldState, реальные боевые участки и меню; не расширять объём релиза. См. [HUB-TECH](../../migration/HUB-TECH.md).
+
+---
+
 ## TECH 0.5.0 · контрольная точка 16.12.2026
 
 Проверенный игровой SHA 82f0382a4b23fe2a5a1083a17eefecea3632987b; [Actions 49650316583](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49650316583) — success; [артефакт](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49650316583/artifacts/16932125806). 15/15 тестов, 6012 карт, исходная регрессия, Chromium и профиль прошли. Подробный [аудит](../../migration/AUDIT.md).
