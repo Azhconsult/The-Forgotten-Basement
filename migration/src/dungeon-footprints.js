@@ -76,8 +76,12 @@ export function footprintOf(layout,cell){return layout.rooms[layout.cellOwner[ce
 export function portId(from,to){return from*GRID*GRID+to}
 // World geometry. Every exterior cell side is a segment; no interior walls.
 // A physical neighbour without a real donor link is always a wall.
-export function geometryFor(layout,map,cell,canLeave=()=>true){
- const shape=footprintOf(layout,cell),segments=[],ports=[]
+/** @typedef {{id:number,from:number,to:number,otherPort:number,side:number,state:'open'|'shut'|'wall',axis:'x'|'y',cross:'x'|'y',sign:number,plane:number,inner:number,center:number}} DungeonPort */
+/** @param {(from:number,to:number)=>boolean} canLeave */
+export function geometryFor(layout,map,cell,canLeave=(_from,_to)=>true){
+ const shape=footprintOf(layout,cell),segments=[]
+ /** @type {DungeonPort[]} */
+ const ports=[]
  for(const i of shape.cells){
   const [x,y]=xy(i),ox=(x-shape.x)*CELL_W,oy=(y-shape.y)*CELL_H
   for(let side=0;side<4;side++){
