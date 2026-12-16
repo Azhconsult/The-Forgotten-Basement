@@ -24,7 +24,9 @@ function connectedMembers(members,map){
  return seen.size===set.size
 }
 export function buildFootprints(map,seed,{singleCell=false}={}){
- const owner=Array(GRID*GRID).fill(null),rooms={}
+ const owner=Array(GRID*GRID).fill(null)
+ /** @type {Record<number,ReturnType<typeof roomShape>>} */
+ const rooms={}
  for(const r of Object.values(map.rooms)){
   const shape=roomShape([r.id],[r.id]);rooms[shape.id]=shape;owner[r.id]=shape.id
  }
