@@ -58,7 +58,7 @@ class HeathScene extends Phaser.Scene{
   const pause=(value:boolean)=>{this.clock.paused=value;if(value){field.clear();game.clearInput();this.hub?.clear()}el('pause').textContent=value?'Продолжить':'Пауза'}
   const mode=el('mode') as HTMLSelectElement,layout=el('layout') as HTMLSelectElement
   const restart=()=>{
-   game.clearInput();this.hub?.clear();field.clear()
+   game.clearInput();this.hub?.clear();this.hub?.dismount();field.clear()
    this.hub=undefined
    this.expedition=undefined
    const running=mode.value==='dungeon',city=mode.value==='hub'
@@ -152,6 +152,8 @@ class HeathScene extends Phaser.Scene{
    if(q.kind==='dungeon'){mode.value='dungeon';restart();sync()}
   }
   el('hub-interact').onclick=()=>{void interact()}
+  const mount=()=>{if(this.hub?.area==='city'&&!this.clock.paused)this.hub.toggleMount()}
+  el('mount').onclick=mount
   el('pause').onclick=()=>pause(!this.clock.paused)
   const repeat=()=>{if(this.hub?.area==='woodland'){home();return}restart();sync()}
   el('restart').onclick=repeat
@@ -186,6 +188,7 @@ class HeathScene extends Phaser.Scene{
    if(this.hub){
     if(this.clock.paused)return
     if(e.code==='KeyE')void interact()
+    else if(e.code==='KeyM')mount()
     else if(this.hub.area==='woodland'){
      if(e.code==='KeyQ'&&!field.dead)field.view.action('smoke')
      if(map[e.code])field.key(map[e.code],true)
@@ -224,6 +227,10 @@ class HeathScene extends Phaser.Scene{
  }
  update(_:number,delta:number){
   const game=this.controller
+  const mounted=this.hub?.area==='city'&&this.hub.mounted,mountButton=el('mount')
+  mountButton.hidden=this.hub?.area!=='city'
+  const mountLabel=mounted?'Спешиться · M':'Лошадь · M'
+  if(mountButton.textContent!==mountLabel){mountButton.textContent=mountLabel;mountButton.setAttribute('aria-pressed',String(mounted))}
   if(this.hub){
    const hub=this.hub,field=this.frontier,outside=hub.area==='woodland'
    if(outside)field.sync(hub)

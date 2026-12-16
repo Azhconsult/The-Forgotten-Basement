@@ -1,9 +1,10 @@
-import {maps,scenery,type HubWorld,type Scenery} from './hub-world'
+import {maps,scenery,CITY_SCALE,CITY_HERO_SCALE,STAIR,animationFrame,type HubWorld,type Scenery} from './hub-world'
 import type {Frontier} from './frontier'
 import sheet0 from '../art/ART-002.1/atlases/atlas-00.json'
 import sheet1 from '../art/ART-002.1/atlases/atlas-01.json'
 import sheet2 from '../art/ART-002.1/atlases/atlas-02.json'
 export const environment={
+ mount:new URL('../art/CITY-POLISH-001/mount-atlas.png?no-inline',import.meta.url).href,
  land0:new URL('../art/ART-002.1/atlases/atlas-00.png?no-inline',import.meta.url).href,
  land1:new URL('../art/ART-002.1/atlases/atlas-01.png?no-inline',import.meta.url).href,
  land2:new URL('../art/ART-002.1/atlases/atlas-02.png?no-inline',import.meta.url).href
@@ -22,7 +23,8 @@ function shade(c:C,x:number,y:number,w:number,h:number,color='#11180966'){
 export class HubArt{
  private frames:Record<string,Frame>={}
  private bases=new Map<Ground,HTMLCanvasElement>()
- constructor(images:Record<string,HTMLImageElement>){
+ private riverSurface?:HTMLCanvasElement
+ constructor(private images:Record<string,HTMLImageElement>){
   ;[sheet0,sheet1,sheet2].forEach(({frames},i)=>{
    for(const [id,f] of Object.entries(frames))this.frames[id]={...f.frame,img:images['land'+i]}
   })
@@ -39,7 +41,7 @@ export class HubArt{
    return c.createPattern(tile.canvas,'repeat')!
   }
   const prop=this.stamp.bind(this,c)
-  const stone=pattern('cobbles',104),grass=pattern('grass',152),earth=pattern('earth',136)
+  const stone=pattern('cobbles',city?68:104),grass=pattern('grass',152),earth=pattern('earth',136)
   const wood=pattern('wood',126),water=pattern('water',165)
   const fill=(paint:string|CanvasPattern,x=0,y=0,width=w,height=h)=>{
    c.fillStyle=paint;c.fillRect(x,y,width,height)
@@ -86,7 +88,10 @@ export class HubArt{
      for(const y of [932,990,1047,1084])prop('wall_pillar',x+dx+4,y,27,42)
     }
    }
-   prop('staircase',1200,485,210,119)
+   // Top landing and bottom approach share the same masonry and clear gap.
+   fill('#514a3c',1105,STAIR.landingTop,190,STAIR.bottom-STAIR.landingTop+10)
+   fill(stone,1110,STAIR.landingTop,180,STAIR.bottom-STAIR.landingTop+42)
+   prop('staircase',STAIR.x,STAIR.bottom,STAIR.width,STAIR.bottom-STAIR.top)
    for(const x of [68,473,777,962,1469,1624,1950,2332]){
     for(const y of [362,582,1142,1443]){
      prop('fern',x,y,46)
@@ -137,9 +142,24 @@ export class HubArt{
   }
   this.bases.set(key,c.canvas);return c.canvas
  }
- private light(c:C,x:number,y:number,r:number){
+ private river(c:C,t:number){
+  if(!this.riverSurface){const surface=layer(2565,88);for(let x=0;x<2565;x+=165)this.stamp(surface,'tile_water',x+82.5,165,165,165);this.riverSurface=surface.canvas}
+  const offset=Math.floor(t*12)%165
+  // Animated inner channel only; banks and walkable bridge decks remain stationary.
+  c.save();c.globalAlpha=.7
+  for(const [x,w] of [[0,540],[700,1000],[1860,540]])c.drawImage(this.riverSurface,offset+x,0,w,88,x,941,w,88)
+  c.restore()
+ }
+ private mount(c:C,world:HubWorld){
+  const d=world.dir,row=d===0?0:d===4?2:1,flip=d>=5,frame=world.moving?world.frame%4:0
+  const w=92,h=w*176/160
+  c.save();c.translate(world.pos.x,world.pos.y);if(flip)c.scale(-1,1)
+  c.drawImage(this.images.mount,frame*160,row*176,160,176,-w/2,-h*170/176,w,h)
+  c.restore()
+ }
+ private light(c:C,x:number,y:number,r:number,strength=1){
   const g=c.createRadialGradient(x,y,0,x,y,r)
-  g.addColorStop(0,'#ffb94150');g.addColorStop(1,'#ffbf4900')
+  g.addColorStop(0,`rgba(255,185,65,${.31*strength})`);g.addColorStop(1,'#ffbf4900')
   c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
  }
  private object(c:C,o:Scenery,world:HubWorld){
@@ -148,22 +168,41 @@ export class HubArt{
   c.save()
   if(y>p.y&&p.y>y-h+4&&Math.abs(x-p.x)<w*.48+15)c.globalAlpha=.38
   shade(c,x,y-6,w*.44,Math.min(w*.108,23),'#14180756')
-  this.stamp(c,id,x,y,w)
-  if(id.includes('torch')||id.includes('brazier')||id==='lantern_post')this.light(c,x,y-h*.72,70)
+  const t=world.elapsed+((x*13+y*7)%97)/97
+  if(id==='brazier_lit'||id==='floor_torch_lit'){
+   // Keep the solid pedestal and bowl. Replace, rather than duplicate, the painted flame.
+   const fraction=id==='brazier_lit'?.58:.62,cut=Math.round(f.h*(1-fraction)),baseH=h*fraction
+   c.drawImage(f.img,f.x,f.y+cut,f.w,f.h-cut,x-w/2,y-baseH,w,baseH)
+   const frame=String(animationFrame(t,8)+1).padStart(2,'0'),large=id==='brazier_lit',fw=w*(large?1.18:1.55)
+   this.stamp(c,(large?'fire_large_':'fire_torch_')+frame,x,y-baseH+Math.round(h*.06),fw,Math.round(h*(large?.58:.53)))
+  }else this.stamp(c,id,x,y,w)
+  if(id==='fountain_static'){
+   // Animated glints follow the two visible fountain streams, then spread over the basin.
+   c.save();c.lineWidth=1.6;c.strokeStyle='#d5faff';c.lineCap='round'
+   for(const side of [-1,1])for(let i=0;i<5;i++){
+    const p=(t*1.35+i/5)%1,yy=y-h*(.79-.38*p),xx=x+side*w*(.15+.09*p)
+    c.globalAlpha=.18+.4*Math.sin(p*Math.PI);c.beginPath();c.moveTo(xx,yy);c.lineTo(xx+side*1.1,yy+4);c.stroke()
+   }
+   for(let i=0;i<3;i++){const p=(t*.9+i/3)%1;c.globalAlpha=(1-p)*.33;c.beginPath();c.ellipse(x,y-h*.37,w*(.09+.26*p),h*(.014+.045*p),0,0,Math.PI*2);c.stroke()}
+   c.restore()
+  }
+  if(id.includes('torch')||id.includes('brazier')||id==='lantern_post')this.light(c,x,y-h*.72,70,.76+.19*Math.sin(t*7)+.05*Math.cos(t*13))
   c.restore()
  }
  draw(c:C,world:HubWorld,hero:(c:C,x:number,y:number,dir:number,frame:number,moving:boolean)=>void){
   if(world.area==='woodland')return
-  const cam=world.camera(),{x,y}=world.pos
-  c.save();c.translate(-Math.round(cam.x),-Math.round(cam.y))
+  const cam=world.camera(),{x,y}=world.pos,s=world.area==='city'?CITY_SCALE:1
+  c.save();c.scale(s,s);c.translate(-Math.round(cam.x),-Math.round(cam.y))
   c.drawImage(this.ground(world.area),0,0)
+  if(world.area==='city')this.river(c,world.elapsed)
   const drawHero=()=>{
-   shade(c,x,y-2,20,7)
-   hero(c,x,y,world.dir,world.frame,world.moving)
+   if(world.mounted){shade(c,x,y-2,28,8);this.mount(c,world);return}
+   const h=CITY_HERO_SCALE;shade(c,x,y-2,20*h,7*h)
+   c.save();c.translate(x,y);c.scale(h,h);hero(c,0,0,world.dir,world.frame,world.moving);c.restore()
   }
   let drawn=false
   for(const o of scenery[world.area]){
-   if(o.y<cam.y-16||o.y>cam.y+870||Math.abs(o.x-cam.x-480)>490+o.width/2)continue
+   if(o.y<cam.y-16||o.y>cam.y+540/s+330||Math.abs(o.x-cam.x-480/s)>490/s+o.width/2)continue
    if(!drawn&&o.y>=y){drawHero();drawn=true}
    this.object(c,o,world)
   }

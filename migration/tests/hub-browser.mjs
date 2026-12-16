@@ -12,6 +12,12 @@ try{
  await page.selectOption('#mode','hub');await page.waitForFunction(()=>scene.hub?.area==='city')
  const shot=async n=>page.locator('#play canvas').screenshot({path:folder+'/'+n+'.png'})
  await shot('hub-city')
+ // Mount and animated scenery use ordinary keyboard input; no combat state changes.
+ await page.keyboard.press('m');await page.waitForFunction(()=>scene.hub.mounted)
+ await shot('city-mounted');await page.keyboard.press('m');await page.waitForFunction(()=>!scene.hub.mounted)
+ await page.evaluate(()=>scene.hub.change('city',{x:1200,y:520}));await shot('city-stairs')
+ await page.evaluate(()=>scene.hub.change('city',{x:620,y:1000}));await shot('city-river')
+ await page.evaluate(()=>scene.hub.change('city',{x:1200,y:1320}))
  await page.keyboard.down('s');await page.waitForFunction(()=>scene.hub.pos.y>=1360);await page.keyboard.up('s');await page.keyboard.press('e')
  await page.waitForFunction(()=>scene.hub?.area==='woodland');await shot('hub-woodland')
  await page.waitForFunction(()=>scene.frontier.view.snapshot().health.hp<5)

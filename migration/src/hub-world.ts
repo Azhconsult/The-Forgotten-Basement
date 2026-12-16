@@ -1,5 +1,13 @@
 // HUB-CITY-001. Authored, permanent geometry. Coordinates are world-space feet.
 export type Area='city'|'lodge'|'woodland'
+// City coordinates remain stable for the established routes; a larger rendered world
+// and proportionally slower logical walking preserve screen-space walking speed.
+export const CITY_SCALE=1.25
+export const CITY_WALK=84
+export const CITY_MOUNT=195
+export const CITY_HERO_SCALE=.72
+export const STAIR={x:1200,top:347,bottom:477,width:180,landingTop:322}
+export function animationFrame(time:number,fps:number,count=4){return Math.floor(Math.max(0,time)*fps)%count}
 export type Point={x:number,y:number}
 export type Rect={x:number,y:number,w:number,h:number}
 export type Feature={id:string,name:string,x:number,y:number,kind:'altar'|'storage'|'training'|'lodge'|'exit'|'prison'|'return'|'dungeon'|'secret'|'flight',description:string}
@@ -54,7 +62,9 @@ for(const x of [880,1520]){
  city('planter',x-57,1282,64)
  city('barrel',x+91,1291,36)
 }
-city('fountain_static',1200,1203,156,.78,56)
+city('fountain_static',1200,1203,204,.78,64)
+// Monument and fountain form one composition; retain the central walking lane.
+city('guardian_statue',1200,1087,122,.68,40)
 for(const x of [1060,1340])city('bench',x,1186,88,.78)
 city('signpost',739,1158,56,.32)
 city('weapon_rack',711,1247,91)
@@ -76,7 +86,7 @@ city('barrel',443,759,43)
 city('well',495,647,80)
 city('chaos_altar_lit',1200,747,129,.8,59)
 for(const x of [1037,1363]){
- city('guardian_statue',x,733,85,.72,42)
+ city('guardian_statue',x,733,112,.72,42)
  city('planter',x,764,83)
 }
 for(const x of [530,710,1690,1870])for(const y of [897,1091])city('lantern_post',x,y,51,.34,17)
@@ -88,7 +98,7 @@ for(const x of [118,767,1648,2282]){
  for(const y of [318,643,1211])city('oak',x,y,171,.29)
 }
 for(const x of [138,405,672,939,1461,1728,1995,2262])city('wall_long',x,467,286,0)
-for(const x of [1077,1323])city('wall_pillar',x,470,72,0)
+for(const x of [1090,1310])city('wall_pillar',x,470,70,0)
 city('house_stone',1200,303,310,.82,122)
 for(const x of [1007,1393]){
  city('watchtower',x,289,136,.75,65)
@@ -129,32 +139,38 @@ export class HubWorld{
  phase=0
  frame=0
  moving=false
+ mounted=false
+ elapsed=0
  private keys=new Set<string>()
  visited=new Set<string>(['gate'])
  key(k:string,down:boolean){if(down)this.keys.add(k);else this.keys.delete(k)}
  clear(){this.keys.clear();this.moving=false}
+ toggleMount(){if(this.area!=='city')return false;this.mounted=!this.mounted;this.phase=this.frame=0;return this.mounted}
+ dismount(){this.mounted=false;this.phase=this.frame=0}
  change(area:Area,at:Point=maps[area].spawn){
   if(!passable(area,at))throw Error('Blocked arrival '+area)
-  this.area=area;this.pos={...at};this.clear();this.phase=this.frame=0;this.dir=0;this.discover()
+  this.dismount();this.area=area;this.pos={...at};this.clear();this.phase=this.frame=0;this.dir=0;this.discover()
  }
  step(dt=1/60){
+  this.elapsed+=dt
   const x=Number(this.keys.has('d'))-Number(this.keys.has('a')),y=Number(this.keys.has('s'))-Number(this.keys.has('w'))
   const n=Math.hypot(x,y)
   this.moving=false
   if(!n)return
   this.dir=(Math.round(Math.atan2(-x,y)/(Math.PI/4))+8)%8
-  const dx=x/n*105*dt,dy=y/n*105*dt,old={...this.pos}
+  const speed=this.area==='city'?(this.mounted?CITY_MOUNT:CITY_WALK):105
+  const dx=x/n*speed*dt,dy=y/n*speed*dt,old={...this.pos}
   const a={x:this.pos.x+dx,y:this.pos.y};if(passable(this.area,a))this.pos=a
   const b={x:this.pos.x,y:this.pos.y+dy};if(passable(this.area,b))this.pos=b
   const d=Math.hypot(this.pos.x-old.x,this.pos.y-old.y)
   this.moving=d>0
-  if(this.moving){this.phase=(this.phase+d/84)%1;this.frame=Math.min(5,Math.floor(this.phase*6))}
+  if(this.moving){const frames=this.mounted?4:6;this.phase=(this.phase+d/(this.mounted?100:84))%1;this.frame=Math.min(frames-1,Math.floor(this.phase*frames))}
   this.discover()
  }
  zone(){return maps[this.area].zones.find(z=>contains(z.rect,this.pos))}
  discover(){const z=this.zone();if(z)this.visited.add(z.id)}
  nearby(){return maps[this.area].features.filter(q=>Math.hypot(q.x-this.pos.x,q.y-this.pos.y)<=66).sort((a,b)=>Math.hypot(a.x-this.pos.x,a.y-this.pos.y)-Math.hypot(b.x-this.pos.x,b.y-this.pos.y))[0]}
- camera(){const m=maps[this.area];return {x:Math.max(0,Math.min(m.w-960,this.pos.x-480)),y:Math.max(0,Math.min(m.h-540,this.pos.y-285))}}
+ camera(){const m=maps[this.area],s=this.area==='city'?CITY_SCALE:1;return {x:Math.max(0,Math.min(m.w-960/s,this.pos.x-480/s)),y:Math.max(0,Math.min(m.h-540/s,this.pos.y-285/s))}}
  interact(){const f=this.nearby();if(!f)return undefined
   if(f.kind==='lodge')this.change('lodge')
   else if(f.kind==='exit')this.change('woodland')
