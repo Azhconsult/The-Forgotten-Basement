@@ -55,3 +55,17 @@ test('thematic floor pools, split, contact and real pursuit',()=>{
  Object.assign(r.guardian.s,{state:'windup',ticks:1,attack:'roots',targets:[{x:350,y:260},{x:260,y:350},{x:600,y:340}]})
  r.step();assert(g.snapshot().actors.length>=3)
 })
+import {selectBoss,weights} from '../src/boss-pool.js'
+test('stable boss rarity, champions and final source of corruption',()=>{
+ for(const r of ['prison','garden']){
+  const count=weights.map(()=>0),variants=new Set()
+  for(let i=0;i<10000;i++){
+   const b=selectBoss(i,r,1)
+   assert.deepEqual(b,selectBoss(i,r,1))
+   count[b.id]++;variants.add(b.id+':'+b.rank)
+   assert.equal(selectBoss(i,'garden',5).id,4)
+  }
+  assert.equal(variants.size,30)
+  count.forEach((v,i)=>assert(Math.abs(v-weights[i]*100)<160))
+ }
+})

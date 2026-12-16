@@ -56,7 +56,7 @@ export class Expedition{
  private distances=new Map<number,number>()
  route?:{region:'prison'|'garden',depth:number}
  constructor(game:Combat,seed:number,singleCell=false,health?:Snapshot['health'],route?:{region:'prison'|'garden',depth:number}){
-  this.route=route;Object.assign(this.guardian,{route})
+  this.route=route;if(route)this.guardian.configure(route,seed)
   this.game=game;this.seed=seed>>>0
   this.map=dungeon(this.seed,1,0)
   this.layout=buildFootprints(this.map,this.seed,{singleCell})
@@ -118,6 +118,7 @@ export class Expedition{
   g.guardArt(arena?this.guardian.art.bind(this.guardian):undefined)
   const formation:EncounterFormation|undefined=arena&&battle?[['keeper',480,295]]:battle&&!this.space.legacyFixture?encounterFor(this.space,this.distances.get(this.space.id)??1,buildObstacles(this.space)).formation as EncounterFormation:undefined
   g.enter(battle?fights[main.seed%3]:'quiet',Math.floor(main.seed/3)%3,main.type==='treasure'&&!main.rewardClaimed,arrival,keepWalking,this.space,formation)
+  if(arena&&battle)g.snapshot().actors[0].hp=this.guardian.s.maxHp
   if(!this.space.legacyFixture)g.bindBlocks(this.debris.blocks(this.space),b=>this.debris.strike(this.space,this.drops,b))
   this.drops.message=""
   if(!this.space.legacyFixture)this.special.enter(main,this.drops,g)
@@ -266,7 +267,7 @@ export class Expedition{
   }
   if(this.room.type==='trial'&&!this.trial)return this.drops.keys?'E · Открыть за ключ':this.confirming?'E · Начать бой   Esc · Отмена':'Нет ключа · E · Испытание двух волн'
   if(this.room.type==='trial'&&this.trial>0&&this.trial<3)return this.waitWave?'Следующая волна…':'Испытание · волна '+this.trial+' / 2'
-  if(this.room.type==='boss')return !this.guardian.s.defeated?'Страж грибницы':this.confirming?'E · Вернуться в Оплот     Esc · Остаться':'E · Забрать реликвию слева или выйти через портал справа'
+  if(this.room.type==='boss')return !this.guardian.s.defeated?(this.guardian.variant?.name??'Страж грибницы'):this.confirming?'E · Вернуться в Оплот     Esc · Остаться':'E · Забрать реликвию слева или выйти через портал справа'
   if(this.special.red&&this.room.cleared)return 'Алый ключ · E у алой метки на стене'
   if(this.drops.message)return this.drops.message
   if(this.room.type==='treasure'&&!this.room.rewardClaimed){

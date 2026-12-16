@@ -23,6 +23,7 @@ const labStart=qa&&!prisonDemo&&!guardianDemo&&!new URLSearchParams(location.sea
 import {setPrisonAtlas} from './drops'
 const textures={
  treasury:new URL('../art/campaign/treasury.png',import.meta.url).href,
+ rewards:new URL('../art/campaign/rewards.png',import.meta.url).href,
  monsters:new URL('../art/campaign/monsters.png',import.meta.url).href,
  mycelium:new URL('../art/campaign/props.png',import.meta.url).href,
  relicIcons:new URL('../art/prison-082/items.png',import.meta.url).href,

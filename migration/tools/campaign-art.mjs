@@ -2,6 +2,7 @@ import {createCanvas,loadImage} from '@napi-rs/canvas'
 import fs from 'node:fs'
 const root='migration/art/campaign/'
 const sheets={
+ rewards:'cap vial cuff pick feather apple acorn ring boots fang heart hourglass hollow descent spikes fruit',
  monsters:'twins thorn ember sovereign apple boar raven widow curse fly0 fly1 rat shoot runner burst jailer',
  props:'coin key bomb lock cluster rock pot altar cap cap_cast puff puff_cast spore charm wind gem',
  treasury:'locked unlocked lifting open portal0 portal1 portal2 portal3 boots bracers crown vest hood monocle mask pendant'
