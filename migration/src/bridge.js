@@ -55,6 +55,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    const held=keepWalking?[...keys].filter(k=>['w','a','s','d'].includes(k)):[]
    Spoils.dismiss();settings.layout=layout;WolfLab.select(mode)
    clearInput();resetCombat();RogueActions.interrupt();IdleRig.reset();HurtRig.clearHazards()
+   if(space?.depth)for(const w of WolfLab.room.actors)scaleActor(w,space.depth)
    if(space&&space.cells.length>1&&!formation)for(const w of WolfLab.room.actors){w.x+=(space.width-960)/2;w.y+=(space.height-540)/2;Terrain.correct(w,WolfLab.room.blocks,w.spec.radius)}
    Object.assign(p,{x:480,y:285,moving:false,dir:0,frame:0,pose:'idle',hold:0},arrival||{})
    for(const k of held)keys.add(k)
@@ -62,6 +63,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
   },
   canTravel:()=>!HurtRig.state().dead&&!HurtRig.busy()&&!RogueActions.active(),
   collect:Spoils.take,
+  summon:(type,x,y)=>sprout(WolfLab.room,type,x,y),
   guardHit:(n,x,y)=>HurtRig.hit(p,n,x,y,interruptForDamage),
   guardArt:fn=>{guardianArt=fn},
   bindBlocks(blocks,strike){
@@ -74,7 +76,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
   aimDir(){const v=aimInput();return v?direction(...v):p.dir},
   blast(x,y){
    const room=WolfLab.room
-   for(const a of room.actors)if(a.hp>0&&Math.hypot(a.x-x,a.y-y)<=88)room.damage(a,8)
+   for(const a of [...room.actors])if(a.hp>0&&Math.hypot(a.x-x,a.y-y)<=88)room.damage(a,8)
    if(Math.hypot(p.x-x,p.y-y)<=88)HurtRig.hit(p,1,p.x-x,p.y-y,interruptForDamage)
   },
   itemIcon:Relics.icon,

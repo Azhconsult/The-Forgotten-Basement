@@ -35,3 +35,23 @@ for(const region of ['prison','garden'])test(region+' five maps, gates, carryove
  const restart=new Campaign(g,900,region)
  assert.equal(restart.purse.coins,0);assert.equal(g.inventory().owned.length,0)
 })
+import {rosterFor} from '../src/dungeon-encounters.js'
+test('thematic floor pools, split, contact and real pursuit',()=>{
+ for(let i=1;i<=5;i++){
+  const ids=r=>rosterFor(r,i).map(q=>q.id)
+  assert(ids('garden').includes('gnat')&&ids('prison').includes('gnat'))
+  assert(!ids('prison').some(id=>['EN01','EN02'].includes(id)))
+ }
+ const g=game(),r=new Campaign(g,705,'prison').current
+ g.summon('nest',600,270);g.blast(600,270)
+ const children=g.snapshot().actors.filter(a=>a.type==='runner')
+ assert.equal(children.length,2)
+ const x=children[0].x
+ for(let i=0;i<100;i++)r.step()
+ assert(children[0].x<x)
+ r.startGuardianDemo()
+ const {p,health}=g.snapshot()
+ Object.assign(p,{x:480,y:295});r.step();assert(g.snapshot().health.hp<health.hp)
+ Object.assign(r.guardian.s,{state:'windup',ticks:1,attack:'roots',targets:[{x:350,y:260},{x:260,y:350},{x:600,y:340}]})
+ r.step();assert(g.snapshot().actors.length>=3)
+})

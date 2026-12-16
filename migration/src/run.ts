@@ -56,7 +56,7 @@ export class Expedition{
  private distances=new Map<number,number>()
  route?:{region:'prison'|'garden',depth:number}
  constructor(game:Combat,seed:number,singleCell=false,health?:Snapshot['health'],route?:{region:'prison'|'garden',depth:number}){
-  this.route=route
+  this.route=route;Object.assign(this.guardian,{route})
   this.game=game;this.seed=seed>>>0
   this.map=dungeon(this.seed,1,0)
   this.layout=buildFootprints(this.map,this.seed,{singleCell})
@@ -143,6 +143,7 @@ export class Expedition{
  refreshGeometry(){
   this.portCache.clear()
   this.space=geometryFor(this.layout,this.map,this.room.id,(from:number,to:number)=>this.lockId(from,to)===undefined&&!this.ended&&passages({map:this.map,room:this.map.rooms[from]}).canLeave(to))
+  if(this.route)Object.assign(this.space,this.route)
  }
  step=()=>{
   if(this.ended)return

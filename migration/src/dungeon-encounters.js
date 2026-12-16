@@ -1,13 +1,24 @@
 // DUNGEON-003.10–14: room composition and safe deterministic spawn positions.
-const kinds=[{id:'cap',cost:1,radius:23,weight:38},{id:'EN04',cost:1,radius:21,weight:32},{id:'puff',cost:2,radius:25,weight:17},{id:'EN03',cost:2,radius:19,weight:13}]
+const legacyKinds=[{id:'cap',cost:1,radius:23,weight:38},{id:'EN04',cost:1,radius:21,weight:32},{id:'puff',cost:2,radius:25,weight:17},{id:'EN03',cost:2,radius:19,weight:13}]
+const species={
+ cap:[1,23],puff:[2,25],EN04:[1,21],EN02:[1,23],EN01:[2,25],rat:[1,15],bird:[2,17],gnat:[1,11],jailer:[2,23],nest:[2,25],runner:[1,15]
+}
+const pools={
+ prison:['cap puff EN04 gnat','cap puff rat nest gnat','rat jailer nest runner gnat','jailer bird rat gnat nest','nest jailer puff runner gnat'],
+ garden:['EN02 EN01 EN04 gnat rat bird','EN02 EN04 bird gnat nest','rat bird gnat nest EN04','runner puff bird gnat nest','jailer bird cap gnat nest']
+}
+export function rosterFor(region,depth){
+ return pools[region][depth-1].split(' ').map((id,i)=>({id,cost:species[id][0],radius:species[id][1],weight:Math.max(12,30-4*i)}))
+}
 const rng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export function threatBudget(g,d){return clamp(3+Math.floor(d/2)+g.cells.length-1,3,8)}
 function weighted(list,r){let t=r*list.reduce((s,k)=>s+k.weight,0);for(const k of list)if((t-=k.weight)<0)return k;return list.at(-1)}
 export function encounterFor(g,d,blocks=[],budgetOverride){
+ const kinds=g.region?rosterFor(g.region,g.depth):legacyKinds
  const random=rng((g.seed^0x10d003)>>>0),size=g.cells.length,min=size===1?2:size===2?3:4,max=size===1?5:size===2?7:9
- const base=budgetOverride??threatBudget(g,d),v=random(),budget=budgetOverride??clamp(base+(v<.2?-1:v>.8?1:0),min,8)
+ const base=budgetOverride??threatBudget(g,d)+(g.depth?Math.floor(g.depth/2):0),v=random(),budget=budgetOverride??clamp(base+(v<.2?-1:v>.8?1:0),min,8)
  let left=budget;const roster=[],counts={}
  while(left>0&&roster.length<max){
   const reserve=Math.max(0,min-roster.length-1)

@@ -1,6 +1,7 @@
 import {newGuardian,hurtGuardian,tickGuardian,ATTACKS,direction} from '../art/dungeon-003/guardian/boss-rules.mjs'
 const bounds={left:90,right:870,top:130,bottom:463}
 export class Guardian{
+ route=undefined
  s=newGuardian(480,295,138)
  age=0
  flash=0
@@ -12,19 +13,29 @@ export class Guardian{
   this.age++;this.flash=Math.max(0,this.flash-1)
   const target=actors[0]
   if(target&&target.hp<s.hp){hurtGuardian(s,s.hp-target.hp);this.flash=6}
+  if(s.hp>0&&Math.hypot(s.x-p.x,s.y-p.y)<52)game.guardHit(.5,p.x-s.x,p.y-s.y)
   this.moving=false
   if(s.state==='idle'&&this.age>36&&Math.hypot(s.x-p.x,s.y-p.y)>94){
    this.moving=true;s.aim=Math.atan2(p.y-s.y,p.x-s.x)
    s.x+=Math.cos(s.aim)*1.3;s.y+=Math.sin(s.aim)*1.3
   }
   for(const e of tickGuardian(s,p,bounds)){
+   if(e.type==='attack'&&s.attack==='roots'&&this.route){
+    for(const q of s.targets.slice(1)){
+     const live=actors.filter(w=>w.hp>0).length
+     if(live<5)game.summon(this.route.region==='garden'?'gnat':'runner',q.x,q.y)
+    }
+   }
    if(e.type==='attack'&&s.attack==='slam'){
     const {arrows}=game.snapshot()
     for(let i=0;i<8;i++)arrows.push({x:s.x,y:s.y,a:s.aim+(i+.5)*Math.PI/4,speed:122,remaining:395,damage:.5,spore:true})
    }
    if(e.type==='damage')game.guardHit(e.halfHearts/2,p.x-s.x,p.y-s.y)
   }
-  if(!s.hp)game.snapshot().arrows.length=0
+  if(!s.hp){
+   game.snapshot().arrows.length=0
+   for(const w of actors.slice(1))if(w.hp>0){w.hp=0;w.age=0;w.phase='dead'}
+  }
   if(target){target.x=s.x;target.y=s.y}
  }
  art(c,images,layer){
@@ -54,7 +65,7 @@ export class Guardian{
      }
     }else for(const q of s.attack==='roots'?s.targets:[s]){
      cloud(q.x,q.y,a.radius,a.halfAngle)
-     if(s.attack==='roots'&&!preparing)c.drawImage(images.mycelium,0,64,64,64,q.x-42,q.y-64,84,84)
+     if(s.attack==='roots'&&!preparing&&!this.route)c.drawImage(images.mycelium,0,64,64,64,q.x-42,q.y-64,84,84)
     }
    }
    if(s.defeated)c.drawImage(images.treasury,Math.floor(this.age/9)%4*64,64,64,64,585,169,130,130)
