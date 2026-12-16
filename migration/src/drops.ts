@@ -67,6 +67,11 @@ export class Drops{
    d.opening=0;d.opened=true
    const roll=stream(d.seed^0x16d003),t=roll(100)
    const give=(k:Kind,n:number,dx=0)=>this.add(room,d.id+'/'+k,k,n,roll(2**32),{x:d.x+dx,y:d.y})
+   if(d.id==='trial'){
+    give('coin',4+roll(3),-15)
+    give(t<30?'trinket':roll(2)?'key':'bomb',1,15)
+    continue
+   }
    if(d.locked||t<60)give('coin',d.locked?3+roll(3):2+roll(4),d.locked?-15:0)
    if(d.locked||t>=60&&t<85)give(roll(2)?'key':'bomb',1,d.locked?15:0)
    else if(t>=85)give('heart',1)

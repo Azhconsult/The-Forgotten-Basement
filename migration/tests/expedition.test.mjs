@@ -206,3 +206,19 @@ test('live Q fuse opens both hidden types, reciprocal links, scarlet key spent o
  r.use();assert.equal(r.special.red,0);r.enter(m.rooms[via])
  assert(r.room.doors.includes(m.ultra));assert.equal(m.near(m.boss).filter(i=>m.rooms[i]).length,1)
 })
+test('optional trial, two waves separated by 90 ticks, one persistent chest',()=>{
+ const r=init(false),g=r.game,t=Object.values(r.map.rooms).find(a=>a.type==='trial')
+ r.enter(t);assert(t.cleared);r.use();assert(r.confirming)
+ r.enter(t);assert(!r.confirming);r.use();r.use()
+ for(const n of [1,2]){
+  assert.equal(r.trial,n);assert(!t.cleared);assert(g.snapshot().actors.length)
+  for(const a of g.snapshot().actors){assert(Math.hypot(a.x-480,a.y-285)>=180);a.hp=0}
+  r.step()
+  if(n===1){assert.equal(r.waitWave,90);for(let i=0;i<90;i++)r.step()}
+ }
+ assert(t.cleared);r.enter(t)
+ const list=r.drops.list(t.id)
+ assert.equal(list.length,1);assert(!list[0].locked)
+ r.use();for(let i=0;i<24;i++)r.drops.tick(t.id)
+ assert.equal(list.length,3);assert(list[1].n>=4&&list[1].n<=6)
+})

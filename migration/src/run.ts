@@ -56,11 +56,24 @@ export class Expedition{
   game.newRun(this.seed,health)
   this.enter(this.room)
  }
+ trial=0
+ waitWave=0
+ confirming=false
+ private wave(n:number){
+  const g=this.space,{x,y,dir}=this.game.snapshot().p,bs=this.debris.blocks(g)
+  const avoid=[...bs.filter(b=>b.state!=='destroyed'),{x,y,radius:145}]
+  const formation=encounterFor({...g,seed:g.seed^n},1,avoid,n===1?4:6).formation as EncounterFormation
+  this.trial=n
+  this.room.cleared=false;this.refreshGeometry()
+  this.game.enter('pack',0,false,{x,y,dir},false,this.space,formation)
+  this.game.bindBlocks(bs,b=>this.debris.strike(this.space,this.drops,b))
+ }
  private enter(r:Room,arrival?:Arrival,keepWalking=false){
   const m=this.map,g=this.game,shape=footprintOf(this.layout,r.id)
+  this.confirming=false
   this.bombs.active.length=0
   this.room=m.rooms[shape.anchor]
-  const battle=shape.members.some((id:number)=>!m.rooms[id].cleared&&['fight','trial'].includes(m.rooms[id].type))
+  const battle=shape.members.some((id:number)=>!m.rooms[id].cleared&&(m.rooms[id].type==='fight'||this.layout.legacyFixture&&m.rooms[id].type==='trial'))
   for(const id of shape.members){
    const cell=m.rooms[id]
    cell.discovered=cell.visited=true;cell.cleared=!battle
@@ -104,6 +117,16 @@ export class Expedition{
   this.bombs.tick(q=>this.explode(q))
   const s=this.game.snapshot()
   if(!this.room.cleared&&!s.health.dead&&s.actors.every(a=>a.hp<=0)){
+   if(this.room.type==='trial'&&!this.space.legacyFixture){
+    if(this.trial===1){
+     if(!this.waitWave)this.waitWave=90
+     else if(!--this.waitWave)this.wave(2)
+     return
+    }
+    this.trial=3
+    const box=this.drops.add(this.space.id,'trial','chest',1,this.room.seed,{x:480,y:270})
+    box.locked=false
+   }
    for(const id of this.space.members)this.map.rooms[id].cleared=true
    if(!this.space.legacyFixture&&this.room.type==='fight')this.drops.clear(this.space.id,this.space.seed,{x:this.space.width/2,y:this.space.height/2})
    this.game.complete(this.clears++)
@@ -152,6 +175,13 @@ export class Expedition{
   })
  }
  use(kind:'door'|'red'|'secret'='door'){
+  if(this.room.type==='trial'&&!this.space.legacyFixture&&!this.trial&&this.game.canTravel()){
+   const p=this.game.snapshot().p
+   if(Math.hypot(p.x-480,p.y-270)<60){
+    if(this.confirming){this.confirming=false;this.wave(1)}else this.confirming=true
+    return
+   }
+  }
   if(kind==='door')for(const e of this.redEdges()){
    const [d,x,y]=exits[e.side],p=this.game.snapshot().p
    if(Math.hypot(p.x-x-e.ox,p.y-y-e.oy)<=52&&this.reveal(e.cell,d,'red')){this.special.red--;return}
@@ -171,6 +201,7 @@ export class Expedition{
  caption(){
   if(this.ended)return 'Тестовый маршрут пройден · Босс ещё не реализован · R — повтор'
   if(this.game.snapshot().health.dead)return 'Поражение · R — повтор'
+  if(this.room.type==='trial'&&this.trial>0&&this.trial<3)return this.waitWave?'Следующая волна…':'Испытание · волна '+this.trial+' / 2'
   if(this.special.red&&this.room.cleared)return 'Алый ключ · E у алой метки на стене'
   if(this.drops.message)return this.drops.message
   const r=this.room
@@ -190,6 +221,11 @@ export class Expedition{
   if(!this.space.legacyFixture){
    const o=cameraOffset(this.space,this.game.snapshot().p)
    c.save();c.translate(-o.x,-o.y)
+   if(this.room.type==='trial'&&!this.trial){
+    icon(c,'chest',480,270,5)
+    c.save();c.textAlign='center';c.font='bold 15px system-ui';c.fillStyle='#18130ef2';c.fillRect(316,301,328,36)
+    c.fillStyle='#f6d590';c.fillText(this.confirming?'E · Начать испытание     Esc · Уйти':'E · Испытание двух волн',480,324);c.restore()
+   }
    this.special.draw(c,this.room,this.game)
    this.debris.draw(c,this.space)
    for(const d of this.drops.list(this.space.id))drawDrop(c,d)

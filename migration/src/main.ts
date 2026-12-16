@@ -232,6 +232,7 @@ class HeathScene extends Phaser.Scene{
    if((el('gallery') as HTMLDetailsElement).open)return
    if(this.expedition){
     if(this.clock.paused||this.expedition.ended)return
+    if(e.code==='Escape')this.expedition.confirming=false
     if(e.code==='KeyX')this.expedition.claim(true)
     if(e.code==='KeyE')this.expedition.use()
     if(e.code==='KeyQ')this.expedition.plant()
