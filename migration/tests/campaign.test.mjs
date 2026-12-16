@@ -229,3 +229,10 @@ test('poison refreshes without stacking, lightning picks one neighbour and shado
  for(let i=1;i<=180;i++){room.time=i/60;tickVenom(w,room)}
  assert(Math.abs(w.hp-2.25)<1e-6)
 })
+test('the first prison fan leaves wider gaps, higher floors and other attacks unchanged',()=>{
+ const fan=(region,id,depth,attack='sweep')=>volley(region,{id,count:7},{attack,aim:0,x:480,y:285},1,depth).length
+ assert.equal(fan('prison',2,1),5)
+ assert.equal(fan('prison',2,2),7)
+ assert.equal(fan('prison',2,1,'slam'),7)
+ assert.equal(fan('garden',2,1),7)
+})

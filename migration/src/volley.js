@@ -7,7 +7,8 @@ export function volley(region,v,s,turn,depth){
  if(s.attack==='roots'&&v?.final){
   for(let i=0;i<16;i++)if(i%8>=2)add(Math.PI*i/8+turn*.32,(s.phase===1?116:148)/speed,s.phase===1?.008:-.012,0,0,450)
  }else if(s.attack==='sweep'&&v&&[2,4].includes(v.id)){
-  for(let i=0;i<n;i++)add(((i+.5)/n-.5)*tau/3)
+  const fan=region==='prison'&&v.id===2&&depth===1?n-2:n
+  for(let i=0;i<fan;i++)add(((i+.5)/fan-.5)*tau/3)
  }else if(s.attack==='slam'){
   for(let i=0;i<n;i++){
    const a=tau*(i+.5)/n,side=i%2?1:-1
