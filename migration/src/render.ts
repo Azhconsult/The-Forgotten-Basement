@@ -6,6 +6,7 @@ type Camera=Phaser.Cameras.Scene2D.Camera
 type Source=HTMLCanvasElement|HTMLImageElement
 export interface View extends Combat {
  gallery(c:C,species:string,mode:string,time:number,seek:number|null):{caption:string,elapsed:number,cycle:number}
+ hubHero(c:C,x:number,y:number,dir:number,frame:number,moving:boolean):void
  terrain(c:C):void
  actors(c:C,front:boolean):void
  hero(c:C):void

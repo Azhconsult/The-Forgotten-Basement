@@ -1,4 +1,6 @@
 import {Expedition} from './run'
+import {HubWorld} from './hub-world'
+import {HubArt} from './hub-art'
 import {encodeSave,parseSave,type HubLoadout} from './profile'
 import {openStore,saveHub,saveReward,MemoryStore} from './storage'
 import type {Gear} from './core'
@@ -23,6 +25,11 @@ class HeathScene extends Phaser.Scene{
  display!:Display
  clock=new FixedClock()
  expedition?:Expedition
+ hub?:HubWorld
+ hubArt!:HubArt
+ hubNotice=''
+ private city= new HubWorld()
+ private cityView!:View
  galleryTime=0
  seek:number|null=null
  playing=true
@@ -34,23 +41,31 @@ class HeathScene extends Phaser.Scene{
   this.cameras.main.setViewport(0,0,960,540).setRoundPixels(false)
   const images=Object.fromEntries(Object.keys(urls).map(k=>[k,this.textures.get(k).getSourceImage() as HTMLImageElement]))
   this.display=new Display(this,images)
+  this.hubArt=new HubArt(images)
   const makeGame=()=>create(images,()=>document.createElement('canvas'),{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1}) as unknown as View
   // One reusable simulation per context. Both consume the same archived combat code and textures.
   const laboratory=makeGame()
+  this.cityView=makeGame()
   let expeditionGame:View|undefined
   let game=this.controller=laboratory
   const pause=(value:boolean)=>{this.clock.paused=value;el('pause').textContent=value?'Продолжить':'Пауза'}
   const mode=el('mode') as HTMLSelectElement,layout=el('layout') as HTMLSelectElement
   const restart=()=>{
-   game.clearInput()
+   game.clearInput();this.hub?.clear()
+   this.hub=undefined
    this.expedition=undefined
-   const running=mode.value==='dungeon'
+   const running=mode.value==='dungeon',city=mode.value==='hub'
+   if(city)this.hub=this.city
    game=this.controller=running?(expeditionGame??=makeGame()):laboratory
    el('guide').hidden=!running
+   el('hub-guide').hidden=!city
+   el('hub-return').hidden=!(running||city)
+   el('hub-panel').hidden=!city
    el('profile-tools').hidden=running
-   layout.disabled=running
-   for(const node of document.querySelectorAll<HTMLDetailsElement>('details:not(#gallery)'))node.hidden=running
+   layout.disabled=running||city
+   for(const node of document.querySelectorAll<HTMLDetailsElement>('details:not(#gallery)'))node.hidden=running||city
    if(running)this.expedition=new Expedition(game,Number((el('seed') as HTMLInputElement).value))
+   else if(city){this.hubNotice='';(el('gallery') as HTMLDetailsElement).open=false;el('hub-content').textContent='Исследуйте город. Подойдите к объекту и нажмите E.'}
    else if(mode.value.startsWith('route'))game.trail(Number((el('seed') as HTMLInputElement).value),mode.value==='route-keep')
    else game.start(selected(game))
    game.showHP((el('hp') as HTMLInputElement).checked)
@@ -95,10 +110,21 @@ class HeathScene extends Phaser.Scene{
   el("dungeon").onclick=()=>{mode.value="dungeon";restart();sync()}
   el("route").onclick=()=>{mode.value="route";restart();sync()}
   el("keep").onclick=()=>{mode.value="route-keep";restart();sync()}
+  if(!location.search.includes('replay'))mode.value='hub'
   restart()
+  el('hub-return').onclick=()=>{mode.value='hub';restart();sync()}
+  const interact=async()=>{
+   const hub=this.hub;if(!hub)return
+   const q=hub.interact();if(!q)return
+   el('hub-content').textContent=q.name+' · '+q.description
+   if(q.kind==='storage')try{const p=await (await store).read();if(this.hub===hub)el('hub-content').textContent=q.name+' · '+(p.profile.collection.join(', ')||'Коллекция пока пуста.')}catch(e){if(this.hub===hub)el('hub-content').textContent=String(e)}
+   if(q.kind==='training'){mode.value='targets';layout.value='-1';restart();sync()}
+   if(q.kind==='dungeon'){mode.value='dungeon';restart();sync()}
+  }
+  el('hub-interact').onclick=()=>{void interact()}
   el('pause').onclick=()=>pause(!this.clock.paused)
   el('restart').onclick=()=>{restart();sync()}
-  el('step').onclick=()=>{pause(true);(this.expedition?.step??game.step)()}
+  el('step').onclick=()=>{pause(true);(this.hub?()=>this.hub!.step():this.expedition?.step??game.step)()}
   for(const {key,name} of game.gearDefs){
    const b=document.createElement('button'),icon=document.createElement('img')
    icon.src=images[key+'_icon'].src
@@ -126,6 +152,12 @@ class HeathScene extends Phaser.Scene{
    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
    if(e.code==='KeyP')pause(!this.clock.paused)
    if(e.code==='KeyR'){restart();sync()}
+   if(this.hub){
+    if(this.clock.paused)return
+    if(e.code==='KeyE')void interact()
+    else if(map[e.code])this.hub.key(map[e.code],true)
+    return
+   }
    if((el('gallery') as HTMLDetailsElement).open)return
    if(this.expedition){
     if(this.clock.paused||this.expedition.ended)return
@@ -142,8 +174,8 @@ class HeathScene extends Phaser.Scene{
    if(!this.expedition&&e.code==='KeyE'){game.action('use');sync()}
    if(map[e.code])game.key(map[e.code],true)
   })
-  keyboard.on('keyup',(e:KeyboardEvent)=>{if(seen.has(e))return;seen.add(e);if(map[e.code])game.key(map[e.code],false)})
-  const blur=()=>{game.clearInput();this.clock.remainder=0}
+  keyboard.on('keyup',(e:KeyboardEvent)=>{if(seen.has(e))return;seen.add(e);if(map[e.code]){this.hub?.key(map[e.code],false);game.key(map[e.code],false)}})
+  const blur=()=>{game.clearInput();this.hub?.clear();this.clock.remainder=0}
   this.game.events.on('blur',blur)
   this.events.once('shutdown',()=>this.game.events.off('blur',blur))
   if(location.search.includes('replay')){
@@ -154,6 +186,10 @@ class HeathScene extends Phaser.Scene{
  }
  update(_:number,delta:number){
   const game=this.controller
+  if(this.hub){
+   const hub=this.hub;this.clock.advance(delta,()=>hub.step());this.display.present(this.cityView,c=>this.hubArt.draw(c,hub,(...args)=>this.cityView.hubHero(...args)))
+   el('status').textContent=(this.clock.paused?'Ⅱ · ':'')+(hub.zone()?.name??'Переход');return
+  }
   if((el('gallery') as HTMLDetailsElement).open){
    const value=(id:string)=>(el(id) as HTMLSelectElement).value
    if(this.playing)this.galleryTime+=Math.min(.1,delta/1000)*Number(value('scale'))

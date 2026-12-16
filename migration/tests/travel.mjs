@@ -46,3 +46,5 @@ try{
 }finally{await browser.close()}
 
 await import('./profile-browser.mjs')
+
+await import('./hub-browser.mjs')
