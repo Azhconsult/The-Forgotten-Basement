@@ -8,8 +8,10 @@ export type Snapshot={
 export type Attack={profile:string,emission:number,shape:string,motion:string,delivery:string,charge:boolean,split:boolean,pierce:boolean,elements:string[]}
 export type Action='empty'|'drink'|'extract'|'smoke'|'heal'|'shield'|'refill'|'hit'|'kill'|'shot'|'use'|'breath'|'gear'|'runes'|'clear'|'all'
 export type ItemID=`IT-${string}`|`PT-${string}`|`TR-${string}`
-import type {geometryFor} from './dungeon-footprints.js'
-export type DungeonGeometry=ReturnType<typeof geometryFor>
+export type GateState='wall'|'open'|'shut'
+export type DungeonPort={id:number,from:number,to:number,otherPort:number,side:number,state:GateState,axis:'x'|'y',cross:'x'|'y',sign:number,plane:number,inner:number,center:number}
+export type DungeonSegment={cell:number,side:number,ox:number,oy:number,state:GateState,port?:number}
+export type DungeonGeometry={id:number,anchor:number,cells:number[],members:number[],x:number,y:number,cols:number,rows:number,width:number,height:number,segments:DungeonSegment[],ports:DungeonPort[]}
 export type Arrival={x:number,y:number,dir:number}
 export interface Combat {
  newRun(seed:number):void

@@ -62,7 +62,7 @@ export class Expedition{
  private travelPort(id:number,keepWalking=false){
   const p=this.space.ports.find(q=>q.id===id)
   if(!p||p.state!=='open'||this.ended||!this.game.canTravel())return false
-  const destination=geometryFor(this.layout,this.map,p.to)
+  const destination:DungeonGeometry=geometryFor(this.layout,this.map,p.to)
   const reciprocal=destination.ports.find(q=>q.id===p.otherPort)
   if(!reciprocal)throw Error('Missing reciprocal dungeon port')
   this.enter(this.map.rooms[p.to],arrivalAt(destination,reciprocal) as Arrival,keepWalking)
