@@ -1,0 +1,37 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {Campaign,Recovery,Purse} from '../src/campaign.ts'
+import {create} from '../.generated/combat.js'
+import {createCanvas} from '@napi-rs/canvas'
+function game(){return create({},()=>createCanvas(1,1),{speed:105,stride:84,zoom:100,layout:0,rate:3.9,chargeRate:1})}
+test('income, remaining cash, failed receipt and single settlement',()=>{
+ const p=new Purse()
+ assert(!p.reward('buy',-1));p.reward('a',23);assert.equal(p.transferable,5)
+ p.reward('b',-20);assert.equal(p.transferable,3)
+ assert(!p.settle(()=>false));let paid=0
+ assert(p.settle(n=>!!(paid+=n)));assert(!p.settle(()=>true));assert.equal(paid,3)
+})
+test('outside recovery survives reload and expires at 60 seconds',()=>{
+ const m=new Map(),storage={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)}
+ new Recovery(storage).outside(100)
+ const r=new Recovery(storage)
+ assert.equal(r.remaining(100),60);assert.equal(r.remaining(60099),1);assert.equal(r.remaining(60100),0)
+})
+for(const region of ['prison','garden'])test(region+' five maps, gates, carryover and loss',()=>{
+ const g=game(),c=new Campaign(g,705,region),maps=new Set()
+ const d=c.current.drops
+ assert.deepEqual([d.keys,d.bombs,d.coins],[0,0,0])
+ d.keys=2;d.bombs=3;d.receive('a',32)
+ assert(g.grantDrop('IT-011'))
+ for(let i=1;i<=5;i++){
+  const r=c.current
+  assert.equal(c.floor,i);maps.add(r.seed)
+  assert.deepEqual([r.drops.keys,r.drops.bombs,r.drops.coins],[2,3,32])
+  assert(g.inventory().owned.includes('IT-011'))
+  assert(!c.advance());r.guardian.s.defeated=true
+  assert.equal(c.advance(),i<5)
+ }
+ assert.equal(maps.size,5)
+ const restart=new Campaign(g,900,region)
+ assert.equal(restart.purse.coins,0);assert.equal(g.inventory().owned.length,0)
+})

@@ -1,3 +1,4 @@
+import {Campaign,Recovery,type Region} from './campaign'
 import {items,type Relic} from './guild'
 import {Town} from './town-controller'
 import {artURLs,TownArt} from './town-art'
@@ -47,6 +48,8 @@ class HeathScene extends Phaser.Scene{
  hubArt!:HubArt
  hubNotice=''
  frontier!:Frontier
+ private recovery=new Recovery({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)})
+ private campaign?:Campaign
  private enterPrison=()=>{}
  private city= new HubWorld()
  private cityView!:View
@@ -77,20 +80,25 @@ class HeathScene extends Phaser.Scene{
   const pause=(value:boolean)=>{this.clock.paused=value;this.town.pause(value);if(value){field.clear();game.clearInput();this.hub?.clear()}el('pause').textContent=value?'Продолжить':'Пауза'}
   const mode=el('mode') as HTMLSelectElement,layout=el('layout') as HTMLSelectElement
   let review=1
+  const production=!qa||new URLSearchParams(location.search).has('campaign')
+  let region:Region='prison'
   let fromGate=false
   this.enterPrison=()=>{
    this.city.change('city',RETURN_GATE);this.town.save()
-   fromGate=true;mode.value='dungeon';restart();sync()
+   if(this.recovery.remaining())return
+   region='prison';fromGate=true;restart();sync()
   }
   if(!qa){
    mode.querySelector('[value=dungeon]')?.remove()
    el('dungeon').hidden=true
   }
   const restart=()=>{
+   for(const id of ['hub-return','lab-toggle'])(el(id) as HTMLButtonElement).disabled=false
    game.clearInput();this.hub?.clear();this.hub?.dismount();field.clear()
    this.hub=undefined
    this.expedition=undefined
-   if(fromGate&&!qa&&mode.value!=='dungeon')mode.value='hub'
+   this.campaign=undefined
+   const fromWorld=fromGate
    const running=fromGate||qa&&mode.value==='dungeon',city=!running&&mode.value==='hub'
    fromGate=false
    if(city)this.hub=this.city
@@ -111,6 +119,23 @@ class HeathScene extends Phaser.Scene{
    heading.textContent=running?'Забытая тюрьма Оплота':city?'Оплот Странников':'Боевая лаборатория'
    if(running){
     const seed=qa?Number((el('seed') as HTMLInputElement).value):crypto.getRandomValues(new Uint32Array(1))[0]
+    if(production&&fromWorld){
+     const campaign=this.campaign=new Campaign(game,seed,region)
+     const run=crypto.randomUUID()
+     const bind=()=>{
+      const active=this.expedition=campaign.current
+      heading.textContent=campaign.title
+      active.exitEarly=()=>{
+       if(active!==this.expedition||!active.guardian.s.defeated||game.snapshot().health.dead)return
+       if(!campaign.purse.settle(n=>qa||this.town.reward(run,'return',n))){
+        active.drops.message='Не удалось сохранить золото';return
+       }
+       outside()
+      }
+      active.leave=()=>{if(campaign.advance())bind();else active.exitEarly()}
+     }
+     bind()
+    }else{
     this.expedition=new Expedition(game,seed,false,entryHealth);entryHealth=undefined
     if(prisonDemo){
      this.expedition.startPrisonReview(review)
@@ -122,17 +147,6 @@ class HeathScene extends Phaser.Scene{
      el('guide').textContent='WASD — движение · Стрелки — атака · Shift — рывок · R — начать заново · P — пауза'
     }
     this.expedition.leave=()=>{this.city.change('city',RETURN_GATE);mode.value='hub';restart();sync();this.town.save()}
-    if(!qa){
-     const run=crypto.randomUUID()
-     this.expedition.drops.wallet={
-      balance:()=>this.town.s.coins,
-      reward:(id,n,item,apply)=>{
-       if(item&&!item.startsWith('IT-'))return false
-       const ok=this.town.reward(run,id,n,item as Relic|undefined,apply)
-       if(ok&&item)void store.then(db=>saveReward(db,run+':'+id.replaceAll('/',':'),item)).catch(showError)
-       return ok
-      }
-     }
     }
    }
    else if(city){this.hubNotice='';(el('gallery') as HTMLDetailsElement).open=false;el('hub-content').textContent='Исследуйте город. Подойдите к объекту и нажмите E.'}
@@ -140,6 +154,11 @@ class HeathScene extends Phaser.Scene{
    else game.start(selected(game))
    game.showHP((el('hp') as HTMLInputElement).checked)
    this.clock.remainder=0;pause(false)}
+  const outside=()=>{
+   if(region==='garden'){field.returnToGarden();this.city.change('woodland',{x:1780,y:540})}
+   else this.city.change('city',RETURN_GATE)
+   mode.value='hub';restart();sync();this.town.save()
+  }
   const sync=controls(laboratory,restart)
   el('hp').onchange=e=>game.showHP((e.target as HTMLInputElement).checked)
   const profileNotice=el('profile-notice')
@@ -203,7 +222,11 @@ class HeathScene extends Phaser.Scene{
    if(hub.area!=='woodland'&&this.town.use())return
    const q=hub.interact();if(!q)return
    this.town.show(hub.area!=='woodland');this.town.save()
-   if(q.kind==='prison'||q.kind==='dungeon'&&!qa)return
+   if(q.kind==='prison')return
+   if(q.kind==='dungeon'&&production){
+    if(this.recovery.remaining())return
+    region='garden';fromGate=true;restart();sync();return
+   }
    if(q.kind==='dungeon')entryHealth={...field.view.snapshot().health}
    if(q.kind==='exit'||q.kind==='return'||q.kind==='dungeon')field.reset()
    if(q.kind==='exit')field.sync(hub)
@@ -215,7 +238,12 @@ class HeathScene extends Phaser.Scene{
   }
   el('hub-interact').onclick=()=>{void interact()}
   el('pause').onclick=()=>pause(!this.clock.paused)
-  const repeat=()=>{if(this.hub?.area==='woodland'){home();return}if(this.expedition&&!qa){if(game.snapshot().health.dead)home();return}restart();sync()}
+  const repeat=()=>{
+   if(this.campaign){
+    if(game.snapshot().health.dead){fromGate=true;restart();sync()}
+    return
+   }
+   if(this.hub?.area==='woodland'){home();return}if(this.expedition&&!qa){if(game.snapshot().health.dead)home();return}restart();sync()}
   el('restart').onclick=repeat
   el('step').onclick=()=>{pause(true);(this.hub?()=>this.tickWorld(this.hub!):this.expedition?.step??game.step)()}
   for(const {key,name} of game.gearDefs){
@@ -247,6 +275,11 @@ class HeathScene extends Phaser.Scene{
     review=Number(e.code.slice(-1));mode.value='dungeon';restart();sync();return
    }
    if(this.hub&&this.hub.area!=='woodland'&&this.town.key(e.code))return
+   if(this.campaign&&game.snapshot().health.dead){
+    if(e.code==='KeyR')repeat()
+    if(e.code==='KeyE'){this.recovery.outside();outside()}
+    return
+   }
    if(e.code==='KeyP')pause(!this.clock.paused)
    if(e.code==='KeyR'){repeat();return}
    if(this.hub){
@@ -265,7 +298,11 @@ class HeathScene extends Phaser.Scene{
     if(e.code==='Tab'){e.preventDefault();this.expedition.largeMap=!this.expedition.largeMap}
     if(e.code==='F8'&&qa)this.expedition.diagnostic=!this.expedition.diagnostic
     if(e.code==='Escape')this.expedition.confirming=false
-    if(e.code==='KeyX')this.expedition.claim(true)
+    if(e.code==='KeyX'){
+     const r=this.expedition,p=game.snapshot().p
+     if(this.campaign&&r.room.type==='boss'&&r.guardian.s.defeated&&Math.hypot(p.x-650,p.y-270)<60)r.exitEarly()
+     else r.claim(true)
+    }
     if(e.code==='KeyE')this.expedition.use()
     if(e.code==='KeyQ')this.expedition.plant()
     if(e.code==='ShiftLeft')game.action('smoke')
@@ -304,8 +341,9 @@ class HeathScene extends Phaser.Scene{
    const near=hub.nearby()
    if(outside)this.display.present(field.view,c=>this.hubArt.wild(c,hub,field))
    else this.display.present(this.cityView,c=>{this.hubArt.draw(c,hub,this.town.hero,this.town.object);this.town.draw(c)})
-   const hint=outside?(field.dead?'Поражение · R — в город':field.safe?(field.sector===2?'Лесные руины':'По дороге на восток →'):'Победите противника'):hub.zone()?.id==='gate'?'Южные ворота · к лесу ↓':hub.zone()?.name
-   const title=(this.clock.paused?'Ⅱ · ':'')+(outside?hub.zone()?.name+' · ':'')+(hint??'Переход')
+   const hint=outside?(field.dead?'Поражение · R — в город':field.safe?(field.sector===2?'Заброшенный сад · E у входа':'По дороге на восток →'):'Победите противника'):hub.zone()?.id==='gate'?'Южные ворота · к лесу ↓':hub.zone()?.name
+   const wait=this.recovery.remaining()
+   const title=wait?'До входа в подземелья · '+wait+' с':(this.clock.paused?'Ⅱ · ':'')+(outside?hub.zone()?.name+' · ':'')+(hint??'Переход')
    if(el('status').textContent!==title)el('status').textContent=title
    if(!labStart){
     const hidden=!near||near.kind==='prison'||outside&&(field.dead||near.kind==='dungeon'&&!field.safe)
@@ -332,6 +370,7 @@ class HeathScene extends Phaser.Scene{
   this.clock.advance(delta,this.expedition?.step??game.step)
   this.display.present(game,undefined,labStart||!this.expedition,this.expedition?.doorStates(),this.expedition?.space)
   this.expedition?.draw(this.display.commands)
+  for(const id of ['hub-return','lab-toggle'])if(this.campaign)(el(id) as HTMLButtonElement).disabled=game.snapshot().health.dead
   const text=(this.clock.paused?'Ⅱ · ':'')+(this.expedition?.caption()??game.caption())
   if(el('status').textContent!==text)el('status').textContent=text
   const bag=game.inventory()

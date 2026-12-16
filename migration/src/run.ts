@@ -54,7 +54,9 @@ export class Expedition{
  ended=false
  private travelLock=0
  private distances=new Map<number,number>()
- constructor(game:Combat,seed:number,singleCell=false,health?:Snapshot['health']){
+ route?:{region:'prison'|'garden',depth:number}
+ constructor(game:Combat,seed:number,singleCell=false,health?:Snapshot['health'],route?:{region:'prison'|'garden',depth:number}){
+  this.route=route
   this.game=game;this.seed=seed>>>0
   this.map=dungeon(this.seed,1,0)
   this.layout=buildFootprints(this.map,this.seed,{singleCell})
@@ -64,12 +66,14 @@ export class Expedition{
    const g=geometryFor(this.layout,this.map,this.layout.rooms[id].anchor) as DungeonGeometry
    for(const port of g.ports){const to=this.layout.cellOwner[port.to];if(!this.distances.has(to))this.distances.set(to,d+1)}
   }
-  game.newRun(this.seed,health)
+  if(!route||route.depth===1)game.newRun(this.seed,health)
+  if(route)game.settings.rate=3.15
   this.enter(this.room)
  }
  largeMap=false
  diagnostic=false
  guardian=new Guardian()
+ exitEarly=()=>{}
  leave=()=>{}
  trial=0
  waitWave=0
@@ -142,6 +146,7 @@ export class Expedition{
  }
  step=()=>{
   if(this.ended)return
+  if(this.route&&this.game.snapshot().health.dead){this.game.step();return}
   if(this.confirming){const p=this.game.snapshot().p;if(Math.hypot(p.x-(this.room.type==='boss'?650:480),p.y-270)>60)this.confirming=false}
   if(this.travelLock>0)this.travelLock--
   const travel=this.game.step(this.doorStates(),this.space)
@@ -253,7 +258,11 @@ export class Expedition{
  }
  caption(){
   if(this.ended)return 'Тестовый маршрут пройден · Босс ещё не реализован · R — повтор'
-  if(this.game.snapshot().health.dead)return 'Поражение · R — повтор'
+  if(this.game.snapshot().health.dead)return this.route?'R · Снова у входа   E · Воскреснуть снаружи (60 с)':'Поражение · R — повтор'
+  if(this.route&&this.room.type==='boss'&&this.guardian.s.defeated){
+   const next=this.route.depth===5?'Вернуться':this.route.region==='garden'?'Подняться по дереву':'Спуститься ниже'
+   return this.confirming?'E · '+next+'   Esc · Остаться':'E · Взять реликвию слева   Портал · '+next+'   X у портала · Выйти'
+  }
   if(this.room.type==='trial'&&!this.trial)return this.drops.keys?'E · Открыть за ключ':this.confirming?'E · Начать бой   Esc · Отмена':'Нет ключа · E · Испытание двух волн'
   if(this.room.type==='trial'&&this.trial>0&&this.trial<3)return this.waitWave?'Следующая волна…':'Испытание · волна '+this.trial+' / 2'
   if(this.room.type==='boss')return !this.guardian.s.defeated?'Страж грибницы':this.confirming?'E · Вернуться в Оплот     Esc · Остаться':'E · Забрать реликвию слева или выйти через портал справа'

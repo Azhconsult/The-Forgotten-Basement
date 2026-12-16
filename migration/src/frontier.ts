@@ -9,6 +9,10 @@ export class Frontier {
  private cleared=new Set<number>()
  private held=new Set<string>()
  constructor(readonly view:View){}
+ returnToGarden(){
+  this.clear();this.index=-1
+  this.cleared.add(2)
+ }
  reset(){
   this.clear()
   this.cleared.clear()
