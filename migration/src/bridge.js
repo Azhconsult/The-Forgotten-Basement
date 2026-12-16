@@ -47,6 +47,12 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
   },
   canTravel:()=>!HurtRig.state().dead&&!HurtRig.busy()&&!RogueActions.active(),
   collect:Spoils.take,
+  aimDir(){const v=aimInput();return v?direction(...v):p.dir},
+  blast(x,y){
+   const room=WolfLab.room
+   for(const a of room.actors)if(a.hp>0&&Math.hypot(a.x-x,a.y-y)<=88)room.damage(a,8)
+   if(Math.hypot(p.x-x,p.y-y)<=88)HurtRig.hit(p,1,p.x-x,p.y-y,interruptForDamage)
+  },
   healDrop:n=>HurtRig.heal(n),grantDrop:id=>Relics.reward(id,false),
   complete(index){
    const r=WolfLab.room

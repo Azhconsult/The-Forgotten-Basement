@@ -1,3 +1,4 @@
+import {Bombs,inBlast} from './bombs.ts'
 import {Drops,drawDrops,drawDrop} from './drops.ts'
 import {cameraOffset} from './dungeon-footprints.js'
 import {dungeon,passages,type DungeonRoom as Room,type DungeonMap as MapData} from './dungeon-core.ts'
@@ -17,6 +18,21 @@ export class Expedition{
  space!:DungeonGeometry
  game:Combat
  seed:number
+ bombs=new Bombs()
+ plant(){
+  const {p,health}=this.game.snapshot(),g=this.space
+  if(health.dead||this.ended||!this.game.canTravel())return false
+  return this.bombs.place(p,this.game.aimDir(),q=>q.x>=80&&q.x<=g.width-80&&q.y>=115&&q.y<=g.height-65,()=>this.drops.bombs>0&&!!this.drops.bombs--)
+ }
+ private explode(q:{x:number,y:number}){
+  this.game.blast(q.x,q.y)
+  for(const e of this.space.segments){
+   if(e.state!=='wall'||!this.map.main.includes(e.cell))continue
+   const [d]=exits[e.side]
+   const port={x:e.ox+[480,920,480,40][e.side],y:e.oy+[40,285,500,285][e.side]}
+   if(inBlast(q,port))this.reveal(e.cell,d,'secret',true)
+  }
+ }
  drops=new Drops()
  clears=0
  ended=false
@@ -37,6 +53,7 @@ export class Expedition{
  }
  private enter(r:Room,arrival?:Arrival,keepWalking=false){
   const m=this.map,g=this.game,shape=footprintOf(this.layout,r.id)
+  this.bombs.active.length=0
   this.room=m.rooms[shape.anchor]
   const battle=shape.members.some((id:number)=>!m.rooms[id].cleared&&['fight','trial'].includes(m.rooms[id].type))
   for(const id of shape.members){
@@ -59,6 +76,7 @@ export class Expedition{
   if(this.ended)return
   if(this.travelLock>0)this.travelLock--
   const travel=this.game.step(this.doorStates(),this.space)
+  this.bombs.tick(q=>this.explode(q))
   const s=this.game.snapshot()
   if(!this.room.cleared&&!s.health.dead&&s.actors.every(a=>a.hp<=0)){
    for(const id of this.space.members)this.map.rooms[id].cleared=true
@@ -76,16 +94,16 @@ export class Expedition{
  }
  private travelPort(id:number,keepWalking=false){
   const p=this.space.ports.find(q=>q.id===id)
-  if(!p||p.state!=='open'||this.ended||!this.game.canTravel())return false
+  if(this.bombs.active.some(b=>b.age<69)||!p||p.state!=='open'||this.ended||!this.game.canTravel())return false
   const destination:DungeonGeometry=geometryFor(this.layout,this.map,p.to)
   const reciprocal=destination.ports.find(q=>q.id===p.otherPort)
   if(!reciprocal)throw Error('Missing reciprocal dungeon port')
   this.enter(this.map.rooms[p.to],arrivalAt(destination,reciprocal) as Arrival,keepWalking)
   return true
  }
- private reveal(from:number,delta:number,kind:'red'|'secret'){
+ private reveal(from:number,delta:number,kind:'red'|'secret',explosion=false){
   const m=this.map,r=m.rooms[from],id=from+delta
-  if(!r||!r.cleared||this.ended||!this.game.canTravel())return false
+  if(!r||this.ended||!explosion&&(!r.cleared||!this.game.canTravel()))return false
   const rules=passages({map:m,room:r})
   if(kind==='red'&&this.layout.cellOwner[id]===null&&rules.redCell(from,id)){
    m.rooms[id]=m.room(id,'red');ensureFootprint(this.layout,id)
@@ -132,6 +150,7 @@ export class Expedition{
    const o=cameraOffset(this.space,this.game.snapshot().p)
    c.save();c.translate(-o.x,-o.y)
    for(const d of this.drops.list(this.space.id))drawDrop(c,d)
+   this.bombs.draw(c)
    c.restore();drawDrops(c,this.drops)
   }
   const m=this.map,layout=this.layout

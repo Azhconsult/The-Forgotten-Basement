@@ -72,7 +72,7 @@ class HeathScene extends Phaser.Scene{
    document.body.classList.toggle('world',!labStart&&(city||running))
    document.body.classList.toggle('tour',city)
    el('lab-toggle').textContent=city||running?'Лаборатория':'В город'
-   el('guide').textContent='WASD — через открытый проём · E — награда · X — зачарование · B — тайник · V — алый ход'
+   el('guide').textContent='WASD — через открытый проём · E — награда · X — зачарование · Q — бомба · Shift — рывок'
    if(running||city)(el('gallery') as HTMLDetailsElement).open=false
    game=this.controller=running?(expeditionGame??=makeGame()):laboratory
    el('guide').hidden=!running
@@ -207,11 +207,11 @@ class HeathScene extends Phaser.Scene{
     if(this.clock.paused||this.expedition.ended)return
     if(e.code==='KeyX')this.expedition.claim(true)
     if(e.code==='KeyE')this.expedition.use()
-    if(e.code==='KeyB')this.expedition.use('secret')
-    if(e.code==='KeyV')this.expedition.use('red')
+    if(e.code==='KeyQ')this.expedition.plant()
+    if(e.code==='ShiftLeft')game.action('smoke')
    }else if(e.code==='KeyX')game.action('extract')
    if(e.code==='KeyF')game.action('drink')
-   if(e.code==='KeyQ')game.action('smoke')
+   if(!this.expedition&&e.code==='KeyQ')game.action('smoke')
    if(!this.expedition&&e.code==='KeyH')game.action('hit')
    if(!this.expedition&&e.code==='KeyK')game.action('kill')
    if(!this.expedition&&e.code==='KeyJ')game.action('shot')
