@@ -208,7 +208,7 @@ class HeathScene extends Phaser.Scene{
   profileJson.addEventListener('focus',()=>game.clearInput())
   for(const name of ['keydown','keyup'])profileJson.addEventListener(name,e=>e.stopPropagation())
   const keyboard=this.input.keyboard!
-  keyboard.addCapture(['UP','DOWN','LEFT','RIGHT','SPACE'])
+  keyboard.addCapture(['UP','DOWN','LEFT','RIGHT','SPACE','TAB'])
   // Phaser replays queued events if multiple DOM inputs arrive between frames.
   const seen=new WeakSet<KeyboardEvent>()
   keyboard.on('keydown',(e:KeyboardEvent)=>{
@@ -232,6 +232,8 @@ class HeathScene extends Phaser.Scene{
    if((el('gallery') as HTMLDetailsElement).open)return
    if(this.expedition){
     if(this.clock.paused||this.expedition.ended)return
+    if(e.code==='Tab'){e.preventDefault();this.expedition.largeMap=!this.expedition.largeMap}
+    if(e.code==='F8'&&qa)this.expedition.diagnostic=!this.expedition.diagnostic
     if(e.code==='Escape')this.expedition.confirming=false
     if(e.code==='KeyX')this.expedition.claim(true)
     if(e.code==='KeyE')this.expedition.use()

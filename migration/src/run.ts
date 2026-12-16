@@ -9,6 +9,16 @@ import {buildFootprints,ensureFootprint,footprintOf,geometryFor,arrivalAt,portId
 import {buildObstacles} from './dungeon-obstacles.js'
 import {encounterFor} from './dungeon-encounters.js'
 import {copyRun,type RunState} from './profile.ts'
+const marks:Record<string,string[]>={
+ boss:['01110','11111','10101','01110','01010'],
+ shop:['01111','10100','01110','00101','11110'],
+ treasure:['01110','10001','11111','10101','11111'],
+ trial:['10001','01010','00100','01010','10001'],
+ altar:['00100','01110','11011','01110','00100'],
+ SECRET:['01110','10001','00110','00000','00100'],
+ SUPER_SECRET:['10101','01110','11111','01110','10101'],
+ ULTRA_SECRET:['10001','10101','11111','01110','00100']
+}
 const fights=['pack','trail','ambush'] as const
 const labels:Record<string,string>={start:'Вход',fight:'Бой',trial:'Испытание',boss:'Врата босса',shop:'Лавка',treasure:'Сокровищница',red:'Алый ход',ULTRA_SECRET:'Алый алтарь',SECRET:'Тайник',SUPER_SECRET:'Дальний тайник',curse:'Проклятие',pact:'Сделка',altar:'Алтарь',choice:'Выбор',exchange:'Обмен'}
 export type DoorState='wall'|'open'|'shut'
@@ -56,6 +66,8 @@ export class Expedition{
   game.newRun(this.seed,health)
   this.enter(this.room)
  }
+ largeMap=false
+ diagnostic=false
  trial=0
  waitWave=0
  confirming=false
@@ -242,9 +254,10 @@ export class Expedition{
    c.restore();drawDrops(c,this.drops)
   }
   const m=this.map,layout=this.layout
-  c.translate(828,6);c.fillStyle='#121c1be5';c.fillRect(0,0,124,124)
+  const scale=this.largeMap?2.45:1.28
+  c.translate(950-124*scale,8);c.scale(scale,scale);c.fillStyle='#121c1be5';c.fillRect(0,0,124,124)
   const xx=(i:number)=>8+9*(i%13),yy=(i:number)=>8+9*Math.floor(i/13)
-  const known=Object.values(layout.rooms).filter(q=>q.members.some((id:number)=>m.rooms[id].discovered))
+  const known=Object.values(layout.rooms).filter(q=>this.diagnostic||q.members.some((id:number)=>m.rooms[id].discovered))
   const visible=new Set(known.map(q=>q.id))
   for(const a of known){
    const visited=a.members.some((id:number)=>m.rooms[id].visited)
@@ -256,7 +269,18 @@ export class Expedition{
   for(const a of known){
    const r=m.rooms[a.anchor],visited=a.members.some((id:number)=>m.rooms[id].visited)
    c.fillStyle=a.id===this.space.id?'#fff5b3':r.type==='boss'?'#f27356':r.type==='treasure'?'#f6b438':r.type==='red'?'#d34465':visited?'#7fb79e':'#83847c'
-   c.fillRect(xx(a.id)-3,yy(a.id)-3,a.cols*9-2,a.rows*9-2)
+   const x=xx(a.id),y=yy(a.id)
+   c.fillRect(x-3,y-3,a.cols*9-2,a.rows*9-2)
+   const mask=marks[r.type]??(!['fight','red','start'].includes(r.type)?marks.altar:undefined)
+   c.fillStyle='#182021'
+   mask?.forEach((row,j)=>{for(let i=0;i<5;i++)if(row[i]==='1')c.fillRect(x+i-2,y+j-2,1,1)})
+   if(a.id===this.space.id){
+    c.strokeStyle='#ffde82';c.lineWidth=.8;c.strokeRect(x-3.5,y-3.5,a.cols*9-1,a.rows*9-1)
+    if(a.cols*a.rows>1){
+     const p=this.game.snapshot().p
+     c.fillStyle='#aa361e';c.fillRect(x-3+Math.floor(p.x/960*8),y-3+Math.floor(p.y/540*8),2,2)
+    }
+   }
   }
   c.restore()
  }
