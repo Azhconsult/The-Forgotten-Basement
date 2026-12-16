@@ -1,0 +1,52 @@
+{
+  "id": "ANIM-002",
+  "status": "CONCEPT_ONLY",
+  "user_approved": false,
+  "engine_ready": false,
+  "source_files": [
+    {
+      "file": "concept-v1.png",
+      "git_sha": "b7af460d0147bb3ca5226453987bbae70f2ebc59",
+      "bytes": 2458019,
+      "sha256": "ddf5af9bb0da138a6c1f0f52edeab3b7089082b90cd22878a327fa1a4f8c164d"
+    },
+    {
+      "file": "concept-v2.png",
+      "git_sha": "10ebe2a31b26cd3451c438215dd719775de7725e",
+      "bytes": 2661435,
+      "sha256": "958dcc444298fb771b4747be367f21f0d8b84f1e11adb7b2aa85e6de3f9b8210"
+    },
+    {
+      "file": "concept-v3.png",
+      "git_sha": "1382b26183afb9140b9da506fcd9497f2f4fbdb5",
+      "bytes": 2146144,
+      "sha256": "1dc841f6590e345d20c3120a2e510314f5f459779570a40600580b509992b5c7"
+    }
+  ],
+  "target": {
+    "directions": [
+      "S",
+      "SE",
+      "E",
+      "NE",
+      "N",
+      "NW",
+      "W",
+      "SW"
+    ],
+    "phases": [
+      "ready",
+      "windup",
+      "downswing",
+      "contact",
+      "rebound",
+      "return"
+    ],
+    "separate_layers": [
+      "hero_with_hammer",
+      "anvil",
+      "metal_blank",
+      "sparks"
+    ]
+  }
+}
