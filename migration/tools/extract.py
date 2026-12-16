@@ -126,13 +126,17 @@ items=replace(items,' function icon(c,id,x,y,size){',""" function icon(c,id,x,y,
   const special=entries.find(i=>i.id===id)?.frame
   if(special!==undefined)return prisonStamp(c,special,x,y,size,images.rewards)""")
 fx=replace(fx,"['knife','hammer','orb','triangle','square','diamond','disc']","['knife','arrow','hammer','orb','triangle','square','diamond','disc']")
+conditions=js('statuses')
+conditions=replace(conditions,'  let applied=false','  if(dungeonSpace?.region&&!a.secondary)inflict(w,room,elements);let applied=false')
+conditions=replace(conditions,'  if(!s||!w.hp)return','  if(!s||!w.hp)return;if(dungeonSpace?.region)tickVenom(w,room)')
+conditions=replace(conditions,'  if(!w.magic)return','  if(!w.magic)return;if(dungeonSpace?.region){c.save();drawAilment(c,w,time);c.restore()}')
 units=[
 
  'export function create(images,surface,settings){let ctx,dungeonSpace;const dungeonMaxX=()=>(dungeonSpace?.width??960)-80,dungeonMaxY=()=>(dungeonSpace?.height??540)-65;',
  'const REGION='+meta('region')+',WOLF_META='+meta('wolf-extra'),
  'let notice="";const BOAR_META='+meta('boar')+',SPIDER_META='+meta('spider')+',ARCHER_META='+meta('archer')+',LOOT='+json.dumps(loot)+',RELICS='+json.dumps(relics),
  atlas,wolf,enc,js('wolf'),js('spider').replace('SPIDER_PNG','images.spider'),actors,archer,
- obstacles,region,geometry,door_walk,'let dungeonDoors,dungeonCrossing;',js('statuses'),lab,challenge,items,js('loot'),fx,
+ obstacles,region,geometry,door_walk,'let dungeonDoors,dungeonCrossing;',Path('migration/src/afflictions.js').read_text().replace('export function','function'),conditions,lab,challenge,items,js('loot'),fx,
  line('const handAnchors='),js('idle'),js('death'),
  cut('const RogueActions=', 'const HurtRig='),
  cut('const HurtRig=', 'const images={}').replace('return {capacity:', 'return {restoreDungeon:s=>{if(Number.isFinite(s.hp)&&s.hp>0){hp=Math.min(cap,s.hp);shield=Math.max(0,Math.min(2,Number(s.shield)||0))}},clearHazards:()=>{bolts=[];warnings=[];flashes=[]},capacity:'),cut("const dirs=['S'",'function refresh(){'),

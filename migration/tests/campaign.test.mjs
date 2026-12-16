@@ -218,3 +218,14 @@ test('ten different slam trajectories, finite, repeatable, bounded',()=>{
  }
  assert.equal(patterns.size,10)
 })
+import {inflict,tickVenom} from '../src/afflictions.js'
+test('poison refreshes without stacking, lightning picks one neighbour and shadow executes',()=>{
+ const make=x=>({x,y:200,hp:3,spec:{hp:10},magic:{}})
+ const [w,a,b]=[make(5),make(75),make(45)]
+ const room={time:0,actors:[w,a,b],damage:(actor,n)=>actor.hp-=n}
+ inflict(w,room,['storm','poison','shadow']);assert.equal(w.hp,2.7)
+ room.time=.4;inflict(w,room,['storm','poison'])
+ assert.equal(a.hp,3);assert.equal(b.hp,2.6)
+ for(let i=1;i<=180;i++){room.time=i/60;tickVenom(w,room)}
+ assert(Math.abs(w.hp-2.25)<1e-6)
+})

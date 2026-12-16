@@ -39,7 +39,10 @@ export class Guardian{
     arrows.push(...shots.slice(0,Math.max(0,48-arrows.length)))
    }
    if(e.type==='attack'&&s.attack==='roots'&&this.route){
-    for(const q of s.targets.slice(-v.minions)){
+    // Frequent summoners keep their ground attacks but send smaller groups on early floors.
+    const frequent=this.route.region==='prison'?v.id===1:v.id===3
+    const limit=v.minions-Number(frequent&&this.route.depth<=2)
+    for(const q of s.targets.slice(-limit)){
      const live=actors.filter(w=>w.hp>0).length
      if(live<5)game.summon(this.route.region==='garden'?(v.id===3?'rat':'gnat'):'runner',q.x,q.y)
     }

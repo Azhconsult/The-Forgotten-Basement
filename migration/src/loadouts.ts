@@ -14,6 +14,7 @@ export function applyStyle(game:Combat,index:number,fit:'human'|'troll'){
  game.settings.rate=rate
  game.settings.speed=speed*(fit==='troll'?.96:1)
  game.configure('shape',shape)
+ game.configure('pierce',index===3)
  game.configure('elements',element?[element]:[])
  if(fit==='troll')game.action('shield')
 }
