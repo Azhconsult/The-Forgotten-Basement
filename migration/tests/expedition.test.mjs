@@ -145,3 +145,22 @@ test('live treasure: locked from outside, one debit, free backtracking',()=>{
  r.drops.keys=1;r.use();assert.equal(r.drops.keys,0)
  assert(r.travelPort(p.id));assert(r.travelPort(p.otherPort));assert(r.travelPort(p.id))
 })
+test('live blocks: blast, normal hit masks, debris, no re-entry respawn',()=>{
+ const r=init(false)
+ r.move(-13)
+ const blocks=r.debris.blocks(r.space)
+ assert(blocks.length)
+ for(const b of blocks){
+  for(let i=0;i<3;i++)r.debris.strike(r.space,r.drops,b)
+  assert.equal(b.state==='destroyed',b.damageMask.includes('normal'))
+ }
+ for(const b of blocks){
+  r.explode(b)
+  assert.equal(b.state==='destroyed',b.damageMask!=='none')
+ }
+ const n=r.drops.list(r.space.id).length
+ r.enter(r.room)
+ for(const b of blocks)r.explode(b)
+ assert.equal(r.drops.list(r.space.id).length,n)
+ assert.equal(r.debris.blocks(r.space),blocks)
+})

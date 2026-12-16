@@ -1,3 +1,4 @@
+import {Debris} from './breakables.ts'
 import {Bombs,inBlast} from './bombs.ts'
 import {Drops,drawDrops,drawDrop,icon} from './drops.ts'
 import {cameraOffset} from './dungeon-footprints.js'
@@ -18,6 +19,7 @@ export class Expedition{
  space!:DungeonGeometry
  game:Combat
  seed:number
+ debris=new Debris()
  bombs=new Bombs()
  plant(){
   const {p,health}=this.game.snapshot(),g=this.space
@@ -26,6 +28,7 @@ export class Expedition{
  }
  private explode(q:{x:number,y:number}){
   this.game.blast(q.x,q.y)
+  this.debris.blast(this.space,this.drops,q);this.game.pruneBlocks()
   for(const e of this.space.segments){
    if(e.state!=='wall'||!this.map.main.includes(e.cell))continue
    const [d]=exits[e.side]
@@ -67,6 +70,7 @@ export class Expedition{
   const main=this.room
   const formation=battle&&!this.space.legacyFixture?encounterFor(this.space,this.distances.get(this.space.id)??1,buildObstacles(this.space)).formation as EncounterFormation:undefined
   g.enter(battle?fights[main.seed%3]:'quiet',Math.floor(main.seed/3)%3,main.type==='treasure'&&!main.rewardClaimed,arrival,keepWalking,this.space,formation)
+  if(!this.space.legacyFixture)g.bindBlocks(this.debris.blocks(this.space),b=>this.debris.strike(this.space,this.drops,b))
   this.travelLock=arrival?15:0
  }
  unlocked=new Set<number>()
@@ -92,6 +96,7 @@ export class Expedition{
   if(this.ended)return
   if(this.travelLock>0)this.travelLock--
   const travel=this.game.step(this.doorStates(),this.space)
+  if(!this.space.legacyFixture)this.debris.tick(this.space)
   this.bombs.tick(q=>this.explode(q))
   const s=this.game.snapshot()
   if(!this.room.cleared&&!s.health.dead&&s.actors.every(a=>a.hp<=0)){
@@ -157,7 +162,7 @@ export class Expedition{
   const rules=passages(this)
   return exits.map(([d])=>{
    const id=this.room.id+d
-   return !this.room.doors.includes(id)?'wall':this.lockId(this.room.id,id)===undefined&&!this.ended&&rules.canLeave(id)?'open':'shut'
+   return !this.room.doors.includes(id)?'wall':(!this.layout||this.lockId(this.room.id,id)===undefined)&&!this.ended&&rules.canLeave(id)?'open':'shut'
   })
  }
  draw(c:CanvasRenderingContext2D){
@@ -165,6 +170,7 @@ export class Expedition{
   if(!this.space.legacyFixture){
    const o=cameraOffset(this.space,this.game.snapshot().p)
    c.save();c.translate(-o.x,-o.y)
+   this.debris.draw(c,this.space)
    for(const d of this.drops.list(this.space.id))drawDrop(c,d)
    if(this.room.cleared)for(const port of this.space.ports){
     if(this.lockId(port.from,port.to)===undefined)continue

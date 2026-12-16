@@ -13,6 +13,16 @@ function key(k,down){
   if(AIM[k])queuedAim=aimInput()
   else queued=input()
 }
+let dungeonStrike
+function pruneBroken(){
+ const bs=WolfLab.room.blocks
+ for(let i=bs.length-1;i>=0;i--)if(bs[i].state==='destroyed')bs.splice(i,1)
+}
+function hitCover(x,y,u,v){
+ if(!dungeonStrike||!dungeonSpace||dungeonSpace.legacyFixture)return
+ const b=WolfLab.room.blocks.find(b=>segmentDistance(b.x,b.y,x,y+26,u,v+26)<=b.radius+2)
+ if(b){dungeonStrike(b);pruneBroken()}
+}
 function snapshot(){
   const r=WolfLab.room
   return {p,slots,health:HurtRig.state(),rogue:RogueActions.state(),idle:IdleRig.state(),
@@ -47,6 +57,13 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
   },
   canTravel:()=>!HurtRig.state().dead&&!HurtRig.busy()&&!RogueActions.active(),
   collect:Spoils.take,
+  bindBlocks(blocks,strike){
+   const live=WolfLab.room.blocks
+   live.length=0
+   for(const b of blocks)if(b.state!=='destroyed')live.push(b)
+   dungeonStrike=strike
+  },
+  pruneBlocks:pruneBroken,
   aimDir(){const v=aimInput();return v?direction(...v):p.dir},
   blast(x,y){
    const room=WolfLab.room

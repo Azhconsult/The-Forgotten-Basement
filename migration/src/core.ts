@@ -18,6 +18,8 @@ export interface Combat {
  newRun(seed:number,health?:Snapshot['health']):void
  enter(mode:'quiet'|'duel'|'boar'|'spider'|'pack'|'trail'|'ambush',layout:number,reward:boolean,arrival?:Arrival,keepWalking?:boolean,space?:DungeonGeometry,formation?:EncounterFormation):void
  canTravel():boolean
+ bindBlocks(blocks:import('./breakables').Block[],strike:(b:import('./breakables').Block)=>void):void
+ pruneBlocks():void
  blast(x:number,y:number):void
  aimDir():number
  healDrop(n:number):boolean
