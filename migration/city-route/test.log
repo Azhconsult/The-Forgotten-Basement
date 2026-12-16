@@ -1,0 +1,62 @@
+Mounted to cart [ 0, 'city', { x: 1200, y: 1320 }, 'humanguard:1:1:auto0', false ]
+0 [
+  1,
+  'city',
+  { x: 1200.9899494936612, y: 1319.0100505063388 },
+  'trollsage:1:1:auto3',
+  false
+]
+352 [
+  2,
+  'city',
+  { x: 402.48628842181574, y: 780.4107183670515 },
+  'trollsage:1:1:auto6',
+  false
+]
+106 [
+  3,
+  'city',
+  { x: 271.478258169031, y: 779.4207688733903 },
+  'trollsage:1:1:auto6',
+  false
+]
+810 [ 3, 'lodge', { x: 480, y: 430 }, 'trollsage:1:1:auto0', false ]
+46 [
+  4,
+  'lodge',
+  { x: 449.064078323089, y: 371.23996218401885 },
+  'trollsage:1:1:auto0',
+  false
+]
+OK: restored reward, return, offline
+On foot [ 0, 'city', { x: 1200, y: 1320 }, 'humanguard:1:1:auto0', false ]
+0 [
+  1,
+  'city',
+  { x: 1200.9899494936612, y: 1319.0100505063388 },
+  'trollsage:1:1:auto3',
+  false
+]
+819 [
+  2,
+  'city',
+  { x: 400.69156620668434, y: 780.5287378516914 },
+  'trollsage:1:1:auto6',
+  false
+]
+105 [
+  3,
+  'city',
+  { x: 271.08353595389957, y: 779.5387883580303 },
+  'trollsage:1:1:auto6',
+  false
+]
+813 [ 3, 'lodge', { x: 480, y: 430 }, 'trollsage:1:1:auto0', false ]
+46 [
+  4,
+  'lodge',
+  { x: 449.064078323089, y: 371.23996218401885 },
+  'trollsage:1:1:auto0',
+  false
+]
+OK: restored reward, return, offline

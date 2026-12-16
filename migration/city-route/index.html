@@ -1,0 +1,21 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Медная печать • The Forgotten Basement</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101918;color:#f8eed5;font:15px system-ui,Arial,sans-serif}
+main{width:min(1060px,97%,calc((100vh - 180px)*1.78 + 54px));min-width:min(97%,680px);margin:14px auto}
+header,footer,.row,section{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font:30px Georgia,serif;margin:2px 0 0}small{color:#d4ad70;letter-spacing:2px;font-size:10px}button,select{background:#20302d;color:inherit;border:1px solid #49594d;border-radius:8px;font:inherit;padding:9px 13px;cursor:pointer}
+button:hover,select:hover{border-color:#e4ba76}button[aria-pressed=true]{color:#ffdc91;border-color:#cc9955}#field{position:relative;margin:12px 0;border:1px solid #81714c;border-radius:12px;overflow:hidden;background:#192624;aspect-ratio:16/9}
+canvas{display:block;width:100%!important;height:auto!important;touch-action:none}section{padding:12px 15px;border-radius:12px;background:#1f2c29;border:1px solid #394941}strong{color:#ffdb99;font-weight:600}p{margin:4px 0 0;color:#d4dbcb;font-size:14px}footer{color:#a1b2a7;font-size:12px;padding:10px 0}#use{background:#ebc47f;color:#251a0e;font-weight:600}
+#toast,#zone{position:absolute;background:#0d1919df;padding:8px 14px;border:1px solid #ae9159;border-radius:7px;pointer-events:none}#zone{top:12px;left:12px;font-size:13px}#toast{bottom:13%;left:50%;transform:translateX(-50%);text-align:center;max-width:90%;width:max-content;color:#ffe1a0}
+[hidden]{display:none!important}#gear{margin-bottom:10px}label{cursor:pointer}input{accent-color:#e1b064}
+@media(max-width:720px){body{font-size:13px}h1{font-size:23px}small{font-size:9px}button,select{padding:7px}#zone{font-size:10px;top:3px;left:3px;padding:4px}p{font-size:12px}#toast{font-size:11px}}
+</style></head><body><main>
+<header><div><small>THE FORGOTTEN BASEMENT</small><h1>Медная печать</h1></div><div class="row"><button id="bag">Экипировка · I</button><button id="horse">В седло · M</button><button id="pause">Пауза</button></div></header>
+<div id="field"><div id="game"></div><span id="zone">Оплот странников</span><div id="toast">Загружаю город…</div></div>
+<section id="gear" hidden><select id="fit" aria-label="Герой"><option value="human">Человек</option><option value="troll">Тролль</option></select>
+<select id="kit" aria-label="Комплект"><option value="guard">Страж</option><option value="ranger">Следопыт</option><option value="sage">Звездочёт</option><option value="plain">Походная одежда</option><option value="order" disabled>Хранитель печати 🔒</option></select>
+<select id="cut" aria-label="Крой"><option value="auto">По комплекту</option><option value="base">Базовый крой</option><option value="guard">Пластины</option><option value="ranger">Листья</option><option value="sage">Мантия</option></select>
+<label><input id="pads" type="checkbox" checked> Наплечники</label><label><input id="cape" type="checkbox" checked> Плащ</label></section>
+<section><div><strong id="quest">Заказ гонца</strong><p id="hint">Подойдите к гонцу у ворот.</p></div><div class="row"><button id="go">Идти к цели</button><button id="use">Действие · E</button></div></section>
+<footer><span>WASD или щелчок по земле · E — действие · M — лошадь · I — одежда · Esc — пауза</span><span id="saved"></span></footer>
+</main><!--game--></body></html>

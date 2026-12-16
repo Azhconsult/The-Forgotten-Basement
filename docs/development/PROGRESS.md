@@ -1,4 +1,10 @@
-## PAPERDOLL-004 · Примерочная 0.4 · 16.12.2026 · AWAITING_USER_REVIEW
+## PAPERDOLL-005 · Медная печать · 16.12.2026 · AWAITING_USER_REVIEW
+
+[Сборка и проверки](../../migration/city-route/README.md) · [TFB-City-005.html](https://chatgpt.com/library?file_id=libfile_b98384eb0c708191b97260941a166a19&account_id=personal)
+
+Пользователь принял PAPERDOLL-004 (d491b21405a017855f0e05c41b2f2973bfa1346a). Замеры FPS отложены по его указанию. В отдельной сцене 005 доступны прогулка по Оплоту, заказ гонца, чеканка у кузнеца, сдача в зале и сохранение награды. Два прохождения в Chromium успешны. TECH и сайт без изменений. Далее — выход за ворота на Вересковую опушку.
+
+## PAPERDOLL-004 · Примерочная 0.4 · 16.12.2026 · USER_APPROVED
 
 [Пакет, тесты и ограничения](../../experiments/paperdoll-004/README.md) · [Демо](https://chatgpt.com/library?file_id=libfile_3e13309d5bc88191a3a83245ffa46780&account_id=personal)
 

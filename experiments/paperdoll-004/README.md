@@ -1,6 +1,6 @@
 # PAPERDOLL-004 · Примерочная 0.4 · 16.12.2026
 
-[Демо](https://chatgpt.com/library?file_id=libfile_3e13309d5bc88191a3a83245ffa46780&account_id=personal) · [Снимок](preview.png) · AWAITING_USER_REVIEW. Изолированная сцена, без изменений C07, TECH, сайта и старых экспериментов.
+[Демо](https://chatgpt.com/library?file_id=libfile_3e13309d5bc88191a3a83245ffa46780&account_id=personal) · [Снимок](preview.png) · USER_APPROVED (16.12.2026, d491b21405a017855f0e05c41b2f2973bfa1346a). Изолированная сцена, без изменений C07, TECH, сайта и старых экспериментов.
 
 SHA-256 PaperDoll-004.html — 21dc7af79dcd867d29734adbcda22a7751120e2fa78f00899c4d452f0fbc288c.
 
