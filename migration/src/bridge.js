@@ -13,6 +13,8 @@ function key(k,down){
   if(AIM[k])queuedAim=aimInput()
   else queued=input()
 }
+let guardianArt
+Encounters.define('keeper',{hp:46,radius:36,speed:0},()=>{},{draw(){}})
 let dungeonStrike
 function pruneBroken(){
  const bs=WolfLab.room.blocks
@@ -37,7 +39,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    }finally{dungeonDoors=undefined;dungeonCrossing=undefined}
   },snapshot,
   newRun(seed,health){
-   dungeonSpace=undefined;Challenge.stop();Relics.begin(false);Spoils.reset(seed)
+   guardianArt=undefined;dungeonSpace=undefined;Challenge.stop();Relics.begin(false);Spoils.reset(seed)
    FX.resetConfig();for(const key in slots)slots[key]=null
    // Laboratory tuning is not a permanent stat or a run benefit.
    Object.assign(settings,{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1})
@@ -57,6 +59,8 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
   },
   canTravel:()=>!HurtRig.state().dead&&!HurtRig.busy()&&!RogueActions.active(),
   collect:Spoils.take,
+  guardHit:(n,x,y)=>HurtRig.hit(p,n,x,y,interruptForDamage),
+  guardArt:fn=>{guardianArt=fn},
   bindBlocks(blocks,strike){
    const live=WolfLab.room.blocks
    live.length=0
@@ -101,13 +105,13 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    ctx=c
    if(WolfLab.enabled()&&WolfLab.room.layout>=0){Heath.ground(c,WolfLab.room,doors,space);Challenge.gate(c)}
    else {c.drawImage(bg,0,0);drawGroundGear()}
-   this.groundEffects(c)
+   guardianArt?.(c,images,'ground');this.groundEffects(c)
   },
   groundEffects(c){ctx=c;if(WolfLab.enabled()){SpiderArt.ground(c,WolfLab.room);ArrowArt.guide(c,WolfLab.room);for(const w of WolfLab.room.actors)drawCharge(c,w)}
   },
-  actors(c,front){if(WolfLab.enabled())WolfLab.draw(c,p.y,front)
+  actors(c,front){if(!front)guardianArt?.(c,images,"body");if(WolfLab.enabled())WolfLab.draw(c,p.y,front)
    else if(!front&&targetsEnabled)for(const t of targets){drawTarget(t);FX.targetMark(c,t)}},
   hero(c){ctx=c;RogueActions.drawTrail(c);Spoils.draw(c);Relics.draw(c);drawHero(.56*settings.zoom/100)},
   effects(c){ctx=c;if(WolfLab.enabled())ArrowArt.draw(c,WolfLab.room);drawCombat();HurtRig.drawWorld(c,p);RogueActions.drawPickup(c,images,p,.56*settings.zoom/100)},
-  hud(c){c.save();if(WolfLab.enabled()&&WolfLab.room.layout>=0)c.translate(0,-50);HurtRig.hud(c);if(!HurtRig.state().dead)RogueActions.hud(c);c.restore();Challenge.draw(c);Spoils.label(c)}
+  hud(c){guardianArt?.(c,images,"hud");c.save();if(WolfLab.enabled()&&WolfLab.room.layout>=0)c.translate(0,-50);HurtRig.hud(c);if(!HurtRig.state().dead)RogueActions.hud(c);c.restore();Challenge.draw(c);Spoils.label(c)}
 }

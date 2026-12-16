@@ -222,3 +222,27 @@ test('optional trial, two waves separated by 90 ticks, one persistent chest',()=
  r.use();for(let i=0;i<24;i++)r.drops.tick(t.id)
  assert.equal(list.length,3);assert(list[1].n>=4&&list[1].n<=6)
 })
+test('guardian: actual projectiles, second phase, death delay, backtracking and voluntary portal',()=>{
+ const r=init(false),g=r.game,b=r.map.rooms[r.map.boss]
+ r.enter(b,{x:170,y:295,dir:6})
+ assert(!r.ended);assert(!b.cleared)
+ const gate=r.space.ports[0];assert.equal(gate.state,'shut')
+ g.key('arrowright',true)
+ let dying=0
+ for(let tick=0;tick<3600&&!b.cleared;tick++){
+  r.step()
+  if(r.guardian.s.state==='dying'){dying++;assert(!b.cleared)}
+ }
+ g.key('arrowright',false)
+ assert.equal(r.guardian.s.phase,2);assert(r.guardian.s.defeated);assert(dying>=89)
+ assert(!r.ended);assert(b.cleared);assert.equal(r.drops.list(b.id).length,1)
+ assert(r.travelPort(gate.id));r.enter(b)
+ assert.equal(r.drops.list(b.id).length,1)
+ Object.assign(g.snapshot().p,{x:348,y:270});r.use()
+ assert.equal(r.drops.list(b.id).length,0)
+ for(let i=0;i<80;i++)r.step()
+ r.enter(b);assert.equal(r.drops.list(b.id).length,0)
+ let returned=0;r.leave=()=>returned++
+ Object.assign(g.snapshot().p,{x:650,y:270})
+ r.use();assert.equal(returned,0);r.use();assert.equal(returned,1)
+})

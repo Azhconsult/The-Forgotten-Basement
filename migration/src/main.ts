@@ -17,7 +17,13 @@ import {Display,type View} from './render'
 declare const __VERSION__:string,__SHA__:string
 const qa=new URLSearchParams(location.search).has('replay')
 const labStart=qa&&!new URLSearchParams(location.search).has('world')
-const textures={...urls,...environment,...artURLs}
+const textures={
+ guardian:new URL('../art/dungeon-003/guardian/root-guardian-atlas.png',import.meta.url).href,
+ motion:new URL('../art/dungeon-003/guardian/motion/atlas.png',import.meta.url).href,
+ seal:new URL('../art/dungeon-003/guardian/environment/boss-seal.png',import.meta.url).href,
+ root:new URL('../art/dungeon-003/guardian/environment/root-intact.png',import.meta.url).href,
+ portal:new URL('../art/dungeon-003/guardian/environment/exit-portal.png',import.meta.url).href,
+ ...urls,...environment,...artURLs}
 const el=(id:string)=>document.getElementById(id)!
 const heading=document.querySelector('h1')!
 el('build').textContent='TECH  '+__VERSION__+' / '+__SHA__.slice(0,9)
@@ -99,6 +105,7 @@ class HeathScene extends Phaser.Scene{
    if(running){
     const seed=qa?Number((el('seed') as HTMLInputElement).value):crypto.getRandomValues(new Uint32Array(1))[0]
     this.expedition=new Expedition(game,seed,false,entryHealth);entryHealth=undefined
+    this.expedition.leave=()=>{this.city.change('city',RETURN_GATE);mode.value='hub';restart();sync();this.town.save()}
     if(!qa){
      const run=crypto.randomUUID()
      this.expedition.drops.wallet={

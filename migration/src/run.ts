@@ -1,3 +1,4 @@
+import {Guardian} from './guardian.js'
 import {Special} from './special.ts'
 import {Debris} from './breakables.ts'
 import {Bombs,inBlast} from './bombs.ts'
@@ -68,6 +69,8 @@ export class Expedition{
  }
  largeMap=false
  diagnostic=false
+ guardian=new Guardian()
+ leave=()=>{}
  trial=0
  waitWave=0
  confirming=false
@@ -85,17 +88,19 @@ export class Expedition{
   this.confirming=false
   this.bombs.active.length=0
   this.room=m.rooms[shape.anchor]
-  const battle=shape.members.some((id:number)=>!m.rooms[id].cleared&&(m.rooms[id].type==='fight'||this.layout.legacyFixture&&m.rooms[id].type==='trial'))
+  const arena=this.room.type==='boss'&&!this.layout.legacyFixture
+  const battle=arena?!this.guardian.s.defeated:shape.members.some((id:number)=>!m.rooms[id].cleared&&(m.rooms[id].type==='fight'||this.layout.legacyFixture&&m.rooms[id].type==='trial'))
   for(const id of shape.members){
    const cell=m.rooms[id]
    cell.discovered=cell.visited=true;cell.cleared=!battle
    if(cell.type==='red'&&m.near(id).includes(m.ultra))m.link(cell,m.rooms[m.ultra])
    for(const to of cell.doors)m.rooms[to].discovered=true
   }
-  this.ended=this.room.type==='boss'
+  this.ended=this.layout.legacyFixture&&this.room.type==='boss'
   this.refreshGeometry()
   const main=this.room
-  const formation=battle&&!this.space.legacyFixture?encounterFor(this.space,this.distances.get(this.space.id)??1,buildObstacles(this.space)).formation as EncounterFormation:undefined
+  g.guardArt(arena?this.guardian.art.bind(this.guardian):undefined)
+  const formation:EncounterFormation|undefined=arena&&battle?[['keeper',480,295]]:battle&&!this.space.legacyFixture?encounterFor(this.space,this.distances.get(this.space.id)??1,buildObstacles(this.space)).formation as EncounterFormation:undefined
   g.enter(battle?fights[main.seed%3]:'quiet',Math.floor(main.seed/3)%3,main.type==='treasure'&&!main.rewardClaimed,arrival,keepWalking,this.space,formation)
   if(!this.space.legacyFixture)g.bindBlocks(this.debris.blocks(this.space),b=>this.debris.strike(this.space,this.drops,b))
   this.drops.message=""
@@ -128,6 +133,15 @@ export class Expedition{
   if(!this.space.legacyFixture)this.debris.tick(this.space)
   this.bombs.tick(q=>this.explode(q))
   const s=this.game.snapshot()
+  if(this.room.type==='boss'&&!this.space.legacyFixture){
+   this.guardian.tick(this.game)
+   if(!this.guardian.s.defeated)return
+   if(!this.room.cleared){
+    const reward=this.drops.add(this.space.id,'guardian','trinket',1,this.room.seed,{x:348,y:270})
+    const pool=(['IT-011','IT-016','IT-031','IT-012','IT-013'] as const).filter(i=>!this.game.inventory().owned.includes(i))
+    reward.item=pool[this.room.seed%pool.length]??'IT-013'
+   }
+  }
   if(!this.room.cleared&&!s.health.dead&&s.actors.every(a=>a.hp<=0)){
    if(this.room.type==='trial'&&!this.space.legacyFixture){
     if(this.trial===1){
@@ -187,6 +201,14 @@ export class Expedition{
   })
  }
  use(kind:'door'|'red'|'secret'='door'){
+  if(this.room.type==='boss'&&this.guardian.s.defeated&&this.game.canTravel()){
+   const p=this.game.snapshot().p
+   if(Math.hypot(p.x-650,p.y-270)<60){
+    if(this.confirming)this.leave()
+    else this.confirming=true
+    return
+   }
+  }
   if(this.room.type==='trial'&&!this.space.legacyFixture&&!this.trial&&this.game.canTravel()){
    const p=this.game.snapshot().p
    if(Math.hypot(p.x-480,p.y-270)<60){
@@ -214,6 +236,7 @@ export class Expedition{
   if(this.ended)return 'Тестовый маршрут пройден · Босс ещё не реализован · R — повтор'
   if(this.game.snapshot().health.dead)return 'Поражение · R — повтор'
   if(this.room.type==='trial'&&this.trial>0&&this.trial<3)return this.waitWave?'Следующая волна…':'Испытание · волна '+this.trial+' / 2'
+  if(this.room.type==='boss')return !this.guardian.s.defeated?'Корневой Страж':this.confirming?'E · Вернуться в Оплот     Esc · Остаться':'E · Забрать реликвию слева или выйти через портал справа'
   if(this.special.red&&this.room.cleared)return 'Алый ключ · E у алой метки на стене'
   if(this.drops.message)return this.drops.message
   const r=this.room
@@ -240,7 +263,7 @@ export class Expedition{
    }
    this.special.draw(c,this.room,this.game)
    this.debris.draw(c,this.space)
-   for(const d of this.drops.list(this.space.id))drawDrop(c,d)
+   for(const d of this.drops.list(this.space.id))if(d.item)this.game.itemIcon(c,d.item,d.x,d.y,38);else drawDrop(c,d)
    if(this.room.cleared)for(const port of this.space.ports){
     if(this.lockId(port.from,port.to)===undefined)continue
     icon(c,'key',port.axis==='x'?port.inner:port.center,port.axis==='y'?port.inner:port.center,4)
