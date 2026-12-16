@@ -22,6 +22,7 @@ const places:any={
 const nearbyId=()=>Object.keys(places).filter(id=>places[id].area===world.area&&dist(world.pos,places[id])<=66).sort((a,b)=>dist(world.pos,places[a])-dist(world.pos,places[b]))[0]
 const sync=()=>{step=stage(progress);unlock()}
 function perform(action:string,id?:string){
+ if(job||paused){tell('Дождитесь окончания действия.',3);return}
  if(action==='wardrobe'){$('gear').hidden=false;return}
  if(action==='craft'){const r=act(progress,'checkCraft',id,nearbyId());if(!r.ok){tell(r.message,4);return}stop();world.dismount();job=2.58;tell('Изготовление медного слитка…',2.58);return}
  const r=act(progress,action,id,nearbyId());tell(r.message,4)
