@@ -1,0 +1,61 @@
+import {chromium} from 'playwright-core'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+const b=await chromium.launch({executablePath:process.env.BROWSER_PATH,args:['--disable-gpu','--no-sandbox']})
+try{
+ const p=await b.newPage({viewport:{width:1360,height:940}})
+ const errors=[]
+ p.on('pageerror',e=>{errors.push(e.message);if(errors.length===1)console.error(e)})
+ const out=process.env.REPORT_DIR||'dist/qa'
+ fs.mkdirSync(out,{recursive:true})
+ const snap=async id=>{await p.waitForTimeout(160);await p.locator('#play').screenshot({path:out+'/'+id+'.png'})}
+ const wait=fn=>p.waitForFunction(fn,null,{timeout:6000})
+ await p.goto(pathToFileURL('dist/Forgotten.html').href+'?world&replay&campaign')
+ await wait(()=>window.scene?.hub)
+ for(const region of ['prison','garden']){
+  await p.evaluate(region=>{
+   if(region==='prison'){
+    scene.city.prisonOpen=true;scene.city.change('city',{x:2015,y:1415});scene.city.key('w',true)
+   }else{
+    scene.frontier.returnToGarden();scene.city.change('woodland',{x:1780,y:540});scene.frontier.sync(scene.city)
+   }
+  },region)
+  if(region==='garden'){await wait(()=>scene.hub?.nearby()?.kind==='dungeon');await p.keyboard.press('e')}
+  await wait(()=>scene.campaign)
+  assert.equal(await p.evaluate(()=>scene.campaign.region),region)
+  console.log('entry',region)
+  await p.evaluate(()=>{scene.expedition.drops.keys=3;lab.action('kill')})
+  await wait(()=>lab.snapshot().health.dead)
+  await p.keyboard.press('r')
+  await wait(()=>!lab.snapshot().health.dead&&scene.expedition.drops.keys===0)
+  for(let i=1;i<=5;i++){
+   assert.equal(await p.evaluate(()=>scene.campaign.floor),i)
+   if(i===1){
+    await p.evaluate(()=>{const r=scene.expedition;r.enter(r.map.rooms[r.layout.rooms[[...r.hazardRooms][0]].anchor])})
+    await snap(region+'-hazard')
+   }
+   await p.evaluate(()=>scene.expedition.startGuardianDemo())
+   if(i===1||i===5)await snap(region+'-boss-'+i)
+   await p.evaluate(()=>{
+    const r=scene.expedition
+    lab.snapshot().actors[0].hp=0
+    for(let i=0;i<130;i++)r.step()
+    Object.assign(lab.snapshot().p,{x:650,y:270})
+   })
+   await wait(()=>scene.expedition.guardian.s.defeated)
+   if(i===1||i===5)await snap(region+'-exit-'+i)
+   await p.keyboard.press('e');await wait(()=>scene.expedition.confirming)
+   await p.keyboard.press('e');await wait(()=>!scene.expedition||!scene.expedition.confirming)
+   console.log(region,i)
+  }
+  await wait(()=>scene.hub)
+ }
+ await p.keyboard.press('e');await wait(()=>scene.campaign)
+ await p.evaluate(()=>lab.action('kill'));await wait(()=>lab.snapshot().health.dead)
+ await p.keyboard.press('e');await wait(()=>scene.hub&&scene.recovery.remaining()>0)
+ await p.keyboard.press('e');await p.waitForTimeout(180)
+ assert(await p.evaluate(()=>!scene.campaign&&scene.hub.area==='woodland'))
+ assert.deepEqual(errors,[])
+ console.log('campaign transitions OK')
+}finally{await b.close()}
