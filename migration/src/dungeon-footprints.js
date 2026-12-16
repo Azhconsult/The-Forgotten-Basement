@@ -98,7 +98,7 @@ export function geometryFor(layout,map,cell,canLeave=(_from,_to)=>true){
     const inner=vertical?oy+(side===0?115:475):ox+(side===1?880:80)
     const center=vertical?ox+480:oy+285
     const port={id:portId(i,other),from:i,to:other,otherPort:portId(other,i),side,state,axis:vertical?'y':'x',cross:vertical?'x':'y',sign,plane,inner,center}
-    ports.push(port);edge.port=port.id
+    ports.push(port);edge.port=port.id;edge.breach=[i,other].some(id=>map.rooms[id].type.includes('SECRET'))
    }
    segments.push(edge)
   }

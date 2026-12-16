@@ -100,7 +100,17 @@ export class Drops{
 }
 const colors={coin:'#ffd461',bomb:'#8998a1',heart:'#ef5656',key:'#ffc363',chest:'#b76f39',trinket:'#72daca'}
 const masks={coin:['01110','11211','11211','11211','01110'],heart:['0110110','1111111','1111111','0111110','0011100','0001000'],bomb:['000012','000110','011110','112111','111111','011110'],key:['0111000','1101100','0111000','0011111','0000101'],chest:['0111110','1111111','2222222','1112111','1111111'],trinket:['0001000','0111110','1122211','0111110','0001000']}
+let prisonAtlas:HTMLImageElement|undefined
+export function setPrisonAtlas(image:HTMLImageElement){prisonAtlas=image}
+export function lock(c:CanvasRenderingContext2D,x:number,y:number){
+ if(prisonAtlas)c.drawImage(prisonAtlas,192,0,64,64,x-18,y-18,36,36)
+}
 export function icon(c:CanvasRenderingContext2D,k:Kind,x:number,y:number,z=3){
+ const slot=['coin','key','bomb'].indexOf(k)
+ if(prisonAtlas&&slot>=0){
+  const size=z*10
+  c.drawImage(prisonAtlas,slot*64,0,64,64,x-size/2,y-size/2,size,size);return
+ }
  const m=masks[k]
  for(const outline of [true,false])m.forEach((row,j)=>[...row].forEach((v,i)=>{
   if(v==='0')return

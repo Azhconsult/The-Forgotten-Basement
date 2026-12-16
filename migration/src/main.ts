@@ -16,13 +16,14 @@ import {FixedClock} from './core'
 import {Display,type View} from './render'
 declare const __VERSION__:string,__SHA__:string
 const guardianDemo=document.documentElement.hasAttribute("data-guardian-demo")
-const qa=guardianDemo||new URLSearchParams(location.search).has('replay')
-const labStart=qa&&!guardianDemo&&!new URLSearchParams(location.search).has('world')
+const prisonDemo=document.documentElement.hasAttribute("data-prison-demo")
+const qa=prisonDemo||guardianDemo||new URLSearchParams(location.search).has('replay')
+const labStart=qa&&!prisonDemo&&!guardianDemo&&!new URLSearchParams(location.search).has('world')
+import {setPrisonAtlas} from './drops'
 const textures={
- guardian:new URL('../art/dungeon-003/guardian/root-guardian-atlas.png',import.meta.url).href,
- motion:new URL('../art/dungeon-003/guardian/motion/atlas.png',import.meta.url).href,
- seal:new URL('../art/dungeon-003/guardian/environment/boss-seal.png',import.meta.url).href,
- root:new URL('../art/dungeon-003/guardian/environment/root-intact.png',import.meta.url).href,
+ mycelium:new URL('../art/prison-082/props.png',import.meta.url).href,
+ relicIcons:new URL('../art/prison-082/items.png',import.meta.url).href,
+ fungusBoss:new URL('../art/prison-082/boss.png',import.meta.url).href,
  portal:new URL('../art/dungeon-003/guardian/environment/exit-portal.png',import.meta.url).href,
  ...urls,...environment,...artURLs}
 const el=(id:string)=>document.getElementById(id)!
@@ -58,6 +59,7 @@ class HeathScene extends Phaser.Scene{
  create(){
   this.cameras.main.setViewport(0,0,960,540).setRoundPixels(false)
   const images=Object.fromEntries(Object.keys(textures).map(k=>[k,this.textures.get(k).getSourceImage() as HTMLImageElement]))
+  setPrisonAtlas(images.mycelium)
   this.display=new Display(this,images)
   this.hubArt=new HubArt(images)
   this.town=new Town(this.city,new TownArt(images,this.textures,this.display),()=>void interact(),!qa)
@@ -65,12 +67,14 @@ class HeathScene extends Phaser.Scene{
   // One reusable simulation per context. All consume the same archived combat code and textures.
   const laboratory=makeGame()
   this.cityView=makeGame()
+  this.town.walkHero=this.cityView.hubHero
   const field=this.frontier=new Frontier(makeGame())
   let expeditionGame:View|undefined
   let entryHealth:Snapshot['health']|undefined
   let game=this.controller=laboratory
   const pause=(value:boolean)=>{this.clock.paused=value;this.town.pause(value);if(value){field.clear();game.clearInput();this.hub?.clear()}el('pause').textContent=value?'Продолжить':'Пауза'}
   const mode=el('mode') as HTMLSelectElement,layout=el('layout') as HTMLSelectElement
+  let review=1
   let fromGate=false
   this.enterPrison=()=>{
    this.city.change('city',RETURN_GATE);this.town.save()
@@ -106,6 +110,10 @@ class HeathScene extends Phaser.Scene{
    if(running){
     const seed=qa?Number((el('seed') as HTMLInputElement).value):crypto.getRandomValues(new Uint32Array(1))[0]
     this.expedition=new Expedition(game,seed,false,entryHealth);entryHealth=undefined
+    if(prisonDemo){
+     this.expedition.startPrisonReview(review)
+     el('guide').textContent='1 Вход · 2 Грибы · 3 Сокровищница · 4 Лавка · 5 Тайник · 6 Страж · R Повтор · P Пауза'
+    }
     if(guardianDemo){
      const r=this.expedition
      r.startGuardianDemo()
@@ -170,7 +178,7 @@ class HeathScene extends Phaser.Scene{
   if(qa)el("dungeon").onclick=()=>{mode.value="dungeon";restart();sync()}
   el("route").onclick=()=>{mode.value="route";restart();sync()}
   el("keep").onclick=()=>{mode.value="route-keep";restart();sync()}
-  if(guardianDemo){
+  if(guardianDemo||prisonDemo){
    mode.value='dungeon'
    const seedInput=el('seed') as HTMLInputElement
    seedInput.value='9979'
@@ -233,6 +241,9 @@ class HeathScene extends Phaser.Scene{
    seen.add(e)
    if(e.target instanceof HTMLTextAreaElement||(e.target instanceof HTMLInputElement&&e.target.type==='number'))return
    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+   if(prisonDemo&&/^Digit[1-6]$/.test(e.code)){
+    review=Number(e.code.slice(-1));mode.value='dungeon';restart();sync();return
+   }
    if(this.hub&&this.hub.area!=='woodland'&&this.town.key(e.code))return
    if(e.code==='KeyP')pause(!this.clock.paused)
    if(e.code==='KeyR'){repeat();return}

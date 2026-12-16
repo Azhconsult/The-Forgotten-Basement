@@ -22,4 +22,5 @@ if(process.env.GUARDIAN_DEMO==='1'){
  const demo=s.replace('<html lang="ru">','<html lang="ru" data-guardian-demo>')
  if(demo===s)throw Error('Missing demo root')
  fs.writeFileSync('dist/Guardian.html',demo)
+ fs.writeFileSync('dist/Prison.html',demo.replace('data-guardian-demo','data-prison-demo'))
 }

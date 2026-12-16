@@ -65,7 +65,7 @@ region=replace(region,' function prop(c,id,x,y,size,angle=0){\n  const [u,v,w,h]
 region=replace(region,'c.drawImage(props,u,v,w,h,','c.drawImage(useBiome?images.biomeProps:props,u,v,w,h,')
 region=replace(region,' function ground(c,room,doors){',' function ground(c,room,doors,space){')
 region=replace(region,'  if(doors){\n   const nextKey=room.layout', '''  if(space&&!space.legacyFixture){
-   const size=space.width+'x'+space.height,key=space.id+'-'+room.layout+'-'+space.segments.map(e=>e.cell+':'+e.side+':'+e.state).join('/')
+   const size=space.width+'x'+space.height,key=space.type+':'+space.seed+':'+space.id+'-'+room.layout+'-'+space.segments.map(e=>e.cell+':'+e.side+':'+e.state+':'+!!e.breach).join('/')
    let entry=largeLayers.get(size)
    if(!entry){const cv=document.createElement('canvas');cv.width=space.width;cv.height=space.height;entry={cv,key:''};largeLayers.set(size,entry)}
    if(entry.key!==key){paintDungeonLarge(entry.cv.getContext('2d'),prop,images.biomeFloor,space,room.layout,images.prison);entry.key=key}
@@ -74,7 +74,7 @@ region=replace(region,'  if(doors){\n   const nextKey=room.layout', '''  if(spac
    const nextKey=room.layout''')
 region=replace(region,'  for(const [kind,x,y,radius] of plans[index])room.blocks.push({kind,x,y,radius})','''  if(dungeonSpace&&!dungeonSpace.legacyFixture)room.blocks.push(...buildObstacles(dungeonSpace))
   else for(const [kind,x,y,radius] of plans[index])room.blocks.push({kind,x,y,radius})''')
-region=replace(region,"  prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)","  if(dungeonSpace&&!dungeonSpace.legacyFixture){const size=b.kind==='column'?90:Math.max(58,b.radius*2.7);prop(c,b.kind,b.x,b.y-size*.28,size)}else prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)")
+region=replace(region,"  prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)","  if(dungeonSpace&&!dungeonSpace.legacyFixture){const size=b.kind==='rock'?88:b.kind==='pot'?54:72;prisonStamp(c,({roots:4,stump:4,rock:5,pot:6,column:7})[b.kind],b.x,b.y-size*.31,size)}else prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)")
 enc=js('encounters')
 enc=replace(enc,'Conditions.step(w,api);if(!w.hp||dead)continue','Conditions.step(w,api);if(!w.hp||dead||(dungeonSpace&&!dungeonSpace.legacyFixture&&time<.65))continue')
 lab=js('lab').replace("document.getElementById('landscape').value",'settings.layout')
@@ -117,8 +117,22 @@ units=[
  line('function drawCombat()'),line('const gearDefs='),line('function gearDef('),line('function wear('),
  line('function drawGear('),cut('function sprite(dir,frame,px','function draw(){ctx.imageSmoothing'),
  line('function interruptForDamage()'),*training(cut,line),
- Path('migration/src/bridge.js').read_text(),'}']
+ Path('migration/src/mycelium.js').read_text(),Path('migration/src/bridge.js').read_text(),'}']
 code='\n'.join(units).replace("document.createElement('canvas')",'surface()').replace('cv.focus()','').replace('refreshGear();','').replace('refresh()','')
+# Prison-specific presentation, projectiles and release velocity. No changes to the archive.
+code=replace(code,"Heath.prop(c,'altar',430,274,64)", "if(dungeonSpace&&!dungeonSpace.legacyFixture)prisonStamp(c,7,430,276,66);else Heath.prop(c,'altar',430,274,64)")
+code=replace(code,"const k=cells.indexOf(id)","const k=cells.indexOf(id);if(dungeonSpace&&!dungeonSpace.legacyFixture&&k>=0)return prisonStamp(c,k,x,y,size,images.relicIcons)")
+code=replace(code,"w.mark=null;kills++","w.mark=null;kills++;if(w.type==='puff')spores(api,w,w.angle,10,Math.PI/5,132)")
+code=replace(code,"if(image.complete)c.drawImage(image,-24,-7,30,14)","if(a.spore||dungeonSpace&&!dungeonSpace.legacyFixture)prisonStamp(c,12,0,0,28);else if(image.complete)c.drawImage(image,-24,-7,30,14)")
+code=replace(code,"const travelled=Math.hypot(p.x-oldX,p.y-oldY);","if(dungeonSpace&&!dungeonSpace.legacyFixture){momentumX=(p.x-oldX)/dt;momentumY=(p.y-oldY)/dt}const travelled=Math.hypot(p.x-oldX,p.y-oldY);")
+code=replace(code,"const emission=FX.emit(projectiles","const first=projectiles.length;const emission=FX.emit(projectiles")
+code=replace(code,"if(!emission)return;shots+=","""if(!emission)return;
+ for(let i=first;i<projectiles.length;i++){
+  const q=projectiles[i],v=310*(q.spec.velocity||1),dx=q.ux*v+.55*momentumX,dy=q.uy*v+.55*momentumY
+  q.angle=q.baseAngle=Math.atan2(dy,dx);q.inheritedSpeed=Math.hypot(dx,dy)
+ }
+ shots+=""")
+code=replace(code,"Math.min(310*(a.spec.velocity||1)*dt,range-a.travel)","Math.min((a.inheritedSpeed||310*(a.spec.velocity||1))*dt,range-a.travel)")
 code=replace(code,'p.x=clamp(p.x+x/n*sp*dt,80,880);p.y=clamp(p.y+y/n*sp*dt,115,475)',code_walk)
 # Extend only the world-coordinate bounds; the original numeric limits are returned outside an Expedition.
 code=code.replace(',80,880)',',80,dungeonMaxX())').replace(',115,475)',',115,dungeonMaxY())')

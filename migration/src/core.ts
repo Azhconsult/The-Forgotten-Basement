@@ -3,7 +3,7 @@ export type Mode='duel'|'spider'|'brood'|'boar'|'trail'|'archer'|'pack'|'mixed'|
 export type Settings={hitSource:string,layout:number,speed:number,stride:number,zoom:number,rate:number,chargeRate:number}
 export type Snapshot={
  p:{x:number,y:number,dir:number,frame:number,pose:string}, health:{dead:boolean,hp:number,shield?:number,maxHP?:number},
- actors:{hp:number,x:number,y:number}[],time:number,kills:number,hits:number,shots:number,slots:Record<string,Gear|null>
+ arrows?:{spore?:boolean}[],actors:{hp:number,x:number,y:number}[],time:number,kills:number,hits:number,shots:number,slots:Record<string,Gear|null>
 }
 export type Attack={profile:string,emission:number,shape:string,motion:string,delivery:string,charge:boolean,split:boolean,pierce:boolean,elements:string[]}
 export type Action='empty'|'drink'|'extract'|'smoke'|'heal'|'shield'|'refill'|'hit'|'kill'|'shot'|'use'|'breath'|'gear'|'runes'|'clear'|'all'

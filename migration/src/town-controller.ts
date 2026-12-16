@@ -234,6 +234,11 @@ export class Town{
    c.beginPath();c.arc(807+places[g].x*140/2400,16+places[g].y*140/2400,4.2,0,Math.PI*2);c.fill();c.stroke();c.restore()
   }
  }
- hero=(c:CanvasRenderingContext2D)=>this.art.hero(c,this.s,this.w,this.job?.kind,this.job?.elapsed)
+ walkHero?:import('./render').View['hubHero']
+ hero=(c:CanvasRenderingContext2D)=>{
+  if(this.s.fit==='human'&&!this.job&&this.walkHero){
+   this.walkHero(c,0,0,this.w.dir,this.w.frame,this.w.moving)
+  }else this.art.hero(c,this.s,this.w,this.job?.kind,this.job?.elapsed)
+ }
  object=(c:CanvasRenderingContext2D,id:Place)=>this.art.object(c,id,this.s,this.goal(),this.job?.kind)
 }

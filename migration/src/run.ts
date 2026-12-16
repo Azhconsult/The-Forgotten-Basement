@@ -2,7 +2,7 @@ import {Guardian} from './guardian.js'
 import {Special} from './special.ts'
 import {Debris} from './breakables.ts'
 import {Bombs,inBlast} from './bombs.ts'
-import {Drops,drawDrops,drawDrop,icon} from './drops.ts'
+import {Drops,drawDrops,drawDrop,lock,icon} from './drops.ts'
 import {cameraOffset} from './dungeon-footprints.js'
 import {dungeon,passages,type DungeonRoom as Room,type DungeonMap as MapData} from './dungeon-core.ts'
 import type {Combat,Arrival,DungeonGeometry,EncounterFormation,Snapshot} from './core'
@@ -83,6 +83,17 @@ export class Expedition{
   this.game.enter('pack',0,false,{x,y,dir},false,this.space,formation)
   this.game.bindBlocks(bs,b=>this.debris.strike(this.space,this.drops,b))
  }
+ // Isolated offline review using the ordinary generator, renderer and encounter pipeline.
+ startPrisonReview(index:number){
+  const m=this.map
+  if(index===6)return this.startGuardianDemo()
+  if(index===5){this.reveal(84,13,'secret',true);this.enter(m.rooms[m.secret],{x:480,y:165,dir:0});return}
+  if(index===2){this.enter(m.rooms[98],{x:104,y:285,dir:6});return}
+  if(index===3||index===4){
+   const room=Object.values(m.rooms).find(r=>r.type===(index===3?'treasure':'shop'))!
+   this.unlocked.add(room.id);this.enter(room,{x:480,y:380,dir:4})
+  }
+ }
  startGuardianDemo(){this.enter(this.map.rooms[this.map.boss],{x:110,y:285,dir:6})}
  private enter(r:Room,arrival?:Arrival,keepWalking=false){
   const m=this.map,g=this.game,shape=footprintOf(this.layout,r.id)
@@ -146,7 +157,7 @@ export class Expedition{
     reward.item=pool[this.room.seed%pool.length]??'IT-013'
    }
   }
-  if(!this.room.cleared&&!s.health.dead&&s.actors.every(a=>a.hp<=0)){
+  if(!this.room.cleared&&!s.health.dead&&s.actors.every(a=>a.hp<=0)&&!s.arrows?.some(a=>a.spore)){
    if(this.room.type==='trial'&&!this.space.legacyFixture){
     if(this.trial===1){
      if(!this.waitWave)this.waitWave=90
@@ -240,7 +251,7 @@ export class Expedition{
   if(this.ended)return 'Тестовый маршрут пройден · Босс ещё не реализован · R — повтор'
   if(this.game.snapshot().health.dead)return 'Поражение · R — повтор'
   if(this.room.type==='trial'&&this.trial>0&&this.trial<3)return this.waitWave?'Следующая волна…':'Испытание · волна '+this.trial+' / 2'
-  if(this.room.type==='boss')return !this.guardian.s.defeated?'Корневой Страж':this.confirming?'E · Вернуться в Оплот     Esc · Остаться':'E · Забрать реликвию слева или выйти через портал справа'
+  if(this.room.type==='boss')return !this.guardian.s.defeated?'Страж грибницы':this.confirming?'E · Вернуться в Оплот     Esc · Остаться':'E · Забрать реликвию слева или выйти через портал справа'
   if(this.special.red&&this.room.cleared)return 'Алый ключ · E у алой метки на стене'
   if(this.drops.message)return this.drops.message
   const r=this.room
@@ -270,7 +281,7 @@ export class Expedition{
    for(const d of this.drops.list(this.space.id))if(d.item)this.game.itemIcon(c,d.item,d.x,d.y,38);else drawDrop(c,d)
    if(this.room.cleared)for(const port of this.space.ports){
     if(this.lockId(port.from,port.to)===undefined)continue
-    icon(c,'key',port.axis==='x'?port.inner:port.center,port.axis==='y'?port.inner:port.center,4)
+    lock(c,port.axis==='x'?port.plane:port.center,port.axis==='y'?port.plane:port.center)
    }
    for(const e of this.redEdges()){
     const [,x,y]=exits[e.side]

@@ -14,7 +14,7 @@ test('1000 layouts: independent deterministic roster, safe spawns and compositio
   const min=g.cells.length===1?2:g.cells.length===2?3:4,max=g.cells.length===1?5:g.cells.length===2?7:9
   if(a.roster.length<min)short++
   assert(a.roster.length>=2&&a.roster.length<=max);assert(a.roster.reduce((s,m)=>s+m.cost,0)<=a.budget);assert(Math.abs(a.budget-threatBudget(g,d))<=1)
-  for(const id of ['EN01','EN03'])assert(a.roster.filter(m=>m.type===id).length<=2)
+  for(const id of ['puff','EN03'])assert(a.roster.filter(m=>m.type===id).length<=2)
   for(const [i,p] of a.roster.entries()){
    kinds.add(p.type)
    for(const port of g.ports)assert(Math.hypot(p[port.axis]-port.plane,p[port.cross]-port.center)>=180)
@@ -23,5 +23,5 @@ test('1000 layouts: independent deterministic roster, safe spawns and compositio
   }
   mobs+=a.roster.length;rooms++
  }
- assert.equal(rooms,1000);assert.equal(kinds.size,4);assert(short===0,`${short} below target`);console.log({rooms,mobs,short})
+ assert.equal(rooms,1000);assert.deepEqual(kinds,new Set(['cap','puff','EN03','EN04']));assert(short===0,`${short} below target`);console.log({rooms,mobs,short})
 })

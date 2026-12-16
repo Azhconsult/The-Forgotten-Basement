@@ -13,6 +13,7 @@ function key(k,down){
   if(AIM[k])queuedAim=aimInput()
   else queued=input()
 }
+let momentumX=0,momentumY=0
 let guardianArt
 Encounters.define('keeper',{hp:138,radius:36,speed:0},()=>{},{draw(){}})
 let dungeonStrike
@@ -32,6 +33,7 @@ function snapshot(){
     actors:r.actors,kills:r.kills,time:r.time,zones:r.zones,arrows:r.arrows,pending:r.pending}
 }
 return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step:(doors,space)=>{
+   momentumX=momentumY=0
    dungeonSpace=space;dungeonDoors=doors;dungeonCrossing=undefined
    try{
     update(1/60)
@@ -47,6 +49,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    clearInput();reset();if(health)HurtRig.restoreDungeon(health)
   },
   enter(mode,layout,reward,arrival,keepWalking=false,space,formation){
+   momentumX=momentumY=0
    dungeonSpace=space
    if(formation){Encounters.register('dungeon-fight','Подземелье',formation);mode='dungeon-fight'}
    const held=keepWalking?[...keys].filter(k=>['w','a','s','d'].includes(k)):[]
@@ -113,5 +116,5 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    else if(!front&&targetsEnabled)for(const t of targets){drawTarget(t);FX.targetMark(c,t)}},
   hero(c){ctx=c;RogueActions.drawTrail(c);Spoils.draw(c);Relics.draw(c);drawHero(.56*settings.zoom/100)},
   effects(c){ctx=c;if(WolfLab.enabled())ArrowArt.draw(c,WolfLab.room);drawCombat();HurtRig.drawWorld(c,p);RogueActions.drawPickup(c,images,p,.56*settings.zoom/100)},
-  hud(c){guardianArt?.(c,images,"hud");c.save();if(WolfLab.enabled()&&WolfLab.room.layout>=0)c.translate(0,-50);HurtRig.hud(c);if(!HurtRig.state().dead)RogueActions.hud(c);c.restore();Challenge.draw(c);Spoils.label(c)}
+  hud(c){guardianArt?.(c,images,"hud");c.save();if(WolfLab.enabled()&&WolfLab.room.layout>=0)c.translate(0,-50);HurtRig.hud(c);if(!HurtRig.state().dead)RogueActions.hud(c);c.restore();Challenge.draw(c);c.save();if(dungeonSpace&&!dungeonSpace.legacyFixture)c.translate(0,p.y>305? -186:90);Spoils.label(c);c.restore()}
 }

@@ -1,5 +1,5 @@
 // DUNGEON-003.10–14: room composition and safe deterministic spawn positions.
-const kinds=[{id:'EN02',cost:1,radius:23,weight:38},{id:'EN04',cost:1,radius:21,weight:32},{id:'EN01',cost:2,radius:25,weight:17},{id:'EN03',cost:2,radius:19,weight:13}]
+const kinds=[{id:'cap',cost:1,radius:23,weight:38},{id:'EN04',cost:1,radius:21,weight:32},{id:'puff',cost:2,radius:25,weight:17},{id:'EN03',cost:2,radius:19,weight:13}]
 const rng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
