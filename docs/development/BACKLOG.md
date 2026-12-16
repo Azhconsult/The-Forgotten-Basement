@@ -443,3 +443,7 @@ MIG-07 · TECH 0.5.0 · TESTING: versioned ProfileState/HubLoadout/RunState, Ind
 
 ## ART-002 · 16.12.2026
 New environment art direction approved; three source sheets stored in permanent Library, see [ART-002](../fantasy/ART-002_ENVIRONMENT.md). Asset extraction/alpha/pivots and integration pending. Do not replace approved hero/enemies. PNGs not yet transferred to Git. Keep release scope and TECH 0.6.0 baseline.
+
+
+## ART-002.1 · 16.12.2026
+Первая партия окружения: 113 PNG, три Phaser atlas pages, четыре 4-кадровые VFX последовательности, шесть проверенных повторяемых тайлов, исходники/preview/QA. Художественное направление утверждено; техническая интеграция и визуальная приёмка отдельных ассетов предстоят. [Инструкция и статус](../../migration/art/ART-002.1/README.md) · [Фактический ZIP в постоянной Library](https://chatgpt.com/library/d/6b222bc3e0088191b57cec86e72cd6ea). PNG/ZIP ещё не в GitHub, скрипт и манифест сохранены; Work должен перенести байты. TECH 0.6.0, C07, S01 и исходный баланс неизменны. Следующий этап — городской/лесной вертикальный срез с ART-002.1, ручная коллизия/слои/масштаб, чистые основы огня и воды, проверка и закрытая публикация.
