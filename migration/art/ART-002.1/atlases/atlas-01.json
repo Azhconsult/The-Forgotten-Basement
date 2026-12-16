@@ -1,0 +1,773 @@
+{
+  "frames": {
+    "splash_rocks_static": {
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 295,
+        "h": 194
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 295,
+        "h": 194
+      },
+      "sourceSize": {
+        "w": 295,
+        "h": 194
+      }
+    },
+    "pond": {
+      "frame": {
+        "x": 307,
+        "y": 4,
+        "w": 368,
+        "h": 202
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 368,
+        "h": 202
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 202
+      }
+    },
+    "dock": {
+      "frame": {
+        "x": 683,
+        "y": 4,
+        "w": 318,
+        "h": 229
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 318,
+        "h": 229
+      },
+      "sourceSize": {
+        "w": 318,
+        "h": 229
+      }
+    },
+    "stepping_stones": {
+      "frame": {
+        "x": 1009,
+        "y": 4,
+        "w": 273,
+        "h": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 273,
+        "h": 172
+      },
+      "sourceSize": {
+        "w": 273,
+        "h": 172
+      }
+    },
+    "bridge_stone": {
+      "frame": {
+        "x": 1290,
+        "y": 4,
+        "w": 535,
+        "h": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 535,
+        "h": 240
+      },
+      "sourceSize": {
+        "w": 535,
+        "h": 240
+      }
+    },
+    "cave_entrance": {
+      "frame": {
+        "x": 4,
+        "y": 252,
+        "w": 419,
+        "h": 281
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 419,
+        "h": 281
+      },
+      "sourceSize": {
+        "w": 419,
+        "h": 281
+      }
+    },
+    "ruined_arch": {
+      "frame": {
+        "x": 431,
+        "y": 252,
+        "w": 462,
+        "h": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 462,
+        "h": 274
+      },
+      "sourceSize": {
+        "w": 462,
+        "h": 274
+      }
+    },
+    "hydrangea": {
+      "frame": {
+        "x": 901,
+        "y": 252,
+        "w": 286,
+        "h": 210
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 286,
+        "h": 210
+      },
+      "sourceSize": {
+        "w": 286,
+        "h": 210
+      }
+    },
+    "reeds": {
+      "frame": {
+        "x": 1195,
+        "y": 252,
+        "w": 294,
+        "h": 218
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 294,
+        "h": 218
+      },
+      "sourceSize": {
+        "w": 294,
+        "h": 218
+      }
+    },
+    "meadow_patch": {
+      "frame": {
+        "x": 1497,
+        "y": 252,
+        "w": 282,
+        "h": 226
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 282,
+        "h": 226
+      },
+      "sourceSize": {
+        "w": 282,
+        "h": 226
+      }
+    },
+    "dirt_path_patch": {
+      "frame": {
+        "x": 4,
+        "y": 541,
+        "w": 287,
+        "h": 229
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 287,
+        "h": 229
+      },
+      "sourceSize": {
+        "w": 287,
+        "h": 229
+      }
+    },
+    "cobble_patch": {
+      "frame": {
+        "x": 299,
+        "y": 541,
+        "w": 273,
+        "h": 226
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 273,
+        "h": 226
+      },
+      "sourceSize": {
+        "w": 273,
+        "h": 226
+      }
+    },
+    "moss_stone_patch": {
+      "frame": {
+        "x": 580,
+        "y": 541,
+        "w": 270,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 270,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 270,
+        "h": 228
+      }
+    },
+    "oak": {
+      "frame": {
+        "x": 858,
+        "y": 541,
+        "w": 332,
+        "h": 305
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 332,
+        "h": 305
+      },
+      "sourceSize": {
+        "w": 332,
+        "h": 305
+      }
+    },
+    "dead_tree": {
+      "frame": {
+        "x": 1198,
+        "y": 541,
+        "w": 276,
+        "h": 297
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 276,
+        "h": 297
+      },
+      "sourceSize": {
+        "w": 276,
+        "h": 297
+      }
+    },
+    "berry_bush": {
+      "frame": {
+        "x": 1482,
+        "y": 541,
+        "w": 252,
+        "h": 195
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 252,
+        "h": 195
+      },
+      "sourceSize": {
+        "w": 252,
+        "h": 195
+      }
+    },
+    "fern": {
+      "frame": {
+        "x": 1742,
+        "y": 541,
+        "w": 232,
+        "h": 157
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 232,
+        "h": 157
+      },
+      "sourceSize": {
+        "w": 232,
+        "h": 157
+      }
+    },
+    "flower_cluster": {
+      "frame": {
+        "x": 4,
+        "y": 854,
+        "w": 217,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 217,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 217,
+        "h": 156
+      }
+    },
+    "waterfall_large_static": {
+      "frame": {
+        "x": 229,
+        "y": 854,
+        "w": 376,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 376,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 256
+      }
+    },
+    "stream_rapids": {
+      "frame": {
+        "x": 613,
+        "y": 854,
+        "w": 349,
+        "h": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 349,
+        "h": 206
+      },
+      "sourceSize": {
+        "w": 349,
+        "h": 206
+      }
+    },
+    "bridge_wood": {
+      "frame": {
+        "x": 970,
+        "y": 854,
+        "w": 457,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 457,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 457,
+        "h": 256
+      }
+    },
+    "windmill_static": {
+      "frame": {
+        "x": 1435,
+        "y": 854,
+        "w": 319,
+        "h": 432
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 319,
+        "h": 432
+      },
+      "sourceSize": {
+        "w": 319,
+        "h": 432
+      }
+    },
+    "fallen_log": {
+      "frame": {
+        "x": 1762,
+        "y": 854,
+        "w": 258,
+        "h": 140
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 258,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 258,
+        "h": 140
+      }
+    },
+    "boulder": {
+      "frame": {
+        "x": 4,
+        "y": 1294,
+        "w": 187,
+        "h": 164
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 187,
+        "h": 164
+      },
+      "sourceSize": {
+        "w": 187,
+        "h": 164
+      }
+    },
+    "campfire_lit": {
+      "frame": {
+        "x": 199,
+        "y": 1294,
+        "w": 170,
+        "h": 155
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 170,
+        "h": 155
+      },
+      "sourceSize": {
+        "w": 170,
+        "h": 155
+      }
+    },
+    "hay_bale": {
+      "frame": {
+        "x": 377,
+        "y": 1294,
+        "w": 180,
+        "h": 148
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 180,
+        "h": 148
+      },
+      "sourceSize": {
+        "w": 180,
+        "h": 148
+      }
+    },
+    "scarecrow": {
+      "frame": {
+        "x": 565,
+        "y": 1294,
+        "w": 153,
+        "h": 194
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 153,
+        "h": 194
+      },
+      "sourceSize": {
+        "w": 153,
+        "h": 194
+      }
+    },
+    "wood_fence": {
+      "frame": {
+        "x": 726,
+        "y": 1294,
+        "w": 242,
+        "h": 132
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 242,
+        "h": 132
+      },
+      "sourceSize": {
+        "w": 242,
+        "h": 132
+      }
+    },
+    "wall_long": {
+      "frame": {
+        "x": 976,
+        "y": 1294,
+        "w": 480,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 200
+      }
+    },
+    "wall_inner_corner": {
+      "frame": {
+        "x": 1464,
+        "y": 1294,
+        "w": 242,
+        "h": 194
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 242,
+        "h": 194
+      },
+      "sourceSize": {
+        "w": 242,
+        "h": 194
+      }
+    },
+    "wall_outer_corner": {
+      "frame": {
+        "x": 1714,
+        "y": 1294,
+        "w": 182,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 182,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 182,
+        "h": 196
+      }
+    },
+    "wall_pillar": {
+      "frame": {
+        "x": 1904,
+        "y": 1294,
+        "w": 130,
+        "h": 197
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 130,
+        "h": 197
+      },
+      "sourceSize": {
+        "w": 130,
+        "h": 197
+      }
+    },
+    "gate_open": {
+      "frame": {
+        "x": 4,
+        "y": 1502,
+        "w": 350,
+        "h": 204
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 350,
+        "h": 204
+      },
+      "sourceSize": {
+        "w": 350,
+        "h": 204
+      }
+    },
+    "palisade": {
+      "frame": {
+        "x": 362,
+        "y": 1502,
+        "w": 342,
+        "h": 167
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 342,
+        "h": 167
+      },
+      "sourceSize": {
+        "w": 342,
+        "h": 167
+      }
+    },
+    "palisade_gate": {
+      "frame": {
+        "x": 712,
+        "y": 1502,
+        "w": 337,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 337,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 337,
+        "h": 200
+      }
+    },
+    "roof_panel": {
+      "frame": {
+        "x": 1057,
+        "y": 1502,
+        "w": 334,
+        "h": 163
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 334,
+        "h": 163
+      },
+      "sourceSize": {
+        "w": 334,
+        "h": 163
+      }
+    },
+    "roof_gable": {
+      "frame": {
+        "x": 1399,
+        "y": 1502,
+        "w": 282,
+        "h": 157
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 282,
+        "h": 157
+      },
+      "sourceSize": {
+        "w": 282,
+        "h": 157
+      }
+    },
+    "chimney": {
+      "frame": {
+        "x": 1689,
+        "y": 1502,
+        "w": 124,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 124,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 124,
+        "h": 180
+      }
+    }
+  },
+  "meta": {
+    "image": "atlas-01.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 2048,
+      "h": 1710
+    },
+    "scale": "1"
+  }
+}
