@@ -66,7 +66,7 @@ export function buildFootprints(map,seed,{singleCell=false}={}){
    apply(options[0])
   }
  }
- return {version:2,cellOwner:owner,rooms,added: additions}
+ return {version:2,cellOwner:owner,rooms,added:additions,legacyFixture:singleCell}
 }
 export function ensureFootprint(layout,cell){
  if(layout.cellOwner[cell]!==null)return layout.rooms[layout.cellOwner[cell]]
@@ -101,7 +101,7 @@ export function geometryFor(layout,map,cell,canLeave=(_from,_to)=>true){
    segments.push(edge)
   }
  }
- return {...shape,segments,ports}
+ return {...shape,seed:map.rooms[shape.anchor].seed,type:map.rooms[shape.anchor].type,legacyFixture:layout.legacyFixture,segments,ports}
 }
 export function arrivalAt(geometry,port){
  const axis=port.axis,cross=port.cross,dir=[0,2,4,6][port.side]

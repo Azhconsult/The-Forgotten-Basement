@@ -11,7 +11,7 @@ export type ItemID=`IT-${string}`|`PT-${string}`|`TR-${string}`
 export type GateState='wall'|'open'|'shut'
 export type DungeonPort={id:number,from:number,to:number,otherPort:number,side:number,state:GateState,axis:'x'|'y',cross:'x'|'y',sign:number,plane:number,inner:number,center:number}
 export type DungeonSegment={cell:number,side:number,ox:number,oy:number,state:GateState,port?:number}
-export type DungeonGeometry={id:number,anchor:number,cells:number[],members:number[],x:number,y:number,cols:number,rows:number,width:number,height:number,segments:DungeonSegment[],ports:DungeonPort[]}
+export type DungeonGeometry={id:number,anchor:number,cells:number[],members:number[],x:number,y:number,cols:number,rows:number,width:number,height:number,seed:number,type:string,legacyFixture:boolean,segments:DungeonSegment[],ports:DungeonPort[]}
 export type Arrival={x:number,y:number,dir:number}
 export interface Combat {
  newRun(seed:number):void

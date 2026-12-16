@@ -24,7 +24,7 @@ stage=(src/'stage.html').read_text()
 aliases=dict(re.findall(r'"(\w+)"(?:\]=|:\s*)"@@([\w-]+).png@@"',stage))
 aliases.update({k:k for k in ('archer','boar','spider','relics','arrow')})
 aliases.update({'wolf':'wolf-animation-atlas','extra':'wolf-extra','props':'s01','grass':'floor'})
-(out/'assets.js').write_text('export default {\n'+',\n'.join(f'{k}:new URL("../../fantasy/assets/export/{v}.png",import.meta.url).href' for k,v in aliases.items())+'\n}')
+(out/'assets.js').write_text('export default {\n'+',\n'.join(f'{k}:new URL("../../fantasy/assets/export/{v}.png",import.meta.url).href' for k,v in aliases.items())+',\nbiomeProps:new URL("../art/dungeon-003/biome/atlas.png",import.meta.url).href,\nbiomeFloor:new URL("../art/dungeon-003/biome/floor.png",import.meta.url).href\n}')
 atlas=js('atlas').replace(cut('const image=new Image()', 'function ready()',js('atlas')),'const image=bytes;')
 wolf=js('wolf-art').split(' let playing=')[0]+gallery(js,cut)+' return {ready,indexFor,pose,draw,sprite,gallery}})()'
 wolf=replace(wolf,cut('const image=new Image()', 'const extra=',wolf),'const image=images.wolf;').replace('WOLF_EXTRA','images.extra')
@@ -56,17 +56,25 @@ region=replace(region,'''  if(!layers.has(key))layers.set(key,paint(room.layout,
 large_art=Path('migration/src/dungeon-large-art.js').read_text().replace('export function ', 'function ',1)
 region=replace(region,' let dungeonLayer,dungeonKey',' let dungeonLayer,dungeonKey;const largeLayers=new Map()')
 region=replace(region,' function paint(layout,open,doors,target){',large_art+'\n function paint(layout,open,doors,target){')
+biome_meta=(Path('migration/art/dungeon-003/biome/manifest.json')).read_text()
+biome_frames=json.loads(biome_meta)['frames']
+region=replace(region,' function prop(c,id,x,y,size,angle=0){\n  const [u,v,w,h]=tiles.get(id),s=size/Math.max(w,h)',''' const biomeTiles=new Map('''+json.dumps([[f['name'],f['rect']] for f in biome_frames])+''')
+ function prop(c,id,x,y,size,angle=0){
+  const useBiome=dungeonSpace&&!dungeonSpace.legacyFixture&&biomeTiles.has(id)&&images.biomeProps
+  const [u,v,w,h]=(useBiome?biomeTiles:tiles).get(id),s=size/Math.max(w,h)''')
+region=replace(region,'c.drawImage(props,u,v,w,h,','c.drawImage(useBiome?images.biomeProps:props,u,v,w,h,')
 region=replace(region,' function ground(c,room,doors){',' function ground(c,room,doors,space){')
-region=replace(region,'  if(doors){\n   const nextKey=room.layout', '''  if(space&&space.cells.length>1){
+region=replace(region,'  if(doors){\n   const nextKey=room.layout', '''  if(space&&!space.legacyFixture){
    const size=space.width+'x'+space.height,key=space.id+'-'+room.layout+'-'+space.segments.map(e=>e.cell+':'+e.side+':'+e.state).join('/')
    let entry=largeLayers.get(size)
    if(!entry){const cv=document.createElement('canvas');cv.width=space.width;cv.height=space.height;entry={cv,key:''};largeLayers.set(size,entry)}
-   if(entry.key!==key){paintDungeonLarge(entry.cv.getContext('2d'),prop,grass,space,room.layout);entry.key=key}
+   if(entry.key!==key){paintDungeonLarge(entry.cv.getContext('2d'),prop,images.biomeFloor,space,room.layout);entry.key=key}
    c.drawImage(entry.cv,0,0)
   }else if(doors){
    const nextKey=room.layout''')
-region=replace(region,'  for(const [kind,x,y,radius] of plans[index])room.blocks.push({kind,x,y,radius})','''  const cols=dungeonSpace?.cols??1,rows=dungeonSpace?.rows??1
-  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++)for(const [kind,x,y,radius] of plans[(index+row+col)%3])room.blocks.push({kind,x:x+col*960,y:y+row*540,radius})''')
+region=replace(region,'  for(const [kind,x,y,radius] of plans[index])room.blocks.push({kind,x,y,radius})','''  if(dungeonSpace&&!dungeonSpace.legacyFixture)room.blocks.push(...buildObstacles(dungeonSpace))
+  else for(const [kind,x,y,radius] of plans[index])room.blocks.push({kind,x,y,radius})''')
+region=replace(region,"  prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)","  if(dungeonSpace&&!dungeonSpace.legacyFixture){const size=b.kind==='column'?90:Math.max(58,b.radius*2.7);prop(c,b.kind,b.x,b.y-size*.28,size)}else prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)")
 enc=js('encounters')
 lab=js('lab').replace("document.getElementById('landscape').value",'settings.layout')
 fx=cut('const FX =','const sources=')
@@ -85,6 +93,7 @@ items=replace(items,cut(" function init()", " return {reward:",items),"").replac
 # DUNGEON-003.02: extend only the hero's ordinary walk through real open portals.
 # The pinned archive is untouched; lab/field use the original clamp.
 door_walk=re.sub(r'^export ', '',Path('migration/src/dungeon-walk.js').read_text(),flags=re.M)
+obstacles=re.sub(r'^export ', '',Path('migration/src/dungeon-obstacles.js').read_text(),flags=re.M)
 geometry=js('geometry')
 geometry=replace(geometry,'  w.x=clamp(w.x,80,880);w.y=clamp(w.y,115,475)','  if(dungeonDoors&&w===p)Object.assign(w,limitDungeonWalk(w,w,dungeonDoors,dungeonSpace));else{w.x=clamp(w.x,80,880);w.y=clamp(w.y,115,475)}')
 code_walk='''if(dungeonDoors){
@@ -97,7 +106,7 @@ units=[
  'const REGION='+meta('region')+',WOLF_META='+meta('wolf-extra'),
  'let notice="";const BOAR_META='+meta('boar')+',SPIDER_META='+meta('spider')+',ARCHER_META='+meta('archer')+',LOOT='+meta('loot')+',RELICS='+meta('relics'),
  atlas,wolf,enc,js('wolf'),js('spider').replace('SPIDER_PNG','images.spider'),actors,archer,
- region,geometry,door_walk,'let dungeonDoors,dungeonCrossing;',js('statuses'),lab,challenge,items,js('loot'),fx,
+ obstacles,region,geometry,door_walk,'let dungeonDoors,dungeonCrossing;',js('statuses'),lab,challenge,items,js('loot'),fx,
  line('const handAnchors='),js('idle'),js('death'),
  cut('const RogueActions=', 'const HurtRig='),
  cut('const HurtRig=', 'const images={}').replace('return {capacity:', 'return {clearHazards:()=>{bolts=[];warnings=[];flashes=[]},capacity:'),cut("const dirs=['S'",'function refresh(){'),

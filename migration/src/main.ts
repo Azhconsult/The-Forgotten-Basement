@@ -71,7 +71,7 @@ class HeathScene extends Phaser.Scene{
    document.body.classList.toggle('world',!labStart&&(city||running))
    document.body.classList.toggle('tour',city)
    el('lab-toggle').textContent=city||running?'Лаборатория':'В город'
-   el('guide').textContent='E — проход или награда · X — зачарование · B — тайник · V — алый ход'
+   el('guide').textContent='WASD — через открытый проём · E — награда · X — зачарование · B — тайник · V — алый ход'
    if(running||city)(el('gallery') as HTMLDetailsElement).open=false
    game=this.controller=running?(expeditionGame??=makeGame()):laboratory
    el('guide').hidden=!running
