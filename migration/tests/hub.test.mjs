@@ -25,3 +25,13 @@ test('interior and outdoor route round trip, locked prison, bounded camera',()=>
  assert.equal(w.interact()?.kind,'dungeon');assert.equal(w.area,'woodland')
  assert.deepEqual(w.camera(),{x:960,y:255})
 })
+
+test('both avenues stay clear between the gate square, river and upper terrace',()=>{
+ for(const x of [620,1780]){
+  for(let y=520;y<=1320;y+=2)assert(passable('city',{x,y}),x+','+y)
+  for(const y of [520,1320])for(let i=Math.min(x,1200);i<=Math.max(x,1200);i+=2)
+   assert(passable('city',{x:i,y}),i+','+y)
+ }
+ assert(!passable('city',{x:1200,y:1180}))
+ assert(passable('city',{x:1200,y:1405}))
+})

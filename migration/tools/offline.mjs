@@ -1,6 +1,16 @@
 import fs from 'node:fs'
 let s=fs.readFileSync('dist/index.html','utf8')
-s=s.replace(/<script type="module"[^>]+src="\.\/([^"]+)"><\/script>/,(_,path)=>'<script type="module">'+fs.readFileSync('dist/'+path,'utf8').replace(/<\/script/gi,'<\\/script')+'</script>')
+// Keep each atlas cacheable on the private host. Embed the very same bytes
+// for file://, where relative URLs in the inline module resolve from the page.
+s=s.replace(/<script type="module"[^>]+src="\.\/([^"]+)"><\/script>/,(_,path)=>{
+ let code=fs.readFileSync('dist/'+path,'utf8')
+ for(const name of fs.readdirSync('dist/assets').filter(n=>n.endsWith('.png'))){
+  const uri='data:image/png;base64,'+fs.readFileSync('dist/assets/'+name).toString('base64')
+  if(!code.includes(name))throw Error('Missing local URL '+name)
+  code=code.replaceAll(name,uri)
+ }
+ return '<script type="module">'+code.replace(/<\/script/gi,'<\\/script')+'</script>'
+})
 if(/(?:src|href)="\.\//.test(s.replace(/<script type="module">[\s\S]*?<\/script>/g,''))) throw Error('external asset')
 fs.writeFileSync('dist/Forgotten.html',s)
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'))

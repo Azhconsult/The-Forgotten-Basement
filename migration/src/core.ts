@@ -10,7 +10,7 @@ export type Action='empty'|'drink'|'extract'|'smoke'|'heal'|'shield'|'refill'|'h
 export type ItemID=`IT-${string}`|`PT-${string}`|`TR-${string}`
 export interface Combat {
  newRun(seed:number):void
- enter(mode:'quiet'|'pack'|'trail'|'ambush',layout:number,reward:boolean):void
+ enter(mode:'quiet'|'duel'|'boar'|'spider'|'pack'|'trail'|'ambush',layout:number,reward:boolean):void
  canTravel():boolean
  complete(index:number):void
  collect(extract:boolean):boolean

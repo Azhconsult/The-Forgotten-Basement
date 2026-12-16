@@ -65,7 +65,9 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    ctx=c
    if(WolfLab.enabled()&&WolfLab.room.layout>=0){Heath.ground(c,WolfLab.room);Challenge.gate(c)}
    else {c.drawImage(bg,0,0);drawGroundGear()}
-   if(WolfLab.enabled()){SpiderArt.ground(c,WolfLab.room);ArrowArt.guide(c,WolfLab.room);for(const w of WolfLab.room.actors)drawCharge(c,w)}
+   this.groundEffects(c)
+  },
+  groundEffects(c){ctx=c;if(WolfLab.enabled()){SpiderArt.ground(c,WolfLab.room);ArrowArt.guide(c,WolfLab.room);for(const w of WolfLab.room.actors)drawCharge(c,w)}
   },
   actors(c,front){if(WolfLab.enabled())WolfLab.draw(c,p.y,front)
    else if(!front&&targetsEnabled)for(const t of targets){drawTarget(t);FX.targetMark(c,t)}},

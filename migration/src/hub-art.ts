@@ -1,74 +1,217 @@
-import {maps,type HubWorld,type Area} from './hub-world'
-type C=CanvasRenderingContext2D
-type Images=Record<string,HTMLImageElement>
-const rects:Record<string,number[]>={oak:[2,2,111,115],fir:[130,2,78,117],rock:[514,2,66,51],fern:[386,130,38,30],altar:[130,258,42,45],portal:[258,258,91,87],arch:[386,258,88,80],torch:[130,386,84,38],fire:[642,386,46,39],heather:[258,130,41,33]}
-function prop(c:C,im:Images,name:string,x:number,y:number,size:number){
- const [u,v,w,h]=rects[name],s=size/Math.max(w,h)
- c.drawImage(im.props,u,v,w,h,x-w*s/2,y-h*s,w*s,h*s)
+import {maps,scenery,type HubWorld,type Scenery} from './hub-world'
+import type {Frontier} from './frontier'
+import sheet0 from '../art/ART-002.1/atlases/atlas-00.json'
+import sheet1 from '../art/ART-002.1/atlases/atlas-01.json'
+import sheet2 from '../art/ART-002.1/atlases/atlas-02.json'
+export const environment={
+ land0:new URL('../art/ART-002.1/atlases/atlas-00.png?no-inline',import.meta.url).href,
+ land1:new URL('../art/ART-002.1/atlases/atlas-01.png?no-inline',import.meta.url).href,
+ land2:new URL('../art/ART-002.1/atlases/atlas-02.png?no-inline',import.meta.url).href
 }
-function building(c:C,x:number,y:number,w:number,h:number,roof:string){
- c.fillStyle='#25251e';c.fillRect(x+12,y+15,w,h)
- c.fillStyle='#8c826c';c.fillRect(x,y+30,w,h-30)
- c.fillStyle='#504336';c.fillRect(x,y+h-14,w,14)
- c.fillStyle=roof;c.beginPath();c.moveTo(x-16,y+38);c.lineTo(x+w/2,y-36);c.lineTo(x+w+16,y+38);c.closePath();c.fill()
- c.fillStyle='#322a22';c.fillRect(x+w/2-24,y+h-66,48,66)
- for(let i=40;i<w-30;i+=84){c.fillStyle='#4b3b2b';c.fillRect(x+i,y+66,29,38);c.fillStyle='#edb85c';c.fillRect(x+i+4,y+70,21,30)}
+type C=CanvasRenderingContext2D
+type Ground='city'|'lodge'|number
+type Frame={x:number,y:number,w:number,h:number,img:HTMLImageElement}
+function layer(w:number,h:number){
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h
+ const c=cv.getContext('2d')!
+ c.imageSmoothingQuality='high';return c
+}
+function shade(c:C,x:number,y:number,w:number,h:number,color='#11180966'){
+ c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,2*Math.PI);c.fill()
 }
 export class HubArt{
- private tiles=new Map<string,HTMLCanvasElement>()
- constructor(private images:Images){}
- private tile(area:Area,tx:number,ty:number){
-  const key=area+':'+tx+':'+ty
-  let canvas=this.tiles.get(key);if(canvas)return canvas
-  canvas=document.createElement('canvas');canvas.width=canvas.height=480
-  const c=canvas.getContext('2d')!;c.imageSmoothingEnabled=false
-  const ox=tx*480,oy=ty*480,m=maps[area]
-  c.translate(-ox,-oy)
-  c.fillStyle=area==='lodge'?'#514232':'#4b5938';c.fillRect(ox,oy,480,480)
-  if(area!=='lodge')for(let y=oy;y<oy+480;y+=168)for(let x=ox;x<ox+480;x+=168)c.drawImage(this.images.grass,x,y,168,168)
-  c.fillStyle='#29352c44';c.fillRect(ox,oy,480,480)
-  const road=(x:number,y:number,w:number,h:number)=>{c.fillStyle='#786a53';c.fillRect(x,y,w,h);for(let j=y;j<y+h;j+=22)for(let i=x;i<x+w;i+=34){c.strokeStyle='#514b3c';c.strokeRect(i+(j%44?0:8),j,32,20)}}
-  if(area==='city'){
-   road(70,480,2260,420);road(75,1070,2250,475);road(90,35,2220,340)
-   c.fillStyle='#345668';c.fillRect(0,910,m.w,150)
-   for(let j=921;j<1060;j+=18){c.fillStyle='#648a9466';c.fillRect(0,j,m.w,2)}
-   for(const x of [540,1700]){c.fillStyle='#705239';c.fillRect(x,900,160,170);for(let y=900;y<1070;y+=13){c.fillStyle='#b1905e';c.fillRect(x+5,y,150,10)}c.fillStyle='#483726';c.fillRect(x,900,9,170);c.fillRect(x+151,900,9,170)}
-   for(const b of m.blocks.slice(3,5)){c.fillStyle='#4f4a40';c.fillRect(b.x,b.y,b.w,b.h);c.fillStyle='#847a64';c.fillRect(b.x,b.y,b.w,18)}
-   for(let y=385;y<470;y+=12){c.fillStyle='#95896f';c.fillRect(1110,y,180,10);c.fillStyle='#605745';c.fillRect(1110,y+10,180,2)}
-   for(const [x,y,w,h,roof] of [[950,125,500,180,'#41546b'],[180,560,365,195,'#66463a'],[1800,560,365,195,'#4d6265'],[930,610,540,140,'#60517b'],[180,1170,350,200,'#625844'],[1840,1170,350,200,'#48454d']] as [number,number,number,number,string][])building(c,x,y,w,h,roof)
-   for(const [x,y] of [[340,850],[760,530],[1560,540],[2210,860],[310,1490],[2130,1500],[650,300],[1590,280]])prop(c,this.images,'oak',x,y,115)
-   for(const [x,y] of [[855,805],[1555,805],[1120,485],[1280,485],[535,1090],[1865,1090]])prop(c,this.images,'torch',x,y,58)
-   for(const q of m.features){if(q.kind==='altar')prop(c,this.images,'altar',q.x,q.y-12,80);else if(q.kind==='secret')prop(c,this.images,'rock',q.x,q.y-10,44);else if(q.kind==='flight')prop(c,this.images,'portal',q.x,q.y-10,92)}
-  }else if(area==='woodland'){
-   road(0,480,m.w,120)
-   for(const b of m.blocks){for(let y=b.y+72;y<b.y+b.h;y+=90)prop(c,this.images,'fir',b.x+b.w/2,y,100)}
-   for(let x=180;x<m.w-100;x+=160){prop(c,this.images,'heather',x,420,32);prop(c,this.images,'rock',x+30,660,38)}
-   prop(c,this.images,'arch',1810,505,130)
-  }else{
-   road(32,32,896,476);for(const b of m.blocks){c.fillStyle='#533d2a';c.fillRect(b.x,b.y,b.w,b.h);c.strokeStyle='#b28b55';c.lineWidth=4;c.strokeRect(b.x,b.y,b.w,b.h)}
-   prop(c,this.images,'fire',480,110,80)
+ private frames:Record<string,Frame>={}
+ private bases=new Map<Ground,HTMLCanvasElement>()
+ constructor(images:Record<string,HTMLImageElement>){
+  ;[sheet0,sheet1,sheet2].forEach(({frames},i)=>{
+   for(const [id,f] of Object.entries(frames))this.frames[id]={...f.frame,img:images['land'+i]}
+  })
+ }
+ private stamp(c:C,id:string,x:number,y:number,w:number,h?:number){
+  const f=this.frames[id],height=h??Math.round(w*f.h/f.w)
+  c.drawImage(f.img,f.x,f.y,f.w,f.h,Math.round(x-w/2),Math.round(y-height),w,height)
+ }
+ private ground(key:Ground){
+  const cached=this.bases.get(key);if(cached)return cached
+  const city=key==='city',w=city?2400:960,h=city?1620:540,c=layer(w,h)
+  const pattern=(id:string,size:number)=>{
+   const tile=layer(size,size);this.stamp(tile,'tile_'+id,size/2,size,size,size)
+   return c.createPattern(tile.canvas,'repeat')!
   }
-  this.tiles.set(key,canvas);return canvas
+  const prop=this.stamp.bind(this,c)
+  const stone=pattern('cobbles',104),grass=pattern('grass',152),earth=pattern('earth',136)
+  const wood=pattern('wood',126),water=pattern('water',165)
+  const fill=(paint:string|CanvasPattern,x=0,y=0,width=w,height=h)=>{
+   c.fillStyle=paint;c.fillRect(x,y,width,height)
+  }
+  const lane=(x:number,y:number,u:number,v:number,width:number,paint:CanvasPattern)=>{
+   c.save();c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(u,v)
+   for(const [extra,opacity] of [[30,.18],[16,.32],[7,.6],[0,1]]){
+    c.globalAlpha=opacity;c.strokeStyle=paint;c.lineWidth=width+extra;c.stroke()
+   }
+   c.restore()
+  }
+  const plaza=(x:number,y:number,r:number)=>{
+   shade(c,x,y,r+7,r*.65+6,'#322b2160')
+   c.fillStyle=stone;c.beginPath();c.ellipse(x,y,r,r*.65,0,0,2*Math.PI);c.fill()
+   c.strokeStyle='#d3b576aa';c.lineWidth=3;c.stroke()
+  }
+  if(city){
+   fill(grass);fill('#2137266b')
+   for(const y of [318,814,1320])lane(140,y,2260,y,114,stone)
+   lane(1200,115,1200,790,135,stone);lane(1200,1170,1200,1620,140,stone)
+   for(const x of [620,1780])lane(x,534,x,1410,122,stone)
+   for(const x of [310,2070])lane(x,631,x,818,86,stone)
+   for(const x of [910,1490])lane(x,457,x,792,81,stone)
+   lane(612,521,1788,521,82,stone)
+   for(const [x,y,r] of [[1200,1240,249],[1200,715,238],[1200,279,273],[1980,758,242],[370,750,223]])plaza(x,y,r)
+   prop('plaza_emblem_patch',1200,836,192,124)
+   fill('#27333835')
+   fill(water,0,911,w,149)
+   for(let x=0;x<w+90;x+=91){
+    const d=Math.min(Math.abs(620-x),Math.abs(1780-x))
+    if(d<95)continue
+    const a=5*Math.cos(x),b=6*Math.sin(x*.45)
+    prop('riverbank',x,932+a,122,48+a)
+    c.save();c.translate(x,1045+b);c.scale(1,-1)
+    prop('riverbank',0,0,124,44-b);c.restore()
+    if(x%3===0)prop('reeds',x+18,1070,43)
+    if(x%4===0)prop('boulder',x+7,933,43)
+   }
+   for(const x of [620,1780]){
+    fill('#13212091',x-94,916,197,135)
+    fill(x===620?wood:stone,x-81,895,162,183)
+    for(const dx of [-83,76]){
+     fill('#413325',x+dx,895,10,183);fill('#b79b68',x+dx,895,6,183)
+     for(const y of [932,990,1047,1084])prop('wall_pillar',x+dx+4,y,27,42)
+    }
+   }
+   prop('staircase',1200,485,210,119)
+   for(const x of [68,473,777,962,1469,1624,1950,2332]){
+    for(const y of [362,582,1142,1443]){
+     prop('fern',x,y,46)
+     if((x+y)%3===0)prop('flower_cluster',x+31,y+5,35)
+    }
+   }
+  }else if(key==='lodge'){
+   fill(wood);fill('#31180c62')
+   for(const x of [0,910])fill('#150e0bab',x,0,50,540)
+   fill('#331b17',321,93,318,367);fill('#9f703b',325,96,310,360);fill('#65292a',329,100,302,352)
+   fill('#ba894f',337,106,286,338);fill('#792e2c',339,108,282,334)
+   c.save();c.beginPath();c.ellipse(480,365,60,45,0,0,Math.PI*2);c.clip()
+   prop('plaza_emblem_patch',480,417,128,100);c.restore()
+   for(const x of [43,917])for(const y of [244,409,567])prop('wood_support',x,y,98,195)
+   for(const x of [365,595])prop('floor_torch_lit',x,484,37)
+   fill('#140c0855',0,508,w,32);fill(wood,418,508,124,32)
+  }else{
+   fill(key===0?pattern('forest',174):grass);fill(key===0?'#142d26a0':'#30352669')
+   lane(-50,285,1010,285,124,key===2?stone:earth)
+   if(key===1)lane(453,71,510,520,87,earth)
+   if(key===2){plaza(477,291,233);prop('plaza_emblem_patch',476,356,175,125)}
+   fill('#182b282b')
+   for(let i=0;i<14;i++){
+    const x=i*76-14
+    prop(i%3?'fern':'berry_bush',x,130+13*Math.cos(i),52)
+    prop('fern',x+26,479+20*Math.sin(i),59)
+    if(key===0||i<2||i>11)prop(key===2?'dead_tree':'oak',x,107+18*Math.sin(i*3),144+i%4*11)
+    if(key===2&&i%3===0)prop('wall_pillar',x,113,68)
+   }
+   if(key===0){
+    prop('gate_open',35,308,166)
+    prop('fallen_log',484,120,125);prop('boulder',661,108,129)
+    prop('signpost',851,219,57)
+   }else if(key===1){
+    for(const x of [199,337,644,778])prop('wood_fence',x,103,145)
+    prop('windmill_static',520,113,185)
+    prop('hay_bale',669,124,79);prop('scarecrow',300,138,63)
+    prop('signpost',910,235,60)
+   }else{
+    prop('ruined_arch',444,128,193);prop('bones',578,149,64)
+    prop('cave_entrance',819,250,224);prop('brazier_lit',915,259,40)
+    prop('ruined_arch',88,175,146)
+   }
+   for(const x of [18,938]){
+    prop('boulder',x,199,111);prop('boulder',x,443,132)
+   }
+   for(let i=0;i<10;i++)prop(key===2?'boulder':i%2?'berry_bush':'fern',i*107,566+12*Math.sin(i),125)
+  }
+  this.bases.set(key,c.canvas);return c.canvas
+ }
+ private light(c:C,x:number,y:number,r:number){
+  const g=c.createRadialGradient(x,y,0,x,y,r)
+  g.addColorStop(0,'#ffb94150');g.addColorStop(1,'#ffbf4900')
+  c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
+ }
+ private object(c:C,o:Scenery,world:HubWorld){
+  const {id,x,y,width:w}=o,f=this.frames[id],h=w*f.h/f.w
+  const p=world.pos
+  c.save()
+  if(y>p.y&&p.y>y-h+4&&Math.abs(x-p.x)<w*.48+15)c.globalAlpha=.38
+  shade(c,x,y-6,w*.44,Math.min(w*.108,23),'#14180756')
+  this.stamp(c,id,x,y,w)
+  if(id.includes('torch')||id.includes('brazier')||id==='lantern_post')this.light(c,x,y-h*.72,70)
+  c.restore()
  }
  draw(c:C,world:HubWorld,hero:(c:C,x:number,y:number,dir:number,frame:number,moving:boolean)=>void){
-  const m=maps[world.area],cam=world.camera()
-  c.save();c.translate(-cam.x,-cam.y)
-  for(let y=Math.floor(cam.y/480);y<=Math.floor((cam.y+539)/480);y++)for(let x=Math.floor(cam.x/480);x<=Math.floor((cam.x+959)/480);x++)c.drawImage(this.tile(world.area,x,y),x*480,y*480)
-  c.textAlign='center';c.font='bold 14px system-ui'
-  for(const q of m.features){
-   if(q.kind==='secret'&&Math.hypot(world.pos.x-q.x,world.pos.y-q.y)>110)continue
-   if(q.x<cam.x-100||q.x>cam.x+1060||q.y<cam.y-100||q.y>cam.y+640)continue
-   c.fillStyle=q.kind==='prison'||q.kind==='flight'?'#a39588':'#e5bf74';c.beginPath();c.ellipse(q.x,q.y,9,5,0,0,Math.PI*2);c.fill()
-   c.fillStyle='#1b211bdc';c.fillRect(q.x-100,q.y-48,200,23);c.fillStyle='#f7e1b4';c.fillText(q.name,q.x,q.y-32)
+  if(world.area==='woodland')return
+  const cam=world.camera(),{x,y}=world.pos
+  c.save();c.translate(-Math.round(cam.x),-Math.round(cam.y))
+  c.drawImage(this.ground(world.area),0,0)
+  const drawHero=()=>{
+   shade(c,x,y-2,20,7)
+   hero(c,x,y,world.dir,world.frame,world.moving)
   }
-  c.fillStyle='#11180c88';c.beginPath();c.ellipse(world.pos.x,world.pos.y-2,20,7,0,0,Math.PI*2);c.fill()
-  hero(c,world.pos.x,world.pos.y,world.dir,world.frame,world.moving)
+  let drawn=false
+  for(const o of scenery[world.area]){
+   if(o.y<cam.y-16||o.y>cam.y+870||Math.abs(o.x-cam.x-480)>490+o.width/2)continue
+   if(!drawn&&o.y>=y){drawHero();drawn=true}
+   this.object(c,o,world)
+  }
+  if(!drawn)drawHero()
   c.restore()
-  c.fillStyle='#171e1be8';c.fillRect(10,10,310,47);c.fillStyle='#f6d69d';c.font='bold 17px system-ui';c.textAlign='left';c.fillText(world.zone()?.name??'Переход',22,30);c.font='12px system-ui';c.fillText('TECH · геометрия и временное оформление',22,47)
-  const scale=Math.min(140/m.w,94/m.h),mx=804,my=14
-  c.fillStyle='#172019e8';c.fillRect(mx-5,my-5,150,104)
-  for(const z of m.zones){c.fillStyle=world.visited.has(z.id)?'#9a8b61':'#52614b';c.fillRect(mx+z.rect.x*scale,my+z.rect.y*scale,z.rect.w*scale-1,z.rect.h*scale-1)}
-  c.fillStyle='#ffdb76';c.beginPath();c.arc(mx+world.pos.x*scale,my+world.pos.y*scale,3,0,Math.PI*2);c.fill()
-  const near=world.nearby();if(near){c.fillStyle='#141b16eb';c.fillRect(220,484,520,39);c.textAlign='center';c.font='bold 16px system-ui';c.fillStyle='#ffe1a3';c.fillText('E · '+near.name,480,509)}
+  this.overlay(c,world,true)
+ }
+ wild(c:C,world:HubWorld,field:Frontier){
+  const v=field.view,{p}=v.snapshot()
+  c.drawImage(this.ground(field.sector),0,0)
+  v.groundEffects(c);v.actors(c,false)
+  if(!field.dead)shade(c,p.x,p.y-2,20,7)
+  v.hero(c);v.actors(c,true);v.effects(c)
+  if(field.safe&&field.sector<2){
+   c.fillStyle='#ffdb82';c.font='bold 30px Georgia';c.fillText('➜',897,295)
+  }
+  this.overlay(c,world,!field.dead&&(field.safe||field.sector===0))
+  v.hud(c)
+ }
+ private overlay(c:C,world:HubWorld,canUse:boolean){
+  c.save()
+  const g=c.createRadialGradient(480,269,176,480,269,568)
+  g.addColorStop(0,'#08172a00');g.addColorStop(.76,'#0e201b26');g.addColorStop(1,'#081417a6')
+  c.fillStyle=g;c.fillRect(0,0,960,540)
+  const m=maps[world.area],mx=807,my=16,k=140/m.w
+  if(world.area!=='lodge'){
+   const rect=(x:number,y:number,w:number,h:number)=>c.fillRect(mx+x*k,my+y*k,w*k,h*k)
+   c.fillStyle='#112523ed';c.fillRect(mx-5,my-5,150,m.h*k+10)
+   c.strokeStyle='#bba172';c.strokeRect(mx-5,my-5,150,m.h*k+10)
+   for(const z of m.zones){
+    c.fillStyle=world.visited.has(z.id)?'#846c47':'#465744'
+    rect(z.rect.x,z.rect.y,z.rect.w-12,z.rect.h-12)
+   }
+   if(world.area==='city'){
+    c.fillStyle='#34677a';rect(0,910,2400,150)
+    c.fillStyle='#e2c78c';for(const x of [540,1700])rect(x,910,160,150)
+    rect(1110,385,180,85)
+   }
+   for(const q of m.features)if(q.kind!=='secret')shade(c,mx+q.x*k,my+q.y*k,2.4,2.4,q.kind==='dungeon'||q.kind==='exit'?'#ff9853':'#f3d9a1')
+   shade(c,mx+world.pos.x*k,my+world.pos.y*k,4,4,'#10231a')
+   shade(c,mx+world.pos.x*k,my+world.pos.y*k,3,3,'#77ffde')
+  }
+  const near=world.nearby()
+  if(near&&canUse){
+   c.fillStyle='#111f1deb';c.fillRect(326,491,308,34)
+   c.strokeStyle='#c59a59';c.strokeRect(326,491,308,34)
+   c.textAlign='center';c.font='bold 15px system-ui';c.fillStyle='#ffe1a3';c.fillText('E · '+near.name,480,513)
+  }
+  c.restore()
  }
 }

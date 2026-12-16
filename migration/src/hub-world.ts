@@ -10,10 +10,8 @@ export const maps:Record<Area,{w:number,h:number,spawn:Point,blocks:Rect[],zones
  // river: two crossing gaps, north-south stairs to upper terrace
  {x:0,y:910,w:540,h:150},{x:700,y:910,w:1000,h:150},{x:1860,y:910,w:540,h:150},
  {x:0,y:385,w:1110,h:85},{x:1290,y:385,w:1110,h:85},
- // buildings and monuments
- {x:950,y:125,w:500,h:180},{x:180,y:560,w:365,h:195},{x:1800,y:560,w:365,h:195},
- {x:930,y:610,w:540,h:140},{x:180,y:1170,w:350,h:200},{x:1840,y:1170,w:350,h:200},
- {x:1000,y:1460,w:400,h:80}],
+ // Scenery adds only its footprint, never the projected roof or crown.
+ ],
  zones:[
  {id:'keep',name:'Верхний город',rect:{x:0,y:0,w:2400,h:385}},
  {id:'craft',name:'Ремесленный квартал',rect:{x:0,y:470,w:800,h:440}},
@@ -23,17 +21,101 @@ export const maps:Record<Area,{w:number,h:number,spawn:Point,blocks:Rect[],zones
  {id:'old',name:'Старый город',rect:{x:1600,y:1060,w:800,h:560}},
  {id:'gate',name:'Южные ворота',rect:{x:800,y:1060,w:800,h:560}}],
  features:[
- {id:'altar',name:'Алтарь Хаоса',x:1200,y:797,kind:'altar',description:'Будущие забеги используют потенциальный пул коллекции. Ритуал и экономика ещё не подключены.'},
- {id:'storage',name:'Хранилище',x:1980,y:805,kind:'storage',description:'Технический профиль: просмотр постоянной коллекции. Полноценный банк появится позже.'},
- {id:'training',name:'Тренировочная площадка',x:650,y:1300,kind:'training',description:'Открыть существующую боевую лабораторию. Награды за тренировку не начисляются.'},
+ {id:'altar',name:'Алтарь Хаоса',x:1200,y:797,kind:'altar',description:'Кристалл молчит. Ритуал пока недоступен.'},
+ {id:'storage',name:'Хранилище',x:1980,y:805,kind:'storage',description:'Собранные реликвии.'},
+ {id:'training',name:'Тренировочная площадка',x:668,y:1290,kind:'training',description:'Открыть существующую боевую лабораторию. Награды за тренировку не начисляются.'},
  {id:'lodge',name:'Зал странников',x:1200,y:345,kind:'lodge',description:'Войти в интерьер.'},
- {id:'prison',name:'Городская тюрьма',x:2015,y:1415,kind:'prison',description:'Вход закрыт. Условия допуска будут определены будущим заданием.'},
+ {id:'prison',name:'Городская тюрьма',x:2015,y:1415,kind:'prison',description:'Караул не пропускает посторонних.'},
  {id:'flight',name:'Площадка перелётов',x:1780,y:250,kind:'flight',description:'Маршруты пока недоступны.'},
  {id:'secret',name:'Забытый знак',x:300,y:260,kind:'secret',description:'На камне вырезан знак старого ордена. Кто оставил его здесь?'},
  {id:'gate',name:'Выход в Вересковые рубежи',x:1200,y:1405,kind:'exit',description:'Отправиться за город.'}]},
- lodge:{w:960,h:540,spawn:{x:480,y:430},blocks:[{x:100,y:100,w:190,h:90},{x:670,y:100,w:190,h:90},{x:345,y:190,w:270,h:105}],zones:[{id:'lodge',name:'Зал странников',rect:{x:0,y:0,w:960,h:540}}],features:[{id:'lodge-exit',name:'Выход на площадь',x:480,y:485,kind:'return',description:'Вернуться в город.'},{id:'lodge-book',name:'Старинная летопись',x:480,y:340,kind:'secret',description:'Первый путь странника начинается за южными воротами.'}]},
+ lodge:{w:960,h:540,spawn:{x:480,y:430},blocks:[{x:0,y:0,w:960,h:108},{x:0,y:0,w:48,h:540},{x:912,y:0,w:48,h:540}],zones:[{id:'lodge',name:'Зал странников',rect:{x:0,y:0,w:960,h:540}}],features:[{id:'lodge-exit',name:'Выход на площадь',x:480,y:485,kind:'return',description:'Вернуться в город.'},{id:'lodge-book',name:'Старинная летопись',x:480,y:340,kind:'secret',description:'Первый путь странника начинается за южными воротами.'}]},
  woodland:{w:1920,h:1080,spawn:{x:110,y:540},blocks:[{x:390,y:0,w:130,h:400},{x:390,y:680,w:130,h:400},{x:960,y:0,w:130,h:360},{x:960,y:720,w:130,h:360},{x:1430,y:0,w:115,h:390},{x:1430,y:690,w:115,h:390}],zones:[{id:'edge',name:'Вересковая опушка',rect:{x:0,y:0,w:640,h:1080}},{id:'road',name:'Старый тракт',rect:{x:640,y:0,w:640,h:1080}},{id:'ruins',name:'Заброшенные руины',rect:{x:1280,y:0,w:640,h:1080}}],features:[{id:'back',name:'Городские ворота',x:65,y:540,kind:'return',description:'Вернуться в Оплот.'},{id:'dungeon',name:'Вход в подземелье',x:1810,y:540,kind:'dungeon',description:'Начать новый процедурный этаж. Сборка хаба не переносится.'}]}
 }
+export type Scenery={id:string,x:number,y:number,width:number}
+export const scenery:Record<'city'|'lodge',Scenery[]>={city:[],lodge:[]}
+function place(area:'city'|'lodge',id:string,x:number,y:number,width:number,foot=.66,depth=28){
+ scenery[area].push({id,x,y,width})
+ if(foot)maps[area].blocks.push({x:x-width*foot/2,y:y-depth,w:width*foot,h:depth})
+}
+const city=place.bind(null,'city'),hall=place.bind(null,'lodge')
+// South gate, guard posts and a garden on either side of the processional road.
+for(const x of [115,389,663,937,1463,1737,2011,2285])city('wall_long',x,1536,288,.97,54)
+city('gate_open',1200,1540,306,0)
+maps.city.blocks.push({x:1060,y:1468,w:280,h:71})
+for(const x of [1020,1380]){
+ city('watchtower',x,1543,147,.68,66)
+ city('brazier_lit',x+(x<1200?76:-76),1434,47)
+ city('oak',x+(x<1200?-155:155),1430,196,.28)
+}
+for(const x of [880,1520]){
+ city('house_timber',x,1275,254,.78,98)
+ city('lantern_post',x+(x<1200?124:-124),1285,50,.36)
+ city('planter',x-57,1282,64)
+ city('barrel',x+91,1291,36)
+}
+city('fountain_static',1200,1203,156,.78,56)
+for(const x of [1060,1340])city('bench',x,1186,88,.78)
+city('signpost',739,1158,56,.32)
+city('weapon_rack',711,1247,91)
+city('house_stone',359,1347,266,.8,105)
+city('watchtower',215,1364,142,.75,54)
+city('crate',480,1360,51)
+city('gate_closed',2015,1369,230,.86,84)
+for(const x of [1865,2165])city('watchtower',x,1377,142,.72,62)
+// Riverside stalls and the altar garden.
+for(const x of [358,2010])city('house_timber',x,682,233,.77,94)
+city('market_blue',1894,755,166,.8,58)
+city('market_red',2090,755,160,.8,58)
+city('chest',1980,764,57)
+city('clay_jug',2178,778,30)
+city('crate',1817,781,43)
+city('awning',240,743,150,.8,54)
+city('mine_cart',363,756,106)
+city('barrel',443,759,43)
+city('well',495,647,80)
+city('chaos_altar_lit',1200,747,129,.8,59)
+for(const x of [1037,1363]){
+ city('guardian_statue',x,733,85,.72,42)
+ city('planter',x,764,83)
+}
+for(const x of [530,710,1690,1870])for(const y of [897,1091])city('lantern_post',x,y,51,.34,17)
+for(const x of [91,352,854,1560,2036,2298]){
+ city('oak',x,880,146,.24)
+ city('berry_bush',x+50,889,55)
+}
+for(const x of [118,767,1648,2282]){
+ for(const y of [318,643,1211])city('oak',x,y,171,.29)
+}
+for(const x of [138,405,672,939,1461,1728,1995,2262])city('wall_long',x,467,286,0)
+for(const x of [1077,1323])city('wall_pillar',x,470,72,0)
+city('house_stone',1200,303,310,.82,122)
+for(const x of [1007,1393]){
+ city('watchtower',x,289,136,.75,65)
+ city('brazier_lit',x+(x<1200?49:-49),334,41)
+}
+city('windmill_static',1876,232,189,.61,64)
+city('ruined_arch',300,219,168,.8,40)
+for(const x of [546,825,1546,2150])city('house_timber',x,198,193,.8,72)
+for(const x of [239,472,790,1500,1942,2204])city('oak',x,105,182,.24)
+for(const x of [115,486,1615,2260])city('wood_fence',x,1440,143,.92,12)
+for(const x of [711,1672])city('oak',x,1513,164,.3)
+for(const x of [103,267,431,595,759,923])hall('interior_wall',x,116,172,0)
+for(const x of [173,787]){
+ hall('bookshelf',x,182,135,.86,58)
+ hall('floor_torch_lit',x<480?290:670,174,42,.53)
+ hall('bench',x,368,101)
+ hall('bedroll',x,292,103,.74,45)
+}
+hall('wooden_door',480,123,100,.87)
+hall('writing_table',480,304,213,.83,79)
+hall('chair',375,263,60)
+hall('clay_jug',592,310,31)
+hall('chest',831,444,75)
+hall('barrel',100,443,55)
+hall('crate',149,446,46)
+hall('weapon_rack',816,241,94)
+for(const area of ['city','lodge'] as const)scenery[area].sort((a,b)=>a.y-b.y)
 export const radius=14
 export const contains=(r:Rect,p:Point)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h
 export function passable(area:Area,p:Point){
