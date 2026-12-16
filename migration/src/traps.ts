@@ -3,8 +3,10 @@ type Point={x:number,y:number}
 export class FloorTraps{
  clock=0
  tiles:Point[]=[]
+ garden=false
  active=false
  reset(space:DungeonGeometry,blocks:(Point&{radius:number})[],enabled:boolean){
+  this.garden=space.region==='garden'
   this.tiles=[];this.clock=0;this.active=false
   if(!enabled)return
   for(let col=0;col<space.cols;col++)for(let row=0;row<space.rows;row++){
@@ -16,13 +18,14 @@ export class FloorTraps{
    }
   }
  }
+ get radius(){return this.garden?30+Math.round(20*Math.max(0,this.clock-128)/27):28}
  tick(game:Combat){
   if(!this.tiles.length)return
   this.clock=(this.clock+1)%156
   this.active=this.clock>=128
   if(this.active){
    const {p}=game.snapshot()
-   for(const q of this.tiles)if(Math.hypot(p.x-q.x,p.y-q.y)<28){
+   for(const q of this.tiles)if(Math.hypot(p.x-q.x,p.y-q.y)<this.radius){
     game.guardHit(.5,p.x-q.x,p.y-q.y);break
    }
   }

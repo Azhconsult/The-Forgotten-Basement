@@ -18,6 +18,7 @@ export class Guardian{
   if(health.dead)return
   this.age++;this.flash=Math.max(0,this.flash-1)
   const v=this.variant,target=actors[0]
+  if(v?.final)for(const orb of game.snapshot().arrows)if(orb.curve)orb.a+=orb.curve
   if(target&&target.hp<s.hp){hurtGuardian(s,s.hp-target.hp);this.flash=6}
   if(s.hp>0&&Math.hypot(s.x-p.x,s.y-p.y)<52)game.guardHit(.5*(v?.damage??1),p.x-s.x,p.y-s.y)
   this.moving=false
@@ -31,6 +32,15 @@ export class Guardian{
   }
   const active=s.state==='active'
   for(const e of tickGuardian(s,p,bounds)){
+   if(v?.final&&e.type==='attack'&&s.attack==='roots'){
+    // Opposite spirals leave two broad escape lanes, then reverse after the phase change.
+    const {arrows}=game.snapshot()
+    for(let i=0;i<16;i++){
+     if(i%8<2)continue
+     const a=s.aim+Math.PI*i/8+this.turn*.32
+     arrows.push({x:s.x,y:s.y,a,speed:s.phase===1?116:148,remaining:450,damage:.5,spore:true,curve:s.phase===1?.008:-.012})
+    }
+   }
    if(e.type==='attack'&&s.attack==='roots'&&this.route){
     for(const q of s.targets.slice(-v.minions)){
      const live=actors.filter(w=>w.hp>0).length
@@ -59,7 +69,10 @@ export class Guardian{
     const preparing=s.state==='windup',power=preparing?1-t/a.windup:1
     const cloud=(x,y,r,arc=Math.PI,n=32)=>{
      const g=c.createRadialGradient(x,y,0,x,y,r)
-     g.addColorStop(0,'#ffb13426');g.addColorStop(.82,preparing?'#ff5a2066':'#ffb13e99');g.addColorStop(1,'#ff8b301a')
+     if(this.route?.region==='garden'){
+      g.addColorStop(0,'#93277826');g.addColorStop(.82,preparing?'#e353c864':'#ff829ad0');g.addColorStop(1,'#da528024')
+     }else{
+     g.addColorStop(0,'#ffb13426');g.addColorStop(.82,preparing?'#ff5a2066':'#ffb13e99');g.addColorStop(1,'#ff8b301a')}
      c.fillStyle=g;c.beginPath();c.moveTo(x,y);c.arc(x,y,r,angle-arc,angle+arc);c.closePath();c.fill()
      for(let i=0;i<n;i++){
       const theta=angle-arc+2*arc*i/n,rad=r*(i%2?.97:.49+.39*Math.sin(i*12+this.age*.06))

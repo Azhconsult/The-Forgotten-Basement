@@ -122,3 +122,21 @@ test('hazards pay once and the fifteenth relic does not lock the next treasure',
  Object.assign(g.snapshot().p,{x:430,y:276})
  assert(next.claim())
 })
+test('pollen expands, crown fires curved spores and switches rotation',()=>{
+ const g=game(),c=new Campaign(g,810,'garden')
+ for(let i=1;i<5;i++){c.current.guardian.s.defeated=true;c.advance()}
+ const r=c.current
+ r.startGuardianDemo()
+ const s=r.guardian.s
+ for(const phase of [1,2]){
+  g.snapshot().arrows.length=0
+  Object.assign(s,{phase,state:'windup',ticks:1,attack:'roots',targets:[]})
+  r.step()
+  const shots=g.snapshot().arrows
+  assert.equal(shots.length,12)
+  const angle=shots[0].a
+  r.step();assert.equal(Math.sign(shots[0].a-angle),phase===1?1:-1)
+ }
+ r.traps.garden=true;r.traps.clock=128;assert.equal(r.traps.radius,30)
+ r.traps.clock=155;assert.equal(r.traps.radius,50)
+})

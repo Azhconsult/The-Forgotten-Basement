@@ -95,7 +95,23 @@ export function paintDungeonLarge(c,prisonStamp,floor,space){
    }else{
     rect(-44,0,88,64,'#211b25');rect(-32,0,64,60,'#100f18')
     for(const u of [-54,30])for(let i=0;i<3;i++)rock(u,i*22,24,22,'#94826c')
-    if(state==='shut'){
+    if(garden){
+     for(const u of [-48,36]){
+      rect(u,0,14,62,'#563330');rect(u,2,5,55,'#c18a51')
+      for(let y=10;y<60;y+=17)leaf(u+7,y,depth)
+     }
+    }
+    if(garden&&state==='shut'){
+     for(let j=0;j<9;j++){
+      const u=-28+7*j
+      for(const sign of [-1,1]){
+       const y=25+sign*(j-4)*6
+       rect(u-6,y-3,13,16,'#291d29');rect(u-4,y,10,9,'#895432')
+       rect(u-4,y,9,3,'#da9a56')
+      }
+      if(j%2===0)leaf(u,24+(j-4)*6,depth)
+     }
+    }else if(state==='shut'){
      for(let u=-26;u<=26;u+=13){
       rect(u-5,0,10,60,'#241f29');rect(u-3,0,6,56,'#626171');rect(u-3,0,2,54,'#aca6a3')
      }

@@ -116,6 +116,18 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
   floorHazards(c,traps){
    for(const q of traps.tiles){
     const warn=traps.clock>=74
+    if(traps.garden){
+     const r=traps.active?traps.radius:warn?50:20
+     c.fillStyle=traps.active?'#c73b97a8':warn?'#ef826445':'#271d3450'
+     c.beginPath();c.arc(q.x,q.y,r,0,Math.PI*2);c.fill()
+     for(let i=0;i<12;i++){
+      const a=i*Math.PI/6+traps.clock*.012
+      c.fillStyle=traps.active?'#ff9cf6':warn?'#ffd66c':'#8cba56'
+      c.fillRect(Math.round(q.x+r*Math.cos(a))-2,Math.round(q.y+r*Math.sin(a))-2,5,5)
+     }
+     prisonStamp(c,traps.active?14:12,q.x,q.y-7,traps.active?64:warn?42:25,images.monsters)
+     continue
+    }
     c.fillStyle=warn?'#d35432ab':'#261921a0';c.fillRect(q.x-24,q.y-21,48,42)
     c.strokeStyle=warn?'#ffd86d':'#aa8d64';c.lineWidth=2;c.strokeRect(q.x-24,q.y-21,48,42)
     if(traps.active)prisonStamp(c,14,q.x,q.y-6,58,images.rewards)

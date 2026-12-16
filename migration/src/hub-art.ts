@@ -136,7 +136,10 @@ export class HubArt{
     prop('signpost',910,235,60)
    }else{
     prop('ruined_arch',444,128,193);prop('bones',578,149,64)
-    prop('cave_entrance',819,250,224);prop('brazier_lit',915,259,40)
+    prop('berry_bush',832,287,100)
+    c.save();c.imageSmoothingEnabled=false
+    c.drawImage(this.images.rewards,0,192,64,64,646,102,192,192)
+    c.restore()
     prop('ruined_arch',88,175,146)
    }
    for(const x of [18,938]){
