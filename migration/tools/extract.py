@@ -93,7 +93,7 @@ items=replace(items,cut(" function init()", " return {reward:",items),"").replac
 # DUNGEON-003.02: extend only the hero's ordinary walk through real open portals.
 # The pinned archive is untouched; lab/field use the original clamp.
 door_walk=re.sub(r'^export ', '',Path('migration/src/dungeon-walk.js').read_text(),flags=re.M)
-obstacles=re.sub(r'^export ', '',Path('migration/src/dungeon-obstacles.js').read_text(),flags=re.M)
+obstacles='const buildObstacles=(()=>{'+re.sub(r'^export ', '',Path('migration/src/dungeon-obstacles.js').read_text(),flags=re.M)+'\nreturn buildObstacles})()'
 geometry=js('geometry')
 geometry=replace(geometry,'  w.x=clamp(w.x,80,880);w.y=clamp(w.y,115,475)','  if(dungeonDoors&&w===p)Object.assign(w,limitDungeonWalk(w,w,dungeonDoors,dungeonSpace));else{w.x=clamp(w.x,80,880);w.y=clamp(w.y,115,475)}')
 code_walk='''if(dungeonDoors){
@@ -122,10 +122,10 @@ code=replace(code,'p.x=clamp(p.x+x/n*sp*dt,80,880);p.y=clamp(p.y+y/n*sp*dt,115,4
 code=code.replace(',80,880)',',80,dungeonMaxX())').replace(',115,475)',',115,dungeonMaxY())')
 code=code.replace('<=880','<=dungeonMaxX()').replace('<=475','<=dungeonMaxY()').replace('?880:80','?dungeonMaxX():80').replace('?475:115','?dungeonMaxY():115')
 code=code.replace('Math.min(880,','Math.min(dungeonMaxX(),').replace('Math.min(475,','Math.min(dungeonMaxY(),')
-code=re.sub(r'(?<=\\.x)>900\\b','>dungeonMaxX()+20',code)
-code=re.sub(r'(?<=\\.x)>914\\b','>dungeonMaxX()+34',code)
-code=re.sub(r'(?<=\\.y)>485\\b','>dungeonMaxY()+10',code)
-code=re.sub(r'(?<=\\.y)>489\\b','>dungeonMaxY()+14',code)
+code=re.sub(r'(?<=\.x)\s*>\s*900\b','>dungeonMaxX()+20',code)
+code=re.sub(r'(?<=\.x)\s*>\s*914\b','>dungeonMaxX()+34',code)
+code=re.sub(r'(?<=\.y)\s*>\s*485\b','>dungeonMaxY()+10',code)
+code=re.sub(r'(?<=\.y)\s*>\s*489\b','>dungeonMaxY()+14',code)
 code=re.sub(r"\+\$\('(\w+)'\)\.value",r'settings.\1',code)
 for token in ['document','window.','requestAnimationFrame','new Image(','Date.now','Math.random','data:image','$(\'','<canvas','function draw(){ctx.']:
  assert token not in code,token
