@@ -30,3 +30,15 @@ test('locked and regular chests: single debit, animation and persistent contents
   assert(!d.open(box));assert(box.opened)
  }
 })
+test('chest pool is rare, animated and does not debit twice',()=>{
+ let rare=0
+ for(let seed=0;seed<1000;seed++){
+  const d=new Drops(),box=d.add(1,'box','chest',1,seed,{x:480,y:270})
+  d.keys=1;assert(d.open(box));assert.equal(d.keys,0)
+  for(let i=0;i<24;i++)d.tick(1)
+  const loot=d.list(1)[2];assert(loot.flight>0);if(loot.item)rare++
+  for(let i=0;i<23;i++)d.tick(1)
+  assert(!loot.flight);assert(!d.open(box))
+ }
+ assert(rare>35&&rare<85)
+})

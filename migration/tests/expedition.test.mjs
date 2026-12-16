@@ -208,7 +208,7 @@ test('live Q fuse opens both hidden types, reciprocal links, scarlet key spent o
 })
 test('optional trial, two waves separated by 90 ticks, one persistent chest',()=>{
  const r=init(false),g=r.game,t=Object.values(r.map.rooms).find(a=>a.type==='trial')
- r.enter(t);assert(t.cleared);r.use();assert(r.confirming)
+ r.drops.keys=0;r.enter(t);assert(t.cleared);r.use();assert(r.confirming)
  r.enter(t);assert(!r.confirming);r.use();r.use()
  for(const n of [1,2]){
   assert.equal(r.trial,n);assert(!t.cleared);assert(g.snapshot().actors.length)

@@ -227,7 +227,11 @@ export class Expedition{
   if(this.room.type==='trial'&&!this.space.legacyFixture&&!this.trial&&this.game.canTravel()){
    const p=this.game.snapshot().p
    if(Math.hypot(p.x-480,p.y-270)<60){
-    if(this.confirming){this.confirming=false;this.wave(1)}else this.confirming=true
+    if(this.drops.keys>0){
+     this.trial=3
+     const box=this.drops.add(this.space.id,'trial','chest',1,this.room.seed,{x:480,y:270})
+     this.drops.open(box)
+    }else if(this.confirming){this.confirming=false;this.wave(1)}else this.confirming=true
     return
    }
   }
@@ -250,6 +254,7 @@ export class Expedition{
  caption(){
   if(this.ended)return 'Тестовый маршрут пройден · Босс ещё не реализован · R — повтор'
   if(this.game.snapshot().health.dead)return 'Поражение · R — повтор'
+  if(this.room.type==='trial'&&!this.trial)return this.drops.keys?'E · Открыть за ключ':this.confirming?'E · Начать бой   Esc · Отмена':'Нет ключа · E · Испытание двух волн'
   if(this.room.type==='trial'&&this.trial>0&&this.trial<3)return this.waitWave?'Следующая волна…':'Испытание · волна '+this.trial+' / 2'
   if(this.room.type==='boss')return !this.guardian.s.defeated?'Страж грибницы':this.confirming?'E · Вернуться в Оплот     Esc · Остаться':'E · Забрать реликвию слева или выйти через портал справа'
   if(this.special.red&&this.room.cleared)return 'Алый ключ · E у алой метки на стене'
@@ -276,13 +281,17 @@ export class Expedition{
    const o=cameraOffset(this.space,this.game.snapshot().p)
    c.save();c.translate(-o.x,-o.y)
    if(this.room.type==='trial'&&!this.trial){
-    icon(c,'chest',480,270,5)
-    c.save();c.textAlign='center';c.font='bold 15px system-ui';c.fillStyle='#18130ef2';c.fillRect(316,301,328,36)
-    c.fillStyle='#f6d590';c.fillText(this.confirming?'E · Начать испытание     Esc · Уйти':'E · Испытание двух волн',480,324);c.restore()
+    drawDrop(c,{kind:'chest',id:'trial',locked:true,x:480,y:270,n:1,seed:this.room.seed})
    }
    this.special.draw(c,this.room,this.game)
    this.debris.draw(c,this.space)
-   for(const d of this.drops.list(this.space.id))if(d.item)this.game.itemIcon(c,d.item,d.x,d.y,38);else drawDrop(c,d)
+   for(const d of this.drops.list(this.space.id)){
+    c.save()
+    if(d.flight)c.translate(-(d.offset??0)*d.flight/22,-36*Math.sin(Math.PI*d.flight/22))
+    if(d.item)this.game.itemIcon(c,d.item,d.x,d.y,48)
+    else drawDrop(c,d)
+    c.restore()
+   }
    if(this.room.cleared)for(const port of this.space.ports){
     if(this.lockId(port.from,port.to)===undefined)continue
     lock(c,port.axis==='x'?port.plane:port.center,port.axis==='y'?port.plane:port.center)
