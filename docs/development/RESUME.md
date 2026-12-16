@@ -1,3 +1,9 @@
+## WORLD-INTEGRATION-002 · TECH 0.7.0 · 16.12.2026 · PUBLISHED / AWAITING_USER_REVIEW
+
+[Основной клиент](https://forgotten-basement-lab-7b3a18.glossykumquat9.chatgpt.site) · [Коммит](https://github.com/Azhconsult/The-Forgotten-Basement/commit/9aafc60879f954bd2e931f0ebebb4398b859ef4c) · [CI успешно](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49784584738) · [Журнал, сборка и ограничения](world-002/README.md)
+
+В Оплоте доступны «Медная печать», торговля, экипировка PAPERDOLL, добыча и ковка. В городе P открывает профессии. Лошадь отключена. Браузерный маршрут пройден за обе модели с сохранением. Следующий этап после художественной оценки — согласовать перенос облика в боевую сцену и расширить рецепты. Старые записи ниже отражают историю.
+
 ## CITY-006 · Квесты, инвентарь, профессии · 16.12.2026 · PARTIALLY_TESTED / NOT_APPROVED
 
 [Исходники и тесты](../../migration/city-route/README.md) · [TFB-City-006.html](https://chatgpt.com/library?file_id=libfile_0190adc5a38481918263ea98059ce119&account_id=personal)

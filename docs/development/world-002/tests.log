@@ -1,0 +1,45 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> forgotten-basement@0.7.0 pretest
+> npm run prepare:game
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> forgotten-basement@0.7.0 prepare:game
+> python3 migration/tools/extract.py
+
+/workspace/scratch/91e26f82b724/game/fantasy/dist/preview.html f759b72aaf5855aa9d99d36571f0f52cb079e43a8655954ed65861d9a7cd1a6b
+
+> forgotten-basement@0.7.0 test
+> node --test migration/tests/*.test.mjs
+
+✔ 6006 + 6 control maps, topology and every mix/roll in order (3617.741105ms)
+✔ weighted secret ticket boundaries and fallback (0.461535ms)
+✔ 2093922135: travel, fight, unclaimed return, claim once, backtrack, technical end (199.016371ms)
+✔ real movement, death, reset, deterministic discovery and secret rules (68.783721ms)
+✔ tools, trade, skill and batch requirements without quest (2.011209ms)
+✔ promotion requires skill and money; caps and equipment persist (0.490489ms)
+✔ all station approaches within interaction distance; stairs and bridge connected (67.28233ms)
+✔ city river cannot be crossed outside bridges; both bridges and stairs are traversable (11.347862ms)
+✔ real paths reach every feature and every zone on all maps (23.6174ms)
+✔ interior and outdoor route round trip, locked prison, bounded camera (4.352816ms)
+✔ both avenues stay clear between the gate square, river and upper terrace (5.877201ms)
+✔ city zoom, staircase opening, running without mount are isolated from combat (0.76337ms)
+✔ en02.cjs checked block: 180 combinations (76.79653ms)
+✔ heath.cjs result block: 27 layouts, visibility, navigation, dash (382.602863ms)
+✔ agent.cjs: same nine autopilot victories (401.89886ms)
+✔ loot.cjs stats block: 10000 seeds, three sources, rejection, cap and fallback (92.276154ms)
+✔ group.cjs result block: attacks, separation and sparse targets (39.278794ms)
+✔ versioned profile and hub round-trip, without mutable references or run data (1.95859ms)
+✔ authorized reward event is idempotent and conflicts are rejected (0.68437ms)
+✔ invalid versions, corrupt entries, conflicting slots and beam settings rejected (0.24618ms)
+✔ run checkpoint is isolated from live room and profile (0.222785ms)
+✔ memory fallback has atomic mutation and copy isolation (0.726344ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3845.072121

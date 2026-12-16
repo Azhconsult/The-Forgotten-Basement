@@ -1,0 +1,21 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> forgotten-basement@0.7.0 test:guild
+> node migration/tests/guild-browser.mjs
+
+human Бран
+troll Бран
+human Мирон
+troll Мирон
+human Медная жила
+troll Медная жила
+troll Торвин
+human Торвин
+troll Мирон
+human Мирон
+troll Наковальня
+human Наковальня
+troll Эдрик
+human Эдрик
+troll OK
+human OK
