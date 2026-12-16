@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="440">
+<defs><filter id="fibers"><feTurbulence type="fractalNoise" baseFrequency=".049 .15" numOctaves="5" seed="38" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+<radialGradient id="paper" r=".7"><stop stop-color="#fae6ad"/><stop offset=".66" stop-color="#dfbb79"/><stop offset="1" stop-color="#90522c"/></radialGradient></defs>
+<path fill="url(#paper)" d="M0 0H360V440H0Z"/><path filter="url(#fibers)" opacity=".37" d="M0 0H360V440H0Z"/>
+<g fill="none" stroke="#6b3715" opacity=".28"><path d="M7 7H353V433H7Z M10 10H350V430H10Z"/><circle cx="180" cy="311" r="63"/><circle cx="180" cy="311" r="59"/><path d="M180 218 192 299 266 311 192 323 180 400 168 323 94 311 168 299Z"/></g></svg>

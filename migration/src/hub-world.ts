@@ -3,7 +3,7 @@ export type Area='city'|'lodge'|'woodland'
 // City coordinates remain stable for the established routes; a larger rendered world
 // and proportionally slower logical walking preserve screen-space walking speed.
 export const CITY_SCALE=1.25
-export const CITY_WALK=84
+export const CITY_WALK=180
 export const CITY_MOUNT=195
 export const CITY_HERO_SCALE=.72
 export const STAIR={x:1200,top:347,bottom:477,width:180,landingTop:322}
@@ -18,6 +18,8 @@ export const maps:Record<Area,{w:number,h:number,spawn:Point,blocks:Rect[],zones
  // river: two crossing gaps, north-south stairs to upper terrace
  {x:0,y:910,w:540,h:150},{x:700,y:910,w:1000,h:150},{x:1860,y:910,w:540,h:150},
  {x:0,y:385,w:1110,h:85},{x:1290,y:385,w:1110,h:85},
+ // Solid bases for the vein and anvil, with open working space on both sides.
+ {x:351,y:809,w:24,h:9},{x:235,y:802,w:22,h:9},
  // Scenery adds only its footprint, never the projected roof or crown.
  ],
  zones:[
@@ -90,7 +92,7 @@ for(const x of [1037,1363]){
  city('planter',x,764,83)
 }
 for(const x of [530,710,1690,1870])for(const y of [897,1091])city('lantern_post',x,y,51,.34,17)
-for(const x of [91,352,854,1560,2036,2298]){
+for(const x of [91,854,1560,2036,2298]){
  city('oak',x,880,146,.24)
  city('berry_bush',x+50,889,55)
 }
@@ -145,7 +147,7 @@ export class HubWorld{
  visited=new Set<string>(['gate'])
  key(k:string,down:boolean){if(down)this.keys.add(k);else this.keys.delete(k)}
  clear(){this.keys.clear();this.moving=false}
- toggleMount(){if(this.area!=='city')return false;this.mounted=!this.mounted;this.phase=this.frame=0;return this.mounted}
+ toggleMount(){return false}
  dismount(){this.mounted=false;this.phase=this.frame=0}
  change(area:Area,at:Point=maps[area].spawn){
   if(!passable(area,at))throw Error('Blocked arrival '+area)

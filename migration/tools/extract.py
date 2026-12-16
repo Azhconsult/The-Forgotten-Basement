@@ -67,3 +67,15 @@ code=re.sub(r"\+\$\('(\w+)'\)\.value",r'settings.\1',code)
 for token in ['document','window.','requestAnimationFrame','new Image(','Date.now','Math.random','data:image','$(\'','<canvas','function draw(){ctx.']:
  assert token not in code,token
 (out/'combat.js').write_text(code)
+
+# Reuse the accepted compositing and bounded page cache without changing the demos.
+pd=Path('experiments/paperdoll-004')
+(out/'doll.js').write_text("""
+import spec from '../../experiments/paperdoll-002/manifest.json'
+import gear from '../../experiments/paperdoll-003/gear.json'
+import cuts from '../../experiments/paperdoll-004/cuts.json'
+"""+(pd/'wardrobe.js').read_text()+'\n'+(pd/'cache.js').read_text()+"""
+sets.order={cape:'sun',pad:'leaf',color:[221,142,45],length:1,width:1}
+sets.linen={cape:'fern',pad:'steel',color:[120,100,80],length:1,width:1}
+export {LookCache,spec}
+""")

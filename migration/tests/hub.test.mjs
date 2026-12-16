@@ -36,13 +36,13 @@ test('both avenues stay clear between the gate square, river and upper terrace',
  assert(passable('city',{x:1200,y:1405}))
 })
 
-test('city zoom, staircase opening, mount speed and dismount are isolated from combat',()=>{
+test('city zoom, staircase opening, running without mount are isolated from combat',()=>{
  const w=new HubWorld();w.change('city',{x:1200,y:1320})
  assert.equal(CITY_SCALE,1.25)
  assert.equal(STAIR.width,180);assert(STAIR.top<385&&STAIR.bottom>470)
  assert.equal(w.camera().x,1200-480/CITY_SCALE)
  const start=w.pos.x;walk(w,'d',60);assert(Math.abs(w.pos.x-start-CITY_WALK)<.01)
- w.change('city',{x:1200,y:1320});assert(w.toggleMount());walk(w,'d',60);assert(Math.abs(w.pos.x-start-CITY_MOUNT)<.01)
+ w.change('city',{x:1200,y:1320});assert(!w.toggleMount());walk(w,'d',60);assert(Math.abs(w.pos.x-start-CITY_WALK)<.01)
  w.change('city',{x:1200,y:1405});w.toggleMount();assert.equal(w.interact().kind,'exit');assert(!w.mounted);assert(!w.toggleMount())
  w.change('lodge');assert(!w.toggleMount())
  const before=w.elapsed;w.step();assert(w.elapsed>before)

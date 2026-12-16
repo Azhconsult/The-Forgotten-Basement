@@ -1,3 +1,5 @@
+import {Town} from './town-controller'
+import {artURLs,TownArt} from './town-art'
 import {Expedition} from './run'
 import {HubWorld} from './hub-world'
 import {Frontier} from './frontier'
@@ -14,7 +16,7 @@ import {Display,type View} from './render'
 declare const __VERSION__:string,__SHA__:string
 const qa=new URLSearchParams(location.search).has('replay')
 const labStart=qa&&!new URLSearchParams(location.search).has('world')
-const textures={...urls,...environment}
+const textures={...urls,...environment,...artURLs}
 const el=(id:string)=>document.getElementById(id)!
 const heading=document.querySelector('h1')!
 el('build').textContent='TECH  '+__VERSION__+' / '+__SHA__.slice(0,9)
@@ -36,6 +38,7 @@ class HeathScene extends Phaser.Scene{
  frontier!:Frontier
  private city= new HubWorld()
  private cityView!:View
+ private town!:Town
  galleryTime=0
  seek:number|null=null
  playing=true
@@ -48,6 +51,7 @@ class HeathScene extends Phaser.Scene{
   const images=Object.fromEntries(Object.keys(textures).map(k=>[k,this.textures.get(k).getSourceImage() as HTMLImageElement]))
   this.display=new Display(this,images)
   this.hubArt=new HubArt(images)
+  this.town=new Town(this.city,new TownArt(images,this.textures,this.display),()=>void interact(),!qa)
   const makeGame=()=>create(images,()=>document.createElement('canvas'),{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1}) as unknown as View
   // One reusable simulation per context. All consume the same archived combat code and textures.
   const laboratory=makeGame()
@@ -55,7 +59,7 @@ class HeathScene extends Phaser.Scene{
   const field=this.frontier=new Frontier(makeGame())
   let expeditionGame:View|undefined
   let game=this.controller=laboratory
-  const pause=(value:boolean)=>{this.clock.paused=value;if(value){field.clear();game.clearInput();this.hub?.clear()}el('pause').textContent=value?'Продолжить':'Пауза'}
+  const pause=(value:boolean)=>{this.clock.paused=value;this.town.pause(value);if(value){field.clear();game.clearInput();this.hub?.clear()}el('pause').textContent=value?'Продолжить':'Пауза'}
   const mode=el('mode') as HTMLSelectElement,layout=el('layout') as HTMLSelectElement
   const restart=()=>{
    game.clearInput();this.hub?.clear();this.hub?.dismount();field.clear()
@@ -63,6 +67,7 @@ class HeathScene extends Phaser.Scene{
    this.expedition=undefined
    const running=mode.value==='dungeon',city=mode.value==='hub'
    if(city)this.hub=this.city
+   this.town.show(city&&this.city.area!=='woodland')
    document.body.classList.toggle('world',!labStart&&(city||running))
    document.body.classList.toggle('tour',city)
    el('lab-toggle').textContent=city||running?'Лаборатория':'В город'
@@ -142,7 +147,9 @@ class HeathScene extends Phaser.Scene{
     field.sync(hub)
     if(field.dead||(!labStart&&hub.nearby()?.kind==='dungeon'&&!field.safe))return
    }
+   if(hub.area!=='woodland'&&this.town.use())return
    const q=hub.interact();if(!q)return
+   this.town.show(hub.area!=='woodland');this.town.save()
    if(q.kind==='exit'||q.kind==='return'||q.kind==='dungeon')field.reset()
    if(q.kind==='exit')field.sync(hub)
    this.hubNotice=q.id
@@ -152,8 +159,6 @@ class HeathScene extends Phaser.Scene{
    if(q.kind==='dungeon'){mode.value='dungeon';restart();sync()}
   }
   el('hub-interact').onclick=()=>{void interact()}
-  const mount=()=>{if(this.hub?.area==='city'&&!this.clock.paused)this.hub.toggleMount()}
-  el('mount').onclick=mount
   el('pause').onclick=()=>pause(!this.clock.paused)
   const repeat=()=>{if(this.hub?.area==='woodland'){home();return}restart();sync()}
   el('restart').onclick=repeat
@@ -183,12 +188,12 @@ class HeathScene extends Phaser.Scene{
    seen.add(e)
    if(e.target instanceof HTMLTextAreaElement||(e.target instanceof HTMLInputElement&&e.target.type==='number'))return
    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+   if(this.hub&&this.hub.area!=='woodland'&&this.town.key(e.code))return
    if(e.code==='KeyP')pause(!this.clock.paused)
    if(e.code==='KeyR'){repeat();return}
    if(this.hub){
     if(this.clock.paused)return
     if(e.code==='KeyE')void interact()
-    else if(e.code==='KeyM')mount()
     else if(this.hub.area==='woodland'){
      if(e.code==='KeyQ'&&!field.dead)field.view.action('smoke')
      if(map[e.code])field.key(map[e.code],true)
@@ -212,7 +217,7 @@ class HeathScene extends Phaser.Scene{
    if(map[e.code])game.key(map[e.code],true)
   })
   keyboard.on('keyup',(e:KeyboardEvent)=>{if(seen.has(e))return;seen.add(e);if(map[e.code]){this.hub?.key(map[e.code],false);field.key(map[e.code],false);game.key(map[e.code],false)}})
-  const blur=()=>{game.clearInput();this.hub?.clear();field.clear();this.clock.remainder=0}
+  const blur=()=>{this.town.stop();game.clearInput();this.hub?.clear();field.clear();this.clock.remainder=0}
   this.game.events.on('blur',blur)
   this.events.once('shutdown',()=>this.game.events.off('blur',blur))
   if(qa){
@@ -223,14 +228,10 @@ class HeathScene extends Phaser.Scene{
  }
  private tickWorld(hub:HubWorld){
   if(hub.area==='woodland')this.frontier.step(hub)
-  else hub.step()
+  else this.town.tick()
  }
  update(_:number,delta:number){
   const game=this.controller
-  const mounted=this.hub?.area==='city'&&this.hub.mounted,mountButton=el('mount')
-  mountButton.hidden=this.hub?.area!=='city'
-  const mountLabel=mounted?'Спешиться · M':'Лошадь · M'
-  if(mountButton.textContent!==mountLabel){mountButton.textContent=mountLabel;mountButton.setAttribute('aria-pressed',String(mounted))}
   if(this.hub){
    const hub=this.hub,field=this.frontier,outside=hub.area==='woodland'
    if(outside)field.sync(hub)
@@ -239,7 +240,7 @@ class HeathScene extends Phaser.Scene{
    this.clock.advance(delta,()=>this.tickWorld(hub))
    const near=hub.nearby()
    if(outside)this.display.present(field.view,c=>this.hubArt.wild(c,hub,field))
-   else this.display.present(this.cityView,c=>this.hubArt.draw(c,hub,(...args)=>this.cityView.hubHero(...args)))
+   else this.display.present(this.cityView,c=>{this.hubArt.draw(c,hub,this.town.hero,this.town.object);this.town.draw(c)})
    const hint=outside?(field.dead?'Поражение · R — в город':field.safe?(field.sector===2?'Вход в скале · E':'По дороге на восток →'):'Победите противника'):hub.zone()?.id==='gate'?'Южные ворота · к лесу ↓':hub.zone()?.name
    const title=(this.clock.paused?'Ⅱ · ':'')+(outside?hub.zone()?.name+' · ':'')+(hint??'Переход')
    if(el('status').textContent!==title)el('status').textContent=title

@@ -1,10 +1,10 @@
+import {actors,places,type Place} from './town'
 import {maps,scenery,CITY_SCALE,CITY_HERO_SCALE,STAIR,animationFrame,type HubWorld,type Scenery} from './hub-world'
 import type {Frontier} from './frontier'
 import sheet0 from '../art/ART-002.1/atlases/atlas-00.json'
 import sheet1 from '../art/ART-002.1/atlases/atlas-01.json'
 import sheet2 from '../art/ART-002.1/atlases/atlas-02.json'
 export const environment={
- mount:new URL('../art/CITY-POLISH-001/mount-atlas.png?no-inline',import.meta.url).href,
  land0:new URL('../art/ART-002.1/atlases/atlas-00.png?no-inline',import.meta.url).href,
  land1:new URL('../art/ART-002.1/atlases/atlas-01.png?no-inline',import.meta.url).href,
  land2:new URL('../art/ART-002.1/atlases/atlas-02.png?no-inline',import.meta.url).href
@@ -21,6 +21,9 @@ function shade(c:C,x:number,y:number,w:number,h:number,color='#11180966'){
  c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,2*Math.PI);c.fill()
 }
 export class HubArt{
+ private objects=(['city','lodge'] as const).map(area=>[
+  ...scenery[area],...actors.filter(id=>places[id].area===area).map(id=>({...places[id],id,width:90}))
+ ].sort((a,b)=>a.y-b.y))
  private frames:Record<string,Frame>={}
  private bases=new Map<Ground,HTMLCanvasElement>()
  private riverSurface?:HTMLCanvasElement
@@ -150,13 +153,6 @@ export class HubArt{
   for(const [x,w] of [[0,540],[700,1000],[1860,540]])c.drawImage(this.riverSurface,offset+x,0,w,88,x,941,w,88)
   c.restore()
  }
- private mount(c:C,world:HubWorld){
-  const d=world.dir,row=d===0?0:d===4?2:1,flip=d>=5,frame=world.moving?world.frame%4:0
-  const w=92,h=w*176/160
-  c.save();c.translate(world.pos.x,world.pos.y);if(flip)c.scale(-1,1)
-  c.drawImage(this.images.mount,frame*160,row*176,160,176,-w/2,-h*170/176,w,h)
-  c.restore()
- }
  private light(c:C,x:number,y:number,r:number,strength=1){
   const g=c.createRadialGradient(x,y,0,x,y,r)
   g.addColorStop(0,`rgba(255,185,65,${.31*strength})`);g.addColorStop(1,'#ffbf4900')
@@ -189,22 +185,22 @@ export class HubArt{
   if(id.includes('torch')||id.includes('brazier')||id==='lantern_post')this.light(c,x,y-h*.72,70,.76+.19*Math.sin(t*7)+.05*Math.cos(t*13))
   c.restore()
  }
- draw(c:C,world:HubWorld,hero:(c:C,x:number,y:number,dir:number,frame:number,moving:boolean)=>void){
+ draw(c:C,world:HubWorld,hero:(c:C,x:number,y:number,dir:number,frame:number,moving:boolean)=>void,actor?:(c:C,id:Place)=>void){
   if(world.area==='woodland')return
   const cam=world.camera(),{x,y}=world.pos,s=world.area==='city'?CITY_SCALE:1
   c.save();c.scale(s,s);c.translate(-Math.round(cam.x),-Math.round(cam.y))
   c.drawImage(this.ground(world.area),0,0)
   if(world.area==='city')this.river(c,world.elapsed)
   const drawHero=()=>{
-   if(world.mounted){shade(c,x,y-2,28,8);this.mount(c,world);return}
    const h=CITY_HERO_SCALE;shade(c,x,y-2,20*h,7*h)
    c.save();c.translate(x,y);c.scale(h,h);hero(c,0,0,world.dir,world.frame,world.moving);c.restore()
   }
   let drawn=false
-  for(const o of scenery[world.area]){
+  for(const o of this.objects[world.area==='city'?0:1]){
    if(o.y<cam.y-16||o.y>cam.y+540/s+330||Math.abs(o.x-cam.x-480/s)>490/s+o.width/2)continue
    if(!drawn&&o.y>=y){drawHero();drawn=true}
-   this.object(c,o,world)
+   if('area' in o)actor?.(c,o.id as Place)
+   else this.object(c,o,world)
   }
   if(!drawn)drawHero()
   c.restore()

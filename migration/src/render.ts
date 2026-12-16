@@ -71,6 +71,7 @@ export class Display{
    set:(_,k:string,v)=>{this.pen.style[k]=v;return true}
   })
  }
+ register(image:HTMLCanvasElement,id:string){this.names.set(image,id)}
  private vector(k:string,args:unknown[]){
   // Leave clip and dash in effect until this Ink pass ends on restore().
   // Beam and half-heart paths share a transform with the following fill.

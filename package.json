@@ -1,5 +1,5 @@
 {
-  "name":"forgotten-basement","private":true,"version":"0.6.2","type":"module",
+  "name":"forgotten-basement","private":true,"version":"0.7.0","type":"module",
   "engines":{"node":"24.24.0"},"packageManager":"npm@11.21.3",
   "scripts":{
     "prepare:game":"python3 migration/tools/extract.py",
@@ -7,6 +7,7 @@
     "typecheck":"tsc --noEmit",
     "build":"npm run prepare:game && npm run typecheck && vite build && node migration/tools/offline.mjs",
     "preview":"vite preview",
+    "test:guild":"node migration/tests/guild-browser.mjs",
     "pretest":"npm run prepare:game",
     "test":"node --test migration/tests/*.test.mjs"
   },
