@@ -1,0 +1,30 @@
+import type {DungeonGeometry,Combat} from './core'
+type Point={x:number,y:number}
+export class FloorTraps{
+ clock=0
+ tiles:Point[]=[]
+ active=false
+ reset(space:DungeonGeometry,blocks:(Point&{radius:number})[],enabled:boolean){
+  this.tiles=[];this.clock=0;this.active=false
+  if(!enabled)return
+  for(let col=0;col<space.cols;col++)for(let row=0;row<space.rows;row++){
+   const spots=[[480,204],[480,357],[345,285],[616,285],[480,285]]
+   if(space.seed%2)spots.reverse()
+   for(const [x,y] of spots.slice(0,2+Math.min(3,Math.floor((space.depth??1)/2)))){
+    const q={x:x+col*960,y:y+row*540}
+    if(blocks.every(b=>Math.hypot(q.x-b.x,q.y-b.y)>b.radius+38))this.tiles.push(q)
+   }
+  }
+ }
+ tick(game:Combat){
+  if(!this.tiles.length)return
+  this.clock=(this.clock+1)%156
+  this.active=this.clock>=128
+  if(this.active){
+   const {p}=game.snapshot()
+   for(const q of this.tiles)if(Math.hypot(p.x-q.x,p.y-q.y)<28){
+    game.guardHit(.5,p.x-q.x,p.y-q.y);break
+   }
+  }
+ }
+}

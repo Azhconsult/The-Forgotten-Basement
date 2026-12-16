@@ -369,7 +369,7 @@ class HeathScene extends Phaser.Scene{
    return
   }
   this.clock.advance(delta,this.expedition?.step??game.step)
-  this.display.present(game,undefined,labStart||!this.expedition,this.expedition?.doorStates(),this.expedition?.space)
+  this.display.present(game,undefined,labStart||!this.expedition,this.expedition?.doorStates(),this.expedition?.space,this.expedition?.traps)
   this.expedition?.draw(this.display.commands)
   for(const id of ['hub-return','lab-toggle'])if(this.campaign)(el(id) as HTMLButtonElement).disabled=game.snapshot().health.dead
   const text=(this.clock.paused?'Ⅱ · ':'')+(this.expedition?.caption()??game.caption())

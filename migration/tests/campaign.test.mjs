@@ -69,3 +69,15 @@ test('stable boss rarity, champions and final source of corruption',()=>{
   count.forEach((v,i)=>assert(Math.abs(v-weights[i]*100)<160))
  }
 })
+test('traps are telegraphed, reachable, active only in combat and clear on exit',()=>{
+ for(const region of ['prison','garden']){
+  const g=game(),r=new Campaign(g,1716,region).current
+  const room=r.layout.rooms[[...r.hazardRooms][0]]
+  r.enter(r.map.rooms[room.anchor]);assert(r.traps.tiles.length)
+  const tile=r.traps.tiles[0];Object.assign(g.snapshot().p,tile)
+  for(let i=0;i<127;i++)r.traps.tick(g)
+  assert.equal(g.snapshot().health.hp,5)
+  r.traps.tick(g);assert.equal(g.snapshot().health.hp,4.5)
+  r.enter(r.map.rooms[84]);assert.equal(r.traps.tiles.length,0)
+ }
+})

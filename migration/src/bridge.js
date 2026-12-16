@@ -112,6 +112,17 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    else {c.drawImage(bg,0,0);drawGroundGear()}
    guardianArt?.(c,images,'ground');this.groundEffects(c)
   },
+  floorHazards(c,traps){
+   for(const q of traps.tiles){
+    const warn=traps.clock>=74
+    c.fillStyle=warn?'#d35432ab':'#261921a0';c.fillRect(q.x-24,q.y-21,48,42)
+    c.strokeStyle=warn?'#ffd86d':'#aa8d64';c.lineWidth=2;c.strokeRect(q.x-24,q.y-21,48,42)
+    if(traps.active)prisonStamp(c,14,q.x,q.y-6,58,images.rewards)
+    else for(const i of [-12,0,12]){
+     c.fillStyle=warn?'#ffd67f':'#201922';c.fillRect(q.x+i-3,q.y-9,6,18)
+    }
+   }
+  },
   groundEffects(c){ctx=c;if(WolfLab.enabled()){SpiderArt.ground(c,WolfLab.room);ArrowArt.guide(c,WolfLab.room);for(const w of WolfLab.room.actors)drawCharge(c,w)}
   },
   actors(c,front){if(!front)guardianArt?.(c,images,"body");if(WolfLab.enabled())WolfLab.draw(c,p.y,front)

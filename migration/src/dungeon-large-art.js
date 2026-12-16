@@ -16,6 +16,15 @@ export function paintDungeonLarge(c,prisonStamp,floor,space){
  const shade=c.createRadialGradient(w/2,h/2,80,w/2,h/2,Math.hypot(w,h)/2)
  shade.addColorStop(0,'#e1cda00b');shade.addColorStop(1,'#080c0fc0');c.fillStyle=shade;c.fillRect(0,0,w,h)
  const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
+ const garden=space.region==='garden',depth=space.depth??1
+ if(space.region){
+  const palette=garden?['#467c3085','#63532894','#59713599','#55286491','#48205ba3']:['#62482915','#39516352','#164c6170','#672b3363','#54275486']
+  rect(0,0,w,h,palette[depth-1])
+ }
+ const leaf=(x,y,n)=>{
+  rect(x-10,y-4,20,10,'#24212a');rect(x-6,y-8,12,16,'#24212a')
+  rect(x-7,y-4,14,7,n>3?'#8f589d':'#568347');rect(x-4,y-6,8,7,n>3?'#d27fc7':'#9ab754')
+ }
  const rock=(x,y,b,d,tone)=>{
   rect(x+2,y,b-4,d,'#29222b');rect(x,y+2,b,d-4,'#29222b')
   rect(x+2,y+2,b-4,d-4,'#42383c')
@@ -52,8 +61,21 @@ export function paintDungeonLarge(c,prisonStamp,floor,space){
     rock(l,row*20,r-l,20,['#766859','#716357','#685b52','#796957'][Math.floor(random()*4)])
    }
   }
+  if(garden){
+   rect(0,0,len,60,'#2c1e2c')
+   for(let j=0;j<len;j+=30){
+    rect(j+1,2,28,54,j%60?'#694330':'#805338')
+    rect(j+4,3,4,50,'#ac7546');rect(j+18,18,3,28,'#553328')
+   }
+   for(const k of [6,43]){rect(0,k,len,10,'#332331');rect(0,k,len,6,'#a37447')}
+   for(let j=12;j<len;j+=22){
+    if(Math.abs(j-mid)<63)continue
+    leaf(j,45+Math.round(9*Math.sin(j/31)),depth)
+    if(j%3===0)leaf(j+8,28,depth)
+   }
+  }
   // Recessed cell windows break up the masonry without moving its silhouette.
-  if(!vertical)for(const u of [302,658]){
+  if(!vertical&&!garden)for(const u of [302,658]){
    rect(u-44,5,88,49,'#433844');rect(u-39,10,78,40,'#191822')
    rect(u-38,29,76,20,secret?'#284041':'#292332')
    for(let j=-30;j<=30;j+=15){
@@ -89,6 +111,10 @@ export function paintDungeonLarge(c,prisonStamp,floor,space){
   for(const n of spots){
    const u=ox+(vertical?(side===1?859:101):n),v=oy+(vertical?n:side===0?101:439)
    glow(u,v,102,'#ff95265c')
+   if(garden){
+    for(let i=0;i<5;i++)leaf(u+Math.cos(i*2.4)*20,v+Math.sin(i*2.4)*17,depth)
+    continue
+   }
    prisonStamp(c,random()<.24?5:4,u,v,50+Math.floor(random()*18))
    if(!vertical)prisonStamp(c,5,u+48,v+3,42)
   }

@@ -1,3 +1,4 @@
+import {FloorTraps} from './traps.ts'
 import {Guardian} from './guardian.js'
 import {Special} from './special.ts'
 import {Debris} from './breakables.ts'
@@ -31,6 +32,8 @@ export class Expedition{
  space!:DungeonGeometry
  game:Combat
  seed:number
+ traps=new FloorTraps()
+ hazardRooms=new Set<number>()
  debris=new Debris()
  bombs=new Bombs()
  plant(){
@@ -61,6 +64,11 @@ export class Expedition{
   this.map=dungeon(this.seed,1,0)
   this.layout=buildFootprints(this.map,this.seed,{singleCell})
   this.room=this.map.rooms[84]
+  if(route){
+   const rooms=Object.values(this.layout.rooms).filter(q=>this.map.rooms[q.anchor].type==='fight')
+   rooms.sort((a,b)=>this.map.rooms[a.anchor].seed-this.map.rooms[b.anchor].seed)
+   for(const q of rooms.slice(0,1+Math.floor(route.depth/3)))this.hazardRooms.add(q.id)
+  }
   this.distances.set(this.layout.cellOwner[84],0)
   for(const [id,d] of this.distances){
    const g=geometryFor(this.layout,this.map,this.layout.rooms[id].anchor) as DungeonGeometry
@@ -120,6 +128,7 @@ export class Expedition{
   g.enter(battle?fights[main.seed%3]:'quiet',Math.floor(main.seed/3)%3,main.type==='treasure'&&!main.rewardClaimed,arrival,keepWalking,this.space,formation)
   if(arena&&battle)g.snapshot().actors[0].hp=this.guardian.s.maxHp
   if(!this.space.legacyFixture)g.bindBlocks(this.debris.blocks(this.space),b=>this.debris.strike(this.space,this.drops,b))
+  this.traps.reset(this.space,this.debris.blocks(this.space),battle&&this.hazardRooms.has(this.space.id))
   this.drops.message=""
   if(!this.space.legacyFixture)this.special.enter(main,this.drops,g)
   this.travelLock=arrival?15:0
@@ -154,6 +163,7 @@ export class Expedition{
   const travel=this.game.step(this.doorStates(),this.space)
   if(!this.space.legacyFixture)this.debris.tick(this.space)
   this.bombs.tick(q=>this.explode(q))
+  if(!this.room.cleared)this.traps.tick(this.game)
   const s=this.game.snapshot()
   if(this.room.type==='boss'&&!this.space.legacyFixture){
    this.guardian.tick(this.game)
@@ -177,7 +187,7 @@ export class Expedition{
    }
    for(const id of this.space.members)this.map.rooms[id].cleared=true
    if(!this.space.legacyFixture&&this.room.type==='fight')this.drops.clear(this.space.id,this.space.seed,{x:this.space.width/2,y:this.space.height/2})
-   this.game.complete(this.clears++)
+   this.traps.tiles=[];this.game.complete(this.clears++)
    this.refreshGeometry()
   }
   if(!s.health.dead)this.drops.tick(this.space.id)
@@ -259,6 +269,7 @@ export class Expedition{
   return copyRun({seed:this.seed,room:this.room.id,clears:this.clears,ended:this.ended,genVersion:2,currentLogical:this.space.id,footprints:Object.values(this.layout.rooms).map(r=>({id:r.id,anchor:r.anchor,cells:r.cells,members:r.members,cols:r.cols,rows:r.rows})),rooms:Object.values(this.map.rooms).map(r=>({id:r.id,type:r.type,seed:r.seed,doors:r.doors,visited:!!r.visited,discovered:!!r.discovered,cleared:!!r.cleared,rewardClaimed:!!r.rewardClaimed}))})
  }
  caption(){
+  if(this.traps.tiles.length&&!this.game.snapshot().health.dead)return this.traps.clock>=74?'Ловушки · Отойдите от плит!':'Зал ловушек'
   if(this.ended)return 'Тестовый маршрут пройден · Босс ещё не реализован · R — повтор'
   if(this.game.snapshot().health.dead)return this.route?'R · Снова у входа   E · Воскреснуть снаружи (60 с)':'Поражение · R — повтор'
   if(this.route&&this.room.type==='boss'&&this.guardian.s.defeated){
