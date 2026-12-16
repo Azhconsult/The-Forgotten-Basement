@@ -42,3 +42,7 @@ V5.10.0 · [S01](https://chatgpt.com/library?file_id=libfile_4c4288da4b08819180b
 V5.10.1 · [3 комнаты](https://chatgpt.com/library?file_id=libfile_d8d49e48fff48191aca9578081688e05&account_id=personal) · AWAITING_USER_REVIEW. Начать кнопкой «Пройти 3 комнаты», E у северного выхода. Проверить темп и читаемость.
 V5.11.0 · [Предметы](https://chatgpt.com/library?file_id=libfile_f73d36339b908191b849a7ea2e6b930b&account_id=personal). AWAITING_USER_REVIEW. Проверить подбор, смену профиля, читаемость реакций, силу питомца. Для переноса используйте «Маршрут со сборкой».
 V5.11.1 · [Награда после стаи](https://chatgpt.com/library?file_id=libfile_96f4c25acc7081919ec383ec34756bff&account_id=personal) · AWAITING_USER_REVIEW. E на постаменте или X для зачарования.
+
+
+## ART-002 · 16.12.2026
+New environment art direction approved; three source sheets stored in permanent Library, see [ART-002](../fantasy/ART-002_ENVIRONMENT.md). Asset extraction/alpha/pivots and integration pending. Do not replace approved hero/enemies. PNGs not yet transferred to Git. Keep release scope and TECH 0.6.0 baseline.

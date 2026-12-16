@@ -48,3 +48,7 @@ V5.11.1 · Далее H01–21. Для награды использовать S
 2026-12-15 · META-001 — пользовательская концепция постоянного хаба, открытий, крафта, профессий, визуальной коллекции и меню героя записана в BACKLOG.md (коммит 14216e5e86941869fb42f139c1a9cb19eecf2401). Только идеи для последующего обсуждения, не менять текущий порядок H–K и не реализовывать без поручения.
 
 2026-12-15 · **ART-QUALITY-001 — обязательный художественный стандарт:** перед созданием новой графики прочитать раздел 5 SESSION.md. Целевой уровень качества локаций, предметов, персонажей и прочей графики — UnderMine 2 или выше; не копировать чужие ассеты, сохранять утверждённые эталоны. Проверять результат в игровой сцене. Правило зафиксировано коммитом e520c2358a7ee01fda55d486eed9a509df6df1f2. Это постоянное требование пользователя, а не отложенная идея.
+
+
+## ART-002 · 16.12.2026
+New environment art direction approved; three source sheets stored in permanent Library, see [ART-002](../fantasy/ART-002_ENVIRONMENT.md). Asset extraction/alpha/pivots and integration pending. Do not replace approved hero/enemies. PNGs not yet transferred to Git. Keep release scope and TECH 0.6.0 baseline.
