@@ -10,5 +10,5 @@ for(const id of ['human','troll'])assets[id]={arms:png(pd+'003/'+id+'-arms.png')
 const bundle=esbuild.buildSync({entryPoints:['route.ts'],platform:'browser',format:'iife',bundle:true,write:false,define:{'import.meta.url':'"file:///city/"'}}).outputFiles[0].text
 const data='const spec='+read(pd+'002/manifest.json')+',gear='+read(pd+'003/gear.json')+',cuts='+read(old+'cuts.json')+',assets='+JSON.stringify(assets)
 const scripts=[read(root+'/dist/phaser.min.js'),data,read(old+'wardrobe.js'),read(old+'cache.js'),bundle]
-fs.writeFileSync(process.argv[2]||'TFB-City-005.html',read('index.html').replace('<!--game-->',()=>
+fs.writeFileSync(process.argv[2]||'TFB-City-006.html',read('index.html').replace('<!--game-->',()=>
  '<!--'+read(root+'/LICENSE.md')+'-->'+scripts.map(s=>'<script>'+s.replace(/<\/script/gi,'<\\/script')+'\n</script>').join('')))
