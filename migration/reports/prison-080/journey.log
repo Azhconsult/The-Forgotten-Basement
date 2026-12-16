@@ -1,0 +1,76 @@
+s { x: 480, y: 474, hp: 5, id: 84, clear: true, actors: [], keys: 1 }
+w { x: 480, y: 349.75, hp: 5, id: 84, clear: true, actors: [], keys: 1 }
+s { x: 480, y: 131, hp: 5, id: 97, clear: true, actors: [], keys: 1 }
+w { x: 480, y: 436, hp: 5, id: 84, clear: true, actors: [], keys: 1 }
+w { x: 480, y: 290.75, hp: 5, id: 84, clear: true, actors: [], keys: 1 }
+d { x: 105.75, y: 285, hp: 5, id: 85, clear: true, actors: [], keys: 1 }
+d {
+  x: 109.25,
+  y: 285,
+  hp: 5,
+  id: 86,
+  clear: false,
+  actors: [ [ 477, 260, 2 ], [ 563, 318, 2 ], [ 643, 323, 2 ] ],
+  keys: 1
+}
+s {
+  x: 109.25,
+  y: 300.75,
+  hp: 5,
+  id: 86,
+  clear: false,
+  actors: [ [ 318.7198075028884, 299.91307294634015, 2 ] ],
+  keys: 1
+}
+w {
+  x: 109.25,
+  y: 286.75,
+  hp: 5,
+  id: 86,
+  clear: true,
+  actors: [],
+  keys: 1
+}
+d {
+  x: 107.5,
+  y: 285,
+  hp: 5,
+  id: 87,
+  clear: false,
+  actors: [ [ 480, 295, 46 ] ],
+  keys: 1
+}
+a { x: 854.25, y: 285, hp: 4, id: 86, clear: true, actors: [], keys: 1 }
+d { x: 104, y: 285, hp: 4, id: 87, clear: true, actors: [], keys: 1 }
+d { x: 340.25, y: 285, hp: 4, id: 87, clear: true, actors: [], keys: 1 }
+d { x: 643, y: 285, hp: 4, id: 87, clear: true, actors: [], keys: 1 }
+{
+  pos: { x: 2015, y: 1415 },
+  frames: 3421,
+  mean: 16.915551008477056,
+  p95: 16.79999999998836,
+  textures: 112,
+  objects: 80,
+  memory: 199000000
+}
+Keyboard route OK
+[
+  { x: 2015, y: 1415 },
+  undefined,
+  {
+    x: 480,
+    y: 285,
+    dir: 0,
+    phase: 0,
+    frame: 0,
+    pose: 'idle',
+    moving: false,
+    hold: 0,
+    rest: 1,
+    dist: 0,
+    lastWalkFrame: 0,
+    legacyPhase: 0,
+    starts: 0
+  },
+  5
+] []
