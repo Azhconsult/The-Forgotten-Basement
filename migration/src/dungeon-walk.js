@@ -9,10 +9,10 @@ const dungeonPortals=[
 const dungeonGap=24
 const dungeonClamp=(n,a,b)=>Math.max(Math.min(a,b),Math.min(Math.max(a,b),n))
 const inDungeonGap=(q,g)=>Math.abs(q[g.cross]-g.center)<=dungeonGap
-export function limitDungeonWalk(from,to,doors){
- for(let i=0;i<dungeonPortals.length;i++){
-  const g=dungeonPortals[i]
-  if(doors[i]!=='open'||g.sign*(to[g.axis]-g.inner)<=0)continue
+const walkPorts=(doors,space)=>space?space.ports:dungeonPortals.map((p,i)=>({...p,state:doors[i],id:p.delta}))
+export function limitDungeonWalk(from,to,doors,space){
+ for(const g of walkPorts(doors,space)){
+  if(g.state!=='open'||g.sign*(to[g.axis]-g.inner)<=0)continue
   const outside=g.sign*(from[g.axis]-g.inner)>0
   let valid=outside&&inDungeonGap(from,g)
   if(!outside){
@@ -21,16 +21,16 @@ export function limitDungeonWalk(from,to,doors){
   }
   if(valid)return {...to,[g.axis]:dungeonClamp(to[g.axis],g.inner,g.plane),[g.cross]:dungeonClamp(to[g.cross],g.center-dungeonGap,g.center+dungeonGap)}
  }
- return {x:dungeonClamp(to.x,80,880),y:dungeonClamp(to.y,115,475)}
+ return {x:dungeonClamp(to.x,80,(space?.width??960)-80),y:dungeonClamp(to.y,115,(space?.height??540)-65)}
 }
-export function crossedDungeonDoor(from,to,dx,dy,doors){
- for(let i=0;i<dungeonPortals.length;i++){
-  const g=dungeonPortals[i],forward=g.axis==='x'?dx:dy
-  if(doors[i]==='open'&&g.sign*forward>0&&g.sign*(from[g.axis]-g.plane)<=0&&to[g.axis]===g.plane&&inDungeonGap(to,g))return g.delta
+export function crossedDungeonDoor(from,to,dx,dy,doors,space){
+ for(const g of walkPorts(doors,space)){
+  const forward=g.axis==='x'?dx:dy
+  if(g.state==='open'&&g.sign*forward>0&&g.sign*(from[g.axis]-g.plane)<=0&&to[g.axis]===g.plane&&inDungeonGap(to,g))return g.id
  }
 }
-export function atDungeonDoor(point,delta,doors){
- return dungeonPortals.some((g,i)=>g.delta===delta&&doors[i]==='open'&&point[g.axis]===g.plane&&inDungeonGap(point,g))
+export function atDungeonDoor(point,delta,doors,space){
+ return walkPorts(doors,space).some(g=>g.id===delta&&g.state==='open'&&point[g.axis]===g.plane&&inDungeonGap(point,g))
 }
 
 // DUNGEON-003.03: spawn on the inward side of the reciprocal doorway.

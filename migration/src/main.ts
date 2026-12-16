@@ -267,7 +267,7 @@ class HeathScene extends Phaser.Scene{
    return
   }
   this.clock.advance(delta,this.expedition?.step??game.step)
-  this.display.present(game,undefined,labStart||!this.expedition,this.expedition?.doorStates())
+  this.display.present(game,undefined,labStart||!this.expedition,this.expedition?.doorStates(),this.expedition?.space)
   this.expedition?.draw(this.display.commands)
   const text=(this.clock.paused?'Ⅱ · ':'')+(this.expedition?.caption()??game.caption())
   if(el('status').textContent!==text)el('status').textContent=text

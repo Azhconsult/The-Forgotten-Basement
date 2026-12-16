@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
-import type {Combat} from './core'
+import type {Combat,DungeonGeometry} from './core'
+import {cameraOffset} from './dungeon-footprints.js'
 import type {DoorState} from './run'
 type C=CanvasRenderingContext2D
 type Render=Phaser.Renderer.Canvas.CanvasRenderer
@@ -8,7 +9,7 @@ type Source=HTMLCanvasElement|HTMLImageElement
 export interface View extends Combat {
  gallery(c:C,species:string,mode:string,time:number,seek:number|null):{caption:string,elapsed:number,cycle:number}
  hubHero(c:C,x:number,y:number,dir:number,frame:number,moving:boolean):void
- terrain(c:C,doors?:readonly DoorState[]):void
+ terrain(c:C,doors?:readonly DoorState[],space?:DungeonGeometry):void
  groundEffects(c:C):void
  actors(c:C,front:boolean):void
  hero(c:C):void
@@ -116,17 +117,18 @@ export class Display{
    .setScale(scale*dw/w,(m.a*m.d-m.b*m.c)/scale*dh/h)
    .setAlpha(Number(style.globalAlpha??1)).setDepth(this.z++)
  }
- present(v:View,preview?: (c:C)=>void,technical=true,doors?:readonly DoorState[]){
+ present(v:View,preview?: (c:C)=>void,technical=true,doors?:readonly DoorState[],space?:DungeonGeometry){
   this.si=this.pi=this.z=0;this.ink=undefined
   this.pen={matrix:new DOMMatrix(),style:{}}
   const c=this.commands,{p,health}=v.snapshot(),z=v.settings.zoom/100
   if(preview)preview(c)
   else {
-  v.terrain(c,doors);v.actors(c,false)
+  if(space){const offset=cameraOffset(space,p);c.save();c.translate(-offset.x,-offset.y)}
+  v.terrain(c,doors,space);v.actors(c,false)
   if(!health.dead){
    c.fillStyle='rgba(20,16,12,.48)';c.beginPath();c.ellipse(p.x,p.y-2,20*z,7*z,0,0,Math.PI*2);c.fill()
   }
-  v.hero(c);v.actors(c,true);v.effects(c);v.hud(c)
+  v.hero(c);v.actors(c,true);v.effects(c);if(space)c.restore();v.hud(c)
   if(technical){c.fillStyle='#ded0b5';c.font='12px system-ui';c.fillText('C07 · V5.11.1 / S01',690,69)}
   }
   if(this.stack.length)throw Error('Unbalanced art state')

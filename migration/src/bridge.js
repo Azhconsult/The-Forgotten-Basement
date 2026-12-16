@@ -1,6 +1,6 @@
 // Temporary V5.11.1 boundary. One instance per lab, one shared simulation.
 function start(mode='duel'){
-  Challenge.stop();Relics.cancel();Spoils.dismiss()
+  dungeonSpace=undefined;Challenge.stop();Relics.cancel();Spoils.dismiss()
   if(mode==='targets'){settings.layout=-1;WolfLab.enable(false)}else WolfLab.select(mode)
   clearInput()
   reset()
@@ -19,25 +19,27 @@ function snapshot(){
     death:DeathRig.state(),fx:FX.state(),projectiles,attack,chargeState,shots,hits,cd,lastRelease,
     actors:r.actors,kills:r.kills,time:r.time,zones:r.zones,arrows:r.arrows,pending:r.pending}
 }
-return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step:(doors)=>{
-   dungeonDoors=doors;dungeonCrossing=undefined
+return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step:(doors,space)=>{
+   dungeonSpace=space;dungeonDoors=doors;dungeonCrossing=undefined
    try{
     update(1/60)
-    return doors&&dungeonCrossing!==undefined&&atDungeonDoor(p,dungeonCrossing,doors)?dungeonCrossing:undefined
+    return doors&&dungeonCrossing!==undefined&&atDungeonDoor(p,dungeonCrossing,doors,space)?dungeonCrossing:undefined
    }finally{dungeonDoors=undefined;dungeonCrossing=undefined}
   },snapshot,
   newRun(seed){
-   Challenge.stop();Relics.begin(false);Spoils.reset(seed)
+   dungeonSpace=undefined;Challenge.stop();Relics.begin(false);Spoils.reset(seed)
    FX.resetConfig();for(const key in slots)slots[key]=null
    // Laboratory tuning is not a permanent stat or a run benefit.
    Object.assign(settings,{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1})
    Encounters.register('quiet','Переход',[])
    clearInput();reset()
   },
-  enter(mode,layout,reward,arrival,keepWalking=false){
+  enter(mode,layout,reward,arrival,keepWalking=false,space){
+   dungeonSpace=space
    const held=keepWalking?[...keys].filter(k=>['w','a','s','d'].includes(k)):[]
    Spoils.dismiss();settings.layout=layout;WolfLab.select(mode)
    clearInput();resetCombat();RogueActions.interrupt();IdleRig.reset();HurtRig.clearHazards()
+   if(space&&space.cells.length>1)for(const w of WolfLab.room.actors){w.x+=(space.width-960)/2;w.y+=(space.height-540)/2;Terrain.correct(w,WolfLab.room.blocks,w.spec.radius)}
    Object.assign(p,{x:480,y:285,moving:false,dir:0,frame:0,pose:'idle',hold:0},arrival||{})
    for(const k of held)keys.add(k)
    if(reward)Spoils.open('treasure')
@@ -69,9 +71,9 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    if(moving){sprite(dir,frame,x,y,sc,false);drawGear('walk',dir,frame,x,y,sc)}
    else IdleRig.render(c,images,slots,dir,x,y,sc)
   },
-  terrain(c,doors){
+  terrain(c,doors,space){
    ctx=c
-   if(WolfLab.enabled()&&WolfLab.room.layout>=0){Heath.ground(c,WolfLab.room,doors);Challenge.gate(c)}
+   if(WolfLab.enabled()&&WolfLab.room.layout>=0){Heath.ground(c,WolfLab.room,doors,space);Challenge.gate(c)}
    else {c.drawImage(bg,0,0);drawGroundGear()}
    this.groundEffects(c)
   },

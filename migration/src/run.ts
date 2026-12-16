@@ -1,6 +1,6 @@
 import {dungeon,passages,type DungeonRoom as Room,type DungeonMap as MapData} from './dungeon-core.ts'
-import type {Combat,Arrival} from './core'
-import {arrivalFor} from './dungeon-walk.js'
+import type {Combat,Arrival,DungeonGeometry} from './core'
+import {buildFootprints,ensureFootprint,footprintOf,geometryFor,arrivalAt,portId} from './dungeon-footprints.js'
 import {copyRun,type RunState} from './profile.ts'
 const fights=['pack','trail','ambush'] as const
 const labels:Record<string,string>={start:'Вход',fight:'Бой',trial:'Испытание',boss:'Врата босса',shop:'Лавка',treasure:'Сокровищница',red:'Алый ход',ULTRA_SECRET:'Алый алтарь',SECRET:'Тайник',SUPER_SECRET:'Дальний тайник',curse:'Проклятие',pact:'Сделка',altar:'Алтарь',choice:'Выбор',exchange:'Обмен'}
@@ -8,67 +8,93 @@ export type DoorState='wall'|'open'|'shut'
 export const exits=[[-13,480,115],[1,880,285],[13,480,475],[-1,80,285]] as const
 export class Expedition{
  map:MapData
+ layout:ReturnType<typeof buildFootprints>
  room:Room
+ space!:DungeonGeometry
  game:Combat
  seed:number
  clears=0
  ended=false
  private travelLock=0
- constructor(game:Combat,seed:number){
+ constructor(game:Combat,seed:number,singleCell=false){
   this.game=game;this.seed=seed>>>0
   this.map=dungeon(this.seed,1,0)
+  this.layout=buildFootprints(this.map,this.seed,{singleCell})
   this.room=this.map.rooms[84]
   game.newRun(this.seed)
   this.enter(this.room)
  }
  private enter(r:Room,arrival?:Arrival,keepWalking=false){
-  const m=this.map,g=this.game
-  this.room=r
-  r.discovered=r.visited=true
-  if(r.type==='red'&&m.near(r.id).includes(m.ultra))m.link(r,m.rooms[m.ultra])
-  for(const id of r.doors)m.rooms[id].discovered=true
-  const battle=!r.cleared&&['fight','trial'].includes(r.type)
-  r.cleared=!battle
-  this.ended=r.type==='boss'
-  g.enter(battle?fights[r.seed%3]:'quiet',Math.floor(r.seed/3)%3,r.type==='treasure'&&!r.rewardClaimed,arrival,keepWalking)
+  const m=this.map,g=this.game,shape=footprintOf(this.layout,r.id)
+  this.room=m.rooms[shape.anchor]
+  const battle=shape.members.some((id:number)=>!m.rooms[id].cleared&&['fight','trial'].includes(m.rooms[id].type))
+  for(const id of shape.members){
+   const cell=m.rooms[id]
+   cell.discovered=cell.visited=true;cell.cleared=!battle
+   if(cell.type==='red'&&m.near(id).includes(m.ultra))m.link(cell,m.rooms[m.ultra])
+   for(const to of cell.doors)m.rooms[to].discovered=true
+  }
+  this.ended=this.room.type==='boss'
+  this.refreshGeometry()
+  const main=this.room
+  g.enter(battle?fights[main.seed%3]:'quiet',Math.floor(main.seed/3)%3,main.type==='treasure'&&!main.rewardClaimed,arrival,keepWalking,this.space)
   this.travelLock=arrival?15:0
+ }
+ refreshGeometry(){
+  this.space=geometryFor(this.layout,this.map,this.room.id,(from:number,to:number)=>!this.ended&&passages({map:this.map,room:this.map.rooms[from]}).canLeave(to))
  }
  step=()=>{
   if(this.ended)return
   if(this.travelLock>0)this.travelLock--
-  const travel=this.game.step(this.doorStates())
+  const travel=this.game.step(this.doorStates(),this.space)
   const s=this.game.snapshot()
   if(!this.room.cleared&&!s.health.dead&&s.kills===s.actors.length){
-   this.room.cleared=true
+   for(const id of this.space.members)this.map.rooms[id].cleared=true
    this.game.complete(this.clears++)
+   this.refreshGeometry()
   }
-  if(travel!==undefined&&!s.health.dead&&this.travelLock===0)this.move(travel,'door',true)
+  if(travel!==undefined&&!s.health.dead&&this.travelLock===0)this.travelPort(travel,true)
  }
  claim(extract=false){
   if(this.ended||this.game.snapshot().health.dead||this.room.rewardClaimed||this.room.type!=='treasure')return false
   return this.room.rewardClaimed=this.game.collect(extract)
  }
- // Only for technical navigation. No invented keys, consumables or economy.
+ private travelPort(id:number,keepWalking=false){
+  const p=this.space.ports.find(q=>q.id===id)
+  if(!p||p.state!=='open'||this.ended||!this.game.canTravel())return false
+  const destination=geometryFor(this.layout,this.map,p.to)
+  const reciprocal=destination.ports.find(q=>q.id===p.otherPort)
+  if(!reciprocal)throw Error('Missing reciprocal dungeon port')
+  this.enter(this.map.rooms[p.to],arrivalAt(destination,reciprocal) as Arrival,keepWalking)
+  return true
+ }
+ private reveal(from:number,delta:number,kind:'red'|'secret'){
+  const m=this.map,r=m.rooms[from],id=from+delta
+  if(!r||!r.cleared||this.ended||!this.game.canTravel())return false
+  const rules=passages({map:m,room:r})
+  if(kind==='red'&&this.layout.cellOwner[id]===null&&rules.redCell(from,id)){
+   m.rooms[id]=m.room(id,'red');ensureFootprint(this.layout,id)
+  }else if(kind!=='secret'||!rules.secretWall({d:delta}))return false
+  m.link(r,m.rooms[id]);m.rooms[id].discovered=true;this.refreshGeometry();return true
+ }
+ // Diagnostic navigation retained for the frozen single-cell scenario tests.
+ // Gameplay uses the actual physical port identifier instead of a direction alone.
  move(delta:number,kind:'door'|'red'|'secret'='door',keepWalking=false){
-  const r=this.room,m=this.map,id=r.id+delta,rules=passages(this)
-  if(this.ended||!this.game.canTravel())return false
-  if(kind!=='door'&&r.cleared){
-   if(kind==='red'&&rules.redCell(r.id,id))m.rooms[id]=m.room(id,'red')
-   else if(kind!=='secret'||!rules.secretWall({d:delta}))return false
-   m.link(r,m.rooms[id]);m.rooms[id].discovered=true
-   return true
-  }
-  if(!rules.canLeave(id))return false
-  this.enter(m.rooms[id],arrivalFor(delta),keepWalking);return true
+  if(kind!=='door')return this.reveal(this.room.id,delta,kind)
+  return this.travelPort(portId(this.room.id,this.room.id+delta),keepWalking)
  }
  use(kind:'door'|'red'|'secret'='door'){
   if(kind==='door'){this.claim();return}
   if(!this.room.cleared)return
   const {p}=this.game.snapshot()
-  for(const [d,x,y] of exits)if(Math.hypot(p.x-x,p.y-y)<=48)this.move(d,kind)
+  for(const edge of this.space.segments){
+   if(edge.state!=='wall'||!this.map.rooms[edge.cell])continue
+   const [d,x,y]=exits[edge.side]
+   if(Math.hypot(p.x-x-edge.ox,p.y-y-edge.oy)<=48&&this.reveal(edge.cell,d,kind))return
+  }
  }
  checkpoint():RunState{
-  return copyRun({seed:this.seed,room:this.room.id,clears:this.clears,ended:this.ended,rooms:Object.values(this.map.rooms).map(r=>({id:r.id,type:r.type,seed:r.seed,doors:r.doors,visited:!!r.visited,discovered:!!r.discovered,cleared:!!r.cleared,rewardClaimed:!!r.rewardClaimed}))})
+  return copyRun({seed:this.seed,room:this.room.id,clears:this.clears,ended:this.ended,genVersion:2,currentLogical:this.space.id,footprints:Object.values(this.layout.rooms).map(r=>({id:r.id,anchor:r.anchor,cells:r.cells,members:r.members,cols:r.cols,rows:r.rows})),rooms:Object.values(this.map.rooms).map(r=>({id:r.id,type:r.type,seed:r.seed,doors:r.doors,visited:!!r.visited,discovered:!!r.discovered,cleared:!!r.cleared,rewardClaimed:!!r.rewardClaimed}))})
  }
  caption(){
   if(this.ended)return 'Тестовый маршрут пройден · Босс ещё не реализован · R — повтор'
@@ -77,7 +103,7 @@ export class Expedition{
   const hint=['start','fight','treasure'].includes(r.type)?'':r.type==='trial'?' · бой S01':' · без наполнения'
   return labels[r.type]+hint+' · '+(r.cleared?'Пройдите в открытую дверь':this.game.caption())
  }
- // Persistent gate state only. Brief input locks during attacks do not alter the artwork.
+ // Compatibility view of a single donor cell. Actual geometry includes every exterior port.
  doorStates():DoorState[]{
   const rules=passages(this)
   return exits.map(([d])=>{
@@ -87,17 +113,22 @@ export class Expedition{
  }
  draw(c:CanvasRenderingContext2D){
   c.save()
-  const r=this.room,m=this.map
+  const m=this.map,layout=this.layout
   c.translate(828,6);c.fillStyle='#121c1be5';c.fillRect(0,0,124,124)
   const xx=(i:number)=>8+9*(i%13),yy=(i:number)=>8+9*Math.floor(i/13)
-  for(const a of Object.values(m.rooms))if(a.discovered){
-   for(const j of a.doors)if(m.rooms[j].discovered&&(a.visited||m.rooms[j].visited)){
-    c.fillStyle='#b7ad88';c.fillRect((xx(a.id)+xx(j))/2-2,(yy(a.id)+yy(j))/2-1,4,3)
+  const known=Object.values(layout.rooms).filter(q=>q.members.some((id:number)=>m.rooms[id].discovered))
+  const visible=new Set(known.map(q=>q.id))
+  for(const a of known){
+   const visited=a.members.some((id:number)=>m.rooms[id].visited)
+   const g=geometryFor(layout,m,a.anchor)
+   for(const p of g.ports)if(visible.has(layout.cellOwner[p.to])&&(visited||m.rooms[p.to].visited)){
+    c.fillStyle='#b7ad88';c.fillRect((xx(p.from)+xx(p.to))/2-2,(yy(p.from)+yy(p.to))/2-1,4,3)
    }
   }
-  for(const a of Object.values(m.rooms))if(a.discovered){
-   c.fillStyle=a===r?'#fff5b3':a.type==='boss'?'#f27356':a.type==='treasure'?'#f6b438':a.type==='red'?'#d34465':a.visited?'#7fb79e':'#83847c'
-   c.fillRect(xx(a.id)-3,yy(a.id)-3,7,7)
+  for(const a of known){
+   const r=m.rooms[a.anchor],visited=a.members.some((id:number)=>m.rooms[id].visited)
+   c.fillStyle=a.id===this.space.id?'#fff5b3':r.type==='boss'?'#f27356':r.type==='treasure'?'#f6b438':r.type==='red'?'#d34465':visited?'#7fb79e':'#83847c'
+   c.fillRect(xx(a.id)-3,yy(a.id)-3,a.cols*9-2,a.rows*9-2)
   }
   c.restore()
  }

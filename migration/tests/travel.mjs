@@ -36,21 +36,23 @@ try{
  assert.equal(await page.evaluate(()=>scene.expedition.room.id),84)
  await shot('door-approach')
  await page.keyboard.down('w')
- await page.waitForFunction(()=>scene.expedition.room.id===71)
+ await page.waitForFunction(()=>scene.expedition.space.members.includes(71))
  await page.keyboard.up('w')
- const arrived=await page.evaluate(()=>lab.snapshot().p)
- assert(Math.abs(arrived.x-480)<2&&arrived.y>400&&arrived.y<=436,'must enter from south, not room center')
+ const arrived=await page.evaluate(()=>({p:lab.snapshot().p,space:scene.expedition.space}))
+ assert.equal(arrived.space.width,1920);assert.equal(arrived.space.height,1080)
+ const entry=arrived.space.ports.find(p=>p.to===84)
+ assert(Math.abs(arrived.p.x-entry.center)<2&&arrived.p.y<=entry.plane-64&&arrived.p.y>entry.plane-114,'must enter from reciprocal south door')
  await shot('battle')
- assert.deepEqual(await page.evaluate(()=>scene.expedition.doorStates()),['shut','shut','shut','wall'])
+ assert(await page.evaluate(()=>scene.expedition.space.ports.every(p=>p.state==='shut')&&scene.expedition.space.segments.some(p=>p.state==='wall')))
  // Force only the visual-state input, then restore it before the unchanged death test.
  const gates=await page.evaluate(()=>{
-  const r=scene.expedition,old=r.room.cleared
-  r.room.cleared=true
-  const states=r.doorStates()
-  r.room.cleared=old
+  const r=scene.expedition,old=r.space.members.map(id=>r.map.rooms[id].cleared)
+  r.space.members.forEach(id=>r.map.rooms[id].cleared=true);r.refreshGeometry()
+  const states=r.space.ports.map(p=>p.state)
+  r.space.members.forEach((id,i)=>r.map.rooms[id].cleared=old[i]);r.refreshGeometry()
   return states
  })
- assert.deepEqual(gates,['open','open','open','wall'])
+ assert(gates.length>0&&gates.every(p=>p==='open'))
  await page.evaluate(()=>lab.action('kill'))
  await page.waitForFunction(()=>lab.snapshot().health.dead)
  await page.keyboard.press('r')

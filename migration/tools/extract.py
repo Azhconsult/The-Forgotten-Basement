@@ -52,6 +52,21 @@ region=replace(region,'''  if(!layers.has(key))layers.set(key,paint(room.layout,
    if(!layers.has(key))layers.set(key,paint(room.layout,open))
    c.drawImage(layers.get(key),0,0)
   }''')
+# DUNGEON-003.04–05: larger terrain canvases (bounded to three additional shapes).
+large_art=Path('migration/src/dungeon-large-art.js').read_text().replace('export function ', 'function ',1)
+region=replace(region,' let dungeonLayer,dungeonKey',' let dungeonLayer,dungeonKey;const largeLayers=new Map()')
+region=replace(region,' function paint(layout,open,doors,target){',large_art+'\n function paint(layout,open,doors,target){')
+region=replace(region,' function ground(c,room,doors){',' function ground(c,room,doors,space){')
+region=replace(region,'  if(doors){\n   const nextKey=room.layout', '''  if(space&&space.cells.length>1){
+   const size=space.width+'x'+space.height,key=space.id+'-'+room.layout+'-'+space.segments.map(e=>e.cell+':'+e.side+':'+e.state).join('/')
+   let entry=largeLayers.get(size)
+   if(!entry){const cv=document.createElement('canvas');cv.width=space.width;cv.height=space.height;entry={cv,key:''};largeLayers.set(size,entry)}
+   if(entry.key!==key){paintDungeonLarge(entry.cv.getContext('2d'),prop,grass,space,room.layout);entry.key=key}
+   c.drawImage(entry.cv,0,0)
+  }else if(doors){
+   const nextKey=room.layout''')
+region=replace(region,'  for(const [kind,x,y,radius] of plans[index])room.blocks.push({kind,x,y,radius})','''  const cols=dungeonSpace?.cols??1,rows=dungeonSpace?.rows??1
+  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++)for(const [kind,x,y,radius] of plans[(index+row+col)%3])room.blocks.push({kind,x:x+col*960,y:y+row*540,radius})''')
 enc=js('encounters')
 lab=js('lab').replace("document.getElementById('landscape').value",'settings.layout')
 fx=cut('const FX =','const sources=')
@@ -71,14 +86,14 @@ items=replace(items,cut(" function init()", " return {reward:",items),"").replac
 # The pinned archive is untouched; lab/field use the original clamp.
 door_walk=re.sub(r'^export ', '',Path('migration/src/dungeon-walk.js').read_text(),flags=re.M)
 geometry=js('geometry')
-geometry=replace(geometry,'  w.x=clamp(w.x,80,880);w.y=clamp(w.y,115,475)','  if(dungeonDoors&&w===p)Object.assign(w,limitDungeonWalk(w,w,dungeonDoors));else{w.x=clamp(w.x,80,880);w.y=clamp(w.y,115,475)}')
+geometry=replace(geometry,'  w.x=clamp(w.x,80,880);w.y=clamp(w.y,115,475)','  if(dungeonDoors&&w===p)Object.assign(w,limitDungeonWalk(w,w,dungeonDoors,dungeonSpace));else{w.x=clamp(w.x,80,880);w.y=clamp(w.y,115,475)}')
 code_walk='''if(dungeonDoors){
- const from={x:p.x,y:p.y},dx=x/n*sp*dt,dy=y/n*sp*dt,next=limitDungeonWalk(from,{x:from.x+dx,y:from.y+dy},dungeonDoors);
- Object.assign(p,next);dungeonCrossing=crossedDungeonDoor(from,next,dx,dy,dungeonDoors)
+ const from={x:p.x,y:p.y},dx=x/n*sp*dt,dy=y/n*sp*dt,next=limitDungeonWalk(from,{x:from.x+dx,y:from.y+dy},dungeonDoors,dungeonSpace);
+ Object.assign(p,next);dungeonCrossing=crossedDungeonDoor(from,next,dx,dy,dungeonDoors,dungeonSpace)
 }else{p.x=clamp(p.x+x/n*sp*dt,80,880);p.y=clamp(p.y+y/n*sp*dt,115,475)}'''
 units=[
 
- 'export function create(images,surface,settings){let ctx;',
+ 'export function create(images,surface,settings){let ctx,dungeonSpace;const dungeonMaxX=()=>(dungeonSpace?.width??960)-80,dungeonMaxY=()=>(dungeonSpace?.height??540)-65;',
  'const REGION='+meta('region')+',WOLF_META='+meta('wolf-extra'),
  'let notice="";const BOAR_META='+meta('boar')+',SPIDER_META='+meta('spider')+',ARCHER_META='+meta('archer')+',LOOT='+meta('loot')+',RELICS='+meta('relics'),
  atlas,wolf,enc,js('wolf'),js('spider').replace('SPIDER_PNG','images.spider'),actors,archer,
@@ -94,6 +109,14 @@ units=[
  Path('migration/src/bridge.js').read_text(),'}']
 code='\n'.join(units).replace("document.createElement('canvas')",'surface()').replace('cv.focus()','').replace('refreshGear();','').replace('refresh()','')
 code=replace(code,'p.x=clamp(p.x+x/n*sp*dt,80,880);p.y=clamp(p.y+y/n*sp*dt,115,475)',code_walk)
+# Extend only the world-coordinate bounds; the original numeric limits are returned outside an Expedition.
+code=code.replace(',80,880)',',80,dungeonMaxX())').replace(',115,475)',',115,dungeonMaxY())')
+code=code.replace('<=880','<=dungeonMaxX()').replace('<=475','<=dungeonMaxY()').replace('?880:80','?dungeonMaxX():80').replace('?475:115','?dungeonMaxY():115')
+code=code.replace('Math.min(880,','Math.min(dungeonMaxX(),').replace('Math.min(475,','Math.min(dungeonMaxY(),')
+code=re.sub(r'(?<=\\.x)>900\\b','>dungeonMaxX()+20',code)
+code=re.sub(r'(?<=\\.x)>914\\b','>dungeonMaxX()+34',code)
+code=re.sub(r'(?<=\\.y)>485\\b','>dungeonMaxY()+10',code)
+code=re.sub(r'(?<=\\.y)>489\\b','>dungeonMaxY()+14',code)
 code=re.sub(r"\+\$\('(\w+)'\)\.value",r'settings.\1',code)
 for token in ['document','window.','requestAnimationFrame','new Image(','Date.now','Math.random','data:image','$(\'','<canvas','function draw(){ctx.']:
  assert token not in code,token

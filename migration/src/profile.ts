@@ -4,7 +4,7 @@ export type ProfileState={collection:ItemID[],rewardLedger:Record<string,ItemID>
 export type HubLoadout={gear:Gear[],attack:Attack}
 export type RoomState={id:number,type:string,seed:number,doors:number[],visited:boolean,discovered:boolean,cleared:boolean,rewardClaimed:boolean}
 // This is an inspection checkpoint, not a mid-combat save. No combat state is reconstructed from it.
-export type RunState={seed:number,room:number,clears:number,ended:boolean,rooms:RoomState[]}
+export type RunState={seed:number,room:number,clears:number,ended:boolean,rooms:RoomState[],genVersion?:number,currentLogical?:number,footprints?:{id:number,anchor:number,cells:number[],members:number[],cols:number,rows:number}[]}
 export type SaveV1={schema:1,profile:ProfileState,hub:HubLoadout|null}
 const gears=['crown','hood','bracers','vest','mask','boots','monocle']
 const elements=['fire','cold','poison','storm','light','shadow']
@@ -51,5 +51,5 @@ export function withHub(raw:SaveV1,hub:HubLoadout):SaveV1{return decodeSave({...
 export function encodeSave(s:SaveV1){return JSON.stringify(decodeSave(s))}
 export function parseSave(s:string){return decodeSave(JSON.parse(s))}
 export function copyRun(s:RunState):RunState{
- return {...s,rooms:s.rooms.map(r=>({...r,doors:[...r.doors]}))}
+ return {...s,rooms:s.rooms.map(r=>({...r,doors:[...r.doors]})),...(s.footprints?{footprints:s.footprints.map(r=>({...r,cells:[...r.cells],members:[...r.members]}))}:{})}
 }

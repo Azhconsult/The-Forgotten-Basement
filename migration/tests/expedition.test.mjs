@@ -8,13 +8,13 @@ const src=fs.readFileSync('migration/.generated/combat.js','utf8')
 const agent=fs.readFileSync('fantasy/tests/agent.cjs','utf8').split('tick++){')[1].split('update(1/60)')[0]
 // Inject only the original agent's steering into a private simulation. No direct damage.
 const create=Function('return '+src.slice(src.indexOf('function create')).replace('return {start,key,clearInput','return {steer(){'+agent+'},start,key,clearInput'))()
-function init(){
+function init(singleCell=true){
  const game=create({},()=>createCanvas(1,1),{speed:105,stride:84,zoom:100,layout:0,rate:3.9,chargeRate:1})
  game.start('duel')
  game.wear('hood',true)
  game.preset({shape:'orb',motion:'homing',emission:3,elements:['fire']})
  game.settings.speed=180;game.settings.rate=6
- return new Expedition(game,2093922135)
+ return new Expedition(game,2093922135,singleCell)
 }
 function fight(run){
  const g=run.game
@@ -71,7 +71,7 @@ test('real movement, death, reset, deterministic discovery and secret rules',()=
  for(let i=0;i<110;i++)run.step()
  assert(run.game.snapshot().health.dead)
  assert(!run.move(13))
- run=new Expedition(run.game,run.seed)
+ run=new Expedition(run.game,run.seed,true)
  assert.equal(run.game.snapshot().health.hp,5)
  assert(!run.map.rooms[71].visited)
  assert(run.move(13,'door'))
@@ -93,4 +93,21 @@ test('all four reciprocal entrances, original start, repeat and no immediate bou
   for(let i=0;i<30;i++)run.step()
   assert.equal(run.room.id,id)
  }
+})
+
+test('live composite chamber has reciprocal arrival and continuous traversal across the former cell seam',()=>{
+ const run=init(false),g=run.game
+ g.key('w',true)
+ for(let i=0;i<240&&run.room.id===84;i++)run.step()
+ g.key('w',false)
+ assert(run.space.members.includes(71));assert.equal(run.space.width,1920);assert.equal(run.space.height,1080)
+ const p=run.space.ports.find(q=>q.to===84)
+ assert(p);assert.equal(g.snapshot().p.x,p.center);assert.equal(g.snapshot().p.y,p.plane-64)
+ // Same real combat bridge; quiet fixture isolates geometry from enemy damage.
+ g.enter('quiet',0,false,{x:480,y:285,dir:6},false,run.space)
+ g.key('d',true)
+ for(let i=0;i<400;i++)g.step(['wall','wall','wall','wall'],run.space)
+ g.key('d',false)
+ assert(g.snapshot().p.x>960,'hero cannot cross the old internal x=960 seam')
+ const cp=run.checkpoint();assert.equal(cp.genVersion,2);assert.equal(cp.currentLogical,run.space.id);assert(cp.footprints.some(r=>r.cols===2&&r.rows===2))
 })
