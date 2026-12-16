@@ -27,7 +27,7 @@ export interface Combat {
  complete(index:number):void
  collect(extract:boolean):boolean
  catalog:ReadonlyArray<{id:ItemID,name:string,designEffect:string}>
- inventory():{owned:ItemID[],notice:string,route:{stage:number,ended:boolean,score:number},spoils:{count:number},profile:string}
+ inventory():{owned:ItemID[],notice:string,route:{stage:number,ended:boolean,score:number},spoils:{count:number,offer?:{id:ItemID}|null},profile:string}
  choose(id:ItemID):void
  claim(extract:boolean):boolean
  trail(seed:number,retain:boolean):void

@@ -2,7 +2,7 @@ import {type HubWorld,CITY_SCALE,passable,type Point} from './hub-world'
 import {places,actors,dist,path,type Place} from './town'
 import {GuildUI} from './guild-ui'
 import {TownArt,duration} from './town-art'
-import {valid,fresh,count,objective,items,equip,remove,slots,deliver,trade,train,reason,finish,recipes,type Item,type Slot,type Trade} from './guild'
+import {credit,type Relic,valid,fresh,count,objective,items,equip,remove,slots,deliver,trade,train,reason,finish,recipes,type Item,type Slot,type Trade} from './guild'
 const storageKey='tfb.world.guild.v1'
 const keys:Record<string,string>={KeyB:'bag',KeyC:'hero',KeyI:'hero',KeyP:'jobs',KeyL:'log',Escape:'escape'}
 export class Town{
@@ -18,7 +18,7 @@ export class Town{
   try{
    const data=JSON.parse(localStorage.getItem(storageKey)||'null')
    if(data&&valid(data.state)){
-    this.s=data.state
+    this.s={...fresh(),...data.state}
     if(restore&&['city','lodge'].includes(data.area)&&data.pos&&passable(data.area,data.pos))w.change(data.area,data.pos)
    }else if(data)throw Error()
   }catch{warning='Не удалось загрузить сохранение.'}
@@ -36,6 +36,17 @@ export class Town{
    if(npc&&this.at(npc))this.open(npc)
    else this.walk(npc?places[npc]:p,!!npc)
   })
+ }
+ reward(run:string,id:string,coins:number,item?:Relic,apply?:()=>boolean){
+  const next=structuredClone(this.s)
+  if(!credit(next,run,id,coins,item)||!valid(next))return false
+  const persist=(state:typeof next)=>localStorage.setItem(storageKey,JSON.stringify({state,area:this.w.area,pos:this.w.pos}))
+  try{
+   persist(next)
+   if(apply&&!apply()){persist(this.s);return false}
+   Object.assign(this.s,next)
+   return true
+  }catch{this.ui.tell('Не удалось сохранить награду.');return false}
  }
  save(){
   try{localStorage.setItem(storageKey,JSON.stringify({state:this.s,area:this.w.area,pos:this.w.pos}))}

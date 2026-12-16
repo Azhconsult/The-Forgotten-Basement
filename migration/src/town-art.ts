@@ -1,4 +1,5 @@
 import {LookCache,spec} from '../.generated/doll.js'
+import relics from '../../fantasy/data/relics.json'
 import clip from '../art/ANIM-002/manifest.json'
 import rig from '../art/guild/rig.json'
 import type {State,Trade} from './guild'
@@ -32,6 +33,21 @@ export class TownArt{
   const i=images
   this.assets={human:{base:i.hb,cloth:i.hc,arms:i.ha},troll:{base:i.tb,cloth:i.tc,arms:i.ta},shared:i}
   this.cache=new LookCache(textures)
+ }
+ private badges=new Map<string,string>()
+ badge(id:string){
+  if(!this.badges.has(id)){
+   const canvas=document.createElement('canvas'),i=relics.cells.indexOf(id)
+   canvas.width=canvas.height=48
+   const c=canvas.getContext('2d')!
+   if(i>=0)c.drawImage(this.images.relics,i%4*64,Math.floor(i/4)*64,64,64,0,0,48,48)
+   else{
+    const gear=this.images[relics.gear[id as keyof typeof relics.gear]+'_icon']
+    if(gear)c.drawImage(gear,0,0,48,48)
+   }
+   this.badges.set(id,canvas.toDataURL())
+  }
+  return this.badges.get(id)!
  }
  private page(fit:string,look:string,d:number){
   const id=this.cache.get(fit,look,this.assets,d)

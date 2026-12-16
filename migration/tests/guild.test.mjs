@@ -56,3 +56,18 @@ test('all station approaches within interaction distance; stairs and bridge conn
   assert(a.every(p=>passable(t.area,p)))
  }
 })
+import {credit,items} from '../src/guild.ts'
+test('guild receipt replay, full bag, debit and delivery after reload',()=>{
+ const s=fresh()
+ assert(credit(s,'a','1:box',4,'IT-901'))
+ const t=JSON.parse(JSON.stringify(s))
+ assert(!credit(t,'a','1:box',4,'IT-901'))
+ assert.equal(t.coins,24);assert.equal(count(t,'IT-901'),1)
+ assert(!credit(t,'a','2:shop',-25))
+ for(const id of Object.keys(items).filter(k=>k.startsWith('IT-')&&k!=='IT-013')){
+  if(t.cells.includes(null))credit(t,'a',id,0,id)
+ }
+ assert(valid(t));assert(!t.cells.includes(null))
+ assert(!credit(t,'a','3:boss',-15,'IT-013'));assert.equal(t.coins,24)
+ assert(credit(t,'a','3:coins',2));assert.equal(t.coins,26)
+})

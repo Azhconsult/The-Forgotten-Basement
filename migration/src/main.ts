@@ -1,3 +1,4 @@
+import {items,type Relic} from './guild'
 import {Town} from './town-controller'
 import {artURLs,TownArt} from './town-art'
 import {Expedition} from './run'
@@ -86,6 +87,18 @@ class HeathScene extends Phaser.Scene{
    if(running){
     const seed=qa?Number((el('seed') as HTMLInputElement).value):crypto.getRandomValues(new Uint32Array(1))[0]
     this.expedition=new Expedition(game,seed,false,entryHealth);entryHealth=undefined
+    if(!qa){
+     const run=crypto.randomUUID()
+     this.expedition.drops.wallet={
+      balance:()=>this.town.s.coins,
+      reward:(id,n,item,apply)=>{
+       if(item&&!item.startsWith('IT-'))return false
+       const ok=this.town.reward(run,id,n,item as Relic|undefined,apply)
+       if(ok&&item)void store.then(db=>saveReward(db,run+':'+id.replaceAll('/',':'),item)).catch(showError)
+       return ok
+      }
+     }
+    }
    }
    else if(city){this.hubNotice='';(el('gallery') as HTMLDetailsElement).open=false;el('hub-content').textContent='Исследуйте город. Подойдите к объекту и нажмите E.'}
    else if(mode.value.startsWith('route'))game.trail(Number((el('seed') as HTMLInputElement).value),mode.value==='route-keep')
@@ -156,7 +169,7 @@ class HeathScene extends Phaser.Scene{
    if(q.kind==='exit')field.sync(hub)
    this.hubNotice=q.id
    el('hub-content').textContent=q.name+' · '+q.description
-   if(q.kind==='storage')try{const p=await (await store).read();if(this.hub===hub)el('hub-content').textContent=q.name+' · '+(p.profile.collection.join(', ')||'Коллекция пока пуста.')}catch(e){if(this.hub===hub)el('hub-content').textContent=String(e)}
+   if(q.kind==='storage')try{const p=await (await store).read();if(this.hub===hub)el('hub-content').textContent=q.name+' · '+([...new Set([...p.profile.collection,...Object.keys(this.town.s.bag).filter(k=>k.startsWith('IT-'))])].map(k=>items[k as Relic]?.name??k).join(', ')||'Коллекция пока пуста.')}catch(e){if(this.hub===hub)el('hub-content').textContent=String(e)}
    if(q.kind==='training'){mode.value='targets';layout.value='-1';restart();sync()}
    if(q.kind==='dungeon'){mode.value='dungeon';restart();sync()}
   }

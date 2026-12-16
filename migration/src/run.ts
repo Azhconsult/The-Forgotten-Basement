@@ -111,7 +111,9 @@ export class Expedition{
  }
  claim(extract=false){
   if(this.ended||this.game.snapshot().health.dead||this.room.rewardClaimed||this.room.type!=='treasure')return false
-  return this.room.rewardClaimed=this.game.collect(extract)
+  const offer=this.game.inventory().spoils.offer
+  if(!offer||!this.game.canTravel()||Math.hypot(this.game.snapshot().p.x-430,this.game.snapshot().p.y-276)>=61)return false
+  return this.room.rewardClaimed=this.drops.receive(this.space.id+':treasure',0,offer.id,()=>this.game.collect(extract))
  }
  private travelPort(id:number,keepWalking=false){
   const p=this.space.ports.find(q=>q.id===id)
@@ -153,6 +155,7 @@ export class Expedition{
  caption(){
   if(this.ended)return 'Тестовый маршрут пройден · Босс ещё не реализован · R — повтор'
   if(this.game.snapshot().health.dead)return 'Поражение · R — повтор'
+  if(this.drops.message)return this.drops.message
   const r=this.room
   const hint=['start','fight','treasure'].includes(r.type)?'':r.type==='trial'?' · бой S01':' · без наполнения'
   return labels[r.type]+hint+' · '+(r.cleared?'Пройдите в открытую дверь':this.game.caption())

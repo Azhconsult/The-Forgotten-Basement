@@ -14,11 +14,24 @@ export function ticket(t:number):Kind|undefined{
  return t<25?'coin':t<43?'bomb':t<61?'key':t<77?'heart':t<87?'chest':t<91?'trinket':undefined
 }
 export const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y)
+export interface Wallet{
+ balance():number
+ reward(id:string,coins:number,item?:ItemID,apply?:()=>boolean):boolean
+}
 export class Drops{
+ wallet?:Wallet
+ private localCoins=0
+ get coins(){return this.wallet?.balance()??this.localCoins}
+ message=''
+ receive(id:string,coins:number,item?:ItemID,apply?:()=>boolean){
+  const ok=this.wallet?this.wallet.reward(id,coins,item,apply):this.localCoins+coins>=0&&(!apply||apply())
+  if(ok&&!this.wallet)this.localCoins+=coins
+  this.message=ok?'':'Проверьте место в сумке и доступ к сохранениям'
+  return ok
+ }
  rooms=new Map<number,Drop[]>()
  bombs=1
  keys=1
- coins=0
  fights=0
  bombOffered=false
  list(id:number){
@@ -59,12 +72,12 @@ export class Drops{
    else if(t>=85)give('heart',1)
   }
  }
- take(game:Combat,d:Drop){
+ take(game:Combat,d:Drop,room:number){
   if(d.kind==='heart')return game.healDrop(d.n)
-  if(d.kind==='coin')this.coins+=d.n
+  if(d.kind==='coin')return this.receive(room+':'+d.id,d.n)
   else if(d.kind==='key')this.keys+=d.n
   else if(d.kind==='bomb')this.bombs+=d.n
-  else if(d.item)return game.grantDrop(d.item)
+  else if(d.item)return this.receive(room+':'+d.id,0,d.item,()=>game.inventory().owned.includes(d.item!)||game.grantDrop(d.item!))
   else return false
   return true
  }
@@ -76,7 +89,7 @@ export class Drops{
   if(manual)candidates.sort((a,b)=>distance(a,p)-distance(b,p))
   for(const d of candidates){
    if(d.kind==='chest'&&this.open(d))return true
-   if(this.take(game,d)){list.splice(list.indexOf(d),1);if(manual)return true}
+   if(this.take(game,d,room)){list.splice(list.indexOf(d),1);if(manual)return true}
   }
  }
 }

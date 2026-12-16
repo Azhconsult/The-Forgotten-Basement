@@ -53,8 +53,8 @@ export class GuildUI{
  slot(key:string,item?:Item|null){
   const bag=!isNaN(+key),n=item&&bag?count(this.s,item):0
   const info=item?items[item]:null
-  const tip=info?info.name+'&#10;'+(info.slot?slots[info.slot]+' · ПКМ — '+(bag?'надеть':'снять'):'Материал')+(info.price?'&#10;Продажа — '+(info.slot?info.price:info.price/2)+' мон.':''):'Свободно'
-  return '<button class="slot" draggable="'+!!item+'" data-cell="'+key+'" data-tip="'+tip+'" data-alt="'+(item?(bag?'equip '+item:'remove '+key):'')+'">'+(info?ico(info.icon):'')+(n?'<b>'+n+'</b>':'')+'</button>'
+  const tip=info?info.name+'&#10;'+(info.slot?slots[info.slot]+' · ПКМ — '+(bag?'надеть':'снять'):item?.startsWith('IT-')?'Реликвия коллекции':'Материал')+(info.price?'&#10;Продажа — '+(info.slot?info.price:info.price/2)+' мон.':''):'Свободно'
+  return '<button class="slot" draggable="'+!!item+'" data-cell="'+key+'" data-tip="'+tip+'" data-alt="'+(item?(bag?'equip '+item:'remove '+key):'')+'">'+(item?.startsWith('IT-')?'<img style="width:92%;pointer-events:none" src="'+this.art.badge(item)+'">':info?ico(info.icon):'')+(n?'<b>'+n+'</b>':'')+'</button>'
  }
  render(at:boolean,hint:string){
   const s=this.s,p=this.panel,tr=this.node('tray'),el=this.node('pane')
