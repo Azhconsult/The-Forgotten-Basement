@@ -1,0 +1,12 @@
+Canvas
+builds / evictions / bytes [ 23, 19, 6422528 ]
+visible / extra bakes / fps [ 100, 0, 11 ]
+visible / extra bakes / fps [ 300, 0, 18 ]
+visible / extra bakes / fps [ 600, 0, 4 ]
+visible / extra bakes / fps [ 2, 0, 7 ]
+WebGL
+builds / evictions / bytes [ 23, 19, 6422528 ]
+visible / extra bakes / fps [ 100, 0, 6 ]
+visible / extra bakes / fps [ 300, 0, 7 ]
+visible / extra bakes / fps [ 600, 0, 7 ]
+visible / extra bakes / fps [ 2, 0, 5 ]
