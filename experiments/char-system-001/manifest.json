@@ -1,0 +1,45 @@
+{
+  "status": "TECHNICAL_POC_NOT_ART_APPROVED",
+  "image": "technical-atlas.png",
+  "frameSize": [
+    128,
+    128
+  ],
+  "directions": [
+    {
+      "angle": 0,
+      "row": 0
+    },
+    {
+      "angle": 45,
+      "row": 1
+    },
+    {
+      "angle": 90,
+      "row": 2
+    },
+    {
+      "angle": 135,
+      "row": 3
+    },
+    {
+      "angle": 180,
+      "row": 4
+    },
+    {
+      "angle": 225,
+      "row": 5
+    },
+    {
+      "angle": 270,
+      "row": 6
+    },
+    {
+      "angle": 315,
+      "row": 7
+    }
+  ],
+  "frames": 8,
+  "frameOrder": "columns, time increasing",
+  "sha256": "f4c5bb9af35c05c6518bf691d57a1c39b1d9756db0154f7db51264b0c4cd66a0"
+}
