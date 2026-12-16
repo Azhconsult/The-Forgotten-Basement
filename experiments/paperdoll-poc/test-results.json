@@ -1,0 +1,52 @@
+{
+  "checks": {
+    "sameObject": true,
+    "fitDiff": true,
+    "colorDiff": true,
+    "hatDiff": true,
+    "identicalComposite": true,
+    "directions": 16
+  },
+  "measurements": [
+    {
+      "n": 100,
+      "layered": {
+        "median": 4.399999999906868,
+        "p95": 6.600000000093132,
+        "calls": 300
+      },
+      "baked": {
+        "median": 1.8999999999068677,
+        "p95": 5.099999999860302,
+        "calls": 100
+      }
+    },
+    {
+      "n": 300,
+      "layered": {
+        "median": 12.200000000186265,
+        "p95": 17.399999999906868,
+        "calls": 900
+      },
+      "baked": {
+        "median": 3.9000000001396984,
+        "p95": 6.099999999860302,
+        "calls": 300
+      }
+    },
+    {
+      "n": 600,
+      "layered": {
+        "median": 34.9000000001397,
+        "p95": 55.5,
+        "calls": 1800
+      },
+      "baked": {
+        "median": 8.699999999953434,
+        "p95": 12.5,
+        "calls": 600
+      }
+    }
+  ],
+  "environment": "Chromium headless, --disable-gpu, Canvas2D, draw submission + 1px readback; not a Phaser or weak physical PC benchmark. 25 measured samples after 5 warmups. Overlap and clipping at 600. Fixed order: layers then baked."
+}

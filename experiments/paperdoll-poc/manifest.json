@@ -1,0 +1,12 @@
+{
+  "version": "0.1.0",
+  "status": "TECHNICAL_PROOF_ONLY",
+  "source": "../diablo-sprite-poc/atlas.png",
+  "cell": 192,
+  "origin": [96,184],
+  "directions": ["S","SW","W","NW","N","NE","E","SE"],
+  "phases": 2,
+  "headAnchors": [[96,25],[96,23],[94,31],[91,32],[77,30],[76,30],[85,32],[84,30],[95,28],[96,28],[96,30],[99,32],[108,30],[104,34],[97,29],[96,32]],
+  "profiles": {"reference":{"sx":1,"sy":1},"wide-test":{"sx":1.22,"sy":0.9}},
+  "note": "Head anchors manually estimated from unapproved POC frames; wide-test is an affine stress-test, NOT a new race or validated armor fit. Existing clothes and daggers are baked into source. Crown and cloak color mask are independent technical layers, not production art."
+}
