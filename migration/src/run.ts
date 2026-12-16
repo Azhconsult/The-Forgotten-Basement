@@ -1,5 +1,6 @@
 import {dungeon,passages,type DungeonRoom as Room,type DungeonMap as MapData} from './dungeon-core.ts'
-import type {Combat} from './core'
+import type {Combat,Arrival} from './core'
+import {arrivalFor} from './dungeon-walk.js'
 import {copyRun,type RunState} from './profile.ts'
 const fights=['pack','trail','ambush'] as const
 const labels:Record<string,string>={start:'Вход',fight:'Бой',trial:'Испытание',boss:'Врата босса',shop:'Лавка',treasure:'Сокровищница',red:'Алый ход',ULTRA_SECRET:'Алый алтарь',SECRET:'Тайник',SUPER_SECRET:'Дальний тайник',curse:'Проклятие',pact:'Сделка',altar:'Алтарь',choice:'Выбор',exchange:'Обмен'}
@@ -12,6 +13,7 @@ export class Expedition{
  seed:number
  clears=0
  ended=false
+ private travelLock=0
  constructor(game:Combat,seed:number){
   this.game=game;this.seed=seed>>>0
   this.map=dungeon(this.seed,1,0)
@@ -19,7 +21,7 @@ export class Expedition{
   game.newRun(this.seed)
   this.enter(this.room)
  }
- private enter(r:Room){
+ private enter(r:Room,arrival?:Arrival,keepWalking=false){
   const m=this.map,g=this.game
   this.room=r
   r.discovered=r.visited=true
@@ -28,24 +30,26 @@ export class Expedition{
   const battle=!r.cleared&&['fight','trial'].includes(r.type)
   r.cleared=!battle
   this.ended=r.type==='boss'
-  g.enter(battle?fights[r.seed%3]:'quiet',Math.floor(r.seed/3)%3,r.type==='treasure'&&!r.rewardClaimed)
+  g.enter(battle?fights[r.seed%3]:'quiet',Math.floor(r.seed/3)%3,r.type==='treasure'&&!r.rewardClaimed,arrival,keepWalking)
+  this.travelLock=arrival?15:0
  }
  step=()=>{
   if(this.ended)return
+  if(this.travelLock>0)this.travelLock--
   const travel=this.game.step(this.doorStates())
   const s=this.game.snapshot()
   if(!this.room.cleared&&!s.health.dead&&s.kills===s.actors.length){
    this.room.cleared=true
    this.game.complete(this.clears++)
   }
-  if(travel!==undefined&&!s.health.dead)this.move(travel)
+  if(travel!==undefined&&!s.health.dead&&this.travelLock===0)this.move(travel,'door',true)
  }
  claim(extract=false){
   if(this.ended||this.game.snapshot().health.dead||this.room.rewardClaimed||this.room.type!=='treasure')return false
   return this.room.rewardClaimed=this.game.collect(extract)
  }
  // Only for technical navigation. No invented keys, consumables or economy.
- move(delta:number,kind:'door'|'red'|'secret'='door'){
+ move(delta:number,kind:'door'|'red'|'secret'='door',keepWalking=false){
   const r=this.room,m=this.map,id=r.id+delta,rules=passages(this)
   if(this.ended||!this.game.canTravel())return false
   if(kind!=='door'&&r.cleared){
@@ -55,7 +59,7 @@ export class Expedition{
    return true
   }
   if(!rules.canLeave(id))return false
-  this.enter(m.rooms[id]);return true
+  this.enter(m.rooms[id],arrivalFor(delta),keepWalking);return true
  }
  use(kind:'door'|'red'|'secret'='door'){
   if(kind==='door'){this.claim();return}

@@ -38,6 +38,8 @@ try{
  await page.keyboard.down('w')
  await page.waitForFunction(()=>scene.expedition.room.id===71)
  await page.keyboard.up('w')
+ const arrived=await page.evaluate(()=>lab.snapshot().p)
+ assert(Math.abs(arrived.x-480)<2&&arrived.y>400&&arrived.y<=436,'must enter from south, not room center')
  await shot('battle')
  assert.deepEqual(await page.evaluate(()=>scene.expedition.doorStates()),['shut','shut','shut','wall'])
  // Force only the visual-state input, then restore it before the unchanged death test.

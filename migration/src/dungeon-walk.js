@@ -32,3 +32,15 @@ export function crossedDungeonDoor(from,to,dx,dy,doors){
 export function atDungeonDoor(point,delta,doors){
  return dungeonPortals.some((g,i)=>g.delta===delta&&doors[i]==='open'&&point[g.axis]===g.plane&&inDungeonGap(point,g))
 }
+
+// DUNGEON-003.03: spawn on the inward side of the reciprocal doorway.
+// The north door has a deeper existing collision margin; never spawn inside a shut corridor.
+export function arrivalFor(delta){
+ switch(delta){
+  case -13:return {x:480,y:436,dir:4}
+  case 1:return {x:104,y:285,dir:6}
+  case 13:return {x:480,y:131,dir:0}
+  case -1:return {x:856,y:285,dir:2}
+  default:throw new Error('Invalid dungeon exit '+delta)
+ }
+}

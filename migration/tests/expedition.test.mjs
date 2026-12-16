@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import {createCanvas} from '@napi-rs/canvas'
 import assert from 'node:assert/strict'
 import {Expedition} from '../src/run.ts'
+import {arrivalFor} from '../src/dungeon-walk.js'
 const src=fs.readFileSync('migration/.generated/combat.js','utf8')
 const agent=fs.readFileSync('fantasy/tests/agent.cjs','utf8').split('tick++){')[1].split('update(1/60)')[0]
 // Inject only the original agent's steering into a private simulation. No direct damage.
@@ -59,6 +60,8 @@ test('real movement, death, reset, deterministic discovery and secret rules',()=
  for(let i=0;i<240&&run.room.id===84;i++)run.step()
  run.game.key('w',false)
  assert.equal(run.room.id,71)
+ const {x,y,dir}=run.game.snapshot().p
+ assert.deepEqual({x,y,dir},arrivalFor(-13))
  run.game.action('kill')
  for(let i=0;i<110;i++)run.step()
  assert(run.game.snapshot().health.dead)
@@ -72,4 +75,17 @@ test('real movement, death, reset, deterministic discovery and secret rules',()=
  assert(run.map.rooms[111].discovered);assert(run.move(13))
  assert.equal(run.room.id,111)
  assert(!run.move(-1,'red'))
+})
+
+test('all four reciprocal entrances, original start, repeat and no immediate bounce',()=>{
+ for(const delta of [-13,1,13,-1]){
+  const run=init()
+  const pos=()=>{const {x,y,dir}=run.game.snapshot().p;return {x,y,dir}}
+  assert.deepEqual(pos(),{x:480,y:285,dir:0})
+  assert(run.move(delta))
+  assert.deepEqual(pos(),arrivalFor(delta))
+  const id=run.room.id
+  for(let i=0;i<30;i++)run.step()
+  assert.equal(run.room.id,id)
+ }
 })

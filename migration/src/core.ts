@@ -8,9 +8,10 @@ export type Snapshot={
 export type Attack={profile:string,emission:number,shape:string,motion:string,delivery:string,charge:boolean,split:boolean,pierce:boolean,elements:string[]}
 export type Action='empty'|'drink'|'extract'|'smoke'|'heal'|'shield'|'refill'|'hit'|'kill'|'shot'|'use'|'breath'|'gear'|'runes'|'clear'|'all'
 export type ItemID=`IT-${string}`|`PT-${string}`|`TR-${string}`
+export type Arrival={x:number,y:number,dir:number}
 export interface Combat {
  newRun(seed:number):void
- enter(mode:'quiet'|'duel'|'boar'|'spider'|'pack'|'trail'|'ambush',layout:number,reward:boolean):void
+ enter(mode:'quiet'|'duel'|'boar'|'spider'|'pack'|'trail'|'ambush',layout:number,reward:boolean,arrival?:Arrival,keepWalking?:boolean):void
  canTravel():boolean
  complete(index:number):void
  collect(extract:boolean):boolean

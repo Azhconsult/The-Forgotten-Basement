@@ -34,10 +34,12 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    Encounters.register('quiet','Переход',[])
    clearInput();reset()
   },
-  enter(mode,layout,reward){
+  enter(mode,layout,reward,arrival,keepWalking=false){
+   const held=keepWalking?[...keys].filter(k=>['w','a','s','d'].includes(k)):[]
    Spoils.dismiss();settings.layout=layout;WolfLab.select(mode)
    clearInput();resetCombat();RogueActions.interrupt();IdleRig.reset();HurtRig.clearHazards()
-   Object.assign(p,{x:480,y:285,moving:false,dir:0,frame:0,pose:'idle',hold:0})
+   Object.assign(p,{x:480,y:285,moving:false,dir:0,frame:0,pose:'idle',hold:0},arrival||{})
+   for(const k of held)keys.add(k)
    if(reward)Spoils.open('treasure')
   },
   canTravel:()=>!HurtRig.state().dead&&!HurtRig.busy()&&!RogueActions.active(),
