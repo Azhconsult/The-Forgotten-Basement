@@ -1,0 +1,402 @@
+{
+  "id": "DUNGEON-003-BIOME-001",
+  "status": "AWAITING_VISUAL_REVIEW",
+  "source_sha256": "e7a9122b7f5dc29572ae2ef0e7d652bf288f498efc7e8d0f08a92d1930a1900d",
+  "atlas_sha256": "b80e53f5250dc9401a522c87c7bcdf7f9ed588e40829044f3f86cb6c3adab2d2",
+  "floor_sha256": "73ed8d24edef186850101b55346130c529c3be947ab12421c84bc1432facd7f7",
+  "atlas_size": [
+    768,
+    768
+  ],
+  "floor_size": [
+    256,
+    256
+  ],
+  "frames": [
+    {
+      "name": "wall",
+      "rect": [
+        4,
+        23,
+        184,
+        145
+      ],
+      "sourceRect": [
+        0,
+        0,
+        328,
+        300
+      ],
+      "original": [
+        285,
+        225
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "3e66fa6fd009ab09613cfb6f9384dd469a9a9f83f550b1081473a80a449e6622"
+    },
+    {
+      "name": "ivy",
+      "rect": [
+        196,
+        22,
+        184,
+        148
+      ],
+      "sourceRect": [
+        328,
+        0,
+        656,
+        300
+      ],
+      "original": [
+        283,
+        229
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "1f81f2f8bdb750c9a6e1a22eeae4dc83dff94b97381a2bd1d169e97ece863c94"
+    },
+    {
+      "name": "corner",
+      "rect": [
+        400,
+        4,
+        160,
+        184
+      ],
+      "sourceRect": [
+        656,
+        0,
+        984,
+        300
+      ],
+      "original": [
+        227,
+        261
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "e91bbdcaa1aae099e404f0bd16f15a9f173c8da9325a8ed2c2a05ccabf59db38"
+    },
+    {
+      "name": "open",
+      "rect": [
+        580,
+        8,
+        184,
+        175
+      ],
+      "sourceRect": [
+        984,
+        0,
+        1312,
+        300
+      ],
+      "original": [
+        291,
+        277
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "e0fa7a965cf326dcf90de92a151447fdc81c4737d319ab4792bd4dec81b682f2"
+    },
+    {
+      "name": "shut",
+      "rect": [
+        4,
+        199,
+        184,
+        177
+      ],
+      "sourceRect": [
+        0,
+        300,
+        328,
+        600
+      ],
+      "original": [
+        291,
+        280
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "d00d6d870e6e683d1a568dfd0a935cf57cca2237afedbc4c20f845708e201719"
+    },
+    {
+      "name": "grate",
+      "rect": [
+        196,
+        200,
+        184,
+        176
+      ],
+      "sourceRect": [
+        328,
+        300,
+        656,
+        600
+      ],
+      "original": [
+        291,
+        279
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "5f3fb3ff6add6fc3ce785cad4b9c69a706e4b8fdcd2379226ab1d4f94f05d184"
+    },
+    {
+      "name": "torch",
+      "rect": [
+        388,
+        205,
+        184,
+        165
+      ],
+      "sourceRect": [
+        656,
+        300,
+        984,
+        600
+      ],
+      "original": [
+        288,
+        259
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "599768c6861b6eb5ebcd24d59da51d63185d53fdcdd44885dcd62d38484af99b"
+    },
+    {
+      "name": "column",
+      "rect": [
+        592,
+        196,
+        159,
+        184
+      ],
+      "sourceRect": [
+        984,
+        300,
+        1312,
+        600
+      ],
+      "original": [
+        244,
+        282
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "08371a73d25dffeed3f1f4f32553b7a2411ae9b73bfe522189142d1e24c9f27a"
+    },
+    {
+      "name": "rock",
+      "rect": [
+        4,
+        412,
+        184,
+        136
+      ],
+      "sourceRect": [
+        0,
+        600,
+        328,
+        899
+      ],
+      "original": [
+        292,
+        217
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "3c1e8940914a066083f1d1514ed23873260c2783ecf3def338cbf2b1f2ae6b3a"
+    },
+    {
+      "name": "rubble",
+      "rect": [
+        196,
+        432,
+        184,
+        96
+      ],
+      "sourceRect": [
+        328,
+        600,
+        656,
+        899
+      ],
+      "original": [
+        293,
+        155
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "63d64ee2857a99c97320963aeb657ef49c6c2503cc3f2f4aadf198fc331905b2"
+    },
+    {
+      "name": "roots",
+      "rect": [
+        388,
+        417,
+        184,
+        125
+      ],
+      "sourceRect": [
+        656,
+        600,
+        984,
+        899
+      ],
+      "original": [
+        303,
+        207
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "41b42e8cf171eb11ab78a12ee01058ca833f495d606196647496e875047f44b6"
+    },
+    {
+      "name": "stump",
+      "rect": [
+        580,
+        409,
+        184,
+        142
+      ],
+      "sourceRect": [
+        984,
+        600,
+        1312,
+        899
+      ],
+      "original": [
+        301,
+        233
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "224f97ba842cd7fb3d8dafea1aecfdb03b763fbee89101117945519a600fcf0f"
+    },
+    {
+      "name": "pot",
+      "rect": [
+        18,
+        580,
+        155,
+        184
+      ],
+      "sourceRect": [
+        0,
+        899,
+        328,
+        1199
+      ],
+      "original": [
+        194,
+        230
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "b9573451a2853ddc687ec625bf7d96e08970e75c25982f782f1f4191dc7e32ce"
+    },
+    {
+      "name": "pot-broken",
+      "rect": [
+        196,
+        614,
+        184,
+        116
+      ],
+      "sourceRect": [
+        328,
+        899,
+        656,
+        1199
+      ],
+      "original": [
+        285,
+        181
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "1709e10370deb9568811c49ae3e3f65a2f6bdd17f99eb58651f94a4fdf6388bf"
+    },
+    {
+      "name": "mushrooms",
+      "rect": [
+        388,
+        601,
+        184,
+        142
+      ],
+      "sourceRect": [
+        656,
+        899,
+        984,
+        1199
+      ],
+      "original": [
+        259,
+        201
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "cc46d7622361055ab00891c687408755e655b8c3bbf6e45426687ef8dc6ad70d"
+    },
+    {
+      "name": "fern",
+      "rect": [
+        580,
+        602,
+        184,
+        139
+      ],
+      "sourceRect": [
+        984,
+        899,
+        1312,
+        1199
+      ],
+      "original": [
+        273,
+        207
+      ],
+      "anchor": [
+        0.5,
+        0.92
+      ],
+      "sha256": "5be966f1d7ad6918499f933dd5dec191616870219181596074f7fa9dbe96f675"
+    }
+  ],
+  "provenance": "Original generated RGBA sheet; cleaned and packed with preserved source. Periodic procedural stone-and-earth floor."
+}
