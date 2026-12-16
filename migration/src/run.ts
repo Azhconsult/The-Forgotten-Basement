@@ -64,6 +64,8 @@ export class Expedition{
   this.route=route;if(route)this.guardian.configure(route,seed)
   this.game=game;this.seed=seed>>>0
   this.map=dungeon(this.seed,1,0)
+  // Decide before secret breaches can add new links. Never gate a through route.
+  if(route)this.pedestal=Object.values(this.map.rooms).find(r=>r.type==='treasure'&&r.doors.length>1)?.id
   this.layout=buildFootprints(this.map,this.seed,{singleCell})
   this.room=this.map.rooms[84]
   if(route){
@@ -138,10 +140,12 @@ export class Expedition{
   if(!this.space.legacyFixture)this.special.enter(main,this.drops,g)
   this.travelLock=arrival?15:0
  }
+ private pedestal?:number
+ private get sealed(){return this.pedestal===this.room.id&&!this.room.rewardClaimed}
  unlocked=new Set<number>()
  private lockId(from:number,to:number){
   if(this.layout.legacyFixture)return
-  for(const id of [from,to])if(this.map.rooms[id]?.type==='treasure'&&!this.unlocked.has(id))return id
+  for(const id of [from,to])if(id!==this.pedestal&&this.map.rooms[id]?.type==='treasure'&&!this.unlocked.has(id))return id
  }
  private unlock(){
   if(!this.room.cleared||!this.game.canTravel())return false
@@ -223,7 +227,12 @@ export class Expedition{
   if(this.ended||this.game.snapshot().health.dead||this.room.rewardClaimed||this.room.type!=='treasure')return false
   const offer=this.game.inventory().spoils.offer
   if(!offer||!this.game.canTravel()||Math.hypot(this.game.snapshot().p.x-430,this.game.snapshot().p.y-276)>=61)return false
-  return this.room.rewardClaimed=this.drops.receive(this.space.id+':treasure',0,offer.id,()=>this.game.collect(extract))
+  const sealed=this.sealed
+  if(sealed&&!this.drops.keys&&!(this.talent.style===0&&!this.talent.used))return false
+  if(!this.drops.receive(this.space.id+':treasure',0,offer.id,()=>this.game.collect(extract)))return false
+  if(sealed&&!this.talent.consume(0))this.drops.keys--
+  this.drops.message=''
+  return this.room.rewardClaimed=true
  }
  private travelPort(id:number,keepWalking=false){
   const p=this.space.ports.find(q=>q.id===id)
@@ -313,6 +322,7 @@ export class Expedition{
   if(this.drops.message)return this.drops.message
   if(this.room.type==='treasure'&&!this.room.rewardClaimed){
    const item=this.game.inventory().spoils.offer
+   if(this.sealed)return this.talent.style===0&&!this.talent.used?'E · Вскрыть постамент':this.drops.keys?'E · Забрать за ключ':'Постамент заперт · Для награды нужен ключ'
    if(item)return (this.game.catalog.find(i=>i.id===item.id)?.name??'Сокровище')+' · E взять · X зачарование'
   }
   const r=this.room
@@ -335,6 +345,7 @@ export class Expedition{
    if(this.room.type==='trial'&&!this.trial){
     drawDrop(c,{kind:'chest',id:'trial',locked:true,x:480,y:270,n:1,seed:this.room.seed})
    }
+   if(this.sealed)lock(c,430,284)
    this.special.draw(c,this.room,this.game)
    this.debris.draw(c,this.space)
    for(const d of this.drops.list(this.space.id)){

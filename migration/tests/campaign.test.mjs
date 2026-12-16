@@ -120,7 +120,7 @@ test('hazards pay once and the fifteenth relic does not lock the next treasure',
  const next=c.current
  next.enter(Object.values(next.map.rooms).find(q=>q.type==='treasure'))
  Object.assign(g.snapshot().p,{x:430,y:276})
- assert(next.claim())
+ next.drops.keys=1;assert(next.claim())
 })
 test('pollen expands, crown fires curved spores and switches rotation',()=>{
  const g=game(),c=new Campaign(g,810,'garden')
@@ -183,4 +183,24 @@ test('talents trigger once under the class condition and refresh on new floors',
  const c=new Campaign(game(),705,'prison')
  c.current.talent.used=true;c.current.guardian.s.defeated=true;c.advance()
  assert(!c.current.talent.used)
+})
+test('a key is never mandatory to reach the boss across 1000 campaign maps',()=>{
+ const g=game()
+ for(let seed=0;seed<1000;seed++){
+  const r=new Campaign(g,seed,seed%2?'prison':'garden').current
+  const seen=new Set([84])
+  for(const id of seen)for(const to of r.map.rooms[id].doors)if(r.lockId(id,to)===undefined)seen.add(to)
+  assert(seen.has(r.map.boss),'seed '+seed)
+ }
+})
+test('seed 3 keeps the corridor open and charges only for a successful pickup',()=>{
+ for(const style of [0,1]){
+  const r=new Campaign(game(),3,'prison').current
+  r.talent.style=style;r.enter(r.map.rooms[83])
+  assert(r.space.ports.every(p=>p.state==='open'))
+  Object.assign(r.game.snapshot().p,{x:430,y:276})
+  if(style===1){assert(!r.claim());r.drops.keys=1}
+  assert(r.claim());assert.equal(r.drops.keys,0)
+  assert.equal(r.talent.used,style===0);assert(!r.claim())
+ }
 })

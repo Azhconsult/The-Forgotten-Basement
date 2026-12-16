@@ -13,6 +13,7 @@ try{
  const wait=fn=>p.waitForFunction(fn,null,{timeout:6000})
  await p.goto(pathToFileURL('dist/Forgotten.html').href+'?world&replay&campaign')
  await wait(()=>window.scene?.hub)
+ await p.evaluate(()=>document.querySelector('#seed').value='3')
  await p.keyboard.press('c')
  const click=key=>p.locator('#pane [data-do="'+key+'"]').click({timeout:3000})
  await click('fit');await click('style');await snap('fit')
@@ -32,6 +33,11 @@ try{
   assert.equal(await p.evaluate(()=>lab.config().shape),'arrow')
   assert.equal(await p.evaluate(()=>lab.snapshot().health.shield),1)
   await p.keyboard.down('ArrowRight');await snap('troll-'+region);await p.keyboard.up('ArrowRight')
+  if(region==='prison'){
+   await p.evaluate(()=>scene.expedition.enter(scene.expedition.map.rooms[83]))
+   await snap('through')
+   assert(await p.evaluate(()=>scene.expedition.space.ports.every(q=>q.state==='open')))
+  }
   const before=await p.evaluate(()=>{scene.expedition.drops.receive('lost',80);return scene.town.s.coins})
   await p.evaluate(()=>{scene.expedition.drops.keys=3;lab.action('kill')})
   await wait(()=>lab.snapshot().health.dead)
