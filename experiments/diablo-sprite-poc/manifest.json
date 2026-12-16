@@ -1,0 +1,220 @@
+{
+  "status": "UNAPPROVED_POC",
+  "cell": 192,
+  "frames": [
+    {
+      "index": 0,
+      "direction": "S",
+      "phase": 0,
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    },
+    {
+      "index": 1,
+      "direction": "S",
+      "phase": 1,
+      "x": 192,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    },
+    {
+      "index": 2,
+      "direction": "SW",
+      "phase": 0,
+      "x": 384,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    },
+    {
+      "index": 3,
+      "direction": "SW",
+      "phase": 1,
+      "x": 576,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    },
+    {
+      "index": 4,
+      "direction": "W",
+      "phase": 0,
+      "x": 0,
+      "y": 192,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    },
+    {
+      "index": 5,
+      "direction": "W",
+      "phase": 1,
+      "x": 192,
+      "y": 192,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    },
+    {
+      "index": 6,
+      "direction": "NW",
+      "phase": 0,
+      "x": 384,
+      "y": 192,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    },
+    {
+      "index": 7,
+      "direction": "NW",
+      "phase": 1,
+      "x": 576,
+      "y": 192,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    },
+    {
+      "index": 8,
+      "direction": "N",
+      "phase": 0,
+      "x": 0,
+      "y": 384,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    },
+    {
+      "index": 9,
+      "direction": "N",
+      "phase": 1,
+      "x": 192,
+      "y": 384,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    },
+    {
+      "index": 10,
+      "direction": "NE",
+      "phase": 0,
+      "x": 384,
+      "y": 384,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    },
+    {
+      "index": 11,
+      "direction": "NE",
+      "phase": 1,
+      "x": 576,
+      "y": 384,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    },
+    {
+      "index": 12,
+      "direction": "E",
+      "phase": 0,
+      "x": 0,
+      "y": 576,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    },
+    {
+      "index": 13,
+      "direction": "E",
+      "phase": 1,
+      "x": 192,
+      "y": 576,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    },
+    {
+      "index": 14,
+      "direction": "SE",
+      "phase": 0,
+      "x": 384,
+      "y": 576,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    },
+    {
+      "index": 15,
+      "direction": "SE",
+      "phase": 1,
+      "x": 576,
+      "y": 576,
+      "w": 192,
+      "h": 192,
+      "origin": [
+        96,
+        184
+      ]
+    }
+  ],
+  "walkPhases": 2,
+  "origin": [
+    96,
+    184
+  ],
+  "idleRollThrow": "programmatic prototype"
+}
