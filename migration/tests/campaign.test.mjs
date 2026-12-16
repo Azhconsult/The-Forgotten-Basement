@@ -102,3 +102,23 @@ test('eight starting builds, human and troll, shared rewards',()=>{
   assert.equal(d.keys,i===104?2:0)
  }
 })
+test('hazards pay once and the fifteenth relic does not lock the next treasure',()=>{
+ const g=game(),c=new Campaign(g,1716,'garden'),r=c.current
+ const room=r.layout.rooms[[...r.hazardRooms][0]]
+ r.enter(r.map.rooms[room.anchor])
+ for(const a of g.snapshot().actors)a.hp=0
+ r.step()
+ const list=r.drops.list(room.id)
+ assert(list.some(q=>q.id==='hazard-key'))
+ r.enter(r.map.rooms[room.anchor]);r.step()
+ assert.equal(list.filter(q=>q.id==='hazard').length,1)
+ for(const i of [1,2,3,4,11,12,13,16,21,22,23,24,25,31]){
+  assert(g.grantDrop('IT-'+String(i).padStart(3,'0')))
+  for(let n=0;n<100;n++)r.step()
+ }
+ r.guardian.s.defeated=true;c.advance()
+ const next=c.current
+ next.enter(Object.values(next.map.rooms).find(q=>q.type==='treasure'))
+ Object.assign(g.snapshot().p,{x:430,y:276})
+ assert(next.claim())
+})

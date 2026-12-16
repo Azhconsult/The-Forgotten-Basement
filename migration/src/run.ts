@@ -3,7 +3,7 @@ import {Guardian} from './guardian.js'
 import {Special} from './special.ts'
 import {Debris} from './breakables.ts'
 import {Bombs,inBlast} from './bombs.ts'
-import {Drops,drawDrops,drawDrop,lock,icon} from './drops.ts'
+import {Drops,stream,drawDrops,drawDrop,lock,icon} from './drops.ts'
 import {cameraOffset} from './dungeon-footprints.js'
 import {dungeon,passages,type DungeonRoom as Room,type DungeonMap as MapData} from './dungeon-core.ts'
 import type {Combat,Arrival,DungeonGeometry,EncounterFormation,Snapshot} from './core'
@@ -82,6 +82,7 @@ export class Expedition{
  largeMap=false
  diagnostic=false
  guardian=new Guardian()
+ cashOut=()=>0
  exitEarly=()=>{}
  leave=()=>{}
  trial=0
@@ -171,8 +172,14 @@ export class Expedition{
    if(!this.guardian.s.defeated)return
    if(!this.room.cleared){
     const reward=this.drops.add(this.space.id,'guardian','trinket',1,this.room.seed,{x:348,y:270})
-    const pool=(['IT-011','IT-016','IT-031','IT-012','IT-013','IT-101','IT-103','IT-107','IT-108','IT-110','IT-111','IT-112','IT-113'] as const).filter(i=>!this.game.inventory().owned.includes(i))
-    reward.item=pool[this.room.seed%pool.length]??'IT-013'
+    const owned=this.game.inventory().owned
+    const pool=this.game.catalog.filter(i=>i.pools.includes('boss')&&!owned.includes(i.id)&&i.id.startsWith('IT-'))
+    const roll=stream(this.room.seed^0x7f09)
+    const rare=roll(100)<(this.guardian.variant?.rank?35:12)
+    const tier=pool.filter(i=>(i.rarity==='rare')===rare)
+    const available=tier.length?tier:pool
+    if(available.length)reward.item=available[roll(available.length)].id
+    else{delete reward.item;reward.kind='coin';reward.n=4}
    }
   }
   if(!this.room.cleared&&!s.health.dead&&s.actors.every(a=>a.hp<=0)&&!s.arrows?.some(a=>a.spore)){
@@ -187,7 +194,15 @@ export class Expedition{
     box.locked=false
    }
    for(const id of this.space.members)this.map.rooms[id].cleared=true
-   if(!this.space.legacyFixture&&this.room.type==='fight')this.drops.clear(this.space.id,this.space.seed,{x:this.space.width/2,y:this.space.height/2})
+   if(!this.space.legacyFixture&&this.room.type==='fight'){
+    const {id,seed,width,height}=this.space
+    this.drops.clear(id,seed,{x:width/2,y:height/2})
+    if(this.route&&this.hazardRooms.has(id)){
+     const q=this.traps.tiles[0]??{x:width/2,y:height/2}
+     this.drops.add(id,'hazard','coin',2+this.route.depth,seed,q)
+     if(!this.drops.keys)this.drops.add(id,'hazard-key','key',1,seed,this.traps.tiles[1]??{x:q.x+46,y:q.y})
+    }
+   }
    this.traps.tiles=[];this.game.complete(this.clears++)
    this.refreshGeometry()
   }
@@ -275,7 +290,8 @@ export class Expedition{
   if(this.game.snapshot().health.dead)return this.route?'R · Снова у входа   E · Воскреснуть снаружи (60 с)':'Поражение · R — повтор'
   if(this.route&&this.room.type==='boss'&&this.guardian.s.defeated){
    const next=this.route.depth===5?'Вернуться':this.route.region==='garden'?'Подняться по дереву':'Спуститься ниже'
-   return this.confirming?'E · '+next+'   Esc · Остаться':'E · Взять реликвию слева   Портал · '+next+'   X у портала · Выйти'
+   const amount='В город · '+this.cashOut()+' мон.'
+   return this.confirming?'E · '+next+'   Esc · Остаться'+(this.route.depth===5?'   '+amount:''):'E · Реликвия слева   E · '+next+' справа   X · '+amount
   }
   if(this.room.type==='trial'&&!this.trial)return this.drops.keys?'E · Открыть за ключ':this.confirming?'E · Начать бой   Esc · Отмена':'Нет ключа · E · Испытание двух волн'
   if(this.room.type==='trial'&&this.trial>0&&this.trial<3)return this.waitWave?'Следующая волна…':'Испытание · волна '+this.trial+' / 2'

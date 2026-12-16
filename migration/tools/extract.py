@@ -144,6 +144,7 @@ units=[
  Path('migration/src/mycelium.js').read_text(),Path('migration/src/bridge.js').read_text(),'}']
 code='\n'.join(units).replace("document.createElement('canvas')",'surface()').replace('cv.focus()','').replace('refreshGear();','').replace('refresh()','')
 # Prison-specific presentation, projectiles and release velocity. No changes to the archive.
+code=replace(code,"taken.size>=14","(!dungeonSpace?.region&&taken.size>=14)")
 code=replace(code,"HurtRig.hit(hero,amount,dx,dy,interruptForDamage)","HurtRig.hit(hero,amount*(1+.125*((dungeonSpace?.depth??1)-1)),dx,dy,interruptForDamage)")
 code=replace(code,"Heath.prop(c,'altar',430,274,64)", "if(dungeonSpace&&!dungeonSpace.legacyFixture)prisonStamp(c,7,430,276,66);else Heath.prop(c,'altar',430,274,64)")
 code=replace(code,"const k=cells.indexOf(id)","const k=cells.indexOf(id);if(dungeonSpace&&!dungeonSpace.legacyFixture&&gear[id])return prisonStamp(c,({boots:8,bracers:9,crown:10,vest:11})[gear[id]],x,y,size,images.treasury);if(dungeonSpace&&!dungeonSpace.legacyFixture&&k>=0)return prisonStamp(c,k,x,y,size,images.relicIcons)")

@@ -37,6 +37,7 @@ export class Campaign{
   const seed=(this.seed+Math.imul(this.floor-1,0x9e3779b9))>>>0
   const r=new Expedition(this.game,seed,false,undefined,{region:this.region,depth:this.floor})
   r.drops.wallet=this.purse
+  r.cashOut=()=>this.purse.transferable
   r.drops.keys=prev?.drops.keys??0
   r.drops.bombs=prev?.drops.bombs??0
   r.clears=prev?.clears??0
