@@ -1,5 +1,5 @@
 import {Bombs,inBlast} from './bombs.ts'
-import {Drops,drawDrops,drawDrop} from './drops.ts'
+import {Drops,drawDrops,drawDrop,icon} from './drops.ts'
 import {cameraOffset} from './dungeon-footprints.js'
 import {dungeon,passages,type DungeonRoom as Room,type DungeonMap as MapData} from './dungeon-core.ts'
 import type {Combat,Arrival,DungeonGeometry,EncounterFormation,Snapshot} from './core'
@@ -69,8 +69,24 @@ export class Expedition{
   g.enter(battle?fights[main.seed%3]:'quiet',Math.floor(main.seed/3)%3,main.type==='treasure'&&!main.rewardClaimed,arrival,keepWalking,this.space,formation)
   this.travelLock=arrival?15:0
  }
+ unlocked=new Set<number>()
+ private lockId(from:number,to:number){
+  if(this.layout.legacyFixture)return
+  for(const id of [from,to])if(this.map.rooms[id]?.type==='treasure'&&!this.unlocked.has(id))return id
+ }
+ private unlock(){
+  if(!this.room.cleared||!this.game.canTravel())return false
+  const p=this.game.snapshot().p
+  for(const port of this.space.ports){
+   const id=this.lockId(port.from,port.to)
+   if(id===undefined||Math.hypot(p[port.axis]-port.inner,p[port.cross]-port.center)>54)continue
+   if(!this.drops.keys)return false
+   this.drops.keys--;this.unlocked.add(id);this.refreshGeometry();return true
+  }
+  return false
+ }
  refreshGeometry(){
-  this.space=geometryFor(this.layout,this.map,this.room.id,(from:number,to:number)=>!this.ended&&passages({map:this.map,room:this.map.rooms[from]}).canLeave(to))
+  this.space=geometryFor(this.layout,this.map,this.room.id,(from:number,to:number)=>this.lockId(from,to)===undefined&&!this.ended&&passages({map:this.map,room:this.map.rooms[from]}).canLeave(to))
  }
  step=()=>{
   if(this.ended)return
@@ -117,7 +133,7 @@ export class Expedition{
   return this.travelPort(portId(this.room.id,this.room.id+delta),keepWalking)
  }
  use(kind:'door'|'red'|'secret'='door'){
-  if(kind==='door'){if(!this.drops.collect(this.space.id,this.game,true))this.claim();return}
+  if(kind==='door'){if(this.unlock())return;if(!this.drops.collect(this.space.id,this.game,true))this.claim();return}
   if(!this.room.cleared)return
   const {p}=this.game.snapshot()
   for(const edge of this.space.segments){
@@ -141,7 +157,7 @@ export class Expedition{
   const rules=passages(this)
   return exits.map(([d])=>{
    const id=this.room.id+d
-   return !this.room.doors.includes(id)?'wall':!this.ended&&rules.canLeave(id)?'open':'shut'
+   return !this.room.doors.includes(id)?'wall':this.lockId(this.room.id,id)===undefined&&!this.ended&&rules.canLeave(id)?'open':'shut'
   })
  }
  draw(c:CanvasRenderingContext2D){
@@ -150,6 +166,10 @@ export class Expedition{
    const o=cameraOffset(this.space,this.game.snapshot().p)
    c.save();c.translate(-o.x,-o.y)
    for(const d of this.drops.list(this.space.id))drawDrop(c,d)
+   if(this.room.cleared)for(const port of this.space.ports){
+    if(this.lockId(port.from,port.to)===undefined)continue
+    icon(c,'key',port.axis==='x'?port.inner:port.center,port.axis==='y'?port.inner:port.center,4)
+   }
    this.bombs.draw(c)
    c.restore();drawDrops(c,this.drops)
   }

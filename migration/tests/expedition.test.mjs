@@ -129,3 +129,19 @@ test('actual dungeon: incoming health preserved, activation delay, no automatic 
  g.enter('quiet',0,false,{x:480,y:285,dir:0},false,run.space)
  assert.equal(g.snapshot().health.hp,3.5)
 })
+test('live treasure: locked from outside, one debit, free backtracking',()=>{
+ const r=init(false)
+ const t=Object.values(r.map.rooms).find(q=>q.type==='treasure')
+ const a=r.map.rooms[t.doors[0]]
+ for(const q of Object.values(r.map.rooms))q.cleared=true
+ r.enter(a)
+ const p=r.space.ports.find(q=>q.to===t.id)
+ assert.equal(p.state,'shut')
+ assert(!r.travelPort(p.id))
+ r.use();assert.equal(r.drops.keys,1)
+ const hero=r.game.snapshot().p
+ hero[p.axis]=p.inner;hero[p.cross]=p.center
+ r.drops.keys=0;r.use();assert(!r.travelPort(p.id))
+ r.drops.keys=1;r.use();assert.equal(r.drops.keys,0)
+ assert(r.travelPort(p.id));assert(r.travelPort(p.otherPort));assert(r.travelPort(p.id))
+})
