@@ -1,3 +1,8 @@
+## PROF-ART-001 · 16.12.2026
+Пользователь подтвердил ANIM-001 (сбор добычи). Исходный PNG, атлас, 40 кадров в ZIP, JSON, manifest, build script сохранены в [migration/art/ANIM-001](../../migration/art/ANIM-001/). [План отрисовки](../fantasy/PROFESSION_ART_PLAN.md). Арт принят, интеграция не начата. Следующее ANIM-002 — ковка. Публикацию 0.6.2 пока отложить по указанию пользователя; игровой код не изменён.
+
+---
+
 ## TECH 0.6.0 · HUB-CITY-001 · 16.12.2026
 
 Игровой SHA 964167706f9a5a5607cad9875294ed8e2aebe03d. [CI](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49730007223). CI success. Build, unit and archived regression successful. Browser checks successful. Artifact https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49730007223/artifacts/16967642949

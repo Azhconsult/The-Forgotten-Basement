@@ -1,0 +1,94 @@
+{
+  "id": "ANIM-001",
+  "status": "ART_APPROVED_ENGINE_PENDING",
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "cell": [
+    144,
+    180
+  ],
+  "foot_anchor": [
+    72,
+    171
+  ],
+  "source_size": [
+    992,
+    1586
+  ],
+  "source_sha256": "696f9641cbb155479ccf08e920a94fd0396165ff5c496d4b49b22604a7651263",
+  "atlas_sha256": "11fb9927b34f49b1b89ca006645b7c6031d765232c1a89c7f19f39bc3218ca48",
+  "sequence": {
+    "enter": [
+      0,
+      1,
+      2
+    ],
+    "hold": [
+      2,
+      3
+    ],
+    "exit": [
+      1,
+      4,
+      0
+    ],
+    "suggested_frame_ms": [
+      120,
+      120,
+      180,
+      180,
+      120
+    ]
+  },
+  "frames": {
+    "loot_S_00": "489c6192eaab6f104bb467ab89521025765824f38f657eab6cecdb790287665b",
+    "loot_S_01": "25d2e52ac3d050bfe29371cb84b907d8c9cfe6aa47c50abe263868bd70d01f1a",
+    "loot_S_02": "6129ebf9e2f62d760678ba36f2ef0914cd2a88659308d77dd0573465babe917a",
+    "loot_S_03": "332f992ea7b828bbc678db87435d6c92fdc9af6ee4176568eecef5f16439ed5d",
+    "loot_S_04": "17f1d88ac3f085def59da558f2e460adcfcd9f0185af36525b142d18be7309ec",
+    "loot_SE_00": "0d1e67c9c2bbb788ac7aa3987f09dcbfe1784c8fbbec20663aa7965a906f6eb8",
+    "loot_SE_01": "3485f3befa51a26e28d6ebafffc112967666dc10ed0f68a815039ab5b6d50124",
+    "loot_SE_02": "765f166b85355659199ed88ce6d46444e5a5f3776c1fcb506197f872e8193c92",
+    "loot_SE_03": "d61a627afedec9418e4dae1c1ca7ce6c3f274bda39022b2dc0dcc6d01489ad85",
+    "loot_SE_04": "95d904fe746e96e4213275cad4bc315d3ff694aa4e11c9ee358901bbc21796e0",
+    "loot_E_00": "952ec7eede6cd41c989cb464d18f530e0b6a267baaf8dede24b664963a89d27c",
+    "loot_E_01": "6a39802e2d720daa5a3b970a7e915e0359779869f1de1666fafbff4140848a7f",
+    "loot_E_02": "5fe16221f0217b5eedf4a114df782ef26ec7f56b0fa20cd653661c3fb207895b",
+    "loot_E_03": "6ff2403ace6cbec911b167453726b1add44499f66d7faf0174c8a92baf36fe03",
+    "loot_E_04": "c752941fdff7672456a5964b4fadb8b8fb3015dd5eca608bba4f4204fb5c8d7e",
+    "loot_NE_00": "863d2acccb33c2cca261abca698a0a9f51d5c223a94d71dd598951eff1ac564e",
+    "loot_NE_01": "1c37857761646fe75a2a0d5bc19cdd3043c5118cde1a43134cff6408f86e6f35",
+    "loot_NE_02": "cd9860d2a33799f02f0c430df76988f02258952408aa2f6f569af6baad82fef7",
+    "loot_NE_03": "2d82375c5b5f8759dc8db896bc9e45fadced346d0f74eafe0283f3e30b67e310",
+    "loot_NE_04": "901f55390b1d256f245fb5e9ec9dabbd639fff754bbc702af172e1a06ee95cc6",
+    "loot_N_00": "4bdbe911466d7acaf1169a9892627865dccc945d724a1f9db41770941a62dd20",
+    "loot_N_01": "64d7fb5466ff0ee71ac9a0217db91aa4592acc834bef7962e642c5fe4ccba00e",
+    "loot_N_02": "bf0503a97876f1878d18ef344f157ff835ebe09a1d879203eda607969317d816",
+    "loot_N_03": "ae6b412b82026bdcc31db44b21292868efdbe8a5f4e9d826c2f3274e870ca595",
+    "loot_N_04": "2576acaf152cb73d5a363b23a1a83aaf118aca961180c6dd0be799650d49f4e1",
+    "loot_NW_00": "14b453e3b1f473f3dceceede2c649318d4fc8b634a54ec28fa894d878b99ec54",
+    "loot_NW_01": "4d233cf6437d1dd1e125bd40cdafc03366566f721e65972d3d21366db0a3d07a",
+    "loot_NW_02": "50c1a5c9638957fa99d495788cfa8a594a9a40cbae7aa7b9e0d8d5eb0990d04b",
+    "loot_NW_03": "e31a545533befac8e619c127b627a603c4abdd59bf25bd55d75a75f596d55f3c",
+    "loot_NW_04": "231aac4465795226f60609d161c26712bb591601983d85984f6492e2639f5379",
+    "loot_W_00": "c9ca74b8152b0ea687ec1e6e4134cd297ca166bd39a7e9068aff2b6887e62fe0",
+    "loot_W_01": "40824f973f18ec16cc8d35eb99424f4c27cba386e9f5c76a83e1cbd8ed5e1fdc",
+    "loot_W_02": "cefffc4cc360a4447b0efe94442afe016a5f57e53ec6ee1152eff4a0e3c0427b",
+    "loot_W_03": "7cfc51af636674238e353af5e153c538ad947b7650bcb79660b38e74995a7091",
+    "loot_W_04": "7872c2497daa20fa902a6725b36dd96cc58137ffe4a387d3f656a1290e0a9810",
+    "loot_SW_00": "b0ec60340f50f888e91bc31065456f7fa6b2a68becfb6ed2d15817b8d86e9c28",
+    "loot_SW_01": "33e3c8c65625dfaec0fb2dc2a427b6659c9162831497e675f96bba6c49373293",
+    "loot_SW_02": "fe5cc126a1ee1d8ba8cce7de412fd2fc1d036f1f0bf86e4c67597fc1b25bd291",
+    "loot_SW_03": "12e4c721d9f0370a16fc5fdea26880bb830d72b108f7b26192855bec99376f55",
+    "loot_SW_04": "c8e9c7ffe66a16f953dfb198e6c168205be273a3ed35877303e0cae828fefb2e"
+  },
+  "note": "All eight views independently drawn. Source approved as art, not verified against C07 exact proportions, tool/gear layers or actual engine playback. No changes to existing assets."
+}
