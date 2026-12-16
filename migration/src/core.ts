@@ -18,6 +18,8 @@ export interface Combat {
  newRun(seed:number,health?:Snapshot['health']):void
  enter(mode:'quiet'|'duel'|'boar'|'spider'|'pack'|'trail'|'ambush',layout:number,reward:boolean,arrival?:Arrival,keepWalking?:boolean,space?:DungeonGeometry,formation?:EncounterFormation):void
  canTravel():boolean
+ healDrop(n:number):boolean
+ grantDrop(id:ItemID):boolean
  complete(index:number):void
  collect(extract:boolean):boolean
  catalog:ReadonlyArray<{id:ItemID,name:string,designEffect:string}>

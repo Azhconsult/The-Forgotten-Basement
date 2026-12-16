@@ -1,3 +1,7 @@
+## DUNGEON-003.15 — однократные награды за зачистку · 16.12.2026 · WIP
+
+База b1c6b299 CI 49813530320 success. Проверены 6012 карт, 100 билетов, 1000 серий, радиус и остатки, визуально иконки в Canvas. IT-901 как тринкет. Сундуки далее в 16, монеты пока в забеге до 20. Полный CI ожидается.
+
 ## WORLD-INTEGRATION-002 · TECH 0.7.0 · 16.12.2026 · PUBLISHED / AWAITING_USER_REVIEW
 
 [Основной клиент](https://forgotten-basement-lab-7b3a18.glossykumquat9.chatgpt.site) · [Коммит](https://github.com/Azhconsult/The-Forgotten-Basement/commit/9aafc60879f954bd2e931f0ebebb4398b859ef4c) · [CI успешно](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/49784584738) · [Журнал, сборка и ограничения](world-002/README.md)

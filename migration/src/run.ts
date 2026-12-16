@@ -1,3 +1,5 @@
+import {Drops,drawDrops,icon} from './drops.ts'
+import {cameraOffset} from './dungeon-footprints.js'
 import {dungeon,passages,type DungeonRoom as Room,type DungeonMap as MapData} from './dungeon-core.ts'
 import type {Combat,Arrival,DungeonGeometry,EncounterFormation,Snapshot} from './core'
 import {buildFootprints,ensureFootprint,footprintOf,geometryFor,arrivalAt,portId} from './dungeon-footprints.js'
@@ -15,6 +17,7 @@ export class Expedition{
  space!:DungeonGeometry
  game:Combat
  seed:number
+ drops=new Drops()
  clears=0
  ended=false
  private travelLock=0
@@ -59,9 +62,11 @@ export class Expedition{
   const s=this.game.snapshot()
   if(!this.room.cleared&&!s.health.dead&&s.actors.every(a=>a.hp<=0)){
    for(const id of this.space.members)this.map.rooms[id].cleared=true
+   if(!this.space.legacyFixture&&this.room.type==='fight')this.drops.clear(this.space.id,this.space.seed,{x:this.space.width/2,y:this.space.height/2})
    this.game.complete(this.clears++)
    this.refreshGeometry()
   }
+  if(!this.space.legacyFixture)this.drops.collect(this.space.id,this.game)
   if(travel!==undefined&&!s.health.dead&&this.travelLock===0)this.travelPort(travel,true)
  }
  claim(extract=false){
@@ -93,7 +98,7 @@ export class Expedition{
   return this.travelPort(portId(this.room.id,this.room.id+delta),keepWalking)
  }
  use(kind:'door'|'red'|'secret'='door'){
-  if(kind==='door'){this.claim();return}
+  if(kind==='door'){if(!this.drops.collect(this.space.id,this.game,true))this.claim();return}
   if(!this.room.cleared)return
   const {p}=this.game.snapshot()
   for(const edge of this.space.segments){
@@ -122,6 +127,12 @@ export class Expedition{
  }
  draw(c:CanvasRenderingContext2D){
   c.save()
+  if(!this.space.legacyFixture){
+   const o=cameraOffset(this.space,this.game.snapshot().p)
+   c.save();c.translate(-o.x,-o.y)
+   for(const d of this.drops.list(this.space.id))icon(c,d.kind,d.x,d.y)
+   c.restore();drawDrops(c,this.drops)
+  }
   const m=this.map,layout=this.layout
   c.translate(828,6);c.fillStyle='#121c1be5';c.fillRect(0,0,124,124)
   const xx=(i:number)=>8+9*(i%13),yy=(i:number)=>8+9*Math.floor(i/13)

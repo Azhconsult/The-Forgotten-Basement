@@ -47,6 +47,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
   },
   canTravel:()=>!HurtRig.state().dead&&!HurtRig.busy()&&!RogueActions.active(),
   collect:Spoils.take,
+  healDrop:n=>HurtRig.heal(n),grantDrop:id=>Relics.reward(id,false),
   complete(index){
    const r=WolfLab.room
    r.zones.length=r.arrows.length=0;HurtRig.clearHazards()

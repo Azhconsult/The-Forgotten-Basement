@@ -1,0 +1,19 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {Drops,ticket} from '../src/drops.ts'
+test('100 tickets, nonempty first room, once per footprint, third room safety net',()=>{
+ const tally={}
+ for(let i=0;i<100;i++){const k=ticket(i);tally[k]=(tally[k]||0)+1}
+ assert.deepEqual(tally,{coin:25,bomb:18,key:18,heart:16,chest:10,trinket:4,undefined:9})
+ for(let i=0;i<1000;i++){
+  const d=new Drops();d.bombs=0
+  for(let n=1;n<=3;n++){d.clear(n,i+n,{x:480,y:270});d.clear(n,i+n,{x:480,y:270})}
+  assert.equal(d.list(1).length,1);assert.equal(d.fights,3);assert(d.bombOffered)
+ }
+})
+test('full health leaves heart without hiding other items',()=>{
+ const d=new Drops(),p={x:0,y:0},g={snapshot:()=>({p,health:{}}),healDrop:()=>false}
+ for(const k of ['heart','coin','key','bomb'])d.add(1,k,k,1,1,{x:28,y:0})
+ d.collect(1,g);d.collect(1,g)
+ assert.deepEqual([d.coins,d.keys,d.bombs,d.list(1).length],[1,2,2,1])
+})
