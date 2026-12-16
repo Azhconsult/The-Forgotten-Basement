@@ -1,3 +1,4 @@
+import type {Victory} from './chronicle'
 import {Expedition} from './run.ts'
 import type {Combat} from './core'
 export type Region='prison'|'garden'
@@ -25,6 +26,13 @@ export class Purse{
 }
 export class Campaign{
  purse=new Purse()
+ victories:Victory[]=[]
+ tally(){
+  const {s,variant}=this.current.guardian
+  if(s.defeated&&variant&&!this.game.snapshot().health.dead&&!this.victories.some(v=>v.depth===this.floor))
+   this.victories.push({region:this.region,depth:this.floor,id:variant.id,rank:variant.rank})
+  return this.victories
+ }
  floor=1
  current:Expedition
  readonly game:Combat;readonly seed:number;readonly region:Region
@@ -45,6 +53,7 @@ export class Campaign{
  }
  advance(){
   if(!this.current.guardian.s.defeated||this.floor>=5||this.game.snapshot().health.dead)return false
+  this.tally()
   this.floor++
   this.current=this.build(this.current)
   return true

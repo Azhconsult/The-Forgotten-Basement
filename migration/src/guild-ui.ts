@@ -6,6 +6,7 @@ const ico=(n:number)=>'<span class="ico" style="background-position:'+((n%4)*100
 const coin=(n:number)=>'<span class="cash">'+n+ico(12)+'</span>'
 const btn=(a:string,t:string,cls='')=>'<button type="button" class="'+cls+'" data-do="'+a+'">'+t+'</button>'
 const story='В Зале странников ждут медь для печати Оплота. Бран покажет, где искать руду. У Мирона найдутся инструменты, а Торвин научит работать у наковальни.'
+import {discoveries} from './chronicle'
 import {styles} from './loadouts'
 const controls=[['B','bag','Сумка',9],['C','hero','Персонаж',6],['P','jobs','Профессии',11],['L','log','Журнал заданий',8]] as const
 const assets=[new URL('../art/guild/items.png?no-inline',import.meta.url),new URL('../art/guild/metal.svg',import.meta.url),new URL('../art/guild/parchment.svg',import.meta.url)]
@@ -108,6 +109,16 @@ export class GuildUI{
    else if(active&&p==='keeper')html+=btn('deliver','Завершить задание')
    else if(s.quest==='complete'&&p!=='log')html+='<p>Спасибо за помощь, хранитель!</p>'
    else if(active)html+=btn('go','К цели')
+  }
+  if(p==='log'){
+   const found=discoveries(s.ledger)
+   html+='<h3>Летопись экспедиций</h3>'
+   for(const region of ['prison','garden'] as const){
+    const row=s.ledger[region]
+    const champions=row.reduce((n,x)=>n+(x>>1).toString(2).split('1').length-1,0)
+    html+='<div class="row">'+(region==='garden'?'Сад':'Тюрьма')+' · '+row.filter(Boolean).length+'/5 · Чемпионы '+champions+'/25</div>'
+   }
+   html+='<p>Тематические находки · '+found.length+'/13</p><small>'+(found.map(r=>r[1]).join(' · ')||'Победите босса и вернитесь через проход.')+'</small><p class="muted">На время разработки все предметы доступны в обоих подземельях.</p>'
   }
   el.innerHTML=html
   if(p==='hero'){

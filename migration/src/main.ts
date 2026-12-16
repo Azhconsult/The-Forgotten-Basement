@@ -130,7 +130,7 @@ class HeathScene extends Phaser.Scene{
       heading.textContent=campaign.title+' · '+styles[this.town.s.style][0]
       active.exitEarly=()=>{
        if(active!==this.expedition||!active.guardian.s.defeated||game.snapshot().health.dead)return
-       if(!campaign.purse.settle(n=>qa||this.town.reward(run,'return',n))){
+       if(!campaign.purse.settle(n=>this.town.reward(run,'return',n,undefined,undefined,campaign.tally()))){
         active.drops.message='Не удалось сохранить золото';return
        }
        outside()

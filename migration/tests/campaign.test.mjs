@@ -140,3 +140,13 @@ test('pollen expands, crown fires curved spores and switches rotation',()=>{
  r.traps.garden=true;r.traps.clock=128;assert.equal(r.traps.radius,30)
  r.traps.clock=155;assert.equal(r.traps.radius,50)
 })
+import {blankLedger,recordVictory,validLedger,discoveries} from '../src/chronicle.ts'
+test('ledger is bounded, deduplicates encounters and covers thirteen future unlocks',()=>{
+ const l=blankLedger()
+ for(const region of ['prison','garden'])for(let id=0;id<5;id++)for(let rank=0;rank<=5;rank++){
+  recordVictory(l,{region,id,rank});recordVictory(l,{region,id,rank})
+ }
+ assert(validLedger(l));assert.equal(discoveries(l).length,13)
+ assert.deepEqual(l.prison,[63,63,63,63,63])
+ l.prison[1]=64;assert(!validLedger(l))
+})

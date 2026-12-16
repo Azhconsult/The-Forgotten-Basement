@@ -25,10 +25,13 @@ try{
   await wait(()=>scene.campaign)
   assert.equal(await p.evaluate(()=>scene.campaign.region),region)
   console.log('entry',region)
+  const before=await p.evaluate(()=>{scene.expedition.drops.receive('lost',80);return scene.town.s.coins})
   await p.evaluate(()=>{scene.expedition.drops.keys=3;lab.action('kill')})
   await wait(()=>lab.snapshot().health.dead)
   await p.keyboard.press('r')
   await wait(()=>!lab.snapshot().health.dead&&scene.expedition.drops.keys===0)
+  assert.equal(await p.evaluate(()=>scene.campaign.purse.coins),0)
+  await p.evaluate(()=>scene.expedition.drops.receive('found',43))
   for(let i=1;i<=5;i++){
    assert.equal(await p.evaluate(()=>scene.campaign.floor),i)
    if(i===1){
@@ -50,6 +53,12 @@ try{
    console.log(region,i)
   }
   await wait(()=>scene.hub)
+  const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('tfb.world.guild.v1')).state)
+  assert.equal(saved.coins,before+10)
+  assert(saved.ledger[region].some(Boolean))
+  if(region==='prison'){
+   await p.keyboard.press('l');await snap('chronicle');await p.keyboard.press('Escape')
+  }
  }
  await p.keyboard.press('e');await wait(()=>scene.campaign)
  await p.evaluate(()=>lab.action('kill'));await wait(()=>lab.snapshot().health.dead)

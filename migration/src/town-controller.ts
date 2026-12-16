@@ -1,3 +1,4 @@
+import {recordVictory,type Victory} from './chronicle'
 import {type HubWorld,CITY_SCALE,passable,type Point} from './hub-world'
 import {places,actors,dist,path,type Place} from './town'
 import {GuildUI} from './guild-ui'
@@ -38,8 +39,9 @@ export class Town{
    else this.walk(npc?places[npc]:p,!!npc)
   })
  }
- reward(run:string,id:string,coins:number,item?:Relic,apply?:()=>boolean){
+ reward(run:string,id:string,coins:number,item?:Relic,apply?:()=>boolean,victories:Victory[]=[]){
   const next=structuredClone(this.s)
+  for(const entry of victories)recordVictory(next.ledger,entry)
   if(!credit(next,run,id,coins,item)||!valid(next))return false
   const persist=(state:typeof next)=>localStorage.setItem(storageKey,JSON.stringify({state,area:this.w.area,pos:this.w.pos}))
   try{
