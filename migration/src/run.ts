@@ -1,4 +1,4 @@
-import {Drops,drawDrops,icon} from './drops.ts'
+import {Drops,drawDrops,drawDrop} from './drops.ts'
 import {cameraOffset} from './dungeon-footprints.js'
 import {dungeon,passages,type DungeonRoom as Room,type DungeonMap as MapData} from './dungeon-core.ts'
 import type {Combat,Arrival,DungeonGeometry,EncounterFormation,Snapshot} from './core'
@@ -66,6 +66,7 @@ export class Expedition{
    this.game.complete(this.clears++)
    this.refreshGeometry()
   }
+  if(!s.health.dead)this.drops.tick(this.space.id)
   if(!this.space.legacyFixture)this.drops.collect(this.space.id,this.game)
   if(travel!==undefined&&!s.health.dead&&this.travelLock===0)this.travelPort(travel,true)
  }
@@ -130,7 +131,7 @@ export class Expedition{
   if(!this.space.legacyFixture){
    const o=cameraOffset(this.space,this.game.snapshot().p)
    c.save();c.translate(-o.x,-o.y)
-   for(const d of this.drops.list(this.space.id))icon(c,d.kind,d.x,d.y)
+   for(const d of this.drops.list(this.space.id))drawDrop(c,d)
    c.restore();drawDrops(c,this.drops)
   }
   const m=this.map,layout=this.layout

@@ -1,7 +1,7 @@
 import type {Combat,ItemID} from './core'
 type Point={x:number,y:number}
 export type Kind='coin'|'bomb'|'key'|'heart'|'chest'|'trinket'
-export type Drop=Point & {id:string,kind:Kind,n:number,seed:number,item?:ItemID}
+export type Drop=Point & {id:string,kind:Kind,n:number,seed:number,item?:ItemID,locked?:boolean,opening?:number,opened?:boolean}
 export function stream(seed:number){
  return (n:number)=>{
   seed=(seed+0x9e3779b9)>>>0
@@ -27,6 +27,7 @@ export class Drops{
  }
  add(room:number,id:string,kind:Kind,n:number,seed:number,p:Point){
   const d:Drop={id,kind,n,seed,x:p.x,y:p.y}
+  if(kind==='chest')d.locked=stream(seed^16)(5)===0
   if(kind==='trinket')d.item='IT-901'
   this.list(room).push(d)
   if(kind==='bomb')this.bombOffered=true
@@ -41,6 +42,23 @@ export class Drops{
   if(this.fights===3&&!this.bombs&&!this.bombOffered)this.add(id,'reserve','bomb',1,seed,{x:p.x+(list.length?20:0),y:p.y})
  }
  private paid=new Set<number>()
+ open(d:Drop){
+  if(d.kind!=='chest'||d.opened||d.opening||d.locked&&!this.keys)return false
+  if(d.locked)this.keys--
+  d.opening=1
+  return true
+ }
+ tick(room:number){
+  for(const d of this.list(room)){
+   if(!d.opening||++d.opening<25)continue
+   d.opening=0;d.opened=true
+   const roll=stream(d.seed^0x16d003),t=roll(100)
+   const give=(k:Kind,n:number,dx=0)=>this.add(room,d.id+'/'+k,k,n,roll(2**32),{x:d.x+dx,y:d.y})
+   if(d.locked||t<60)give('coin',d.locked?3+roll(3):2+roll(4),d.locked?-15:0)
+   if(d.locked||t>=60&&t<85)give(roll(2)?'key':'bomb',1,d.locked?15:0)
+   else if(t>=85)give('heart',1)
+  }
+ }
  take(game:Combat,d:Drop){
   if(d.kind==='heart')return game.healDrop(d.n)
   if(d.kind==='coin')this.coins+=d.n
@@ -57,6 +75,7 @@ export class Drops{
   const candidates=list.filter(d=>manual===!!(d.item||d.kind==='chest')&&distance(p,d)<=(manual?54:28))
   if(manual)candidates.sort((a,b)=>distance(a,p)-distance(b,p))
   for(const d of candidates){
+   if(d.kind==='chest'&&this.open(d))return true
    if(this.take(game,d)){list.splice(list.indexOf(d),1);if(manual)return true}
   }
  }
@@ -77,4 +96,20 @@ export function drawDrops(c:CanvasRenderingContext2D,drops:Drops){
  ;([['coin',drops.coins],['key',drops.keys],['bomb',drops.bombs]] as const).forEach(([k,n],i)=>{
   icon(c,k,61+56*i,70,2);c.fillStyle='#ffeaca';c.font='bold 14px system-ui';c.fillText(String(n),74+56*i,75)
  })
+}
+
+export function drawDrop(c:CanvasRenderingContext2D,d:Drop){
+ if(d.kind!=='chest')return icon(c,d.kind,d.x,d.y)
+ c.save();c.translate(d.x,d.y)
+ const t=d.opened?1:(d.opening??0)/24
+ c.fillStyle='#160f0c';c.fillRect(-18,-9,36,22)
+ c.fillStyle='#95502c';c.fillRect(-16,0,32,11)
+ c.fillStyle='#e2ac50';for(const x of [-14,10])c.fillRect(x,0,4,11)
+ c.translate(0,-t*11);c.fillStyle='#331c16';c.fillRect(-18,-12,36,13)
+ c.fillStyle='#bd7440';c.fillRect(-16,-10,32,8)
+ c.fillStyle='#ffcb70';c.fillRect(-16,-10,32,2)
+ for(const x of [-14,10])c.fillRect(x,-10,4,8)
+ if(!t&&d.locked)icon(c,'key',0,1,2)
+ else{c.fillStyle='#dca647';c.fillRect(-3,-3,6,6)}
+ c.restore()
 }

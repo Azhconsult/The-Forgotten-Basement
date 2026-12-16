@@ -17,3 +17,16 @@ test('full health leaves heart without hiding other items',()=>{
  d.collect(1,g);d.collect(1,g)
  assert.deepEqual([d.coins,d.keys,d.bombs,d.list(1).length],[1,2,2,1])
 })
+test('locked and regular chests: single debit, animation and persistent contents',()=>{
+ for(let seed=0;seed<500;seed++){
+  const d=new Drops(),box=d.add(1,'box','chest',1,seed,{x:480,y:270})
+  d.keys=0
+  if(box.locked)assert(!d.open(box))
+  d.keys=1;assert(d.open(box));assert(!d.open(box));assert.equal(d.keys,box.locked?0:1)
+  for(let i=0;i<23;i++)d.tick(1)
+  assert.equal(d.list(1).length,1)
+  for(let i=0;i<90;i++)d.tick(1)
+  assert.equal(d.list(1).length,box.locked?3:2)
+  assert(!d.open(box));assert(box.opened)
+ }
+})
