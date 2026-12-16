@@ -1,0 +1,122 @@
+{
+  "id": "ANIM-003",
+  "status": "AWAITING_USER_REVIEW",
+  "cell": [
+    208,
+    228
+  ],
+  "source_size": [
+    887,
+    1774
+  ],
+  "source_sha256": "721e63f2f34ac9a446443cd8cda2de88f21b895c778331266ee2bf5e1bd70a6d",
+  "atlas_sha256": "fddf21df56fe37056145bc31b86b8dc931f96f3deca59c974b7fec1c056f4590",
+  "frames": {
+    "mine_S_00": "24230bd541f00eed0823199fb9df588919071be41c63cfb11a0d9bdbd782bd41",
+    "mine_S_01": "fb58a692a3c8446f6f04d6eef5c456c836dd11b8ea4728c6af15fe29b9c0b2db",
+    "mine_S_02": "21696921f9cbfdae1e2f68e99f767404582f12b15af5f1a769f1be9551a590cb",
+    "mine_S_03": "990c1d64e064a737ab6ea4bb61c114f0d000a05671c47c095f72c93289a6d7f6",
+    "mine_SE_00": "b4664c7a2b30eba4f6453359783d02a730f635cc400a7a40b3cb7addfbe15156",
+    "mine_SE_01": "f3d3598d0b762459399a262c3ec640b1aa4afc5f50783401d3577734550b4d52",
+    "mine_SE_02": "9b4a3b246c1e17b138fd14e8e8ea8e9eacd9a189e22b9e217e3fe0e625597479",
+    "mine_SE_03": "3af5d02876e4e74b18fef098e44db3f97f718843c929eec9992e7cbdfd6a4452",
+    "mine_E_00": "fefaebb5fb9019d9de6a42e7a0bba83237f1aa884e711a815c6003cecc17caa9",
+    "mine_E_01": "99881a219e4348bbc16bc48e46cad72d3e0ebd6c0dc9056041ab3381c87aba72",
+    "mine_E_02": "fb50201c00b62fe0ec4ced54c1034743da927582e334e81955197e5ac456e5f2",
+    "mine_E_03": "eef0b6839959a3094343497e3705d314541097fc41734289d68f1a55e60ef0b5",
+    "mine_NE_00": "f6c41524fb1021510559feae3ad7e55c32e225df791fb53b7b1b5b93b18ae313",
+    "mine_NE_01": "8f90ec2a0fa4a33421ddab2143b8fe81975f3f7e8346bb22430a1ccde36b4e4c",
+    "mine_NE_02": "af70e2a96e1447e3f41006217096c3016b24292ec416bed571661638377a7726",
+    "mine_NE_03": "2249cf23798aad02d3aa2f532be43a953f62199c0539c2a8134194dba76f695c",
+    "mine_N_00": "18c3890088ea0dafc268b85528dcfd8d77ff090c7d39dce422fc052dee15fd37",
+    "mine_N_01": "0f2a7481247bb294629ba3e5f9ca9be624e7eccaef980282fa7ceb3a280309ec",
+    "mine_N_02": "572790da9bc343955cd0860e8d06fd136a8087845e20229611b0dbae2a3322bb",
+    "mine_N_03": "ec3e0c7f8b259e7703af8dd052227d0df245d22905625c23a391bd507632b5c8",
+    "mine_NW_00": "03535cfecb9eafa697306f9599d87875ea8b5fc1eb9b6da9bca4ee7aef01fb56",
+    "mine_NW_01": "f4e7a5cbcfbee1cafaffea3b6b1e977f01b4ed0e9fa05d027d8b2f6efe02663a",
+    "mine_NW_02": "48cfaa6eeb8ee271cf4e3155d88489e3885a92df2e80848413c956ae2c66bda8",
+    "mine_NW_03": "9ff1e565aa7c5b89329c3dbf7e9b326ab9946930ac6d6a9d5f6f5a6ad82abd10",
+    "mine_W_00": "8db39b2b7b6d830f1384dd30601f0d69627b7138b95fb2aebcca52c882a154a0",
+    "mine_W_01": "da7e4bf77176630624bdb581f81bdf24a70cf93b8c8446768ca089e367ad7bb1",
+    "mine_W_02": "8f35b3e6caafd26788536ced18c8f9e0314484e8d4df5e76f6fdaaf3d168b8c9",
+    "mine_W_03": "98a04a283e5b963ffffc886770a05f348e91ce37b84aac050685c6d7b21b5c66",
+    "mine_SW_00": "29ffbf936d9e9d6f910acd9dfa78956947ce89bb83ac6951366c456e7d36da8e",
+    "mine_SW_01": "abc318f25feab8658274d1ec799f2841236c3e68acf6516909a946074fa929c9",
+    "mine_SW_02": "3515bc070274e348bd773404e131f5b2716898bdf936826deb53d90dadc7094b",
+    "mine_SW_03": "ebfa3fb1ce7ac1b0358cc2174942ea9aaa8f9307d74ba078a51d5ff48863e550"
+  },
+  "action": "mine",
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "foot_anchor": [
+    104,
+    206
+  ],
+  "phases": [
+    "ready",
+    "lift",
+    "impact",
+    "recover"
+  ],
+  "frame_ms": [
+    185,
+    240,
+    155,
+    210
+  ],
+  "sequence": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "event": {
+    "phase": 2,
+    "type": "impact",
+    "effect": "chips"
+  },
+  "contact_offsets": {
+    "S": {
+      "x": 0,
+      "y": 9
+    },
+    "SE": {
+      "x": 53,
+      "y": 8
+    },
+    "E": {
+      "x": 81,
+      "y": 6
+    },
+    "NE": {
+      "x": 88,
+      "y": -5
+    },
+    "N": {
+      "x": 69,
+      "y": -11
+    },
+    "NW": {
+      "x": -81,
+      "y": -1
+    },
+    "W": {
+      "x": -89,
+      "y": 2
+    },
+    "SW": {
+      "x": -83,
+      "y": 0
+    }
+  },
+  "preview_scale": 0.845,
+  "held_item": "baked"
+}

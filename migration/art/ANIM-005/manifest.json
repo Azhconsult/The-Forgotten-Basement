@@ -1,0 +1,102 @@
+{
+  "id": "ANIM-005",
+  "status": "AWAITING_USER_REVIEW",
+  "cell": [
+    208,
+    228
+  ],
+  "source_size": [
+    992,
+    1586
+  ],
+  "source_sha256": "586fc667b5569831b3d4513641fb59cc9f331403e2830206ebefc307b6df7e72",
+  "atlas_sha256": "4ffe808710d9bbcb1de31a69511d159e429ed7c300cc55b5a9dcfbea1e2013af",
+  "frames": {
+    "eat_S_00": "54637ff3571d509aa935574117f1c30e62f7e7381486e18d77c7715e4a436145",
+    "eat_S_01": "bc971996f185c804f7791e22eb015d21a095c34dfdde51a60adeea2e0362dd91",
+    "eat_S_02": "7357e548eeecbe750669db18f4c6b4f53494742f1be8b3522ea5f224f54df573",
+    "eat_S_03": "6bfc2f83d715fca824cf1eb44287d94e4e007061732b9ae982297ea986148bb0",
+    "eat_S_04": "4474ee79ba05a85acc196be495a2ad0ff3b1177fbabc7dcb820a3a981b54b0e0",
+    "eat_SE_00": "c714f9b8bc3efd830cdd4029de5ebae4c8aa7ca307909170364072a4bbd00768",
+    "eat_SE_01": "86a4c5c7626705c40311d402419c6b4cf20a5fcb5e16b1569041ae8b4e677293",
+    "eat_SE_02": "820949613ace6d2697b889aa9a112e02bbfe4a7d62b1a083c5a8170a97d59a6b",
+    "eat_SE_03": "d9fc8c13a9dd375f6c900e2408850a7aac61f69e7972669c1ef91c19d7f22e83",
+    "eat_SE_04": "e32522b758afca945ae2affd2b2aaa9185825aac80b5806eb3fe05086476136c",
+    "eat_E_00": "d07af5695d96fef8f645d0bf47cdecb8fcd090607ffb0242a75d9dab98e120cd",
+    "eat_E_01": "7dd91707e26e8cb019fae18af3caf15e5803aa7299e28d41308334171981009a",
+    "eat_E_02": "3dc4a299ecaaabb82d9fc05950f81b621fbb0e7ffe002410ad0dda6703aa2284",
+    "eat_E_03": "997caf4da2a42de7c3f21d06d182246cb2d5e7b6955ad1718fe1f13f5c979754",
+    "eat_E_04": "4cbfbde2845600e7b5228c09a5760838b3b210539733195428b050c6c0bc97c0",
+    "eat_NE_00": "3c9719cd7727cfd519f6a34bc0990e8488fbe9603b1625f3af242dd48bba8b24",
+    "eat_NE_01": "ec3c298e5a21897ec945d36a734af6b84f6079049d1b17e1596b378201f817b6",
+    "eat_NE_02": "87135877deccbddd3d93d7949ed166e48f3ffc8bea8ebadba7bf032433d5992b",
+    "eat_NE_03": "f991b6bcec8696036fb264d2152e9b2ce3a47e26e7437d2cf519f335e244ba3c",
+    "eat_NE_04": "cffeaa27549e1a9082afef7af51baaddea4ea4bb6852f8cf7610e2dec551e92d",
+    "eat_N_00": "c6557e511d643a0fb164a7da376f7861b202549c2434e7f4923195d4473f468f",
+    "eat_N_01": "dcaa09db4d62b43d702dbd8390820d07caa98a401a1579433ce9d38c44f97181",
+    "eat_N_02": "8a61bef0397abe6ebf40230c5174059af23d2be326745b3e46bb2c7b595a6137",
+    "eat_N_03": "f56f667a843d513d53002a039344689f533b10a7dda8a94dcba092919f8c5477",
+    "eat_N_04": "0a21cfa0deb25077c94cac73589ad80efbf7517999d605ee15b41f75bb5496b5",
+    "eat_NW_00": "f0cf00ba3e75b6fb49316b1ac4edd00da74222a9db8d2d6acdbb347f9608cc02",
+    "eat_NW_01": "0caae2ea572f8af1fa7a9473f763874ad92063b986ef076abb8e6b034acf206b",
+    "eat_NW_02": "722068c1dc1f3c9274cc796a0f6261e66f3eac3452a95bb6d16d31185d5d8cdd",
+    "eat_NW_03": "af679ae87d4f5e6fc87945418cc7cd307aa6fc4dd5544b3cb1e7da29bb8e9a0c",
+    "eat_NW_04": "f5670c307412632aeaffa1321b6388f596cc3d1e3313118d8e759cf9de40aa31",
+    "eat_W_00": "503622c54fa3e68bcd8b26709fba760929933223850504a68d9a6ec9d22e7c0e",
+    "eat_W_01": "d724a6e7a4409aca9b188d8e29e9897cbfd66cde63efa5c30e06ed228358c2bd",
+    "eat_W_02": "88a59dac5acfded2ea7a5a1f90e1304ede124b79842e6c2c3c82d56db47ecf23",
+    "eat_W_03": "dbdfcc414d4599c23339dfeca51408628976c60cb90282850aa376ad24c4a114",
+    "eat_W_04": "e178e4e497a5b1d8c5f200eab2915bc5c112f9d1a86d6c9c515b318b3d04adb8",
+    "eat_SW_00": "65735b22234b70856d0cb90d4c091608b7d3f2b0d6b0d482dee04c4ce5e89e74",
+    "eat_SW_01": "e01797fe6017659871fefbd857dff72266d9deb88096281b029578c461969c27",
+    "eat_SW_02": "fab668420db82c6b248c0fd17c2f2fb558a0c5cb6ba372ef8a4bc95cd03884a1",
+    "eat_SW_03": "a3af547e11e8e93b4419e8f03fbdfa5dac2324a9840ec2155ed128ed5c8b0a51",
+    "eat_SW_04": "9dc7c3f5ef4015e71727e67343eff1857bbb09700300d0d74c9ae293e5f7d50c"
+  },
+  "action": "eat",
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "foot_anchor": [
+    104,
+    206
+  ],
+  "phases": [
+    "sit",
+    "rest",
+    "bite",
+    "chew",
+    "rise"
+  ],
+  "frame_ms": [
+    205,
+    315,
+    245,
+    325,
+    195
+  ],
+  "sequence": [
+    0,
+    1,
+    2,
+    3,
+    2,
+    3,
+    1,
+    4
+  ],
+  "event": {
+    "phase": 2,
+    "type": "bite"
+  },
+  "contact_offsets": {},
+  "preview_scale": 0.9,
+  "held_item": "baked"
+}

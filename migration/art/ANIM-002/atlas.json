@@ -1,0 +1,1165 @@
+{
+  "frames": {
+    "forge_S_00": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_S_01": {
+      "frame": {
+        "x": 208,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_S_02": {
+      "frame": {
+        "x": 416,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_S_03": {
+      "frame": {
+        "x": 624,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_S_04": {
+      "frame": {
+        "x": 832,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_S_05": {
+      "frame": {
+        "x": 1040,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_SE_00": {
+      "frame": {
+        "x": 0,
+        "y": 228,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_SE_01": {
+      "frame": {
+        "x": 208,
+        "y": 228,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_SE_02": {
+      "frame": {
+        "x": 416,
+        "y": 228,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_SE_03": {
+      "frame": {
+        "x": 624,
+        "y": 228,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_SE_04": {
+      "frame": {
+        "x": 832,
+        "y": 228,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_SE_05": {
+      "frame": {
+        "x": 1040,
+        "y": 228,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_E_00": {
+      "frame": {
+        "x": 0,
+        "y": 456,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_E_01": {
+      "frame": {
+        "x": 208,
+        "y": 456,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_E_02": {
+      "frame": {
+        "x": 416,
+        "y": 456,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_E_03": {
+      "frame": {
+        "x": 624,
+        "y": 456,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_E_04": {
+      "frame": {
+        "x": 832,
+        "y": 456,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_E_05": {
+      "frame": {
+        "x": 1040,
+        "y": 456,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_NE_00": {
+      "frame": {
+        "x": 0,
+        "y": 684,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_NE_01": {
+      "frame": {
+        "x": 208,
+        "y": 684,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_NE_02": {
+      "frame": {
+        "x": 416,
+        "y": 684,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_NE_03": {
+      "frame": {
+        "x": 624,
+        "y": 684,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_NE_04": {
+      "frame": {
+        "x": 832,
+        "y": 684,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_NE_05": {
+      "frame": {
+        "x": 1040,
+        "y": 684,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_N_00": {
+      "frame": {
+        "x": 0,
+        "y": 912,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_N_01": {
+      "frame": {
+        "x": 208,
+        "y": 912,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_N_02": {
+      "frame": {
+        "x": 416,
+        "y": 912,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_N_03": {
+      "frame": {
+        "x": 624,
+        "y": 912,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_N_04": {
+      "frame": {
+        "x": 832,
+        "y": 912,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_N_05": {
+      "frame": {
+        "x": 1040,
+        "y": 912,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_NW_00": {
+      "frame": {
+        "x": 0,
+        "y": 1140,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_NW_01": {
+      "frame": {
+        "x": 208,
+        "y": 1140,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_NW_02": {
+      "frame": {
+        "x": 416,
+        "y": 1140,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_NW_03": {
+      "frame": {
+        "x": 624,
+        "y": 1140,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_NW_04": {
+      "frame": {
+        "x": 832,
+        "y": 1140,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_NW_05": {
+      "frame": {
+        "x": 1040,
+        "y": 1140,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_W_00": {
+      "frame": {
+        "x": 0,
+        "y": 1368,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_W_01": {
+      "frame": {
+        "x": 208,
+        "y": 1368,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_W_02": {
+      "frame": {
+        "x": 416,
+        "y": 1368,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_W_03": {
+      "frame": {
+        "x": 624,
+        "y": 1368,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_W_04": {
+      "frame": {
+        "x": 832,
+        "y": 1368,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_W_05": {
+      "frame": {
+        "x": 1040,
+        "y": 1368,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_SW_00": {
+      "frame": {
+        "x": 0,
+        "y": 1596,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_SW_01": {
+      "frame": {
+        "x": 208,
+        "y": 1596,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_SW_02": {
+      "frame": {
+        "x": 416,
+        "y": 1596,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_SW_03": {
+      "frame": {
+        "x": 624,
+        "y": 1596,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_SW_04": {
+      "frame": {
+        "x": 832,
+        "y": 1596,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    },
+    "forge_SW_05": {
+      "frame": {
+        "x": 1040,
+        "y": 1596,
+        "w": 208,
+        "h": 228
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 228
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9035087719298246
+      }
+    }
+  },
+  "meta": {
+    "image": "atlas.png",
+    "size": {
+      "w": 1248,
+      "h": 1824
+    },
+    "format": "RGBA8888",
+    "scale": "1"
+  }
+}

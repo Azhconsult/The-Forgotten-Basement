@@ -1,3 +1,13 @@
+## PROF-ART-001 · Мастерская 0.1 · 16.12.2026 · AWAITING_USER_REVIEW
+
+[Пакет и тесты](../../migration/art/review/README.md) · [Автономный просмотр](https://chatgpt.com/library?file_id=libfile_291d3a07c9e8819189ecc4b2c1b8b3eb&account_id=personal)
+
+ANIM-002–005. Ковка 48, добыча руды 32, снятие шкур 32, еда сидя 40. Отдельно 9 объектов и эффектов. 161 новый PNG проверен по SHA и RGBA в атласах. Canvas с моделью DOM прошёл 192 положения с эталоном. Браузерный прогон не завершён. Оригиналы, отдельные кадры, атласы, JSON и сборщик в Git. SHA-256 HTML 6ddc0dfcf11aa421b583421dd1f25481fe0f41ac52e7bb11cca118b24f15cfeb.
+
+Партия подготовлена параллельно с PAPERDOLL-001. Инструменты в руках пока входят в кадры. Проверить ракурсы, посадку и удар. Нового утверждения нет. Не менять TECH 0.6.2/C07/ANIM-001 и не публиковать. Приоритет PAPERDOLL-001 сохранён. До решения по нему не запускать массовую отрисовку, PAPERDOLL-002 после приёмки. Следующий резерв профессий ANIM-006–009.
+
+---
+
 ## PAPERDOLL-001 · POC 0.1 · 16.12.2026
 User rejected prior demo as not solving asset production; prioritize weak PCs, zero paid services, user only accepts. Proposed solution: [modular equipment, anatomy-specific gait, offline baking and bounded cache](../../experiments/paperdoll-poc/README.md). Canvas proof using existing unapproved atlas: same crown and dye mask, original and synthetic wide-test fit, 16 frames; true distinct race/garment fitting NOT proven. Test: exact composite equality, cache identity, fit/dye/hat changes, no JS errors; software Canvas2D medians 100 actors 4.4/1.9ms, 300 12.2/3.9ms, 600 34.9/8.7ms (layers/baked), not Phaser/full-game FPS. All files including QA PNG and manifest in Git; [standalone and source archive](https://chatgpt.com/library?file_id=libfile_33a1a0655f448191b6b7aa95450e227f). TECH 0.6.2/C07/ANIM-001 untouched, no deployment. Next after acceptance: PAPERDOLL-002 genuine two distinct anatomies/gaits, torso garment fit variants, shared item, actual Phaser 3.90 bounded cache + stress scene. Do not start bulk production or 3D migration. 
 ---

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мастерская • The Forgotten Basement</title><style>/*STYLE*/</style></head>
+<body><main>
+<header><div class="brand"><div id="mark"></div><div><div class="eyebrow">THE FORGOTTEN BASEMENT</div><h1>Мастерская</h1></div></div><div class="tag">Анимации профессий <b>0.1</b></div></header>
+<div class="layout"><aside>
+<div class="eyebrow caption">Действия</div><nav id="actions"></nav>
+<div class="eyebrow caption objects">Предметы и эффекты</div><div id="props"></div>
+</aside>
+<section>
+<div class="stage">
+<div class="top"><div><div class="eyebrow" id="code"></div><h2 id="title"></h2></div><button id="station" aria-pressed="true">Окружение</button></div>
+<canvas id="scene" width="1000" height="570" aria-label="Анимация героя"></canvas>
+<div id="compass" aria-label="Направление"></div>
+<div class="lower"><span id="direction"></span><span id="phase"></span></div>
+</div>
+<div class="player">
+<div class="bar"><button id="play" aria-label="Пауза"></button><button id="prev" title="Предыдущий кадр" aria-label="Предыдущий кадр">‹</button><button id="next" title="Следующий кадр" aria-label="Следующий кадр">›</button>
+<output id="count"></output><div class="flex"></div><label>Скорость <select id="rate"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option></select></label></div>
+<div id="frames"></div></div>
+</section>
+</div>
+<footer><span><b>1–5</b> действие &nbsp; <b>WASD</b> поворот &nbsp; <b>← →</b> кадр &nbsp; <b>Пробел</b> пауза</span><span>Автономный просмотр</span></footer>
+</main><script>const packs=/*DATA*/;</script><script>/*PLAYER*/</script></body></html>

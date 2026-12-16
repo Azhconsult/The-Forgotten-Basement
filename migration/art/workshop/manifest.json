@@ -1,0 +1,40 @@
+{
+  "id": "workshop",
+  "status": "AWAITING_USER_REVIEW",
+  "cell": [
+    344,
+    344
+  ],
+  "source_size": [
+    1289,
+    1221
+  ],
+  "source_sha256": "52934b92f00953e80cc1426db5d3ea5b7f111c9e3d9c01464c2a75da39629e5d",
+  "atlas_sha256": "b6ede73c02e82b19a74439e4722f9514be00596b1ae8fc3795c38fc76d6ccd2b",
+  "frames": {
+    "anvil": "33f661ec308514baf160f727c7860fc015bc68062d57fef2474e657f36de8f72",
+    "hot_ingot": "96bb7280a12eed30df0913f9972637a2731607ee33987aab8a2b8ace3f2a5423",
+    "sparks": "b15e4198a0267533d0136f1b6df80db07ea3668ff9d38ba13bcfc156c58a42c8",
+    "ore": "cf54d3b847b245bfdb87eecb03001e3aadd0633ee0e11ae322327bd3ea6a5065",
+    "copper": "01657316fab799684b05dbae7c44a059bc3f282d36d2263850eaf3d219d22b52",
+    "chips": "3b527fc4fb827c64155cf73e1faced8bed5dfda8b4e9e4cd9c82be94a09535a9",
+    "hammer": "b1534c42fa77d8b74bb8bb472ec42f2b81406621fb1b1406ffea6075dc60b245",
+    "pickaxe": "4db0feefcae4dc2aae451fd41fd3673feddda03ebd0233498eec78c1bcbf294d",
+    "steel": "c086abe2755e5ddb7fcd937b541f414577e24d2af1eaf8de9ec7a5abdcc58374"
+  },
+  "order": [
+    "anvil",
+    "hot_ingot",
+    "sparks",
+    "ore",
+    "copper",
+    "chips",
+    "hammer",
+    "pickaxe",
+    "steel"
+  ],
+  "pivot": [
+    172,
+    172
+  ]
+}
