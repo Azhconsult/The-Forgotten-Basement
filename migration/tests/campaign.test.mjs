@@ -109,9 +109,9 @@ test('hazards pay once and the fifteenth relic does not lock the next treasure',
  for(const a of g.snapshot().actors)a.hp=0
  r.step()
  const list=r.drops.list(room.id)
- assert(list.some(q=>q.id==='hazard-key'))
+ assert.equal(list.length,1);assert.equal(list[0].kind,'key')
  r.enter(r.map.rooms[room.anchor]);r.step()
- assert.equal(list.filter(q=>q.id==='hazard').length,1)
+ assert.equal(list.length,1)
  for(const i of [1,2,3,4,11,12,13,16,21,22,23,24,25,31]){
   assert(g.grantDrop('IT-'+String(i).padStart(3,'0')))
   for(let n=0;n<100;n++)r.step()
@@ -235,4 +235,14 @@ test('the first prison fan leaves wider gaps, higher floors and other attacks un
  assert.equal(fan('prison',2,2),7)
  assert.equal(fan('prison',2,1,'slam'),7)
  assert.equal(fan('garden',2,1),7)
+})
+test('a key cannot skip the ambush, a shop charges once on contact',()=>{
+ const g=game(),r=new Campaign(g,9979,'prison').current
+ const find=t=>Object.values(r.map.rooms).find(a=>a.type===t)
+ r.enter(find('trial'));r.drops.keys=1;r.use()
+ assert.equal(r.trial,1);assert(!r.room.cleared);assert.equal(r.drops.keys,1)
+ assert.equal(r.drops.list(r.space.id).length,0)
+ r.enter(find('shop'));const o=r.special.stock.get(r.room.id).find(o=>o.resource==='bomb')
+ r.drops.receive('cash',10);Object.assign(g.snapshot().p,{x:o.x,y:o.y})
+ r.step();r.step();assert.equal(r.drops.coins,10-o.price);assert.equal(r.drops.bombs,1)
 })

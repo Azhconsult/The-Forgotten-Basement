@@ -31,16 +31,16 @@ export class Special{
    for(const x of [386,574])if(pool.length)add(x,pool.splice(roll(pool.length),1)[0])
   }
  }
- use(r:DungeonRoom,d:Drops,game:Combat){
+ use(r:DungeonRoom,d:Drops,game:Combat,radius=55){
   if(!game.canTravel())return false
   const list=this.stock.get(r.id)??[]
-  const o=list.find(o=>!o.sold&&distance(o,game.snapshot().p)<55)
+  const o=list.find(o=>!o.sold&&distance(o,game.snapshot().p)<radius)
   if(!o)return false
   if(d.coins<o.price){d.message='Недостаточно монет';return true}
   if(o.resource==='scarlet'){this.red++;o.sold=true;return true}
   const item=o.item
   if(item&&game.inventory().owned.includes(item)){d.message='Уже в сборке';return true}
-  if(!d.receive(r.id+':offer:'+o.x,-o.price,item,item?()=>game.grantDrop(item):undefined))return true
+  if(!d.receive(d.receipt(r.id,'offer:'+o.x),-o.price,item,item?()=>game.grantDrop(item):undefined))return true
   if(o.resource==='bomb')d.bombs++
   if(o.resource==='key')d.keys++
   o.sold=true

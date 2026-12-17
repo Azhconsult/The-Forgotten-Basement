@@ -206,21 +206,23 @@ export class Expedition{
    for(const id of this.space.members)this.map.rooms[id].cleared=true
    if(!this.space.legacyFixture&&this.room.type==='fight'){
     const {id,seed,width,height}=this.space
-    this.drops.clear(id,seed,{x:width/2,y:height/2})
+    this.drops.clear(id,seed,{x:width/2,y:height/2},!!this.route&&this.hazardRooms.has(id))
     this.talent.onWin(this.game,this.hazardRooms.has(id),(kind,n)=>{
-     this.drops.add(id,'talent',kind,n,seed,{x:width/2-54,y:height/2})
+     if(kind==='bomb')this.drops.bombs+=n
+     else this.drops.receive(this.drops.receipt(id,'talent'),n)
     })
-    if(this.route&&this.hazardRooms.has(id)){
-     const q=this.traps.tiles[0]??{x:width/2,y:height/2}
-     this.drops.add(id,'hazard','coin',2+this.route.depth,seed,q)
-     if(!this.drops.keys)this.drops.add(id,'hazard-key','key',1,seed,this.traps.tiles[1]??{x:q.x+46,y:q.y})
-    }
    }
    this.traps.tiles=[];this.game.complete(this.clears++)
    this.refreshGeometry()
   }
   if(!s.health.dead)this.drops.tick(this.space.id)
-  if(!this.space.legacyFixture)this.drops.collect(this.space.id,this.game)
+  if(!this.space.legacyFixture&&!s.health.dead){
+   this.drops.collect(this.space.id,this.game)
+   if(this.route&&this.game.canTravel()){
+    this.special.use(this.room,this.drops,this.game,27)
+    if(this.room.type==='treasure'&&Math.hypot(s.p.x-480,s.p.y-270)<30)this.claim()
+   }
+  }
   if(travel!==undefined&&!s.health.dead&&this.travelLock===0)this.travelPort(travel,true)
  }
  claim(extract=false){
@@ -229,7 +231,7 @@ export class Expedition{
   if(!offer||!this.game.canTravel()||Math.hypot(this.game.snapshot().p.x-430,this.game.snapshot().p.y-276)>=61)return false
   const sealed=this.sealed
   if(sealed&&!this.drops.keys&&!(this.talent.style===0&&!this.talent.used))return false
-  if(!this.drops.receive(this.space.id+':treasure',0,offer.id,()=>this.game.collect(extract)))return false
+  if(!this.drops.receive(this.drops.receipt(this.space.id,'treasure'),0,offer.id,()=>this.game.collect(extract)))return false
   if(sealed&&!this.talent.consume(0))this.drops.keys--
   this.drops.message=''
   return this.room.rewardClaimed=true
@@ -278,11 +280,9 @@ export class Expedition{
   if(this.room.type==='trial'&&!this.space.legacyFixture&&!this.trial&&this.game.canTravel()){
    const p=this.game.snapshot().p
    if(Math.hypot(p.x-480,p.y-270)<60){
-    if(this.drops.keys>0){
-     this.trial=3
-     const box=this.drops.add(this.space.id,'trial','chest',1,this.room.seed,{x:480,y:270})
-     this.drops.open(box)
-    }else if(this.confirming){this.confirming=false;this.wave(1)}else this.confirming=true
+    if(this.confirming||this.drops.keys>0){
+     this.confirming=false;this.wave(1)
+    }else this.confirming=true
     return
    }
   }
@@ -290,7 +290,7 @@ export class Expedition{
    const [d,x,y]=exits[e.side],p=this.game.snapshot().p
    if(Math.hypot(p.x-x-e.ox,p.y-y-e.oy)<=52&&this.reveal(e.cell,d,'red')){this.special.red--;return}
   }
-  if(kind==='door'){if(this.unlock()||this.special.use(this.room,this.drops,this.game))return;if(!this.drops.collect(this.space.id,this.game,true))this.claim();return}
+  if(kind==='door'){if(this.unlock())return;if(this.route){const p0=this.game.snapshot().p,box=this.drops.list(this.space.id).find(d=>d.kind==='chest'&&!d.opened&&Math.hypot(d.x-p0.x,d.y-p0.y)<54);if(box)this.drops.open(box);return}if(this.special.use(this.room,this.drops,this.game))return;if(!this.drops.collect(this.space.id,this.game,true))this.claim();return}
   if(!this.room.cleared)return
   const {p}=this.game.snapshot()
   for(const edge of this.space.segments){
@@ -309,24 +309,24 @@ export class Expedition{
   if(this.route&&this.room.type==='boss'&&this.guardian.s.defeated){
    const next=this.route.depth===5?'Вернуться':this.route.region==='garden'?'Подняться по дереву':'Спуститься ниже'
    const amount='В город · '+this.cashOut()+' мон.'
-   return this.confirming?'E · '+next+'   Esc · Остаться'+(this.route.depth===5?'   '+amount:''):'E · Реликвия слева   E · '+next+' справа   X · '+amount
+   return this.confirming?'E · '+next+'   Esc · Остаться'+(this.route.depth===5?'   '+amount:''):'Реликвия слева   E · '+next+' справа   X · '+amount
   }
-  if(this.room.type==='trial'&&!this.trial)return this.drops.keys?'E · Открыть за ключ':this.confirming?'E · Начать бой   Esc · Отмена':'Нет ключа · E · Испытание двух волн'
+  if(this.room.type==='trial'&&!this.trial)return this.drops.keys?'E · Открыть ловушку · две волны':this.confirming?'E · Начать бой   Esc · Отмена':'Нет ключа · E · Испытание двух волн'
   if(this.room.type==='trial'&&this.trial>0&&this.trial<3)return this.waitWave?'Следующая волна…':'Испытание · волна '+this.trial+' / 2'
   if(this.room.type==='boss')return !this.guardian.s.defeated?(this.guardian.variant?.name??'Страж грибницы'):this.confirming?'E · Вернуться в Оплот     Esc · Остаться':'E · Забрать реликвию слева или выйти через портал справа'
   if(this.room.cleared&&this.space.ports.some(port=>{
    const p=this.game.snapshot().p
    return this.lockId(port.from,port.to)!==undefined&&Math.hypot(p[port.axis]-port.inner,p[port.cross]-port.center)<=54
-  }))return this.talent.style===0&&!this.talent.used?'E · Вскрыть замок':this.drops.keys?'E · Открыть за ключ':'Нужен ключ'
+  }))return this.talent.style===0&&!this.talent.used?'E · Вскрыть замок':this.drops.keys?'E · Открыть ловушку · две волны':'Нужен ключ'
   if(this.special.red&&this.room.cleared)return 'Алый ключ · E у алой метки на стене'
   if(this.drops.message)return this.drops.message
   if(this.room.type==='treasure'&&!this.room.rewardClaimed){
    const item=this.game.inventory().spoils.offer
-   if(this.sealed)return this.talent.style===0&&!this.talent.used?'E · Вскрыть постамент':this.drops.keys?'E · Забрать за ключ':'Постамент заперт · Для награды нужен ключ'
-   if(item)return (this.game.catalog.find(i=>i.id===item.id)?.name??'Сокровище')+' · E взять · X зачарование'
+   if(this.sealed)return this.talent.style===0&&!this.talent.used?'Подбор · вскрытие бесплатно':this.drops.keys?'Подбор за ключ':'Постамент заперт · Для награды нужен ключ'
+   if(item)return (this.game.catalog.find(i=>i.id===item.id)?.name??'Сокровище')+' · Наступите для подбора · X зачарование'
   }
   const r=this.room
-  const hint=r.type==='shop'?' · Подойдите к товару и нажмите E':this.special.stock.get(r.id)?.length===2?' · Святилище · один дар на выбор':''
+  const hint=r.type==='shop'?' · Наступите на товар для покупки':this.special.stock.get(r.id)?.length===2?' · Святилище · один дар на выбор':''
   return labels[r.type]+hint+' · '+(r.cleared?'Пройдите в открытую дверь':this.game.caption())
  }
  // Compatibility view of a single donor cell. Actual geometry includes every exterior port.
@@ -343,14 +343,14 @@ export class Expedition{
    const o=cameraOffset(this.space,this.game.snapshot().p)
    c.save();c.translate(-o.x,-o.y)
    if(this.room.type==='trial'&&!this.trial){
-    drawDrop(c,{kind:'chest',id:'trial',locked:true,x:480,y:270,n:1,seed:this.room.seed})
+    drawDrop(c,{kind:'chest',id:'trial',locked:false,x:480,y:270,n:1,seed:this.room.seed})
    }
-   if(this.sealed)lock(c,430,284)
+   if(this.sealed)lock(c,480,263)
    this.special.draw(c,this.room,this.game)
-   this.debris.draw(c,this.space)
+   
    for(const d of this.drops.list(this.space.id)){
     c.save()
-    if(d.flight)c.translate(-(d.offset??0)*d.flight/22,-36*Math.sin(Math.PI*d.flight/22))
+    if(d.flight)c.translate(-(d.offset??0)*d.flight/22,-(d.dy??0)*d.flight/22-36*Math.sin(Math.PI*d.flight/22))
     if(d.item)this.game.itemIcon(c,d.item,d.x,d.y,48)
     else drawDrop(c,d)
     c.restore()

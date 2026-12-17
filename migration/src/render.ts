@@ -119,14 +119,14 @@ export class Display{
    .setScale(scale*dw/w,(m.a*m.d-m.b*m.c)/scale*dh/h)
    .setAlpha(Number(style.globalAlpha??1)).setDepth(this.z++)
  }
- present(v:View,preview?: (c:C)=>void,technical=true,doors?:readonly DoorState[],space?:DungeonGeometry,traps?:import('./traps').FloorTraps){
+ present(v:View,preview?: (c:C)=>void,technical=true,doors?:readonly DoorState[],space?:DungeonGeometry,traps?:import('./traps').FloorTraps,debris?:import('./breakables').Debris){
   this.si=this.pi=this.z=0;this.ink=undefined
   this.pen={matrix:new DOMMatrix(),style:{}}
   const c=this.commands,{p,health}=v.snapshot(),z=v.settings.zoom/100
   if(preview)preview(c)
   else {
   if(space){const offset=cameraOffset(space,p);c.save();c.translate(-offset.x,-offset.y)}
-  v.terrain(c,doors,space);if(traps)v.floorHazards(c,traps);v.actors(c,false)
+  v.terrain(c,doors,space);if(space&&debris&&!space.legacyFixture)debris.draw(c,space);if(traps)v.floorHazards(c,traps);v.actors(c,false)
   if(!health.dead){
    c.fillStyle='rgba(20,16,12,.48)';c.beginPath();c.ellipse(p.x,p.y-2,20*z,7*z,0,0,Math.PI*2);c.fill()
   }

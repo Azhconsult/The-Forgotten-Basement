@@ -26,7 +26,7 @@ test('locked and regular chests: single debit, animation and persistent contents
   for(let i=0;i<23;i++)d.tick(1)
   assert.equal(d.list(1).length,1)
   for(let i=0;i<90;i++)d.tick(1)
-  assert.equal(d.list(1).length,box.locked?3:2)
+  assert(d.list(1).length>=4);assert(d.list(1).every(q=>q.n===1))
   assert(!d.open(box));assert(box.opened)
  }
 })
@@ -36,9 +36,18 @@ test('chest pool is rare, animated and does not debit twice',()=>{
   const d=new Drops(),box=d.add(1,'box','chest',1,seed,{x:480,y:270})
   d.keys=1;assert(d.open(box));assert.equal(d.keys,0)
   for(let i=0;i<24;i++)d.tick(1)
-  const loot=d.list(1)[2];assert(loot.flight>0);if(loot.item)rare++
+  const loot=d.list(1).at(-1);assert(loot.flight>0);if(loot.item)rare++
   for(let i=0;i<23;i++)d.tick(1)
   assert(!loot.flight);assert(!d.open(box))
  }
  assert(rare>35&&rare<85)
+})
+test('one consumable or chest per clear, including bomb fallback and hazard',()=>{
+ for(let seed=0;seed<500;seed++){
+  const d=new Drops();d.bombs=d.keys=0
+  for(let i=1;i<=5;i++){
+   for(let j=0;j<2;j++)d.clear(i,seed+i,{x:480,y:270},i===2)
+   assert.equal(d.list(i).length,1);assert.notEqual(d.list(i)[0].kind,'trinket')
+  }
+ }
 })

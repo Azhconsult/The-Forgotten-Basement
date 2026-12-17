@@ -1,7 +1,7 @@
 import type {Combat,ItemID} from './core'
 type Point={x:number,y:number}
 export type Kind='coin'|'bomb'|'key'|'heart'|'chest'|'trinket'
-export type Drop=Point & {id:string,kind:Kind,n:number,seed:number,item?:ItemID,locked?:boolean,flight?:number,offset?:number,opening?:number,opened?:boolean}
+export type Drop=Point & {id:string,kind:Kind,n:number,seed:number,item?:ItemID,locked?:boolean,flight?:number,offset?:number,dy?:number,opening?:number,opened?:boolean}
 export function stream(seed:number){
  return (n:number)=>{
   seed=(seed+0x9e3779b9)>>>0
@@ -20,6 +20,8 @@ export interface Wallet{
 }
 export const chestPool:ItemID[]=['IT-011','IT-016','IT-022','IT-024','IT-031','IT-101','IT-102','IT-105','IT-109']
 export class Drops{
+ floor=1
+ receipt(room:number,id:string){return this.floor+':'+room+':'+id}
  wallet?:Wallet
  private localCoins=0
  get coins(){return this.wallet?.balance()??this.localCoins}
@@ -41,6 +43,15 @@ export class Drops{
   return this.rooms.get(id)!
  }
  add(room:number,id:string,kind:Kind,n:number,seed:number,p:Point){
+  if(n>1&&['coin','key','bomb'].includes(kind)){
+   let first:Drop|undefined
+   for(let i=0;i<n;i++){
+    const a=2*Math.PI*i/n,dx=Math.round(36*Math.cos(a)),dy=Math.round(29*Math.sin(a))
+    const part=this.add(room,id+'/'+i,kind,1,seed+i,{x:p.x+dx,y:p.y+dy})
+    part.flight=22;part.offset=dx;part.dy=dy;first??=part
+   }
+   return first!
+  }
   const d:Drop={id,kind,n,seed,x:p.x,y:p.y}
   if(kind==='chest')d.locked=true
   if(kind==='trinket')d.item='IT-901'
@@ -48,13 +59,16 @@ export class Drops{
   if(kind==='bomb')this.bombOffered=true
   return d
  }
- clear(id:number,seed:number,p:Point){
+ clear(id:number,seed:number,p:Point,needKey=false){
   const list=this.list(id)
   if(this.paid.has(id))return
   this.paid.add(id)
-  const roll=stream(seed^0x15d003),kind=ticket(roll(++this.fights===1?91:100))
-  if(kind)this.add(id,'clear',kind,kind==='coin'?1+roll(3):kind==='heart'&&!roll(4)?1:kind==='heart'?.5:1,roll(2**32),p)
-  if(this.fights===3&&!this.bombs&&!this.bombOffered)this.add(id,'reserve','bomb',1,seed,{x:p.x+(list.length?20:0),y:p.y})
+  const roll=stream(seed^0x15d003)
+  this.fights++
+  const reserve=this.fights===3&&!this.bombs&&!this.bombOffered
+  const result=ticket(roll(87))
+  const kind=reserve?'bomb':needKey&&!this.keys?'key':result??'coin'
+  this.add(id,'clear',kind,kind==='heart'&&!roll(4)?.5:1,roll(2**32),p)
  }
  private paid=new Set<number>()
  open(d:Drop){
@@ -71,6 +85,14 @@ export class Drops{
    d.opening=0;d.opened=true
    const roll=stream(d.seed^0x16d003),t=roll(100)
    const give=(k:Kind,n:number,dx:number)=>{
+    if(n>1){
+     for(let i=0;i<n;i++){
+      const a=(i+.5)*Math.PI*2/n+.42,x=Math.round(56*Math.cos(a)),y=Math.round(44*Math.sin(a))
+      const q=this.add(room,d.id+'/'+k+'/'+i,k,1,roll(2**32),{x:d.x+x,y:d.y+y})
+      q.flight=22;q.offset=x;q.dy=y
+     }
+     return
+    }
     const item=this.add(room,d.id+'/'+k,k,n,roll(2**32),{x:d.x+dx,y:d.y})
     item.flight=22;item.offset=dx
     if(k==='trinket')item.item=chestPool[roll(chestPool.length)]
@@ -81,10 +103,10 @@ export class Drops{
  }
  take(game:Combat,d:Drop,room:number){
   if(d.kind==='heart')return game.healDrop(d.n)
-  if(d.kind==='coin')return this.receive(room+':'+d.id,d.n)
+  if(d.kind==='coin')return this.receive(this.receipt(room,d.id),d.n)
   else if(d.kind==='key')this.keys+=d.n
   else if(d.kind==='bomb')this.bombs+=d.n
-  else if(d.item)return this.receive(room+':'+d.id,0,d.item,()=>game.inventory().owned.includes(d.item!)||game.grantDrop(d.item!))
+  else if(d.item)return this.receive(this.receipt(room,d.id),0,d.item,()=>game.inventory().owned.includes(d.item!)||game.grantDrop(d.item!))
   else return false
   return true
  }
@@ -92,7 +114,7 @@ export class Drops{
   const {p,health}=game.snapshot()
   if(health.dead)return
   const list=this.list(room)
-  const candidates=list.filter(d=>!d.flight&&manual===!!(d.item||d.kind==='chest')&&distance(p,d)<=(manual?54:28))
+  const candidates=list.filter(d=>!d.flight&&(manual?!!d.item||d.kind==='chest':d.kind!=='chest')&&distance(p,d)<=(manual?54:28))
   if(manual)candidates.sort((a,b)=>distance(a,p)-distance(b,p))
   for(const d of candidates){
    if(d.kind==='chest'&&this.open(d))return true

@@ -121,7 +121,7 @@ class HeathScene extends Phaser.Scene{
    document.body.classList.toggle('world',!labStart&&(city||running))
    document.body.classList.toggle('tour',city)
    el('lab-toggle').textContent=city||running?'Лаборатория':'В город'
-   el('guide').textContent='WASD — через открытый проём · E — награда · X — зачарование · Q — бомба · Shift — рывок · Tab — карта'
+   el('guide').textContent='WASD — через открытый проём · Подбор касанием · E — сундук или выход · X — зачарование · Q — бомба · Shift — рывок · Tab — карта'
    if(running||city)(el('gallery') as HTMLDetailsElement).open=false
    game=this.controller=running?(expeditionGame??=makeGame()):laboratory
    const doll=this.town.s.fit==='troll'?wardrobe.combatTroll:undefined
@@ -389,7 +389,7 @@ class HeathScene extends Phaser.Scene{
    return
   }
   this.clock.advance(delta,this.expedition?.step??game.step)
-  this.display.present(game,undefined,labStart||!this.expedition,this.expedition?.doorStates(),this.expedition?.space,this.expedition?.traps)
+  this.display.present(game,undefined,labStart||!this.expedition,this.expedition?.doorStates(),this.expedition?.space,this.expedition?.traps,this.expedition?.debris)
   this.expedition?.draw(this.display.commands)
   for(const id of ['hub-return','lab-toggle'])if(this.campaign)(el(id) as HTMLButtonElement).disabled=game.snapshot().health.dead
   const text=(this.clock.paused?'Ⅱ · ':'')+(this.expedition?.caption()??game.caption())

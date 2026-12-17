@@ -76,6 +76,7 @@ region=replace(region,'  for(const [kind,x,y,radius] of plans[index])room.blocks
   else for(const [kind,x,y,radius] of plans[index])room.blocks.push({kind,x,y,radius})''')
 region=replace(region,"  prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)","  if(dungeonSpace&&!dungeonSpace.legacyFixture){const size=b.kind==='rock'?88:b.kind==='pot'?54:72;prisonStamp(c,({roots:4,stump:4,rock:5,pot:6,column:7})[b.kind],b.x,b.y-size*.31,size)}else prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)")
 enc=js('encounters')
+enc=enc.replace('hit(Math.cos(a),Math.sin(a),amount)','hit(Math.cos(a),Math.sin(a),dungeonSpace?.region?.5:amount)')
 enc=replace(enc,'Conditions.step(w,api);if(!w.hp||dead)continue','Conditions.step(w,api);if(!w.hp||dead||(dungeonSpace&&!dungeonSpace.legacyFixture&&time<.65))continue')
 lab=js('lab').replace("document.getElementById('landscape').value",'settings.layout')
 fx=cut('const FX =','const sources=')
@@ -148,9 +149,11 @@ units=[
  Path('migration/src/mycelium.js').read_text(),Path('migration/src/bridge.js').read_text(),'}']
 code='\n'.join(units).replace("document.createElement('canvas')",'surface()').replace('cv.focus()','').replace('refreshGear();','').replace('refresh()','')
 # Prison-specific presentation, projectiles and release velocity. No changes to the archive.
+code=replace(code,"Math.hypot(p.x-430,p.y-276)","Math.hypot(p.x-(dungeonSpace?.region?480:430),p.y-276)")
+code=replace(code,"Relics.icon(c,item.id,430,237,42)","Relics.icon(c,item.id,dungeonSpace?.region?480:430,237,42)")
 code=replace(code,"taken.size>=14","(!dungeonSpace?.region&&taken.size>=14)")
-code=replace(code,"HurtRig.hit(hero,amount,dx,dy,interruptForDamage)","HurtRig.hit(hero,amount*(1+.125*((dungeonSpace?.depth??1)-1)),dx,dy,interruptForDamage)")
-code=replace(code,"Heath.prop(c,'altar',430,274,64)", "if(dungeonSpace&&!dungeonSpace.legacyFixture)prisonStamp(c,7,430,276,66);else Heath.prop(c,'altar',430,274,64)")
+code=replace(code,"HurtRig.hit(hero,amount,dx,dy,interruptForDamage)","HurtRig.hit(hero,dungeonSpace?.region?(amount>=1?1:.5):amount,dx,dy,interruptForDamage)")
+code=replace(code,"Heath.prop(c,'altar',430,274,64)", "if(dungeonSpace&&!dungeonSpace.legacyFixture)prisonStamp(c,7,480,276,66);else Heath.prop(c,'altar',430,274,64)")
 code=replace(code,"const k=cells.indexOf(id)","const k=cells.indexOf(id);if(dungeonSpace&&!dungeonSpace.legacyFixture&&gear[id])return prisonStamp(c,({boots:8,bracers:9,crown:10,vest:11})[gear[id]],x,y,size,images.treasury);if(dungeonSpace&&!dungeonSpace.legacyFixture&&k>=0)return prisonStamp(c,k,x,y,size,images.relicIcons)")
 code=replace(code,"w.mark=null;kills++","w.mark=null;kills++;if(w.type==='puff')spores(api,w,w.angle,10,Math.PI/5,132);if(w.type==='nest')for(const sign of [-1,1])sprout(api,'runner',w.x+sign*24,w.y)")
 code=replace(code,"if(image.complete)c.drawImage(image,-24,-7,30,14)","if(a.spore||dungeonSpace&&!dungeonSpace.legacyFixture)prisonStamp(c,12,0,0,28);else if(image.complete)c.drawImage(image,-24,-7,30,14)")

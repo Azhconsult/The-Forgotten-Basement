@@ -196,7 +196,7 @@ test('live Q fuse opens both hidden types, reciprocal links, scarlet key spent o
   r.step();assert(m.rooms[id].doors.includes(a));assert(m.rooms[a].doors.includes(id))
   r.enter(m.rooms[id])
   for(let i=0;i<60;i++)r.step()
-  assert.equal(r.drops.list(id).length,id===m.secret?2:1)
+  if(id===m.secret){assert(r.drops.list(id).length>=3);assert(r.drops.list(id).every(q=>q.n===1))}else assert.equal(r.drops.list(id).length,1)
  }
  Object.assign(g.snapshot().p,{x:530,y:270});r.use();r.use();assert.equal(r.special.red,1)
  const via=m.via[0],from=m.near(via).find(i=>m.main.includes(i))
@@ -220,7 +220,7 @@ test('optional trial, two waves separated by 90 ticks, one persistent chest',()=
  const list=r.drops.list(t.id)
  assert.equal(list.length,1);assert(!list[0].locked)
  r.use();for(let i=0;i<24;i++)r.drops.tick(t.id)
- assert.equal(list.length,3);assert(list[1].n>=4&&list[1].n<=6)
+ assert(list.length>=6&&list.length<=8);assert(list.every(q=>q.n===1))
 })
 import {guardianInput} from './guardian-input.mjs'
 import {create as createCombat} from '../.generated/combat.js'

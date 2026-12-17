@@ -47,7 +47,7 @@ export class Guardian{
      if(live<5)game.summon(this.route.region==='garden'?(v.id===3?'rat':'gnat'):'runner',q.x,q.y)
     }
    }
-   if(e.type==='damage')game.guardHit(e.halfHearts/2*(v?.damage??1),p.x-s.x,p.y-s.y)
+   if(e.type==='damage')game.guardHit(v?.rank?1:v?.5:e.halfHearts/2,p.x-s.x,p.y-s.y)
   }
   if(active&&s.state==='recover'&&v)s.ticks=Math.round(s.ticks*v.recovery*(s.phase===2?.82:1))
   if(!s.hp){
