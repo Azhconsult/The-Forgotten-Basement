@@ -91,6 +91,21 @@ fx=replace(fx,'if(Math.hypot(ox+u*dx-cx,oy+u*dy-cy)<=20)contacts.push({j,u})','i
 fx=replace(fx,'({j,u,d})=>!a.hitTargets.includes(j)&&u>=0&&u<=a.reach&&d<=20+a.width/2','({t,j,u,d})=>!a.hitTargets.includes(j)&&(t.keeperHurtbox?keeperSegmentEntry(t,a.x,a.y,a.x+a.ux*a.reach,a.y+a.uy*a.reach,a.width/2)!==null:u>=0&&u<=a.reach&&d<=20+a.width/2)')
 fx=replace(fx,'d+20+115*dt>=old&&d-20<=a.radius','d+targetRadius(t,a.x,a.y)+115*dt>=old&&d-targetRadius(t,a.x,a.y)<=a.radius')
 fx=replace(fx,'d<=a.radius+20','d<=a.radius+targetRadius(t,a.x,a.y)')
+# Carry the hit coefficient with its individual FX receipt. No shared "last hit".
+fx=replace(fx,'if(t.keeperHurtbox){const k=', 'if(t.keeperHurtbox?.zones){const hit=morelContact(t,ox,oy,a.x,a.y);if(hit)contacts.push({j,...hit})}else if(t.keeperHurtbox){const k=')
+fx=replace(fx,'for(const {j} of contacts)', 'for(const {j,k} of contacts)')
+fx=replace(fx,'receipt?.(targets[j],a.damage,a)', 'receipt?.(targets[j],a.damage,a,k)')
+# Keep each area intersection on the candidate, including the ring's inner edge.
+fx=replace(fx,'return{t,j,u,d}}).filter(({t,j,u,d})','return{t,j,u,d,hit:t.keeperHurtbox?.zones&&morelContact(t,a.x,a.y,a.x+a.ux*a.reach,a.y+a.uy*a.reach,a.width/2)}}).filter(({t,j,u,d,hit})')
+fx=replace(fx,'&&(t.keeperHurtbox?', '&&(t.keeperHurtbox?.zones?hit:t.keeperHurtbox?')
+for kind,condition,inner in [
+ ('rings','d+targetRadius(t,a.x,a.y)+115*dt>=old&&d-targetRadius(t,a.x,a.y)<=a.radius',',old-115*dt'),
+ ('fields','d<=a.radius+targetRadius(t,a.x,a.y)','')]:
+ area_line=next(row for row in fx.splitlines() if row.lstrip().startswith('for(let i='+kind+'.length-1') and condition in row)
+ updated=replace(area_line,'({t,j,d:Math.hypot','({t,j,hit:t.keeperHurtbox?.zones&&morelContact(t,a.x,a.y,a.x,a.y,a.radius'+inner+'),d:Math.hypot')
+ updated=replace(updated,'({j,d,t})','({j,d,t,hit})')
+ fx=replace(fx,area_line,replace(updated,condition,'(t.keeperHurtbox?.zones?hit:'+condition+')'))
+fx=fx.replace('for(const {t,j} of candidates)', 'for(const {t,j,hit} of candidates)').replace('receipt?.(t,a.damage,a)','receipt?.(t,a.damage,a,hit?.k)')
 fx=hurtbox+'\n'+fx
 combat=cut('function update(dt){Relics.tick', "for(const button of document.querySelectorAll('[data-aim]')")
 actors=js('actors').replace('BOAR_PNG','images.boar')
@@ -160,6 +175,14 @@ units=[
  Path('migration/src/keeper-fire.js').read_text().replace('export function','function'),
  Path('migration/src/mycelium.js').read_text(),Path('migration/src/bridge.js').read_text(),'}']
 code='\n'.join(units).replace("document.createElement('canvas')",'surface()').replace('cv.focus()','').replace('refreshGear();','').replace('refresh()','')
+# Non-geometric hits (venom, companion) address the trunk. The helper is
+# stationary, excluded from separation, kill credit and ordinary death events.
+code=replace(code,'(actor,amount,a)=>{room.damage(actor,amount)', '(actor,amount,a,k)=>{room.damage(actor,amount,k)')
+code=replace(code,'function damage(w,n){','function damage(w,n,k){if(w?.keeperHurtbox?.zones)n*=k??.65')
+code=replace(code,"transition(w,'dead');w.moving", "if(w.morelBud){w.hidden=true;return}transition(w,'dead');w.moving")
+code=replace(code,'Conditions.step(w,api);if(!w.hp','Conditions.step(w,api);if(w.morelBud||!w.hp')
+code=replace(code,'for(const w of sorted){if(w.keeperHurtbox)', 'for(const w of sorted){if(w.morelBud)continue;if(w.keeperHurtbox)')
+code=replace(code,'if(struck)hit(ux,uy,a.damage)','if(struck&&(!a.morel||room.actors[0].hp>0))hit(ux,uy,a.damage)')
 # Prison-specific presentation, projectiles and release velocity. No changes to the archive.
 code=replace(code,"Math.hypot(p.x-430,p.y-276)","Math.hypot(p.x-(dungeonSpace?.region?480:430),p.y-276)")
 code=replace(code,"Relics.icon(c,item.id,430,237,42)","Relics.icon(c,item.id,dungeonSpace?.region?480:430,237,42)")
@@ -168,7 +191,7 @@ code=replace(code,"HurtRig.hit(hero,amount,dx,dy,interruptForDamage)","HurtRig.h
 code=replace(code,"Heath.prop(c,'altar',430,274,64)", "if(dungeonSpace&&!dungeonSpace.legacyFixture)prisonStamp(c,7,480,276,66);else Heath.prop(c,'altar',430,274,64)")
 code=replace(code,"const k=cells.indexOf(id)","const k=cells.indexOf(id);if(dungeonSpace&&!dungeonSpace.legacyFixture&&gear[id])return prisonStamp(c,({boots:8,bracers:9,crown:10,vest:11})[gear[id]],x,y,size,images.treasury);if(dungeonSpace&&!dungeonSpace.legacyFixture&&k>=0)return prisonStamp(c,k,x,y,size,images.relicIcons)")
 code=replace(code,"w.mark=null;kills++","w.mark=null;kills++;if(w.type==='puff')spores(api,w,w.angle,10,Math.PI/5,132);if(w.type==='nest')for(const sign of [-1,1])sprout(api,'runner',w.x+sign*24,w.y)")
-code=replace(code,"if(image.complete)c.drawImage(image,-24,-7,30,14)","if(a.keeperFire)keeperFire(c);else if(a.spore||dungeonSpace&&!dungeonSpace.legacyFixture)prisonStamp(c,12,0,0,28);else if(image.complete)c.drawImage(image,-24,-7,30,14)")
+code=replace(code,"if(image.complete)c.drawImage(image,-24,-7,30,14)","if(a.morel)guardianArt?.(c,images,'morelSpore');else if(a.keeperFire)keeperFire(c);else if(a.spore||dungeonSpace&&!dungeonSpace.legacyFixture)prisonStamp(c,12,0,0,28);else if(image.complete)c.drawImage(image,-24,-7,30,14)")
 code=replace(code,"const travelled=Math.hypot(p.x-oldX,p.y-oldY);","if(dungeonSpace&&!dungeonSpace.legacyFixture){momentumX=(p.x-oldX)/dt;momentumY=(p.y-oldY)/dt}const travelled=Math.hypot(p.x-oldX,p.y-oldY);")
 code=replace(code,"const emission=FX.emit(projectiles","const first=projectiles.length;const emission=FX.emit(projectiles")
 code=replace(code,"if(!emission)return;shots+=","""if(!emission)return;
