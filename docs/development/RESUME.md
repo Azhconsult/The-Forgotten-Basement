@@ -1,3 +1,9 @@
+## TECH 0.9.2 · 17.12.2026 · ожидает оценки Шипастого спороноса
+
+[Стенд врагов](https://forgotten-basement-lab-7b3a18.glossykumquat9.chatgpt.site/?arena) · [код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/c59b4725a912609569e8675f405067b75f6b7751) · [порядок приёмки](https://github.com/Azhconsult/The-Forgotten-Basement/blob/dev/phaser-migration/docs/development/ARENA_092.md)
+
+50 боссов, 12 мобов, обрамление входа к боссу, 90 новых кадров одного гриба. Массовую перерисовку отложить до приёмки. Локально 89 тестов прошли. Закрытая публикация № 8, b4ada56a4592bc08a471aed8a5e5e0921bb340b7. Сверены 35 файлов и ответ ?arena. Для отката сохранена № 7, 7ac377270c5d8ad61fcc8ad697d19bc4e4c3656e, TECH 0.9.1 доступна по /previous/.
+
 ## TECH 0.9.1 · 17.12.2026 · ожидает игровой приёмки
 
 [Игровой коммит 6ccb8190f](https://github.com/Azhconsult/The-Forgotten-Basement/commit/6ccb8190f86ecfcf57b49d38c32bb3a0a1557baf) · [план](https://github.com/Azhconsult/The-Forgotten-Basement/blob/6ccb8190f86ecfcf57b49d38c32bb3a0a1557baf/docs/development/TECH_091.md) · [закрытая игра](https://forgotten-basement-lab-7b3a18.glossykumquat9.chatgpt.site/) · [0.9.0](https://forgotten-basement-lab-7b3a18.glossykumquat9.chatgpt.site/previous/).
