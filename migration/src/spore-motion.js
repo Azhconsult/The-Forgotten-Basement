@@ -1,4 +1,4 @@
-// Arena-only motion. Everything advances on simulation ticks, never on draw.
+// Shared encounter motion. Everything advances on simulation ticks, never on draw.
 import {ATTACKS} from '../art/dungeon-003/guardian/boss-rules.mjs'
 
 const clamp=x=>Math.max(0,Math.min(1,x))
@@ -98,14 +98,15 @@ export class SporeMotion{
   this.buds=new Map()
   this.credit=10
  }
- tick(boss,game){
+ tick(boss,game,advanceWorld=true){
   const s=boss.s,old=s.state
   boss.tick(game)
   if(old==='recover'&&s.state==='idle'){
    this.credit+=s.ticks
    s.ticks+=Math.floor(this.credit/20);this.credit%=20
   }
-  game.step()
+  // Campaign has already resolved hero movement, contacts and shots.
+  if(advanceWorld)game.step()
   this.update(s,game.snapshot().actors)
  }
  update(s,actors=[]){

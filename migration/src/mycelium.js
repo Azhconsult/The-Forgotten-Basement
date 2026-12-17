@@ -74,6 +74,7 @@ const animatedMob={draw(c,w){
   c.restore();return
  }
  if(!w.hp)return crumble(c,w)
+ if(w.type==='runner'&&guardianArt?.(c,images,'runner',w))return
  const fly=w.type==='gnat'||w.type==='bird',clock=WolfLab.room.time
  const size=({gnat:36,bird:58,rat:48,runner:48,nest:78,jailer:77})[w.type]
  const index=({gnat:9+Math.floor(clock*10)%2,bird:6,rat:11,runner:13,nest:12,jailer:15})[w.type]

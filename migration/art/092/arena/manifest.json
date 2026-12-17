@@ -1,7 +1,7 @@
 {
   "name": "Шипастый споронос",
   "revision": "0.9.2-arena.1",
-  "scope": "arena/prison-1-2",
+  "scope": "arena+campaign/prison-1-2",
   "atlas": "spore.png",
   "sources": [
     "../walk.png",
@@ -110,5 +110,7 @@
   },
   "clips": "../../../src/spore-motion.js",
   "hz": 60,
-  "approved": false
+  "approved": true,
+  "approvalDate": "2026-12-17",
+  "reference": "5c7deb35bcec3f6f46247c0e0e13e6a127cb0ca0"
 }

@@ -10,6 +10,7 @@ const actors=read('fantasy/src/encounters.js')+'\n'+source('mycelium')+'\n'+
  ar.slice(ar.indexOf('function sees'),ar.indexOf('Encounters.define'))+
  ar.slice(ar.indexOf('const ArrowArt=')).replace(/const image=new Image\(\).*\n/,'const image={};\n')+'\n'
 const adapter=`
+const guardianArt=undefined
 const WolfArt={indexFor:a=>Math.round(a*4/Math.PI)+2}
 const Terrain={correct(){}},Conditions={step(){}},dungeonSpace=null
 const dungeonMaxX=()=>880,dungeonMaxY=()=>475
@@ -43,7 +44,6 @@ function create(images){
 }
 `
 const arena=plain(source('arena'))
- .replace("new URL('../art/092/arena/spore.png?no-inline',import.meta.url).href",JSON.stringify(image('092/arena/spore')))
  .replace(/ if\(location.protocol==='file:'\).*\n/,'\n')
  .replace(/<a id="back".*?<\/a>/,'<span class="offline">Автономный просмотр</span>')
  .replace('Стенд врагов</h1>','Шипастый споронос</h1>')
@@ -63,7 +63,7 @@ const code=moduleText(read('migration/art/dungeon-003/guardian/boss-rules.mjs'),
  moduleText(source('arena-timeline'),'ArenaTimeline,previousPoseTick,nextPoseTick')+
  moduleText(source('spore-motion'),'SporeMotion,sample,track')+moduleText(source('spore-paint'),'paintSpore,paintBud')+
  moduleText(actors+adapter,'create')+arena
-const assets={mycelium:image('campaign/props'),biomeFloor:image('dungeon-003/biome/floor'),death092:image('092/death')}
+const assets={sporeParts:image('092/arena/spore'),mycelium:image('campaign/props'),biomeFloor:image('dungeon-003/biome/floor'),death092:image('092/death')}
 const launch="startArena("+JSON.stringify(assets)+",create,'0.9.2').catch(e=>{document.querySelector('main').textContent='Ошибка запуска. '+e.message})"
 const html=`<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Споронос · TECH 0.9.2</title><style>

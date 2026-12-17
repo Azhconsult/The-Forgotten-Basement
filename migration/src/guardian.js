@@ -1,3 +1,5 @@
+import {SporeMotion} from './spore-motion.js'
+import {paintSpore,paintBud} from './spore-paint.js'
 import {sporeFrame,drawSpore} from './spore.js'
 import {volley} from './volley.js'
 import {selectBoss} from './boss-pool.js'
@@ -6,14 +8,19 @@ const bounds={left:90,right:870,top:130,bottom:463}
 export class Guardian{
  route=undefined
  turn=0
- configure(route,seed){
+ configure(route,seed,campaign=false){
   this.route=route;this.variant=selectBoss(seed,route.region,route.depth)
   this.s=newGuardian(480,295,this.variant.hp)
+  this.spore=campaign&&this.variant.key==='prison-1-2'?new SporeMotion(this.s):null
  }
  s=newGuardian(480,295,138)
  age=0
  flash=0
  moving=false
+ advanceCampaign(game){
+  if(this.spore)this.spore.tick(this,game,false)
+  else this.tick(game)
+ }
  tick(game){
   const s=this.s,{actors,p,health}=game.snapshot()
   if(s.defeated){this.age++;return}
@@ -58,7 +65,15 @@ export class Guardian{
   }
   if(target){target.x=s.x;target.y=s.y}
  }
- art(c,images,layer){
+ art(c,images,layer,actor){
+  if(layer==='runner'){
+   const bud=this.spore?.buds.get(actor.id)
+   if(!bud||!images.sporeParts)return false
+   paintBud(c,images.sporeParts,actor,bud,this.variant.tint)
+   return true
+  }
+  if(layer==='body'&&this.s.hp&&this.spore&&images.sporeParts)
+   return paintSpore(c,images.sporeParts,this,this.spore)
   const s=this.s,t=s.ticks,a=ATTACKS[s.attack],angle=s.aim
   c.save()
   if(layer==='ground'){
@@ -139,7 +154,7 @@ export class Guardian{
    const garden=this.route?.region==='garden'
    const beast=garden&&boss.depth===1&&(boss.id===1||boss.id===2)
    const strike=s.state==='active'||s.state==='windup'&&t<=10||s.state==='recover'&&t>a.recover-9||s.state==='phaseShift'||s.state==='dying'&&t>48
-   if(!garden&&boss?.depth===1&&boss.id===2&&images.attack092){
+   if(!garden&&boss?.depth===1&&boss.id===2&&images.death092&&(!s.hp||images.attack092)){
     drawSpore(c,images,col,sporeFrame(s,this.age,this.moving,a,this.recovery??a?.recover))
    }else if(beast){
     const bird=boss.id===2

@@ -24,8 +24,7 @@ const qa=prisonDemo||guardianDemo||new URLSearchParams(location.search).has('rep
 const labStart=qa&&!prisonDemo&&!guardianDemo&&!new URLSearchParams(location.search).has('world')
 import {setPrisonAtlas} from './drops'
 const textures={
- attack092:new URL('../art/092/attack.png?no-inline',import.meta.url).href,
- walk092:new URL('../art/092/walk.png?no-inline',import.meta.url).href,
+ sporeParts:new URL('../art/092/arena/spore.png?no-inline',import.meta.url).href,
  death092:new URL('../art/092/death.png?no-inline',import.meta.url).href,
 
  world091:new URL('../art/091/world.png',import.meta.url).href,

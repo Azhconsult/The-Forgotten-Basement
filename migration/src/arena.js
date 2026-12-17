@@ -65,12 +65,16 @@ export async function startArena(textures,create,version){
  const $=id=>document.getElementById(id)
  if(location.protocol==='file:')$('back').onclick=e=>{e.preventDefault();location.hash='';location.reload()}
  const images={}
- const parts=new Image()
- parts.src=new URL('../art/092/arena/spore.png?no-inline',import.meta.url).href
- await parts.decode()
- await Promise.all(Object.entries(textures).map(async([key,url])=>{
-  const img=new Image();img.src=url;await img.decode();images[key]=img
- }))
+ // Keep wardrobe and town pages out of the arena. Eager decode of every
+ // atlas in parallel can exhaust the browser's image decode budget.
+ const needed=new Set(('sporeParts death092 world091 rat091 gardenStrike prisonStrike mobStrike crow091 boar091 garden091 prison091 treasury rewards monsters mycelium relicIcons fungusBoss neutral archer boar spider relics arrow wolf extra props grass biomeProps biomeFloor dagger deathPoses fxhammer fxorb throw0').split(' '))
+ await Promise.all(Object.entries(textures).filter(([key])=>needed.has(key)).map(([key,url])=>new Promise((resolve,reject)=>{
+  const img=new Image()
+  img.onload=()=>{images[key]=img;resolve()}
+  img.onerror=()=>reject(new Error('Arena texture: '+key))
+  img.src=url
+ })))
+ const parts=images.sporeParts
  const newGame=()=>create(images,()=>document.createElement('canvas'),{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1})
  let game,motion
  const canvas=main.querySelector('canvas'),ctx=canvas.getContext('2d')

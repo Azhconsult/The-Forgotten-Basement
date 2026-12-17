@@ -63,7 +63,7 @@ export class Expedition{
  private distances=new Map<number,number>()
  route?:{region:'prison'|'garden',depth:number}
  constructor(game:Combat,seed:number,singleCell=false,health?:Snapshot['health'],route?:{region:'prison'|'garden',depth:number}){
-  this.route=route;if(route)this.guardian.configure(route,seed)
+  this.route=route;if(route)this.guardian.configure(route,seed,true)
   this.game=game;this.seed=seed>>>0
   this.map=dungeon(this.seed,1,0)
   // Decide before secret breaches can add new links. Never gate a through route.
@@ -182,7 +182,7 @@ export class Expedition{
   if(!this.room.cleared)this.traps.tick(this.game)
   const s=this.game.snapshot()
   if(this.room.type==='boss'&&!this.space.legacyFixture){
-   this.guardian.tick(this.game)
+   this.guardian.advanceCampaign(this.game)
    if(!this.guardian.s.defeated)return
    if(!this.room.cleared){
     const reward=this.drops.add(this.space.id,'guardian','trinket',1,this.room.seed,{x:348,y:270})
