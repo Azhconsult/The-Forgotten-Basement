@@ -1,3 +1,4 @@
+import {sporeFrame,drawSpore} from './spore.js'
 import {volley} from './volley.js'
 import {selectBoss} from './boss-pool.js'
 import {newGuardian,hurtGuardian,tickGuardian,ATTACKS,direction} from '../art/dungeon-003/guardian/boss-rules.mjs'
@@ -50,7 +51,7 @@ export class Guardian{
    }
    if(e.type==='damage')game.guardHit(v?.rank?1:v?.5:e.halfHearts/2,p.x-s.x,p.y-s.y)
   }
-  if(active&&s.state==='recover'&&v)s.ticks=Math.round(s.ticks*v.recovery*(s.phase===2?.82:1))
+  if(active&&s.state==='recover'&&v){s.ticks=Math.round(s.ticks*v.recovery*(s.phase===2?.82:1));this.recovery=s.ticks}
   if(!s.hp){
    game.snapshot().arrows.length=0
    for(const w of actors.slice(1))if(w.hp>0){w.hp=0;w.age=0;w.phase='dead'}
@@ -138,7 +139,9 @@ export class Guardian{
    const garden=this.route?.region==='garden'
    const beast=garden&&boss.depth===1&&(boss.id===1||boss.id===2)
    const strike=s.state==='active'||s.state==='windup'&&t<=10||s.state==='recover'&&t>a.recover-9||s.state==='phaseShift'||s.state==='dying'&&t>48
-   if(beast){
+   if(!garden&&boss?.depth===1&&boss.id===2&&images.attack092){
+    drawSpore(c,images,col,sporeFrame(s,this.age,this.moving,a,this.recovery??a?.recover))
+   }else if(beast){
     const bird=boss.id===2
     const dying=s.state==='dying'||s.defeated
     const action=s.state==='windup'||s.state==='active'

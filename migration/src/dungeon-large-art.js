@@ -142,6 +142,26 @@ export function paintDungeonLarge(c,prisonStamp,floor,space){
       for(const u of [-26,23])rect(u,v+3,4,4,'#d7ad60')
      }
     }else for(let i=0;i<3;i++)rect(-30,32+i*10,60,8,['#2d2730','#41383b','#554942'][i])
+    if(edge.boss){
+     // Local +y points into the room on all four walls. Preserve the passage.
+     for(const sign of [-1,1]){
+      c.save();c.scale(sign,1)
+      rect(31,0,29,69,'#170f1c');rect(35,0,21,65,'#743040')
+      rect(39,1,13,61,'#b23937');rect(39,2,4,59,'#ef6a3d')
+      for(const v of [3,42,57]){
+       rect(29,v,33,10,'#2d1420');rect(31,v+2,29,6,'#a6653a')
+       rect(32,v+2,26,2,'#ffd57b');rect(42,v+3,5,4,'#ffeabd')
+      }
+      for(let j=0;j<4;j++)rect(57+j*3,11+j*5,7,23-j*5,'#40202a')
+      rect(36,15,19,19,'#351523');rect(39,16,13,14,'#ffe1a3')
+      rect(41,28,9,6,'#f1bc72')
+      for(const a of [40,47])rect(a,21,5,5,'#461621')
+      for(const a of [41,48])rect(a,22,3,2,'#ff4323')
+      rect(44,26,3,3,'#692d2e')
+      c.restore()
+     }
+     rect(-34,0,68,6,'#681b2a');rect(-33,0,66,2,'#ffb35a')
+    }
    }
   }
   c.restore()

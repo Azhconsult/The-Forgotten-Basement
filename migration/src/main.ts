@@ -1,3 +1,4 @@
+import {startArena} from './arena.js'
 import {applyStyle,styles} from './loadouts'
 import {Campaign,Recovery,type Region} from './campaign'
 import {items,type Relic} from './guild'
@@ -23,6 +24,10 @@ const qa=prisonDemo||guardianDemo||new URLSearchParams(location.search).has('rep
 const labStart=qa&&!prisonDemo&&!guardianDemo&&!new URLSearchParams(location.search).has('world')
 import {setPrisonAtlas} from './drops'
 const textures={
+ attack092:new URL('../art/092/attack.png?no-inline',import.meta.url).href,
+ walk092:new URL('../art/092/walk.png?no-inline',import.meta.url).href,
+ death092:new URL('../art/092/death.png?no-inline',import.meta.url).href,
+
  world091:new URL('../art/091/world.png',import.meta.url).href,
  rat091:new URL('../art/091/rat.png',import.meta.url).href,
  gardenStrike:new URL('../art/091/gardenStrike.png',import.meta.url).href,
@@ -456,5 +461,16 @@ class HeathScene extends Phaser.Scene{
   for(const b of el('gear').querySelectorAll('button'))b.classList.toggle('on',slots.some(x=>x&&x===b.dataset.key))
  }
 }
-new Phaser.Game({type:Phaser.CANVAS,width:960,height:540,parent:'play',scene:HeathScene,
+const arena=new URLSearchParams(location.search).has('arena')||location.hash==='#arena'
+if(arena)startArena(textures,create,__VERSION__)
+else {
+ const arenaLink=document.createElement('a')
+ arenaLink.href=location.protocol==='file:'?'#arena':'?arena'
+ arenaLink.textContent='Стенд врагов'
+ arenaLink.style.color='#ffdb92'
+ if(location.protocol==='file:')arenaLink.onclick=()=>setTimeout(()=>location.reload(),0)
+ el('build').after(arenaLink)
+ new Phaser.Game({type:Phaser.CANVAS,width:960,height:540,parent:'play',scene:HeathScene,
  render:{antialias:false,roundPixels:false},fps:{smoothStep:false},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH}})
+
+}

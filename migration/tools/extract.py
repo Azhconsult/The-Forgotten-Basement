@@ -65,7 +65,7 @@ region=replace(region,' function prop(c,id,x,y,size,angle=0){\n  const [u,v,w,h]
 region=replace(region,'c.drawImage(props,u,v,w,h,','c.drawImage(useBiome?images.biomeProps:props,u,v,w,h,')
 region=replace(region,' function ground(c,room,doors){',' function ground(c,room,doors,space){')
 region=replace(region,'  if(doors){\n   const nextKey=room.layout', '''  if(space&&!space.legacyFixture){
-   const size=space.width+'x'+space.height,key=space.region+':'+space.depth+':'+space.type+':'+space.seed+':'+space.id+'-'+room.layout+'-'+space.segments.map(e=>e.cell+':'+e.side+':'+e.state+':'+!!e.breach).join('/')
+   const size=space.width+'x'+space.height,key=space.region+':'+space.depth+':'+space.type+':'+space.seed+':'+space.id+'-'+room.layout+'-'+space.segments.map(e=>e.cell+':'+e.side+':'+e.state+':'+!!e.breach+':'+!!e.boss).join('/')
    let entry=largeLayers.get(size)
    if(!entry){const cv=document.createElement('canvas');cv.width=space.width;cv.height=space.height;entry={cv,key:''};largeLayers.set(size,entry)}
    if(entry.key!==key){paintDungeonLarge(entry.cv.getContext('2d'),prisonStamp,images.biomeFloor,space);entry.key=key}

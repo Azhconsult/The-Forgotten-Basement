@@ -91,7 +91,7 @@ export function geometryFor(layout,map,cell,canLeave=(_from,_to)=>true){
    if(valid&&layout.cellOwner[other]===shape.id)continue
    const linked=valid&&map.rooms[i]?.doors.includes(other)&&map.rooms[other]?.doors.includes(i)
    const state=linked?(canLeave(i,other)?'open':'shut'):'wall'
-   const edge={cell:i,side,ox,oy,state}
+   const edge={cell:i,side,ox,oy,state,boss:!!linked&&map.rooms[other].type==="boss"}
    if(linked){
     const vertical=side===0||side===2,sign=side===1||side===2?1:-1
     const plane=vertical?oy+(side===0?40:500):ox+(side===1?920:40)
