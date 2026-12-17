@@ -1,3 +1,5 @@
+import {SporeMotion} from './spore-motion.js'
+import {paintSpore,paintBud} from './spore-paint.js'
 import {Guardian} from './guardian.js'
 import {selectBoss} from './boss-pool.js'
 import {ATTACKS} from '../art/dungeon-003/guardian/boss-rules.mjs'
@@ -44,7 +46,7 @@ export async function startArena(textures,create,version){
  .compass span{place-self:center;color:#e3b06d}
  p{font-size:14px;line-height:1.55;color:#c6bbba;margin:12px 0}
  @media(max-width:850px){.desk{grid-template-columns:1fr}aside{grid-template-columns:1fr 1fr}.bar output{margin:0}.top h1{font-size:23px}}
- </style><div class="top"><div><div class="tag">THE FORGOTTEN BASEMENT　 /　 TECH ${version}</div><h1>Стенд врагов</h1></div><a id="back" href="${location.pathname}">← В игру</a></div>
+ </style><div class="top"><div><div class="tag">THE FORGOTTEN BASEMENT　 /　 TECH ${version} · АРЕНА 01</div><h1>Стенд врагов</h1></div><a id="back" href="${location.pathname}">← В игру</a></div>
  <div class="desk"><section><div class="well"><div class="bar"><h2 id="who">Загрузка…</h2><output id="where"></output></div>
  <canvas width="960" height="540" aria-label="Арена"></canvas>
  <div class="bar"><button id="pauseBtn">Пауза</button><button id="prev" title="Предыдущий кадр (←)">Кадр −</button><button id="next" title="Следующий кадр (→)">Кадр +</button>
@@ -57,18 +59,29 @@ export async function startArena(textures,create,version){
  <label>Модель<select id="model"></select></label><button id="summon">Призвать заново</button>
  <div class="tag">АНИМАЦИЯ</div><div id="actions" style="display:grid;grid-template-columns:1fr 1fr;gap:5px"></div>
  <label>Направление</label><div class="compass"></div>
+ <label id="paletteLabel">Окрас · без смены характеристик<select id="palette"><option value="0">Обычный</option><option value="178">Лазурь</option><option value="324">Багрянец</option><option value="33">Янтарь</option><option value="96">Малахит</option><option value="243">Аметист</option></select></label>
  <label id="hitLabel">Приём<select id="hit"><option value="sweep">Взмах</option><option value="slam">Удар</option><option value="charge">Рывок</option><option value="roots">Призыв</option></select></label>
  </aside></div>`
  const $=id=>document.getElementById(id)
  if(location.protocol==='file:')$('back').onclick=e=>{e.preventDefault();location.hash='';location.reload()}
  const images={}
+ const parts=new Image()
+ parts.src=new URL('../art/092/arena/spore.png?no-inline',import.meta.url).href
+ await parts.decode()
  await Promise.all(Object.entries(textures).map(async([key,url])=>{
   const img=new Image();img.src=url;await img.decode();images[key]=img
  }))
  const newGame=()=>create(images,()=>document.createElement('canvas'),{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1})
- let game
+ let game,motion
  const canvas=main.querySelector('canvas'),ctx=canvas.getContext('2d')
  const floor=document.createElement('canvas');floor.width=960;floor.height=540
+ // The inspection camera can follow indefinitely without a jump at clip wrap.
+ const tile=document.createElement('canvas');tile.width=tile.height=512
+ const tc=tile.getContext('2d')
+ for(const a of [-1,1])for(const b of [-1,1]){
+  tc.save();tc.translate(256,256);tc.scale(a,b);tc.drawImage(images.biomeFloor,0,0,256,256);tc.restore()
+ }
+ const trackFloor=ctx.createPattern(tile,'repeat')
  const list=roster(),modes=['Бой','Ходьба','Атака','Смерть']
  let mode=0,dir=3,paused=false,t=0,boss,mob,entry,target={x:250,y:372},focus={x:480,y:285},scale=1
  const dirs=['→','↘','↓','↙','←','↖','↑','↗']
@@ -89,7 +102,7 @@ export async function startArena(textures,create,version){
  }
  function pause(value){paused=value;carry=0;$('pauseBtn').textContent=value?'Продолжить':'Пауза';if(value)draw()}
  function initActors(at){
-  target={...at};game=newGame()
+  target={...at};game=newGame();motion=null
   const {type,region,depth,seed}=entry
   boss=type?null:new Guardian()
   game.newRun(918)
@@ -98,6 +111,10 @@ export async function startArena(textures,create,version){
   if(boss){
    boss.configure({region,depth},seed);mob.hp=boss.s.hp
    boss.s.x=480;boss.s.y=310
+   if(boss.variant.key==='prison-1-2'){
+    boss.variant.tint=Number($('palette').value)
+    motion=new SporeMotion(boss.s)
+   }
   }
  }
  function spawn(){
@@ -105,7 +122,8 @@ export async function startArena(textures,create,version){
   const {type,region,depth}=entry
   $('who').textContent=entry.name
   $('where').textContent=type?'Моб':(region==='garden'?'Сад':'Тюрьма')+' · этаж '+depth
-  $('spec').textContent=entry===list[2]?'Шипастый споронос · кандидат в эталоны · 192 × 192 · пять ракурсов и три зеркальных направления.':'Текущая игровая модель · без замены графики.'
+  $('paletteLabel').style.display=motion?'grid':'none'
+  $('spec').textContent=motion?'Споронос · Призыв виден в бою после первого взмаха. Для проверки рывка выберите его в списке приёмов. В ходьбе камера следует за шагом. В ходьбе и атаке кадр равен 1/60 с.':'Текущая игровая модель · без замены графики.'
   $('hitLabel').hidden=!!type
   for(const b of $('actions').children)b.classList.toggle('on',b.textContent===modes[mode])
   for(const b of main.querySelectorAll('.compass button'))b.classList.toggle('on',b.textContent===dirs[dir])
@@ -127,6 +145,23 @@ export async function startArena(textures,create,version){
     s.ticks=h.windup-u+(s.state==='windup'?0:h.active)+(s.state==='recover'?h.recover:0)
     if(attack==='charge'){const d=8*Math.min(h.active,Math.max(0,u-h.windup))-96;s.x+=x*d;s.y+=y*d}
    }
+   if(motion&&mode!==3){
+    // Seek by absolute tick. Two stride periods are sufficient to settle
+    // both support anchors. Charge is a single 24-tick push per clip.
+    const walk=mode===1
+    const u=walk?at:at%(h.windup+h.active+h.recover)
+    const start=walk?Math.max(0,Math.floor(u/18)*18-36):Math.min(u,h.windup)
+    const distance=i=>walk?i*boss.variant.speed:attack==='charge'?h.speed*Math.max(0,Math.min(h.active,i-h.windup))-96:0
+    const place=i=>{const d=distance(i);s.x=480+x*d;s.y=310+y*d}
+    place(start)
+    motion=new SporeMotion(s)
+    if((u>h.windup&&attack==='charge')||walk){
+     for(let i=start+1;i<=u;i++){
+      place(i)
+      motion.legs.step(s.x,s.y,!walk&&i<=h.windup+h.active)
+     }
+    }
+   }
    if(mode===3){s.state='dying';s.ticks=Math.max(1,90-at%120);s.hp=0}
   }else{
    const u=at%90
@@ -139,6 +174,7 @@ export async function startArena(textures,create,version){
   target={...at}
   const snap=game.snapshot()
   Object.assign(snap.p,target)
+  if(motion){motion.tick(boss,game);return}
   if(boss)boss.tick(game)
   game.step()
  }
@@ -149,6 +185,7 @@ export async function startArena(textures,create,version){
   if(game.snapshot().health.dead||!mob.hp&&mob.age>1)spawn()
  }
  function sporeKey(at){
+  if(motion&&mode!==3)return at
   pose(at)
   return sporeFrame(boss.s,at,boss.moving,ATTACKS[boss.s.attack],ATTACKS[boss.s.attack]?.recover).join(':')
  }
@@ -167,22 +204,46 @@ export async function startArena(textures,create,version){
  function draw(){
   const s=boss?.s||mob
   scale=+$('zoom').value;focus=scale===1?{x:480,y:270}:{x:s.x,y:s.y-(boss?66:26)}
+  if(motion&&mode===1&&scale===1)focus={x:s.x,y:s.y-40}
+  if(motion&&mode===2&&s.attack==='charge'){
+   // Keep the inspection camera on the boss across the loop boundary.
+   focus={x:s.x,y:s.y-(scale===1?40:66)}
+  }
   ctx.save();ctx.translate(480,270);ctx.scale(scale,scale);ctx.translate(-focus.x,-focus.y)
-  ctx.fillStyle='#17121b';ctx.fillRect(-960,-540,2880,1620);ctx.drawImage(floor,0,0)
+  if(motion&&(mode===1||mode===2&&s.attack==='charge')){
+   const h=ATTACKS.charge
+   const loops=mode===1?0:Math.floor(t/(h.windup+h.active+h.recover))
+   const shift=loops*h.active*h.speed
+   ctx.save();ctx.translate(-shift*Math.cos(s.aim),-shift*Math.sin(s.aim))
+   const x=focus.x+shift*Math.cos(s.aim)-481,y=focus.y+shift*Math.sin(s.aim)-271
+   ctx.fillStyle=trackFloor;ctx.fillRect(x,y,962,542)
+   ctx.fillStyle='#21182b54';ctx.fillRect(x,y,962,542);ctx.restore()
+  }else{
+   ctx.fillStyle='#17121b';ctx.fillRect(-960,-540,2880,1620);ctx.drawImage(floor,0,0)
+  }
   if(!mode){
    game.groundEffects(ctx)
    ctx.strokeStyle='#ffce74';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(target.x,target.y,23,10,0,0,7);ctx.stroke()
    game.hubHero(ctx,target.x,target.y,0,0,false,false)
   }
-  if(boss)boss.art(ctx,images,'body')
-  game.actors(ctx,false);game.actors(ctx,true)
+  if(motion&&mode!==3&&s.hp){
+   const runners=game.snapshot().actors.filter(w=>w.type==='runner'&&w.hp>0)
+   const drawRunner=w=>paintBud(ctx,parts,w,motion.buds.get(w.id),boss.variant.tint)
+   for(const w of runners)if(w.y<s.y)drawRunner(w)
+   paintSpore(ctx,parts,boss,motion)
+   for(const w of runners)if(w.y>=s.y)drawRunner(w)
+  }else{
+   if(boss)boss.art(ctx,images,'body')
+   game.actors(ctx,false);game.actors(ctx,true)
+  }
   if(!mode)game.effects(ctx)
   ctx.restore()
   const state=s.state||s.phase
   const label=({idle:boss?.moving?'Ходьба':'Стойка',windup:'Замах',active:'Удар',recover:'Возврат',recovery:'Возврат',chase:'Преследование',dead:'Смерть',dying:'Смерть',dive:'Бросок',charge:'Рывок'})[state]||state
-  const frame=entry===list[2]?' · '+(sporeFrame(s,boss.age,boss.moving,ATTACKS[s.attack],boss.recovery??ATTACKS[s.attack]?.recover)[1]+1)+'/6':''
+  const frame=motion&&mode!==3?' · '+dirs[motion.row]:entry===list[2]?' · '+(sporeFrame(s,boss.age,boss.moving,ATTACKS[s.attack],boss.recovery??ATTACKS[s.attack]?.recover)[1]+1)+'/6':''
   $('prev').disabled=t===0
-  const caption=label+frame+' · '+t
+  const verb=motion&&s.state==='active'?({roots:'Призыв',charge:'Рывок',sweep:'Взмах',slam:'Удар'})[s.attack]:label
+  const caption=verb+frame+' · '+t
   if($('phase').textContent!==caption)$('phase').textContent=caption
  }
  modes.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{mode=i;spawn()};$('actions').append(b)})
@@ -203,10 +264,14 @@ export async function startArena(textures,create,version){
   // An automatic respawn must not accidentally release frame-by-frame pause.
   pause(true)
  }
+ $('palette').onchange=()=>{
+  if(motion){boss.variant.tint=Number($('palette').value);draw()}
+ }
  $('zoom').onchange=draw
  canvas.onclick=e=>{
   const box=canvas.getBoundingClientRect()
-  target={x:Math.max(90,Math.min(870,focus.x+(960*(e.clientX-box.left)/box.width-480)/scale)),y:Math.max(125,Math.min(465,focus.y+(540*(e.clientY-box.top)/box.height-270)/scale))}
+  const center=motion&&mode===1?{x:480,y:270}:focus
+  target={x:Math.max(90,Math.min(870,center.x+(960*(e.clientX-box.left)/box.width-480)/scale)),y:Math.max(125,Math.min(465,center.y+(540*(e.clientY-box.top)/box.height-270)/scale))}
   if(mode){mode=0;spawn()}else{timeline.branch(t);if(paused)draw()}
  }
  window.onkeydown=e=>{

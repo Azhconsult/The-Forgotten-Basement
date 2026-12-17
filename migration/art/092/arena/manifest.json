@@ -1,0 +1,114 @@
+{
+  "name": "Шипастый споронос",
+  "revision": "0.9.2-arena.1",
+  "scope": "arena/prison-1-2",
+  "atlas": "spore.png",
+  "sources": [
+    "../walk.png",
+    "../attack.png",
+    "../../campaign/monsters.png"
+  ],
+  "build": "node migration/tools/pack-spore.mjs",
+  "size": [
+    960,
+    256
+  ],
+  "views": [
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N"
+  ],
+  "mirror": [
+    "SE",
+    "E",
+    "NE"
+  ],
+  "body": {
+    "size": [
+      192,
+      180
+    ],
+    "pivot": [
+      96,
+      168
+    ],
+    "worldOffset": [
+      0,
+      -18
+    ],
+    "scale": 0.8645833333333334
+  },
+  "parts": {
+    "boot": [
+      320,
+      192,
+      40,
+      22
+    ],
+    "claw": [
+      384,
+      192,
+      96,
+      64
+    ],
+    "limb": [
+      480,
+      192,
+      64,
+      32
+    ],
+    "cap": [
+      0,
+      192,
+      64,
+      64
+    ],
+    "front": [
+      64,
+      192,
+      64,
+      64
+    ],
+    "back": [
+      192,
+      192,
+      64,
+      64
+    ],
+    "profile": [
+      256,
+      192,
+      64,
+      64
+    ],
+    "runnerFoot": [
+      140,
+      241,
+      16,
+      15
+    ],
+    "runnerHand": [
+      133,
+      226,
+      14,
+      15
+    ],
+    "emergingCap": [
+      544,
+      192,
+      64,
+      64
+    ],
+    "soil": [
+      608,
+      192,
+      64,
+      64
+    ]
+  },
+  "clips": "../../../src/spore-motion.js",
+  "hz": 60,
+  "approved": false
+}
