@@ -47,7 +47,7 @@ export function morelGround(c,boss){
  for(const p of boss.morel.dust){const u=p.age/18;oval(c,p.x,p.y-4-u*10,5+u*13,3+u*6,`rgba(158,132,91,${.35*(1-u)})`)}
  if(!h||s.state!=='windup'){c.restore();return}
  const f=clamp(1-s.ticks/h.windup);c.lineWidth=2;c.strokeStyle=`rgba(184,216,85,${.35+.45*f})`;c.fillStyle=`rgba(165,190,69,${.05+.14*f})`;
- const circle=(x,y,r,a=0,b=TAU)=>{c.beginPath();if(b-a<TAU-.001)c.moveTo(x,y);c.arc(x,y,r,a,b);c.closePath();c.fill();c.stroke()};
+ const circle=(x,y,r,a=0,b=TAU)=>{c.fillStyle=`rgba(165,190,69,${.05+.14*f})`;c.beginPath();if(b-a<TAU-.001)c.moveTo(x,y);c.arc(x,y,r,a,b);c.closePath();c.fill();c.stroke()};
  if(s.attack==='roots'){for(const q of s.targets){circle(q.x,q.y,h.radius);for(let i=0;i<8;i++){const a=i*TAU/8,r=h.radius*(.75+.2*Math.sin(i+f*4));oval(c,q.x+Math.cos(a)*r,q.y+Math.sin(a)*r,2+2*f,1.5,'#b3c661')}}}
  else if(s.attack==='charge'){let x=s.x,y=s.y;for(let i=0;i<=h.active;i++){if(i%6===0)circle(x,y,h.radius);x=Math.max(90,Math.min(870,x+Math.cos(s.aim)*h.speed));y=Math.max(130,Math.min(463,y+Math.sin(s.aim)*h.speed))}}
  else circle(s.x,s.y,h.radius,s.attack==='sweep'?s.aim-h.halfAngle:0,s.attack==='sweep'?s.aim+h.halfAngle:TAU);
