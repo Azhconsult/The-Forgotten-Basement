@@ -26,6 +26,10 @@ export function encounterFor(g,d,blocks=[],budgetOverride){
   if(!allowed.length)break
   const kind=weighted(allowed,random());roster.push(kind);counts[kind.id]=(counts[kind.id]??0)+1;left-=kind.cost
  }
+ if(g.region&&roster.some(k=>k.id==='bird')){
+  const flock=roster.find(k=>k.id==='bird')
+  while(roster.filter(k=>k.id==='bird').length<Math.min(6,3+g.depth)&&roster.length<10)roster.push(flock)
+ }
  const ports=g.ports.map(p=>({[p.axis]:p.plane,[p.cross]:p.center})),spawn=[]
  const safe=(p,k)=>p.x>=100&&p.x<=g.width-100&&p.y>=135&&p.y<=g.height-85&&ports.every(q=>distance(p,q)>=180)&&blocks.every(b=>distance(p,b)>=b.radius+k.radius+18)&&spawn.every(q=>distance(p,q)>=75)
  for(const k of roster){

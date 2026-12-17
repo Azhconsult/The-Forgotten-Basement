@@ -2,7 +2,7 @@
 export function volley(region,v,s,turn,depth){
  const shots=[],tau=2*Math.PI,n=v?.count??8,speed=122+8*depth
  const add=(angle,mult=1,curve=0,x=0,y=0,range=395)=>{
-  shots.push({x:s.x+x,y:s.y+y,a:s.aim+angle,speed:speed*mult,curve,remaining:range,damage:v?.rank?1:.5,spore:true})
+  shots.push({x:s.x+x,y:s.y+y,a:s.aim+angle+(depth>1?(depth-1)*.075*turn:0),speed:speed*mult,curve:curve+(depth>1?(depth%2?1:-1)*.0015*(depth-1):0),remaining:range,damage:v?.rank?1:.5,spore:true})
  }
  if(s.attack==='roots'&&v?.final){
   for(let i=0;i<16;i++)if(i%8>=2)add(Math.PI*i/8+turn*.32,(s.phase===1?116:148)/speed,s.phase===1?.008:-.012,0,0,450)

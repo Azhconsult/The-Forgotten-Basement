@@ -59,6 +59,20 @@ function crumble(c,w){
  c.restore()
 }
 const animatedMob={draw(c,w){
+ if(w.type==='bird'||w.type==='rat'){
+  const bird=w.type==='bird',cell=bird?96:64,size=bird?54:51,clock=WolfLab.room.time
+  const dir=(Math.round(w.angle/(Math.PI/4))+8)%8
+  const row=w.hp?[2,1,0,1,2,3,4,3][dir]:5
+  const attack=w.phase==='windup'||w.phase==='dive'||w.phase==='recovery'&&w.age<.15
+  const frame=!w.hp?Math.min(5,Math.floor(w.age*9)):attack?(w.phase==='windup'?4:5):Math.floor((bird?clock*12:w.walk*1.95)+w.id)%4
+  const lift=bird?Math.max(0,1-(w.hp?0:w.age*2))*(13+4*Math.sin(clock*9+w.id)):0
+  c.save();c.translate(Math.round(w.x),Math.round(w.y))
+  if([0,1,7].includes(dir))c.scale(-1,1)
+  if(!w.hp)c.globalAlpha=Math.max(0,1-(w.age-.55)*2)
+  c.fillStyle='#160f1955';c.beginPath();c.ellipse(0,0,14,5,0,0,Math.PI*2);c.fill()
+  c.drawImage(bird?images.crow091:images.rat091,cell*frame,cell*row,cell,cell,-size/2,-size+7-lift,size,size)
+  c.restore();return
+ }
  if(!w.hp)return crumble(c,w)
  const fly=w.type==='gnat'||w.type==='bird',clock=WolfLab.room.time
  const size=({gnat:36,bird:58,rat:48,runner:48,nest:78,jailer:77})[w.type]
@@ -69,7 +83,10 @@ const animatedMob={draw(c,w){
   const k=1-w.rising/.55
   prisonStamp(c,k<.7?12:13,w.x,w.y-16*k,Math.round(18+30*k),images.monsters)
  }else{
-  prisonStamp(c,index,w.x,w.y-size*.38-lift,size,images.monsters)
+  c.save();c.translate(w.x,w.y)
+  if(Math.cos(w.angle)>0)c.scale(-1,1)
+  c.rotate(w.phase==='windup'?.17:Math.sin(w.walk*2)*.08)
+  prisonStamp(c,index,0,-size*.38-lift,size,images.monsters);c.restore()
  }
  if(w.phase==='windup')prisonStamp(c,12,w.x+Math.cos(w.angle)*22,w.y-27+Math.sin(w.angle)*22,16+18*w.age)
  c.restore()
@@ -78,7 +95,31 @@ for(const [type,hp,speed,radius] of [['gnat',1,76,11],['bird',2,96,17],['runner'
  Encounters.define(type,{hp,speed,radius,contactRadius:radius+9,contactDamage:.5,contactCooldown:1},
  ({w,s,d,a,dt,world})=>{
   if(w.rising>0){w.rising-=dt;return}
-  if(type==='jailer'||type==='bird'){
+  if(type==='rat'||type==='bird'){
+   const bird=type==='bird',depth=dungeonSpace?.depth??1
+   const cycle=world.time%3.3
+   if(w.phase==='windup'){
+    if(w.age>=(bird?.36:.2))Encounters.transition(w,'dive')
+    return
+   }
+   if(w.phase==='dive'){
+    Encounters.move(w,dt*s.speed*(bird?2.45:1.75))
+    if(w.age>(bird?.43:.22))Encounters.transition(w,'recovery')
+    return
+   }
+   if(w.phase==='recovery'){if(w.age>.62)Encounters.transition(w,'chase');return}
+   if((!bird&&d<58)||(bird&&cycle>=2.2&&cycle<2.35&&d<260)){
+    Encounters.turn(w,a);Encounters.transition(w,'windup');return
+   }
+   if(bird){
+    const dead=world.actors.reduce((n,q)=>n+Number(q.type==='bird'&&q.hp<=0),0)
+    const side=dead%2?-1:1
+    const orbit=depth===1?0:Math.min(2.12,Math.max(0,1.57+(118-d)*.015))
+    Encounters.turn(w,a+side*orbit*(depth>=4&&w.id%2?-1:1))
+    Encounters.move(w,dt*s.speed);return
+   }
+  }
+  if(type==='jailer'){
    if(w.phase==='windup'){
     if(w.age>=.9){
      spores(world,w,w.angle-.25,3,.25,160);Encounters.transition(w,'recovery')

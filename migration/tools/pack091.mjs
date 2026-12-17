@@ -1,0 +1,33 @@
+import {createCanvas,loadImage} from '@napi-rs/canvas'
+import fs from 'node:fs'
+const root='migration/art/091/'
+const manifest={}
+for(const name of ['rat','crow','boar','garden','prison']){
+ const img=await loadImage(root+'source/'+name+'.png')
+ const boss=img.width!==img.height,cols=boss?5:6,rows=boss?4:6,size=boss?112:name==='rat'?64:96
+ const sheet=createCanvas(cols*size,rows*size),ctx=sheet.getContext('2d')
+ const cuts=boss?[0,280,560,841,1120,1402]:[0,219,430,620,823,1034,1254]
+ const lines=boss?(name==='garden'?[0,275,540,811,1122]:[0,265,543,810,1122]):[0,210,417,622,826,1040,1254]
+ const frames=[]
+ for(let i=0;i<rows*cols;i++){
+  const col=i%cols,row=Math.floor(i/cols)
+  const x=cuts[col],y=lines[row],w=cuts[col+1]-x,h=lines[row+1]-y
+  const cv=createCanvas(w,h),c=cv.getContext('2d');c.drawImage(img,-x,-y)
+  const data=c.getImageData(0,0,w,h),a=data.data
+  let l=w,r=0,t=h,b=0
+  for(let j=0;j<w*h;j++){
+   if(a[j*4+3]<120){a[j*4+3]=0;continue}
+   const xx=j%w,yy=Math.floor(j/w)
+   l=Math.min(l,xx);r=Math.max(r,xx);t=Math.min(t,yy);b=Math.max(b,yy)
+  }
+  if(r-l<60||b-t<40)throw Error(name+i)
+  c.putImageData(data,0,0)
+  const s=(size-4)/Math.max(w,h-10)
+  const dx=col*size+Math.round((size-(r-l+1)*s)/2),dy=row*size+size-2-Math.round((b-t+1)*s)
+  ctx.drawImage(cv,l,t,r-l+1,b-t+1,dx,dy,Math.round((r-l+1)*s),Math.round((b-t+1)*s))
+  frames.push({source:[x+l,y+t,r-l+1,b-t+1],rect:[col*size,row*size,size,size],anchor:[size/2,size-2]})
+ }
+ manifest[name]={cols,rows,size,frames}
+ fs.writeFileSync(root+name+'.png',sheet.toBuffer('image/png'))
+}
+fs.writeFileSync(root+'frames.json',JSON.stringify(manifest))

@@ -116,7 +116,7 @@ export class GuildUI{
    for(const region of ['prison','garden'] as const){
     const row=s.ledger[region]
     const champions=row.reduce((n,x)=>n+(x>>1).toString(2).split('1').length-1,0)
-    html+='<div class="row">'+(region==='garden'?'Сад':'Тюрьма')+' · '+row.filter(Boolean).length+'/5 · Чемпионы '+champions+'/25</div>'
+    html+='<div class="row">'+(region==='garden'?'Сад':'Тюрьма')+' · '+row.filter(Boolean).length+'/25 · Чемпионы '+champions+'/125</div>'
    }
    html+='<p>Тематические находки · '+found.length+'/13</p><small>'+(found.map(r=>r[1]).join(' · ')||'Победите босса и вернитесь через проход.')+'</small><p class="muted">На время разработки все предметы доступны в обоих подземельях.</p>'
   }

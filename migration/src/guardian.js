@@ -41,10 +41,11 @@ export class Guardian{
    if(e.type==='attack'&&s.attack==='roots'&&this.route){
     // Frequent summoners keep their ground attacks but send smaller groups on early floors.
     const frequent=this.route.region==='prison'?v.id===1:v.id===3
-    const limit=v.minions-Number(frequent&&this.route.depth<=2)
+    const crow=this.route.region==='garden'&&v.depth===1&&v.id===2
+    const limit=crow?3:v.minions-Number(frequent&&this.route.depth<=2)
     for(const q of s.targets.slice(-limit)){
      const live=actors.filter(w=>w.hp>0).length
-     if(live<5)game.summon(this.route.region==='garden'?(v.id===3?'rat':'gnat'):'runner',q.x,q.y)
+     if(live<6)game.summon(crow?'bird':this.route.region==='garden'?(v.id===3?'rat':'gnat'):'runner',q.x,q.y)
     }
    }
    if(e.type==='damage')game.guardHit(v?.rank?1:v?.5:e.halfHearts/2,p.x-s.x,p.y-s.y)
@@ -60,7 +61,7 @@ export class Guardian{
   const s=this.s,t=s.ticks,a=ATTACKS[s.attack],angle=s.aim
   c.save()
   if(layer==='ground'){
-   if(s.state==='windup'||s.state==='active'||s.state==='recover'&&t>a.recover-10){
+   if(!this.route&&(s.state==='windup'||s.state==='active'||s.state==='recover'&&t>a.recover-10)){
     const preparing=s.state==='windup',power=preparing?1-t/a.windup:1
     const cloud=(x,y,r,arc=Math.PI,n=32)=>{
      const g=c.createRadialGradient(x,y,0,x,y,r)
@@ -127,7 +128,27 @@ export class Guardian{
    if(dir.includes('e'))c.scale(-1,1)
    const boss=this.variant
    if(boss?.tint)c.filter='hue-rotate('+boss.tint+'deg) saturate(1.25)'
-   if(boss&&boss.frame>=0&&pose!=='fallen'){
+   const garden=this.route?.region==='garden'
+   const beast=garden&&boss.depth===1&&(boss.id===1||boss.id===2)
+   if(beast){
+    const bird=boss.id===2
+    const dying=s.state==='dying'||s.defeated
+    const action=s.state==='windup'||s.state==='active'
+    const k=dying?Math.max(0,Math.min(5,Math.floor((90-t)/15))):action?(s.state==='active'?5:bird&&s.attack==='roots'?Math.floor(this.age/5)%2+4:4):Math.floor(this.age/(bird?5:7))%4
+    const size=bird?174:150
+    c.drawImage(bird?images.crow091:images.boar091,96*k,96*(dying?5:col),96,96,-size/2,-size+16,size,size)
+    if(bird&&s.state==='windup'&&s.attack==='roots'){
+     const f=1-t/a.windup
+     for(const side of [-1,1])c.drawImage(images.crow091,96*(Math.floor(this.age/4)%4),0,96,96,side*(36+60*f)-22,-85-50*f,44,44)
+    }
+   }else if(boss&&boss.index>=0){
+    const idx=boss.index
+    const tilt=s.state==='windup'?-.16*(1-t/a.windup):s.state==='active'?.14:this.moving?Math.sin(this.age*.26)*.065:0
+    c.rotate(tilt)
+    if(s.state==='dying'||s.defeated){c.rotate(-1.35*(s.defeated?1:1-t/90));c.globalAlpha=s.defeated?.18:Math.max(.18,t/90)}
+    c.drawImage(garden?images.garden091:images.prison091,idx%5*112,Math.floor(idx/5)*112,112,112,-73,-133,146,146)
+   }else if(boss&&boss.frame>=0&&pose!=='fallen'){
+    c.rotate(s.state==='windup'?-.18*(1-t/a.windup):s.state==='active'?.16:this.moving?Math.sin(this.age*.26)*.075:0)
     const f=boss.frame,sz=pose==='windup'?162:pose==='slam'?140:150
     c.drawImage(images.monsters,f%4*64,Math.floor(f/4)*64,64,64,-sz/2,-sz+14,sz,sz)
    }else if(!boss||boss.frame<0)c.drawImage(images.fungusBoss,frame%4*64,Math.floor(frame/4)*64,64,64,-75,-136,150,150)

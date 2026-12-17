@@ -63,7 +63,7 @@ test('stable boss rarity, champions and final source of corruption',()=>{
    const b=selectBoss(i,r,1)
    assert.deepEqual(b,selectBoss(i,r,1))
    count[b.id]++;variants.add(b.id+':'+b.rank)
-   assert.equal(selectBoss(i,'garden',5).id,4)
+   assert(selectBoss(i,'garden',5).final)
   }
   assert.equal(variants.size,30)
   count.forEach((v,i)=>assert(Math.abs(v-weights[i]*100)<160))
@@ -245,4 +245,16 @@ test('a key cannot skip the ambush, a shop charges once on contact',()=>{
  r.enter(find('shop'));const o=r.special.stock.get(r.room.id).find(o=>o.resource==='bomb')
  r.drops.receive('cash',10);Object.assign(g.snapshot().p,{x:o.x,y:o.y})
  r.step();r.step();assert.equal(r.drops.coins,10-o.price);assert.equal(r.drops.bombs,1)
+})
+test('disjoint floor pools and exact heart increments, including projectiles',()=>{
+ const keys=new Set(),names=new Set()
+ for(const region of ['prison','garden'])for(let depth=1;depth<=5;depth++)for(let seed=0;seed<500;seed++){
+  const b=selectBoss(seed,region,depth)
+  keys.add(b.key);names.add(b.name.split(' · ')[0])
+  assert.equal(.5*b.damage,b.rank?1:.5)
+  for(const a of volley(region,b,{attack:'slam',aim:0,x:480,y:285},1,depth))assert.equal(a.damage,b.rank?1:.5)
+ }
+ assert.equal(keys.size,50);assert.equal(names.size,50)
+ const l=blankLedger();recordVictory(l,{region:'prison',depth:5,id:4,rank:1})
+ assert.equal(l.prison[24],2);assert.equal(l.prison[4],0);assert(validLedger(l))
 })

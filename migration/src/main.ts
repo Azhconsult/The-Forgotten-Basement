@@ -23,6 +23,12 @@ const qa=prisonDemo||guardianDemo||new URLSearchParams(location.search).has('rep
 const labStart=qa&&!prisonDemo&&!guardianDemo&&!new URLSearchParams(location.search).has('world')
 import {setPrisonAtlas} from './drops'
 const textures={
+ rat091:new URL('../art/091/rat.png',import.meta.url).href,
+ crow091:new URL('../art/091/crow.png',import.meta.url).href,
+ boar091:new URL('../art/091/boar.png',import.meta.url).href,
+ garden091:new URL('../art/091/garden.png',import.meta.url).href,
+ prison091:new URL('../art/091/prison.png',import.meta.url).href,
+
  treasury:new URL('../art/campaign/treasury.png',import.meta.url).href,
  rewards:new URL('../art/campaign/rewards.png',import.meta.url).href,
  monsters:new URL('../art/campaign/monsters.png',import.meta.url).href,
