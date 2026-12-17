@@ -1,3 +1,4 @@
+import {panel,RunHud} from './hud091.ts'
 import {FloorTalent} from './loadouts.ts'
 import {FloorTraps} from './traps.ts'
 import {Guardian} from './guardian.js'
@@ -27,6 +28,7 @@ const labels:Record<string,string>={start:'Вход',fight:'Бой',trial:'Ис�
 export type DoorState='wall'|'open'|'shut'
 export const exits=[[-13,480,115],[1,880,285],[13,480,475],[-1,80,285]] as const
 export class Expedition{
+ hud=new RunHud()
  map:MapData
  layout:ReturnType<typeof buildFootprints>
  room:Room
@@ -82,6 +84,7 @@ export class Expedition{
   if(route&&route.depth===1)game.settings.rate=3.15
   if(route&&route.depth>1)game.nextFloor(this.seed)
   this.enter(this.room)
+  this.hud.prime(game)
  }
  largeMap=false
  diagnostic=false
@@ -169,6 +172,7 @@ export class Expedition{
  }
  step=()=>{
   if(this.ended)return
+  this.hud.track(this.game)
   if(this.route&&this.game.snapshot().health.dead){this.game.step();return}
   if(this.confirming){const p=this.game.snapshot().p;if(Math.hypot(p.x-(this.room.type==='boss'?650:480),p.y-270)>60)this.confirming=false}
   if(this.travelLock>0)this.travelLock--
@@ -228,7 +232,7 @@ export class Expedition{
  claim(extract=false){
   if(this.ended||this.game.snapshot().health.dead||this.room.rewardClaimed||this.room.type!=='treasure')return false
   const offer=this.game.inventory().spoils.offer
-  if(!offer||!this.game.canTravel()||Math.hypot(this.game.snapshot().p.x-430,this.game.snapshot().p.y-276)>=61)return false
+  if(!offer||!this.game.canTravel()||Math.hypot(this.game.snapshot().p.x-(this.route?480:430),this.game.snapshot().p.y-276)>=61)return false
   const sealed=this.sealed
   if(sealed&&!this.drops.keys&&!(this.talent.style===0&&!this.talent.used))return false
   if(!this.drops.receive(this.drops.receipt(this.space.id,'treasure'),0,offer.id,()=>this.game.collect(extract)))return false
@@ -311,13 +315,13 @@ export class Expedition{
    const amount='В город · '+this.cashOut()+' мон.'
    return this.confirming?'E · '+next+'   Esc · Остаться'+(this.route.depth===5?'   '+amount:''):'Реликвия слева   E · '+next+' справа   X · '+amount
   }
-  if(this.room.type==='trial'&&!this.trial)return this.drops.keys?'E · Открыть ловушку · две волны':this.confirming?'E · Начать бой   Esc · Отмена':'Нет ключа · E · Испытание двух волн'
+  if(this.room.type==='trial'&&!this.trial)return Math.hypot(this.game.snapshot().p.x-480,this.game.snapshot().p.y-270)>=60?'Подойдите к сундуку · внутри ловушка':this.drops.keys?'E · Открыть ловушку · две волны':this.confirming?'E · Начать бой   Esc · Отмена':'Нет ключа · E · Испытание двух волн'
   if(this.room.type==='trial'&&this.trial>0&&this.trial<3)return this.waitWave?'Следующая волна…':'Испытание · волна '+this.trial+' / 2'
   if(this.room.type==='boss')return !this.guardian.s.defeated?(this.guardian.variant?.name??'Страж грибницы'):this.confirming?'E · Вернуться в Оплот     Esc · Остаться':'E · Забрать реликвию слева или выйти через портал справа'
   if(this.room.cleared&&this.space.ports.some(port=>{
    const p=this.game.snapshot().p
    return this.lockId(port.from,port.to)!==undefined&&Math.hypot(p[port.axis]-port.inner,p[port.cross]-port.center)<=54
-  }))return this.talent.style===0&&!this.talent.used?'E · Вскрыть замок':this.drops.keys?'E · Открыть ловушку · две волны':'Нужен ключ'
+  }))return this.talent.style===0&&!this.talent.used?'E · Вскрыть замок':this.drops.keys?'E · Открыть за ключ':'Нужен ключ'
   if(this.special.red&&this.room.cleared)return 'Алый ключ · E у алой метки на стене'
   if(this.drops.message)return this.drops.message
   if(this.room.type==='treasure'&&!this.room.rewardClaimed){
@@ -365,13 +369,21 @@ export class Expedition{
     c.fillStyle='#311320';c.font='bold 12px system-ui';c.fillText('E',e.ox+x-4,e.oy+y+4)
    }
    this.bombs.draw(c)
-   c.restore();drawDrops(c,this.drops)
+   c.restore()
   }
   const m=this.map,layout=this.layout
-  const scale=this.largeMap?2.45:1.28
-  c.translate(950-124*scale,8);c.scale(scale,scale);c.fillStyle='#121c1be5';c.fillRect(0,0,124,124)
-  const xx=(i:number)=>8+9*(i%13),yy=(i:number)=>8+9*Math.floor(i/13)
+  const box=this.largeMap?268:144
+  c.translate(950-box,9);panel(c,0,0,box,box+15)
+
   const known=Object.values(layout.rooms).filter(q=>this.diagnostic||q.members.some((id:number)=>m.rooms[id].discovered))
+  c.fillStyle='#ffe2a8';c.font=this.largeMap?'bold 18px Georgia':'bold 13px Georgia';c.textAlign='center'
+  c.fillText((this.route?.region==='garden'?'САД':'ТЮРЬМА')+'  ·  '+['I','II','III','IV','V'][(this.route?.depth??1)-1],box/2,23)
+  c.fillStyle='#89603d';c.fillRect(12,30,box-24,1)
+  const cells=known.flatMap(q=>q.members),xs=cells.map(i=>i%13),ys=cells.map(i=>Math.floor(i/13))
+  const left=Math.min(...xs),top=Math.min(...ys),cols=Math.max(...xs)-left+1,rows=Math.max(...ys)-top+1
+  const scale=Math.min(this.largeMap?4.4:2.55,(box-22)/(9*cols),(box-30)/(9*rows))
+  c.translate(box/2-scale*9*(left+(cols-1)/2),box/2+22-scale*9*(top+(rows-1)/2));c.scale(scale,scale)
+  const xx=(i:number)=>9*(i%13),yy=(i:number)=>9*Math.floor(i/13)
   const visible=new Set(known.map(q=>q.id))
   for(const a of known){
    const visited=a.members.some((id:number)=>m.rooms[id].visited)
@@ -383,14 +395,16 @@ export class Expedition{
   }
   for(const a of known){
    const r=m.rooms[a.anchor],visited=a.members.some((id:number)=>m.rooms[id].visited)
-   c.fillStyle=a.id===this.space.id?'#fff5b3':r.type==='boss'?'#f27356':r.type==='treasure'?'#f6b438':r.type==='red'?'#d34465':visited?'#7fb79e':'#83847c'
+   c.fillStyle=a.id===this.space.id?'#895628':r.type==='boss'?'#913838':r.type==='treasure'?'#72512d':r.type==='red'?'#d34465':visited?'#72675e':'#43404d'
    const x=xx(a.id),y=yy(a.id)
    c.fillRect(x-3,y-3,a.cols*9-2,a.rows*9-2)
    const mask=marks[r.type]??(!['fight','red','start'].includes(r.type)?marks.altar:undefined)
-   c.fillStyle='#182021'
+   c.strokeStyle=visited?'#ad9272':'#625e68';c.lineWidth=.5;c.strokeRect(x-3,y-3,a.cols*9-2,a.rows*9-2)
+   c.fillStyle=r.type==='boss'?'#fff1c8':'#ffce68'
    mask?.forEach((row,j)=>{for(let i=0;i<5;i++)if(row[i]==='1')c.fillRect(x+i-2,y+j-2,1,1)})
    if(a.id===this.space.id){
     c.strokeStyle='#ffde82';c.lineWidth=.8;c.strokeRect(x-3.5,y-3.5,a.cols*9-1,a.rows*9-1)
+    if(!mask){c.fillStyle='#ffdc78';c.beginPath();c.moveTo(x,y-2);c.lineTo(x+2,y);c.lineTo(x,y+2);c.lineTo(x-2,y);c.fill()}
     if(a.cols*a.rows>1){
      const p=this.game.snapshot().p
      c.fillStyle='#aa361e';c.fillRect(x-3+Math.floor(p.x/960*8),y-3+Math.floor(p.y/540*8),2,2)
@@ -398,5 +412,6 @@ export class Expedition{
    }
   }
   c.restore()
+  if(!this.space.legacyFixture&&!this.game.snapshot().health.dead)this.hud.draw(c,this.game,this.drops)
  }
 }

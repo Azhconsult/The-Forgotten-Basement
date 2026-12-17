@@ -31,3 +31,7 @@ for(const name of ['rat','crow','boar','garden','prison']){
  fs.writeFileSync(root+name+'.png',sheet.toBuffer('image/png'))
 }
 fs.writeFileSync(root+'frames.json',JSON.stringify(manifest))
+const world=await loadImage(root+'source/world.png')
+const cv=createCanvas(640,640),c=cv.getContext('2d')
+c.drawImage(world,0,0,640,640)
+fs.writeFileSync(root+'world.png',cv.toBuffer('image/png'))

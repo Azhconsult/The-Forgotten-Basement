@@ -76,7 +76,7 @@ try{
    await wait(()=>scene.expedition.guardian.s.defeated)
    if(i===1||i===5)await snap(region+'-exit-'+i)
    await p.keyboard.press('e');await wait(()=>scene.expedition.confirming)
-   await p.keyboard.press('e');await wait(()=>!scene.expedition||!scene.expedition.confirming)
+   await p.keyboard.press('e');await wait(()=>!scene.crossing&&(!scene.expedition||!scene.expedition.confirming))
    console.log(region,i)
   }
   await wait(()=>scene.hub)

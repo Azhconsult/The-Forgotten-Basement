@@ -37,9 +37,31 @@ export function paintDungeonLarge(c,prisonStamp,floor,space){
   const light=c.createRadialGradient(x,y,0,x,y,r);light.addColorStop(0,col);light.addColorStop(1,'#ff912000')
   rect(x-r,y-r,r*2,r*2,light)
  }
+ if(space.type==='trial'){
+  rect(0,0,w,h,'#4414218c')
+  for(const r of [184,174,99,94]){
+   c.lineWidth=r%2?3:5;c.strokeStyle=r>175?'#301420':'#b96b42'
+   c.beginPath();c.ellipse(480,270,r,r*.79,0,0,Math.PI*2);c.stroke()
+  }
+  for(let i=0;i<16;i++){
+   const a=i*Math.PI/8;c.save();c.translate(480+151*Math.cos(a),270+119*Math.sin(a));c.rotate(a)
+   c.fillStyle='#ffad64';c.beginPath();c.moveTo(-14,0);c.lineTo(8,-6);c.lineTo(8,6);c.fill();c.restore()
+  }
+  for(const x of [198,762])for(const y of [146,396]){
+   glow(x,y,95,'#fb583a77');prisonStamp(c,14,x,y,70)
+  }
+ }
+ if(secret){
+  rect(0,0,w,h,'#131522c4')
+  for(let i=0;i<130;i++){
+   const x=random()*w,y=random()*h
+   c.strokeStyle='#10121b87';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x+12,y-5);c.lineTo(x+16,y+2);c.lineTo(x+24,y+1);c.stroke()
+  }
+  glow(w/2,h/2,260,'#959eaf47')
+ }
  if(shop||gold||secret){
   const tone=secret?'#2a5251':gold?'#653335':'#44304a'
-  rect(0,0,w,h,secret?'#11505959':gold?'#eda83522':'#5f296533')
+  rect(0,0,w,h,secret?'#28273251':gold?'#eda83522':'#5f296533')
   const rug=(x,y,b,d)=>{
    rect(x-4,y-4,b+8,d+8,'#25151d88');rect(x,y,b,d,tone)
    rect(x+6,y+6,b-12,d-12,secret?'#85af92':'#c49654');rect(x+9,y+9,b-18,d-18,tone)
@@ -47,7 +69,7 @@ export function paintDungeonLarge(c,prisonStamp,floor,space){
   }
   if(shop){rug(254,165,452,140);rug(345,322,270,82)}
   if(gold){rug(350,70,260,404);for(const x of [304,656])for(const y of [159,386]){c.save();c.translate(x,y);c.rotate(Math.PI/4);rect(-12,-12,24,24,'#ae8545');rect(-8,-8,16,16,'#69473a');c.restore()}for(const x of [300,660])glow(x,260,150,'#ffc75269')}
-  if(secret)for(const x of [155,805])for(const y of [145,415]){glow(x,y,155,'#e6902955');prisonStamp(c,4,x,y,98)}
+  if(secret)for(const x of [155,805])for(const y of [145,415]){glow(x,y,155,'#a7acbf22');prisonStamp(c,4,x,y,98)}
  }
  for(const edge of space.segments){
   const {side,ox,oy,state}=edge,vertical=side%2===1,len=vertical?540:960,center=vertical?285:480

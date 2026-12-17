@@ -57,6 +57,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    const held=keepWalking?[...keys].filter(k=>['w','a','s','d'].includes(k)):[]
    Spoils.dismiss();settings.layout=layout;WolfLab.select(mode)
    clearInput();resetCombat();RogueActions.interrupt();IdleRig.reset();HurtRig.clearHazards()
+   if(!space&&images.world091&&layout===2)for(const b of WolfLab.room.blocks)if(b.x===708&&b.y===184){b.x=550;b.y=156}
    if(space?.depth)for(const w of WolfLab.room.actors)scaleActor(w,space.depth)
    if(space&&space.cells.length>1&&!formation)for(const w of WolfLab.room.actors){w.x+=(space.width-960)/2;w.y+=(space.height-540)/2;Terrain.correct(w,WolfLab.room.blocks,w.spec.radius)}
    Object.assign(p,{x:480,y:285,moving:false,dir:0,frame:0,pose:'idle',hold:0},arrival||{})
@@ -89,6 +90,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    Relics.clear(index);if(dungeonSpace?.legacyFixture)HurtRig.heal(1)
   },
   caption:()=>Challenge.active()?Challenge.caption():WolfLab.caption(),
+  modifiers(){const {damage,rate,range,velocity,speed}=Relics.stats();return {damage,rate,range,velocity,speed}},
   catalog:RELICS.entries,choose:Relics.choose,claim:Relics.take,
   inventory:()=>({...Relics.state(),notice,route:Challenge.state(),spoils:Spoils.state()}),
   trail:(seed,retain)=>Challenge.start(seed,retain),
@@ -149,20 +151,6 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
   },
   effects(c){ctx=c;if(WolfLab.enabled())ArrowArt.draw(c,WolfLab.room);drawCombat();HurtRig.drawWorld(c,p);RogueActions.drawPickup(c,images,p,.56*settings.zoom/100)},
   hud(c){guardianArt?.(c,images,"hud");c.save();if(dungeonSpace&&!dungeonSpace.legacyFixture&&!HurtRig.state().dead){
-    const h=HurtRig.state(),m=RogueActions.state()
-    c.fillStyle='#17151de0';c.fillRect(10,8,225,26)
-    for(let i=0;i<h.maxHP;i++){
-     const x=17+i*20
-     for(const [row,pair] of [[0,[1,3,5,7]],[1,[0,8]],[2,[0,8]],[3,[1,7]],[4,[2,6]],[5,[3,5]]]){
-      for(let j=0;j<pair.length;j+=2){
-       const l=pair[j],r=pair[j+1]
-       c.fillStyle='#59434a';c.fillRect(x+2*l,15+2*row,2*(r-l),2)
-       c.fillStyle=row===0?'#ffa28f':'#e75e59'
-       c.fillRect(x+2*l,15+2*row,2*Math.max(0,Math.min(r,8*(h.hp-i))-l),2)
-      }
-     }
-    }
-    for(let i=0;i<m.cap;i++){c.fillStyle=i<m.mana?'#75c6ed':'#445065';c.beginPath();c.arc(152+16*i,21,5,0,Math.PI*2);c.fill()}
-    if(h.shield){c.fillStyle='#9bdbf6';c.font='bold 13px system-ui';c.fillText('+'+h.shield,184,49)}
+    // The expedition draws the shared health and supply panel above world props.
    }else{if(WolfLab.enabled()&&WolfLab.room.layout>=0)c.translate(0,-50);HurtRig.hud(c);if(!HurtRig.state().dead)RogueActions.hud(c)}c.restore();Challenge.draw(c);c.save();if(!dungeonSpace||dungeonSpace.legacyFixture)Spoils.label(c);c.restore()}
 }

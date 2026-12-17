@@ -104,8 +104,15 @@ export class Guardian{
      if(s.attack==='roots'&&!preparing&&!this.route)c.drawImage(images.mycelium,0,64,64,64,q.x-42,q.y-64,84,84)
     }
    }
-   if(s.defeated&&this.route&&this.route.depth<5){
-    c.drawImage(images.rewards,this.route.region==='garden'?0:64,192,64,64,585,176,130,130)
+   if(s.defeated&&this.route){
+    const garden=this.route.region==='garden'
+    c.fillStyle='#160f1f88';c.beginPath();c.ellipse(650,270,61,24,0,0,Math.PI*2);c.fill()
+    for(let i=0;i<15;i++){
+     const a=i*2.4,r=54+8*Math.sin(i)
+     c.fillStyle=garden?(i%2?'#b9cd56':'#588035'):(i%2?'#695d56':'#96806a')
+     c.fillRect(650+Math.cos(a)*r,261+Math.sin(a)*r*.49,9,5)
+    }
+    c.drawImage(images.world091,garden?160:0,480,160,160,587,178,126,118)
    }else if(s.defeated)c.drawImage(images.treasury,Math.floor(this.age/9)%4*64,64,64,64,585,169,130,130)
   }else if(layer==='body'){
    const step=Math.floor(this.age/7)%4

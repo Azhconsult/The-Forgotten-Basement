@@ -75,6 +75,7 @@ region=replace(region,'  if(doors){\n   const nextKey=room.layout', '''  if(spac
 region=replace(region,'  for(const [kind,x,y,radius] of plans[index])room.blocks.push({kind,x,y,radius})','''  if(dungeonSpace&&!dungeonSpace.legacyFixture)room.blocks.push(...buildObstacles(dungeonSpace))
   else for(const [kind,x,y,radius] of plans[index])room.blocks.push({kind,x,y,radius})''')
 region=replace(region,"  prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)","  if(dungeonSpace&&!dungeonSpace.legacyFixture){const size=b.kind==='rock'?88:b.kind==='pot'?54:72;prisonStamp(c,({roots:4,stump:4,rock:5,pot:6,column:7})[b.kind],b.x,b.y-size*.31,size)}else prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)")
+region=replace(region,"else prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)","else if(!dungeonSpace&&images.world091){const k=b.kind==='rock'?3:b.kind==='stump'?5:6;c.drawImage(images.world091,k%4*160,Math.floor(k/4)*160,160,160,b.x-41,b.y-69,82,82)}else prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)")
 enc=js('encounters')
 enc=enc.replace('hit(Math.cos(a),Math.sin(a),amount)','hit(Math.cos(a),Math.sin(a),dungeonSpace?.region?.5:amount)')
 enc=replace(enc,'Conditions.step(w,api);if(!w.hp||dead)continue','Conditions.step(w,api);if(!w.hp||dead||(dungeonSpace&&!dungeonSpace.legacyFixture&&time<.65))continue')

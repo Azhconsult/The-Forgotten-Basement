@@ -34,6 +34,12 @@ export class HubArt{
   })
  }
  private stamp(c:C,id:string,x:number,y:number,w:number,h?:number){
+  const cell:Record<string,number>={oak:0,berry_bush:1,fern:2,boulder:3,ruined_arch:4,wall_pillar:6,house_timber:8,house_stone:9,lantern_post:10,gate_open:11}
+  const index=cell[id]
+  if(index!==undefined){
+   const H=h??w
+   c.drawImage(this.images.world091,index%4*160,Math.floor(index/4)*160,160,160,Math.round(x-w/2),Math.round(y-H),w,H);return
+  }
   const f=this.frames[id],height=h??Math.round(w*f.h/f.w)
   c.drawImage(f.img,f.x,f.y,f.w,f.h,Math.round(x-w/2),Math.round(y-height),w,height)
  }
@@ -41,7 +47,22 @@ export class HubArt{
   const cached=this.bases.get(key);if(cached)return cached
   const city=key==='city',w=city?2400:960,h=city?1620:540,c=layer(w,h)
   const pattern=(id:string,size:number)=>{
-   const tile=layer(size,size);this.stamp(tile,'tile_'+id,size/2,size,size,size)
+   const tile=layer(size,size)
+   const colors:Record<string,string>={forest:'#50743f',grass:'#77994e',earth:'#bd8955',cobbles:'#706065',wood:'#663b35',water:'#387387'}
+   tile.fillStyle=colors[id]??'#71644a';tile.fillRect(0,0,size,size)
+   if(id==='wood'||id==='cobbles'){
+    const wood=id==='wood',a=size/(wood?2:3),b=size/(wood?6:4)
+    for(let i=0;i<size/b;i++)for(let j=-1;j<size/a;j++){
+     const x=(j+i%2*.5)*a,y=i*b
+     tile.fillStyle=wood?'#ac6543':(i+j)%3?'#ac907a':'#b79b81'
+     tile.beginPath();tile.roundRect(x+1,y+1,a-2,b-2,wood?2:5);tile.fill()
+     tile.fillStyle='#ffdfa357';tile.fillRect(x+5,y+2,a-10,2)
+    }
+   }else for(let i=0;i<25;i++){
+    const x=(i*67+23)%size,y=(i*i*31+17)%size
+    tile.fillStyle=i%2?'#25312c30':'#fff79d40';tile.fillRect(x,y,7,3)
+    if(id==='grass'||id==='forest')tile.fillRect(x+4,y-4,3,5)
+   }
    return c.createPattern(tile.canvas,'repeat')!
   }
   const prop=this.stamp.bind(this,c)
@@ -63,7 +84,7 @@ export class HubArt{
    c.strokeStyle='#d3b576aa';c.lineWidth=3;c.stroke()
   }
   if(city){
-   fill(grass);fill('#2137266b')
+   fill(grass);fill('#21372629')
    for(const y of [318,814,1320])lane(140,y,2260,y,114,stone)
    lane(1200,115,1200,790,135,stone);lane(1200,1170,1200,1620,140,stone)
    for(const x of [620,1780])lane(x,534,x,1410,122,stone)
@@ -136,9 +157,9 @@ export class HubArt{
     prop('signpost',910,235,60)
    }else{
     prop('ruined_arch',444,128,193);prop('bones',578,149,64)
-    prop('berry_bush',832,287,100)
+    prop('berry_bush',877,152,70)
     c.save();c.imageSmoothingEnabled=false
-    c.drawImage(this.images.rewards,0,192,64,64,646,102,192,192)
+    c.drawImage(this.images.world091,480,160,160,160,651,118,180,180)
     c.restore()
     prop('ruined_arch',88,175,146)
    }
