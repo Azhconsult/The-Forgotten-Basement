@@ -1,3 +1,6 @@
+import {KeeperMotion} from './keeper-motion.js'
+import {keeperFire} from './keeper-fire.js'
+import {volley} from './volley.js'
 import {SporeMotion} from './spore-motion.js'
 import {paintSpore,paintBud} from './spore-paint.js'
 import {Guardian} from './guardian.js'
@@ -54,7 +57,7 @@ export async function startArena(textures,create,version){
  <select aria-label="Масштаб" id="zoom"><option value="1">Общий план</option><option value="1.7">Крупно</option><option value="2.6">Детали</option></select>
  <output id="phase"></output></div></div>
  <p>В режиме «Бой» клик по арене перемещает цель. Пробел — пауза, ← / → — кадр назад / вперёд. В бою можно пересмотреть историю текущего призыва; новый призыв сбрасывает её. На стенде нет наград и записи в профиль.</p>
- <p id="spec"></p></section>
+ <p id="spec"></p><a id="duel" hidden>Сразиться за героя</a></section>
  <aside><div class="tag">ПРОТИВНИК</div><label>Каталог<select id="kind"><option>Боссы</option><option>Мобы</option></select></label>
  <label>Модель<select id="model"></select></label><button id="summon">Призвать заново</button>
  <div class="tag">АНИМАЦИЯ</div><div id="actions" style="display:grid;grid-template-columns:1fr 1fr;gap:5px"></div>
@@ -67,7 +70,7 @@ export async function startArena(textures,create,version){
  const images={}
  // Keep wardrobe and town pages out of the arena. Eager decode of every
  // atlas in parallel can exhaust the browser's image decode budget.
- const needed=new Set(('sporeParts death092 world091 rat091 gardenStrike prisonStrike mobStrike crow091 boar091 garden091 prison091 treasury rewards monsters mycelium relicIcons fungusBoss neutral archer boar spider relics arrow wolf extra props grass biomeProps biomeFloor dagger deathPoses fxhammer fxorb throw0').split(' '))
+ const needed=new Set(('keeperParts sporeParts death092 world091 rat091 gardenStrike prisonStrike mobStrike crow091 boar091 garden091 prison091 treasury rewards monsters mycelium relicIcons fungusBoss neutral archer boar spider relics arrow wolf extra props grass biomeProps biomeFloor dagger deathPoses fxhammer fxorb throw0').split(' '))
  await Promise.all(Object.entries(textures).filter(([key])=>needed.has(key)).map(([key,url])=>new Promise((resolve,reject)=>{
   const img=new Image()
   img.onload=()=>{images[key]=img;resolve()}
@@ -87,7 +90,7 @@ export async function startArena(textures,create,version){
  }
  const trackFloor=ctx.createPattern(tile,'repeat')
  const list=roster(),modes=['Бой','Ходьба','Атака','Смерть']
- let mode=0,dir=3,paused=false,t=0,boss,mob,entry,target={x:250,y:372},focus={x:480,y:285},scale=1
+ let mode=0,dir=3,paused=false,t=0,boss,mob,entry,target={x:250,y:372},focus={x:480,y:270},scale=1
  const dirs=['→','↘','↓','↙','←','↖','↑','↗']
  const timeline=new ArenaTimeline(target)
  let last=performance.now(),carry=0
@@ -101,7 +104,7 @@ export async function startArena(textures,create,version){
    if(group?.label!==title){group=document.createElement('optgroup');group.label=title;$('model').append(group)}
    group.append(new Option(v.name,String(i)))
   })
-  $('model').value=mobs?'50':'2'
+  $('model').value=mobs?'50':new URLSearchParams(location.search).get('boss')==='keeper'?'0':'2'
   spawn()
  }
  function pause(value){paused=value;carry=0;$('pauseBtn').textContent=value?'Продолжить':'Пауза';if(value)draw()}
@@ -115,6 +118,7 @@ export async function startArena(textures,create,version){
   if(boss){
    boss.configure({region,depth},seed);mob.hp=boss.s.hp
    boss.s.x=480;boss.s.y=310
+   if(boss.keeper)boss.keeper=new KeeperMotion(boss.s)
    if(boss.variant.key==='prison-1-2'){
     boss.variant.tint=Number($('palette').value)
     motion=new SporeMotion(boss.s)
@@ -128,6 +132,11 @@ export async function startArena(textures,create,version){
   $('where').textContent=type?'Моб':(region==='garden'?'Сад':'Тюрьма')+' · этаж '+depth
   $('paletteLabel').style.display=motion?'grid':'none'
   $('spec').textContent=motion?'Споронос · Призыв виден в бою после первого взмаха. Для проверки рывка выберите его в списке приёмов. В ходьбе камера следует за шагом. В ходьбе и атаке кадр равен 1/60 с.':'Текущая игровая модель · без замены графики.'
+  $('hit').options[0].textContent=boss?.keeper?'Удар по земле':'Взмах'
+  $('hit').options[1].textContent=boss?.keeper?'Огненный залп':'Удар'
+  if(boss?.keeper)$('spec').textContent='Страж грибницы · Нажмите на пол, чтобы переместить героя. В атаке выберите приём и направление. Один кадр равен 1/60 с.'
+  $('duel').hidden=location.protocol==='file:'||!(boss?.keeper||motion)
+  $('duel').href=boss?.keeper?'?duel=keeper':'?duel=spore'
   $('hitLabel').hidden=!!type
   for(const b of $('actions').children)b.classList.toggle('on',b.textContent===modes[mode])
   for(const b of main.querySelectorAll('.compass button'))b.classList.toggle('on',b.textContent===dirs[dir])
@@ -167,6 +176,7 @@ export async function startArena(textures,create,version){
     }
    }
    if(mode===3){s.state='dying';s.ticks=Math.max(1,90-at%120);s.hp=0}
+   if(boss.keeper)boss.keeper=mode===3?new KeeperMotion(s):KeeperMotion.seek(boss,at,mode===1)
   }else{
    const u=at%90
    Object.assign(mob,p,{angle:a,moving:mode===1,walk:at/11,phase:mode===3?'dead':mode===1?'chase':u<42?'windup':u<55&&['bird','rat'].includes(entry.type)?'dive':'recovery',age:(mode===3?at%72:u<42?u:u-42)/60,hp:mode===3?0:mob.spec.hp})
@@ -179,6 +189,7 @@ export async function startArena(textures,create,version){
   const snap=game.snapshot()
   Object.assign(snap.p,target)
   if(motion){motion.tick(boss,game);return}
+  if(boss?.keeper){game.step();boss.tick(game);return}
   if(boss)boss.tick(game)
   game.step()
  }
@@ -197,7 +208,7 @@ export async function startArena(textures,create,version){
   pause(true)
   if(t===0)return
   if(mode){
-   t=entry===list[2]?previousPoseTick(t,sporeKey):Math.max(0,t-5)
+   t=entry===list[2]?previousPoseTick(t,sporeKey):Math.max(0,t-(boss?.keeper?1:5))
    pose()
   }else{
    t--
@@ -208,13 +219,13 @@ export async function startArena(textures,create,version){
  function draw(){
   const s=boss?.s||mob
   scale=+$('zoom').value;focus=scale===1?{x:480,y:270}:{x:s.x,y:s.y-(boss?66:26)}
-  if(motion&&mode===1&&scale===1)focus={x:s.x,y:s.y-40}
-  if(motion&&mode===2&&s.attack==='charge'){
+  if((motion||boss?.keeper)&&mode===1&&scale===1)focus={x:s.x,y:s.y-40}
+  if((motion||boss?.keeper)&&mode===2&&s.attack==='charge'){
    // Keep the inspection camera on the boss across the loop boundary.
    focus={x:s.x,y:s.y-(scale===1?40:66)}
   }
   ctx.save();ctx.translate(480,270);ctx.scale(scale,scale);ctx.translate(-focus.x,-focus.y)
-  if(motion&&(mode===1||mode===2&&s.attack==='charge')){
+  if((motion||boss?.keeper)&&(mode===1||mode===2&&s.attack==='charge')){
    const h=ATTACKS.charge
    const loops=mode===1?0:Math.floor(t/(h.windup+h.active+h.recover))
    const shift=loops*h.active*h.speed
@@ -225,6 +236,7 @@ export async function startArena(textures,create,version){
   }else{
    ctx.fillStyle='#17121b';ctx.fillRect(-960,-540,2880,1620);ctx.drawImage(floor,0,0)
   }
+  if(boss?.keeper)boss.art(ctx,images,'ground')
   if(!mode){
    game.groundEffects(ctx)
    ctx.strokeStyle='#ffce74';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(target.x,target.y,23,10,0,0,7);ctx.stroke()
@@ -241,12 +253,19 @@ export async function startArena(textures,create,version){
    game.actors(ctx,false);game.actors(ctx,true)
   }
   if(!mode)game.effects(ctx)
+  if(boss?.keeper&&mode===2&&s.attack==='slam'&&s.state!=='windup'){
+   const elapsed=s.state==='active'?0:ATTACKS.slam.recover-s.ticks+1
+   for(const q of volley('prison',boss.variant,s,0,1)){
+    ctx.save();ctx.translate(q.x,q.y-30);ctx.rotate(q.a)
+    ctx.translate(elapsed*q.speed/60,0);keeperFire(ctx);ctx.restore()
+   }
+  }
   ctx.restore()
   const state=s.state||s.phase
   const label=({idle:boss?.moving?'Ходьба':'Стойка',windup:'Замах',active:'Удар',recover:'Возврат',recovery:'Возврат',chase:'Преследование',dead:'Смерть',dying:'Смерть',dive:'Бросок',charge:'Рывок'})[state]||state
-  const frame=motion&&mode!==3?' · '+dirs[motion.row]:entry===list[2]?' · '+(sporeFrame(s,boss.age,boss.moving,ATTACKS[s.attack],boss.recovery??ATTACKS[s.attack]?.recover)[1]+1)+'/6':''
+  const frame=boss?.keeper?' · '+dirs[boss.keeper.row]:motion&&mode!==3?' · '+dirs[motion.row]:entry===list[2]?' · '+(sporeFrame(s,boss.age,boss.moving,ATTACKS[s.attack],boss.recovery??ATTACKS[s.attack]?.recover)[1]+1)+'/6':''
   $('prev').disabled=t===0
-  const verb=motion&&s.state==='active'?({roots:'Призыв',charge:'Рывок',sweep:'Взмах',slam:'Удар'})[s.attack]:label
+  const verb=boss?.keeper&&s.state==='active'?$('hit').querySelector('[value='+s.attack+']').textContent:motion&&s.state==='active'?({roots:'Призыв',charge:'Рывок',sweep:'Взмах',slam:'Удар'})[s.attack]:label
   const caption=verb+frame+' · '+t
   if($('phase').textContent!==caption)$('phase').textContent=caption
  }
@@ -264,7 +283,7 @@ export async function startArena(textures,create,version){
   pause(true)
   if(entry===list[2]&&mode){
    t=nextPoseTick(t,sporeKey);pose()
-  }else for(let i=0;i<(mode?5:1);i++)advance()
+  }else for(let i=0;i<(mode&&!boss?.keeper?5:1);i++)advance()
   // An automatic respawn must not accidentally release frame-by-frame pause.
   pause(true)
  }
@@ -274,7 +293,7 @@ export async function startArena(textures,create,version){
  $('zoom').onchange=draw
  canvas.onclick=e=>{
   const box=canvas.getBoundingClientRect()
-  const center=motion&&mode===1?{x:480,y:270}:focus
+  const center=(motion||boss?.keeper)&&mode===1?{x:480,y:270}:focus
   target={x:Math.max(90,Math.min(870,center.x+(960*(e.clientX-box.left)/box.width-480)/scale)),y:Math.max(125,Math.min(465,center.y+(540*(e.clientY-box.top)/box.height-270)/scale))}
   if(mode){mode=0;spawn()}else{timeline.branch(t);if(paused)draw()}
  }

@@ -1,3 +1,5 @@
+import {KeeperMotion} from './keeper-motion.js'
+import {paintKeeper,keeperGround} from './keeper-paint.js'
 import {SporeMotion} from './spore-motion.js'
 import {paintSpore,paintBud} from './spore-paint.js'
 import {sporeFrame,drawSpore} from './spore.js'
@@ -11,6 +13,7 @@ export class Guardian{
  configure(route,seed,campaign=false){
   this.route=route;this.variant=selectBoss(seed,route.region,route.depth)
   this.s=newGuardian(480,295,this.variant.hp)
+  this.keeper=this.variant.key==='prison-1-0'?new KeeperMotion(this.s):null
   this.spore=campaign&&this.variant.key==='prison-1-2'?new SporeMotion(this.s):null
  }
  s=newGuardian(480,295,138)
@@ -44,6 +47,7 @@ export class Guardian{
    if(e.type==='attack'){
     const {arrows}=game.snapshot()
     const shots=volley(this.route?.region,v,s,this.turn,this.route?.depth??0)
+    if(this.keeper&&s.attack==='slam')for(const q of shots)q.keeperFire=true
     arrows.push(...shots.slice(0,Math.max(0,48-arrows.length)))
    }
    if(e.type==='attack'&&s.attack==='roots'&&this.route){
@@ -63,9 +67,12 @@ export class Guardian{
    game.snapshot().arrows.length=0
    for(const w of actors.slice(1))if(w.hp>0){w.hp=0;w.age=0;w.phase='dead'}
   }
+  this.keeper?.update(this)
   if(target){target.x=s.x;target.y=s.y}
  }
  art(c,images,layer,actor){
+  if(layer==='body'&&this.keeper&&images.keeperParts)return paintKeeper(c,images.keeperParts,this)
+  if(layer==='ground'&&this.keeper)keeperGround(c,this)
   if(layer==='runner'){
    const bud=this.spore?.buds.get(actor.id)
    if(!bud||!images.sporeParts)return false

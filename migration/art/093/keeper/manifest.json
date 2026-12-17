@@ -1,0 +1,250 @@
+{
+  "id": "prison-1-0",
+  "source": "source.png",
+  "atlas": "keeper.png",
+  "cell": 192,
+  "size": [
+    768,
+    768
+  ],
+  "parts": {
+    "south": {
+      "source": [
+        35,
+        41,
+        257,
+        252
+      ],
+      "rect": [
+        2,
+        4,
+        188,
+        184
+      ]
+    },
+    "southWest": {
+      "source": [
+        353,
+        41,
+        241,
+        254
+      ],
+      "rect": [
+        199,
+        2,
+        178,
+        188
+      ]
+    },
+    "west": {
+      "source": [
+        676,
+        42,
+        224,
+        251
+      ],
+      "rect": [
+        396,
+        2,
+        168,
+        188
+      ]
+    },
+    "northWest": {
+      "source": [
+        989,
+        41,
+        241,
+        252
+      ],
+      "rect": [
+        582,
+        2,
+        180,
+        188
+      ]
+    },
+    "north": {
+      "source": [
+        35,
+        344,
+        259,
+        256
+      ],
+      "rect": [
+        2,
+        195,
+        188,
+        186
+      ]
+    },
+    "shoulder": {
+      "source": [
+        393,
+        380,
+        173,
+        198
+      ],
+      "rect": [
+        206,
+        194,
+        164,
+        188
+      ]
+    },
+    "rock": {
+      "source": [
+        685,
+        377,
+        191,
+        203
+      ],
+      "rect": [
+        391,
+        194,
+        177,
+        188
+      ]
+    },
+    "boot": {
+      "source": [
+        993,
+        402,
+        195,
+        167
+      ],
+      "rect": [
+        578,
+        207,
+        188,
+        161
+      ]
+    },
+    "fist": {
+      "source": [
+        60,
+        671,
+        208,
+        238
+      ],
+      "rect": [
+        14,
+        386,
+        164,
+        188
+      ]
+    },
+    "raised": {
+      "source": [
+        358,
+        661,
+        225,
+        249
+      ],
+      "rect": [
+        203,
+        386,
+        170,
+        188
+      ]
+    },
+    "punch": {
+      "source": [
+        653,
+        701,
+        245,
+        190
+      ],
+      "rect": [
+        386,
+        407,
+        188,
+        146
+      ]
+    },
+    "knuckles": {
+      "source": [
+        978,
+        681,
+        232,
+        224
+      ],
+      "rect": [
+        578,
+        389,
+        188,
+        182
+      ]
+    },
+    "chain": {
+      "source": [
+        119,
+        972,
+        83,
+        250
+      ],
+      "rect": [
+        65,
+        578,
+        62,
+        188
+      ]
+    },
+    "buds": {
+      "source": [
+        378,
+        1016,
+        167,
+        163
+      ],
+      "rect": [
+        194,
+        580,
+        188,
+        183
+      ]
+    },
+    "broken": {
+      "source": [
+        647,
+        1021,
+        236,
+        182
+      ],
+      "rect": [
+        386,
+        599,
+        188,
+        145
+      ]
+    },
+    "fallen": {
+      "source": [
+        940,
+        1033,
+        291,
+        166
+      ],
+      "rect": [
+        578,
+        618,
+        188,
+        107
+      ]
+    }
+  },
+  "sha256": "8424ded11abc3ca32cf9290b039a09d2397144d30bffa736e6ad7eebceae2703",
+  "directionOrder": [
+    "west/mirror",
+    "southWest/mirror",
+    "south",
+    "southWest",
+    "west",
+    "northWest",
+    "north",
+    "northWest/mirror"
+  ],
+  "anchor": "world feet at s.x, s.y",
+  "timeline": "../../../src/keeper-motion.js",
+  "builder": "node migration/tools/pack-keeper.mjs"
+}

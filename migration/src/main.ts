@@ -18,12 +18,16 @@ import {create} from '../.generated/combat.js'
 import {FixedClock} from './core'
 import {Display,type View} from './render'
 declare const __VERSION__:string,__SHA__:string
-const guardianDemo=document.documentElement.hasAttribute("data-guardian-demo")
+// Rehearse a real seeded campaign room without loading or paying the profile.
+const duel=new URLSearchParams(location.search).get('duel')
+const duelSeed=duel==='keeper'?109:duel==='spore'?106:0
+const guardianDemo=!!duelSeed||document.documentElement.hasAttribute("data-guardian-demo")
 const prisonDemo=document.documentElement.hasAttribute("data-prison-demo")
 const qa=prisonDemo||guardianDemo||new URLSearchParams(location.search).has('replay')
 const labStart=qa&&!prisonDemo&&!guardianDemo&&!new URLSearchParams(location.search).has('world')
 import {setPrisonAtlas} from './drops'
 const textures={
+ keeperParts:new URL('../art/093/keeper/keeper.png?no-inline',import.meta.url).href,
  sporeParts:new URL('../art/092/arena/spore.png?no-inline',import.meta.url).href,
  death092:new URL('../art/092/death.png?no-inline',import.meta.url).href,
 
@@ -178,7 +182,8 @@ class HeathScene extends Phaser.Scene{
      }
      bind()
     }else{
-    this.expedition=new Expedition(game,seed,false,entryHealth);entryHealth=undefined
+    this.expedition=duelSeed?new Campaign(game,duelSeed,'prison').current:new Expedition(game,seed,false,entryHealth)
+    entryHealth=undefined
     if(prisonDemo){
      this.expedition.startPrisonReview(review)
      el('guide').textContent='1 Вход · 2 Грибы · 3 Сокровищница · 4 Лавка · 5 Тайник · 6 Страж · R Повтор · P Пауза'
@@ -244,7 +249,7 @@ class HeathScene extends Phaser.Scene{
   if(guardianDemo||prisonDemo){
    mode.value='dungeon'
    const seedInput=el('seed') as HTMLInputElement
-   seedInput.value='9979'
+   seedInput.value=String(duelSeed||9979)
   }else if(!labStart)mode.value='hub'
   restart()
   const home=()=>{field.reset();this.city.change('city');mode.value='hub';restart();sync()}
@@ -448,7 +453,11 @@ class HeathScene extends Phaser.Scene{
   this.expedition?.draw(this.display.commands)
   this.fade()
   for(const id of ['hub-return','lab-toggle'])if(this.campaign&&!this.crossing)(el(id) as HTMLButtonElement).disabled=game.snapshot().health.dead
-  const text=(this.clock.paused?'Ⅱ · ':'')+(this.expedition?.caption()??game.caption())
+  const rehearsal=duelSeed&&this.expedition
+  const hint=rehearsal&&game.snapshot().health.dead?'Поражение · R — повтор':
+   rehearsal&&this.expedition?.guardian.s.defeated?'Победа · R — повтор · E у портала — выход':
+   this.expedition?.caption()??game.caption()
+  const text=(this.clock.paused?'Ⅱ · ':'')+hint
   if(el('status').textContent!==text)el('status').textContent=text
   const bag=game.inventory()
   const info=[bag.profile||'C07',...bag.owned,bag.notice].filter(Boolean).join(' · ')
@@ -464,7 +473,7 @@ const arena=new URLSearchParams(location.search).has('arena')||location.hash==='
 if(arena)startArena(textures,create,__VERSION__)
 else {
  const arenaLink=document.createElement('a')
- arenaLink.href=location.protocol==='file:'?'#arena':'?arena'
+ arenaLink.href=location.protocol==='file:'?'#arena':duel==='keeper'?'?arena&boss=keeper':'?arena'
  arenaLink.textContent='Стенд врагов'
  arenaLink.style.color='#ffdb92'
  if(location.protocol==='file:')arenaLink.onclick=()=>setTimeout(()=>location.reload(),0)

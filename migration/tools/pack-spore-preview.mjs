@@ -44,6 +44,7 @@ function create(images){
 }
 `
 const arena=plain(source('arena'))
+ .replace("new URLSearchParams(location.search).get('boss')==='keeper'?'0':'2'","'2'")
  .replace(/ if\(location.protocol==='file:'\).*\n/,'\n')
  .replace(/<a id="back".*?<\/a>/,'<span class="offline">Автономный просмотр</span>')
  .replace('Стенд врагов</h1>','Шипастый споронос</h1>')

@@ -147,6 +147,7 @@ units=[
  line('function drawCombat()'),line('const gearDefs='),line('function gearDef('),line('function wear('),
  line('function drawGear('),cut('function sprite(dir,frame,px','function draw(){ctx.imageSmoothing'),
  line('function interruptForDamage()'),*training(cut,line),
+ Path('migration/src/keeper-fire.js').read_text().replace('export function','function'),
  Path('migration/src/mycelium.js').read_text(),Path('migration/src/bridge.js').read_text(),'}']
 code='\n'.join(units).replace("document.createElement('canvas')",'surface()').replace('cv.focus()','').replace('refreshGear();','').replace('refresh()','')
 # Prison-specific presentation, projectiles and release velocity. No changes to the archive.
@@ -157,7 +158,7 @@ code=replace(code,"HurtRig.hit(hero,amount,dx,dy,interruptForDamage)","HurtRig.h
 code=replace(code,"Heath.prop(c,'altar',430,274,64)", "if(dungeonSpace&&!dungeonSpace.legacyFixture)prisonStamp(c,7,480,276,66);else Heath.prop(c,'altar',430,274,64)")
 code=replace(code,"const k=cells.indexOf(id)","const k=cells.indexOf(id);if(dungeonSpace&&!dungeonSpace.legacyFixture&&gear[id])return prisonStamp(c,({boots:8,bracers:9,crown:10,vest:11})[gear[id]],x,y,size,images.treasury);if(dungeonSpace&&!dungeonSpace.legacyFixture&&k>=0)return prisonStamp(c,k,x,y,size,images.relicIcons)")
 code=replace(code,"w.mark=null;kills++","w.mark=null;kills++;if(w.type==='puff')spores(api,w,w.angle,10,Math.PI/5,132);if(w.type==='nest')for(const sign of [-1,1])sprout(api,'runner',w.x+sign*24,w.y)")
-code=replace(code,"if(image.complete)c.drawImage(image,-24,-7,30,14)","if(a.spore||dungeonSpace&&!dungeonSpace.legacyFixture)prisonStamp(c,12,0,0,28);else if(image.complete)c.drawImage(image,-24,-7,30,14)")
+code=replace(code,"if(image.complete)c.drawImage(image,-24,-7,30,14)","if(a.keeperFire)keeperFire(c);else if(a.spore||dungeonSpace&&!dungeonSpace.legacyFixture)prisonStamp(c,12,0,0,28);else if(image.complete)c.drawImage(image,-24,-7,30,14)")
 code=replace(code,"const travelled=Math.hypot(p.x-oldX,p.y-oldY);","if(dungeonSpace&&!dungeonSpace.legacyFixture){momentumX=(p.x-oldX)/dt;momentumY=(p.y-oldY)/dt}const travelled=Math.hypot(p.x-oldX,p.y-oldY);")
 code=replace(code,"const emission=FX.emit(projectiles","const first=projectiles.length;const emission=FX.emit(projectiles")
 code=replace(code,"if(!emission)return;shots+=","""if(!emission)return;
