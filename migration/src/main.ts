@@ -1,4 +1,4 @@
-import {startArena} from './arena.js'
+import {startArena} from './arena-orange-test.js'
 import {applyStyle,styles} from './loadouts'
 import {Campaign,Recovery,type Region} from './campaign'
 import {items,type Relic} from './guild'
