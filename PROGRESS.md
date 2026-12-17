@@ -1,3 +1,7 @@
+## TECH 0.9.2 · арена 01 · автономная демонстрация Спороноса
+
+[Скачать HTML через Download raw file](migration/reports/arena-spore/Spore-Arena.html) · [сборка, проверки и ограничения](migration/reports/arena-spore/README.md). Публикация № 8 остаётся без изменений. Проверка реального браузера и публикация на том же закрытом сайте остаются открытыми. Другие боссы и основная игра без изменений.
+
 ## TECH 0.9.2 · арена 01 · 17.12.2026 · предварительное тестирование
 
 [Реализация](https://github.com/Azhconsult/The-Forgotten-Basement/commit/1e91139ee5dbb3038b3be743b520847977638cc1) · [протокол и записи](migration/reports/arena-spore/README.md) · [проект стандарта](docs/development/BOSS_ANIMATION_STANDARD.md).
