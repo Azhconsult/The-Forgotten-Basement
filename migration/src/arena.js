@@ -3,6 +3,7 @@ import {selectBoss} from './boss-pool.js'
 import {ATTACKS} from '../art/dungeon-003/guardian/boss-rules.mjs'
 import {paintDungeonLarge} from './dungeon-large-art.js'
 import {sporeFrame} from './spore.js'
+import {ArenaTimeline,previousPoseTick,nextPoseTick} from './arena-timeline.js'
 
 export function roster(){
  const all=[]
@@ -46,11 +47,11 @@ export async function startArena(textures,create,version){
  </style><div class="top"><div><div class="tag">THE FORGOTTEN BASEMENT　 /　 TECH ${version}</div><h1>Стенд врагов</h1></div><a id="back" href="${location.pathname}">← В игру</a></div>
  <div class="desk"><section><div class="well"><div class="bar"><h2 id="who">Загрузка…</h2><output id="where"></output></div>
  <canvas width="960" height="540" aria-label="Арена"></canvas>
- <div class="bar"><button id="pauseBtn">Пауза</button><button id="next">Кадр +</button>
+ <div class="bar"><button id="pauseBtn">Пауза</button><button id="prev" title="Предыдущий кадр (←)">Кадр −</button><button id="next" title="Следующий кадр (→)">Кадр +</button>
  <select aria-label="Скорость" id="speed"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option></select>
  <select aria-label="Масштаб" id="zoom"><option value="1">Общий план</option><option value="1.7">Крупно</option><option value="2.6">Детали</option></select>
  <output id="phase"></output></div></div>
- <p>В режиме «Бой» клик по арене перемещает цель. Пробел — пауза, → — шаг просмотра. На стенде нет наград и записи в профиль.</p>
+ <p>В режиме «Бой» клик по арене перемещает цель. Пробел — пауза, ← / → — кадр назад / вперёд. В бою можно пересмотреть историю текущего призыва; новый призыв сбрасывает её. На стенде нет наград и записи в профиль.</p>
  <p id="spec"></p></section>
  <aside><div class="tag">ПРОТИВНИК</div><label>Каталог<select id="kind"><option>Боссы</option><option>Мобы</option></select></label>
  <label>Модель<select id="model"></select></label><button id="summon">Призвать заново</button>
@@ -64,12 +65,15 @@ export async function startArena(textures,create,version){
  await Promise.all(Object.entries(textures).map(async([key,url])=>{
   const img=new Image();img.src=url;await img.decode();images[key]=img
  }))
- const game=create(images,()=>document.createElement('canvas'),{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1})
+ const newGame=()=>create(images,()=>document.createElement('canvas'),{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1})
+ let game
  const canvas=main.querySelector('canvas'),ctx=canvas.getContext('2d')
  const floor=document.createElement('canvas');floor.width=960;floor.height=540
  const list=roster(),modes=['Бой','Ходьба','Атака','Смерть']
  let mode=0,dir=3,paused=false,t=0,boss,mob,entry,target={x:250,y:372},focus={x:480,y:285},scale=1
  const dirs=['→','↘','↓','↙','←','↖','↑','↗']
+ const timeline=new ArenaTimeline(target)
+ let last=performance.now(),carry=0
  function populate(){
   const mobs=$('kind').selectedIndex===1
   $('model').replaceChildren()
@@ -83,9 +87,9 @@ export async function startArena(textures,create,version){
   $('model').value=mobs?'50':'2'
   spawn()
  }
- function pause(value){if(value)draw();paused=value;$('pauseBtn').textContent=value?'Продолжить':'Пауза'}
- function spawn(){
-  entry=list[+$('model').value];t=0;pause(false)
+ function pause(value){paused=value;carry=0;$('pauseBtn').textContent=value?'Продолжить':'Пауза';if(value)draw()}
+ function initActors(at){
+  target={...at};game=newGame()
   const {type,region,depth,seed}=entry
   boss=type?null:new Guardian()
   game.newRun(918)
@@ -95,6 +99,10 @@ export async function startArena(textures,create,version){
    boss.configure({region,depth},seed);mob.hp=boss.s.hp
    boss.s.x=480;boss.s.y=310
   }
+ }
+ function spawn(){
+  entry=list[+$('model').value];t=0;timeline.reset(target);initActors(target);pause(false)
+  const {type,region,depth}=entry
   $('who').textContent=entry.name
   $('where').textContent=type?'Моб':(region==='garden'?'Сад':'Тюрьма')+' · этаж '+depth
   $('spec').textContent=entry===list[2]?'Шипастый споронос · кандидат в эталоны · 192 × 192 · пять ракурсов и три зеркальных направления.':'Текущая игровая модель · без замены графики.'
@@ -105,36 +113,56 @@ export async function startArena(textures,create,version){
   paintDungeonLarge(floor.getContext('2d'),stamp,images.biomeFloor,{width:960,height:540,type:'fight',region:region||'prison',depth:depth||1,seed:77,segments:[0,1,2,3].map(side=>({side,ox:0,oy:0,state:side===3?'open':'wall',boss:side===3}))})
   if(mode)pose()
  }
- function pose(){
+ function pose(at=t){
   const a=dir*Math.PI/4,x=Math.cos(a),y=Math.sin(a)
-  const offset=mode===1?(t%144-72)*1.12:0
+  const offset=mode===1?(at%144-72)*1.12:0
   const p={x:480+x*offset,y:310+y*offset}
   if(boss){
    const s=boss.s,attack=$('hit').value,h=ATTACKS[attack]
-   boss.age=t;boss.moving=mode===1
+   boss.age=at;boss.moving=mode===1
    Object.assign(s,p,{aim:a,attack,state:'idle',ticks:20})
    if(mode===2){
-    const u=t%(h.windup+h.active+h.recover)
+    const u=at%(h.windup+h.active+h.recover)
     s.state=u<h.windup?'windup':u<h.windup+h.active?'active':'recover'
     s.ticks=h.windup-u+(s.state==='windup'?0:h.active)+(s.state==='recover'?h.recover:0)
     if(attack==='charge'){const d=8*Math.min(h.active,Math.max(0,u-h.windup))-96;s.x+=x*d;s.y+=y*d}
    }
-   if(mode===3){s.state='dying';s.ticks=Math.max(1,90-t%120);s.hp=0}
+   if(mode===3){s.state='dying';s.ticks=Math.max(1,90-at%120);s.hp=0}
   }else{
-   const u=t%90
-   Object.assign(mob,p,{angle:a,moving:mode===1,walk:t/11,phase:mode===3?'dead':mode===1?'chase':u<42?'windup':u<55&&['bird','rat'].includes(entry.type)?'dive':'recovery',age:(mode===3?t%72:u<42?u:u-42)/60,hp:mode===3?0:mob.spec.hp})
-   if(entry.type==='bird'&&mode===1)mob.id=Math.floor(t/5)%4
+   const u=at%90
+   Object.assign(mob,p,{angle:a,moving:mode===1,walk:at/11,phase:mode===3?'dead':mode===1?'chase':u<42?'windup':u<55&&['bird','rat'].includes(entry.type)?'dive':'recovery',age:(mode===3?at%72:u<42?u:u-42)/60,hp:mode===3?0:mob.spec.hp})
+   if(entry.type==='bird'&&mode===1)mob.id=Math.floor(at/5)%4
    if(entry.type==='EN01'&&mode===2&&u>=42&&u<68)mob.phase='charge'
   }
  }
- function advance(){
-  t++
-  if(mode)return pose()
+ function battleTick(at){
+  target={...at}
   const snap=game.snapshot()
   Object.assign(snap.p,target)
   if(boss)boss.tick(game)
   game.step()
+ }
+ function advance(){
+  if(mode){t++;pose();return}
+  const at=timeline.next(t,target)
+  t++;battleTick(at)
   if(game.snapshot().health.dead||!mob.hp&&mob.age>1)spawn()
+ }
+ function sporeKey(at){
+  pose(at)
+  return sporeFrame(boss.s,at,boss.moving,ATTACKS[boss.s.attack],ATTACKS[boss.s.attack]?.recover).join(':')
+ }
+ function stepBack(){
+  pause(true)
+  if(t===0)return
+  if(mode){
+   t=entry===list[2]?previousPoseTick(t,sporeKey):Math.max(0,t-5)
+   pose()
+  }else{
+   t--
+   timeline.replay(t,initActors,battleTick)
+  }
+  draw()
  }
  function draw(){
   const s=boss?.s||mob
@@ -144,7 +172,7 @@ export async function startArena(textures,create,version){
   if(!mode){
    game.groundEffects(ctx)
    ctx.strokeStyle='#ffce74';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(target.x,target.y,23,10,0,0,7);ctx.stroke()
-   game.hubHero(ctx,target.x,target.y,0,0,false)
+   game.hubHero(ctx,target.x,target.y,0,0,false,false)
   }
   if(boss)boss.art(ctx,images,'body')
   game.actors(ctx,false);game.actors(ctx,true)
@@ -153,6 +181,7 @@ export async function startArena(textures,create,version){
   const state=s.state||s.phase
   const label=({idle:boss?.moving?'Ходьба':'Стойка',windup:'Замах',active:'Удар',recover:'Возврат',recovery:'Возврат',chase:'Преследование',dead:'Смерть',dying:'Смерть',dive:'Бросок',charge:'Рывок'})[state]||state
   const frame=entry===list[2]?' · '+(sporeFrame(s,boss.age,boss.moving,ATTACKS[s.attack],boss.recovery??ATTACKS[s.attack]?.recover)[1]+1)+'/6':''
+  $('prev').disabled=t===0
   const caption=label+frame+' · '+t
   if($('phase').textContent!==caption)$('phase').textContent=caption
  }
@@ -165,31 +194,31 @@ export async function startArena(textures,create,version){
  $('kind').onchange=populate;$('model').onchange=$('summon').onclick=spawn
  $('hit').onchange=()=>{mode=2;spawn()}
  $('pauseBtn').onclick=()=>pause(!paused)
+ $('prev').onclick=stepBack
  $('next').onclick=()=>{
   pause(true)
   if(entry===list[2]&&mode){
-   const current=()=>sporeFrame(boss.s,t,boss.moving,ATTACKS[boss.s.attack],ATTACKS[boss.s.attack]?.recover)[1]
-   const old=current()
-   for(let i=0;i<120&&old===current();i++)advance()
+   t=nextPoseTick(t,sporeKey);pose()
   }else for(let i=0;i<(mode?5:1);i++)advance()
-  draw()
+  // An automatic respawn must not accidentally release frame-by-frame pause.
+  pause(true)
  }
  $('zoom').onchange=draw
  canvas.onclick=e=>{
   const box=canvas.getBoundingClientRect()
   target={x:Math.max(90,Math.min(870,focus.x+(960*(e.clientX-box.left)/box.width-480)/scale)),y:Math.max(125,Math.min(465,focus.y+(540*(e.clientY-box.top)/box.height-270)/scale))}
-  if(mode){mode=0;spawn()}
+  if(mode){mode=0;spawn()}else{timeline.branch(t);if(paused)draw()}
  }
  window.onkeydown=e=>{
   if(e.target.tagName==='SELECT')return
-  if(e.code==='Space'||e.code==='ArrowRight'){e.preventDefault();$(e.code==='Space'?'pauseBtn':'next').click()}
+  if(['Space','ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();$(e.code==='Space'?'pauseBtn':e.code==='ArrowLeft'?'prev':'next').click()}
  }
  populate()
- let last=performance.now(),carry=0
+ last=performance.now()
  function loop(now){
   if(!paused)carry+=Math.min(100,now-last)*.06*Number($('speed').value)
   last=now
-  while(carry>=1){advance();carry--}
+  while(!paused&&carry>=1){carry--;advance()}
   if(!paused)draw()
   requestAnimationFrame(loop)
  }
