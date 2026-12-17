@@ -79,9 +79,19 @@ region=replace(region,"else prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind
 enc=js('encounters')
 enc=enc.replace('hit(Math.cos(a),Math.sin(a),amount)','hit(Math.cos(a),Math.sin(a),dungeonSpace?.region?.5:amount)')
 enc=replace(enc,'Conditions.step(w,api);if(!w.hp||dead)continue','Conditions.step(w,api);if(!w.hp||dead||(dungeonSpace&&!dungeonSpace.legacyFixture&&time<.65))continue')
+# Keeper: sort the boss at its feet in the same pass as mobs and hero.
+enc=replace(enc,"for(const w of sorted){if(w.kind)",'for(const w of sorted){if(w.keeperHurtbox){guardianArt?.(c,images,"body");continue}if(w.kind)')
 lab=js('lab').replace("document.getElementById('landscape').value",'settings.layout')
 fx=cut('const FX =','const sources=')
 fx=replace(fx,'if(!Terrain.visible(ox,oy,a.x,a.y)){cue(', 'if(!Terrain.visible(ox,oy,a.x,a.y)){hitCover(ox,oy,a.x,a.y);cue(')
+# Keep the donor immutable; adapt only the generated combat module.
+hurtbox=re.sub(r'^export ', '',Path('migration/src/keeper-hurtbox.js').read_text(),flags=re.M)
+fx=fx.replace('t.y-26','targetCenterY(t)')
+fx=replace(fx,'if(Math.hypot(ox+u*dx-cx,oy+u*dy-cy)<=20)contacts.push({j,u})','if(t.keeperHurtbox){const k=keeperSegmentEntry(t,ox,oy,a.x,a.y);if(k!==null)contacts.push({j,u:k})}else if(Math.hypot(ox+u*dx-cx,oy+u*dy-cy)<=20)contacts.push({j,u})')
+fx=replace(fx,'({j,u,d})=>!a.hitTargets.includes(j)&&u>=0&&u<=a.reach&&d<=20+a.width/2','({t,j,u,d})=>!a.hitTargets.includes(j)&&(t.keeperHurtbox?keeperSegmentEntry(t,a.x,a.y,a.x+a.ux*a.reach,a.y+a.uy*a.reach,a.width/2)!==null:u>=0&&u<=a.reach&&d<=20+a.width/2)')
+fx=replace(fx,'d+20+115*dt>=old&&d-20<=a.radius','d+targetRadius(t,a.x,a.y)+115*dt>=old&&d-targetRadius(t,a.x,a.y)<=a.radius')
+fx=replace(fx,'d<=a.radius+20','d<=a.radius+targetRadius(t,a.x,a.y)')
+fx=hurtbox+'\n'+fx
 combat=cut('function update(dt){Relics.tick', "for(const button of document.querySelectorAll('[data-aim]')")
 actors=js('actors').replace('BOAR_PNG','images.boar')
 archer=js('archer').replace('ARCHER_PNG','images.archer')
