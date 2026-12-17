@@ -30,8 +30,28 @@ for(const name of ['rat','crow','boar','garden','prison']){
  manifest[name]={cols,rows,size,frames}
  fs.writeFileSync(root+name+'.png',sheet.toBuffer('image/png'))
 }
-fs.writeFileSync(root+'frames.json',JSON.stringify(manifest))
 const world=await loadImage(root+'source/world.png')
 const cv=createCanvas(640,640),c=cv.getContext('2d')
 c.drawImage(world,0,0,640,640)
 fs.writeFileSync(root+'world.png',cv.toBuffer('image/png'))
+for(const name of ['gardenStrike','prisonStrike','mobStrike']){
+ const img=await loadImage(root+'source/'+name+'.png')
+ const mob=name==='mobStrike',cols=mob?4:5,size=mob?64:112
+ const sheet=createCanvas(cols*size,4*size),ctx=sheet.getContext('2d')
+ const rows=mob?[0,309,625,935,1254]:name==='gardenStrike'?[0,277,555,824,1122]:[0,273,548,824,1122]
+ const frames=[]
+ for(let i=0;i<cols*4;i++){
+  const col=i%cols,row=Math.floor(i/cols)
+  const x=Math.round(col*img.width/cols),y=rows[row]
+  const source=[x,y,Math.round((col+1)*img.width/cols)-x,rows[row+1]-y]
+  const rect=[col*size,row*size,size,size]
+  ctx.drawImage(img,...source,rect[0]+2,rect[1]+2,size-4,size-4)
+  frames.push({source,rect,anchor:[size/2,size-2]})
+ }
+ const pixels=ctx.getImageData(0,0,sheet.width,sheet.height)
+ for(let i=3;i<pixels.data.length;i+=4)if(pixels.data[i]<135)pixels.data[i]=0
+ ctx.putImageData(pixels,0,0)
+ manifest[name]={cols,rows:4,size,frames}
+ fs.writeFileSync(root+name+'.png',sheet.toBuffer('image/png'))
+}
+fs.writeFileSync(root+'frames.json',JSON.stringify(manifest))

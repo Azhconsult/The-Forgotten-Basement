@@ -258,3 +258,12 @@ test('disjoint floor pools and exact heart increments, including projectiles',()
  const l=blankLedger();recordVictory(l,{region:'prison',depth:5,id:4,rank:1})
  assert.equal(l.prison[24],2);assert.equal(l.prison[4],0);assert(validLedger(l))
 })
+test('walk onto the right edge of a centred treasure, no E and no duplicate',()=>{
+ const g=game(),r=new Campaign(g,9979,'garden').current
+ r.enter(Object.values(r.map.rooms).find(a=>a.type==='treasure'))
+ r.drops.keys=1
+ Object.assign(g.snapshot().p,{x:502,y:270})
+ r.step();r.step()
+ assert.equal(g.inventory().owned.length,1)
+ assert.equal(r.room.rewardClaimed,true)
+})

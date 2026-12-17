@@ -137,6 +137,7 @@ export class Guardian{
    if(boss?.tint)c.filter='hue-rotate('+boss.tint+'deg) saturate(1.25)'
    const garden=this.route?.region==='garden'
    const beast=garden&&boss.depth===1&&(boss.id===1||boss.id===2)
+   const strike=s.state==='active'||s.state==='windup'&&t<=10||s.state==='recover'&&t>a.recover-9||s.state==='phaseShift'||s.state==='dying'&&t>48
    if(beast){
     const bird=boss.id===2
     const dying=s.state==='dying'||s.defeated
@@ -153,11 +154,13 @@ export class Guardian{
     const tilt=s.state==='windup'?-.16*(1-t/a.windup):s.state==='active'?.14:this.moving?Math.sin(this.age*.26)*.065:0
     c.rotate(tilt)
     if(s.state==='dying'||s.defeated){c.rotate(-1.35*(s.defeated?1:1-t/90));c.globalAlpha=s.defeated?.18:Math.max(.18,t/90)}
-    c.drawImage(garden?images.garden091:images.prison091,idx%5*112,Math.floor(idx/5)*112,112,112,-73,-133,146,146)
-   }else if(boss&&boss.frame>=0&&pose!=='fallen'){
+    const atlas=strike?(garden?images.gardenStrike:images.prisonStrike):(garden?images.garden091:images.prison091)
+    c.drawImage(atlas,idx%5*112,Math.floor(idx/5)*112,112,112,-73,-133,146,146)
+   }else if(boss&&boss.frame>=0){
     c.rotate(s.state==='windup'?-.18*(1-t/a.windup):s.state==='active'?.16:this.moving?Math.sin(this.age*.26)*.075:0)
-    const f=boss.frame,sz=pose==='windup'?162:pose==='slam'?140:150
-    c.drawImage(images.monsters,f%4*64,Math.floor(f/4)*64,64,64,-sz/2,-sz+14,sz,sz)
+    if(s.state==='dying'||s.defeated){c.rotate(-1.35*(s.defeated?1:1-t/90));c.globalAlpha=s.defeated?.18:Math.max(.18,t/90)}
+    const f=boss.frame,sz=150
+    c.drawImage(strike?images.mobStrike:images.monsters,f%4*64,Math.floor(f/4)*64,64,64,-sz/2,-sz+14,sz,sz)
    }else if(!boss||boss.frame<0)c.drawImage(images.fungusBoss,frame%4*64,Math.floor(frame/4)*64,64,64,-75,-136,150,150)
    c.restore()
    if(s.state==='dying')for(let i=0;i<20;i++){

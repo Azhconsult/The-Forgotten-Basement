@@ -86,7 +86,9 @@ const animatedMob={draw(c,w){
   c.save();c.translate(w.x,w.y)
   if(Math.cos(w.angle)>0)c.scale(-1,1)
   c.rotate(w.phase==='windup'?.17:Math.sin(w.walk*2)*.08)
-  prisonStamp(c,index,0,-size*.38-lift,size,images.monsters);c.restore()
+  const reach=w.phase==='windup'&&w.age>.42||w.phase==='recovery'&&w.age<.22||w.phase==='chase'&&Math.hypot(w.x-p.x,w.y-p.y)<75
+  const stride=w.moving&&Math.sin(w.walk*1.6)>.25
+  prisonStamp(c,index,0,-size*.38-lift,size,reach||stride?images.mobStrike:images.monsters);c.restore()
  }
  if(w.phase==='windup')prisonStamp(c,12,w.x+Math.cos(w.angle)*22,w.y-27+Math.sin(w.angle)*22,16+18*w.age)
  c.restore()

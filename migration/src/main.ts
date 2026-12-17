@@ -25,6 +25,9 @@ import {setPrisonAtlas} from './drops'
 const textures={
  world091:new URL('../art/091/world.png',import.meta.url).href,
  rat091:new URL('../art/091/rat.png',import.meta.url).href,
+ gardenStrike:new URL('../art/091/gardenStrike.png',import.meta.url).href,
+ prisonStrike:new URL('../art/091/prisonStrike.png',import.meta.url).href,
+ mobStrike:new URL('../art/091/mobStrike.png',import.meta.url).href,
  crow091:new URL('../art/091/crow.png',import.meta.url).href,
  boar091:new URL('../art/091/boar.png',import.meta.url).href,
  garden091:new URL('../art/091/garden.png',import.meta.url).href,
