@@ -82,7 +82,7 @@ export async function startArena(textures,create,version){
  const parts=images.sporeParts
  const orangeParts=parts&&orangeBudAtlas(parts)
  const newGame=()=>create(images,()=>document.createElement('canvas'),{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1})
- let game,motion,keeperBuds,probe=null
+ let game,motion,keeperBuds,probe=null,skipLiveBuds=false
  const canvas=main.querySelector('canvas'),ctx=canvas.getContext('2d')
  const floor=document.createElement('canvas');floor.width=960;floor.height=540
  // The inspection camera can follow indefinitely without a jump at clip wrap.
@@ -129,6 +129,7 @@ export async function startArena(textures,create,version){
       if(layer!=='runner'||!w?.hp)return false
       const bud=keeperBuds.buds.get(w.id)
       if(!bud)return false
+      if(skipLiveBuds)return true
       paintBud(c,orangeParts,w,bud,0)
       return true
      })
@@ -264,6 +265,9 @@ export async function startArena(textures,create,version){
    paintSpore(ctx,parts,boss,motion)
    for(const w of runners)if(w.y>=s.y)drawRunner(w)
   }else if(boss?.keeper&&keeperBuds&&!mode){
+   // Preserve the original death rendering; only live animated buds are reordered.
+   skipLiveBuds=true
+   try{game.actors(ctx,false);game.actors(ctx,true)}finally{skipLiveBuds=false}
    const runners=game.snapshot().actors.filter(w=>w.type==='runner'&&w.hp>0)
    const drawRunner=w=>paintBud(ctx,orangeParts,w,keeperBuds.buds.get(w.id),0)
    // Feet are the depth anchor, not the top of the sprite or hero position.
