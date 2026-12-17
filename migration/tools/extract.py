@@ -91,7 +91,7 @@ fx=replace(fx,'if(Math.hypot(ox+u*dx-cx,oy+u*dy-cy)<=20)contacts.push({j,u})','i
 fx=replace(fx,'({j,u,d})=>!a.hitTargets.includes(j)&&u>=0&&u<=a.reach&&d<=20+a.width/2','({t,j,u,d})=>!a.hitTargets.includes(j)&&(t.keeperHurtbox?keeperSegmentEntry(t,a.x,a.y,a.x+a.ux*a.reach,a.y+a.uy*a.reach,a.width/2)!==null:u>=0&&u<=a.reach&&d<=20+a.width/2)')
 fx=replace(fx,'d+20+115*dt>=old&&d-20<=a.radius','d+targetRadius(t,a.x,a.y)+115*dt>=old&&d-targetRadius(t,a.x,a.y)<=a.radius')
 fx=replace(fx,'d<=a.radius+20','d<=a.radius+targetRadius(t,a.x,a.y)')
-fx=hurtbox+'\\n'+fx
+fx=hurtbox+'\n'+fx
 combat=cut('function update(dt){Relics.tick', "for(const button of document.querySelectorAll('[data-aim]')")
 actors=js('actors').replace('BOAR_PNG','images.boar')
 archer=js('archer').replace('ARCHER_PNG','images.archer')
