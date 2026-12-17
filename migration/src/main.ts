@@ -27,6 +27,7 @@ const qa=prisonDemo||guardianDemo||new URLSearchParams(location.search).has('rep
 const labStart=qa&&!prisonDemo&&!guardianDemo&&!new URLSearchParams(location.search).has('world')
 import {setPrisonAtlas} from './drops'
 const textures={
+ morelParts:new URL('../art/094/morel/morel-atlas.png?no-inline',import.meta.url).href,
  keeperParts:new URL('../art/093/keeper/keeper.png?no-inline',import.meta.url).href,
  sporeParts:new URL('../art/092/arena/spore.png?no-inline',import.meta.url).href,
  death092:new URL('../art/092/death.png?no-inline',import.meta.url).href,

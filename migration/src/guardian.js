@@ -1,3 +1,5 @@
+import {MorelMotion} from './morel-motion.js'
+import {paintMorel,morelGround} from './morel-paint.js'
 import {KeeperMotion} from './keeper-motion.js'
 import {orangeBudAtlas} from './arena-orange-palette.js'
 import {paintKeeper,keeperGround} from './keeper-paint.js'
@@ -18,6 +20,7 @@ export class Guardian{
   this.spore=campaign&&this.variant.key==='prison-1-2'?new SporeMotion(this.s):null
   this.keeperBuds=campaign&&this.keeper?new SporeMotion(this.s):null
   this.orangeParts=null
+  this.morel=this.variant.key==='prison-1-1'?new MorelMotion(this.s):null
  }
  s=newGuardian(480,295,138)
  age=0
@@ -71,9 +74,12 @@ export class Guardian{
    for(const w of actors.slice(1))if(w.hp>0){w.hp=0;w.age=0;w.phase='dead'}
   }
   this.keeper?.update(this)
+  this.morel?.update(this)
   if(target){target.x=s.x;target.y=s.y}
  }
  art(c,images,layer,actor){
+  if(layer==='body'&&this.morel&&images.morelParts)return paintMorel(c,this,images.morelParts)
+  if(layer==='ground'&&this.morel)morelGround(c,this)
   if(layer==='body'&&this.keeper&&images.keeperParts)return paintKeeper(c,images.keeperParts,this)
   if(layer==='ground'&&this.keeper)keeperGround(c,this)
   if(layer==='runner'){
