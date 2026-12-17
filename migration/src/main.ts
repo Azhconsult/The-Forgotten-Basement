@@ -35,6 +35,17 @@ const el=(id:string)=>document.getElementById(id)!
 const heading=document.querySelector('h1')!
 el('build').textContent='TECH  '+__VERSION__+' / '+__SHA__.slice(0,9)
 el('build').title=__SHA__
+const footer=document.querySelector('footer')!
+const hints=document.createElement('span')
+footer.replaceChildren(hints,el('build'))
+function showControls(area:string){
+ const text=area==='city'||area==='lodge'
+  ? 'WASD · движение　E · действие　B · сумка　C · герой　P · профессии　L · журнал'+(area==='city'?'　Q · бомба':'')
+  : area==='woodland'?'WASD · движение　Стрелки · атака　Q · рывок　E · действие　P · пауза　R · в город'
+  : area==='dungeon'?'WASD · движение　Стрелки · атака　P · пауза　F · фляга'
+  : 'WASD · движение　Стрелки · атака　Q · рывок　E · действие　P · пауза　R · заново'
+ if(hints.textContent!==text)hints.textContent=text
+}
 if(location.protocol==='https:'&&!location.pathname.includes('/previous/')){
  const link=document.createElement('a')
  link.href='./previous/index.html';link.textContent='Предыдущая версия';link.style.color='#f5cb88'
@@ -80,7 +91,7 @@ class HeathScene extends Phaser.Scene{
   let expeditionGame:View|undefined
   let entryHealth:Snapshot['health']|undefined
   let game=this.controller=laboratory
-  const pause=(value:boolean)=>{this.clock.paused=value;this.town.pause(value);if(value){field.clear();game.clearInput();this.hub?.clear()}el('pause').textContent=value?'Продолжить':'Пауза'}
+  const pause=(value:boolean)=>{this.clock.paused=value;(el('hub-interact') as HTMLButtonElement).disabled=value;this.town.pause(value);if(value){field.clear();game.clearInput();this.hub?.clear()}el('pause').textContent=value?'Продолжить':'Пауза'}
   const mode=el('mode') as HTMLSelectElement,layout=el('layout') as HTMLSelectElement
   let review=1
   const production=!qa||new URLSearchParams(location.search).has('campaign')
@@ -105,6 +116,7 @@ class HeathScene extends Phaser.Scene{
    const running=fromGate||qa&&mode.value==='dungeon',city=!running&&mode.value==='hub'
    fromGate=false
    if(city)this.hub=this.city
+   showControls(city?this.city.area:running?'dungeon':'lab')
    this.town.show(city&&this.city.area!=='woodland')
    document.body.classList.toggle('world',!labStart&&(city||running))
    document.body.classList.toggle('tour',city)
@@ -222,7 +234,7 @@ class HeathScene extends Phaser.Scene{
    if(labStart){mode.value='hub';restart();sync()}else home()
   }
   const interact=async()=>{
-   const hub=this.hub;if(!hub)return
+   const hub=this.hub;if(!hub||this.clock.paused)return
    if(hub.area==='woodland'){
     field.sync(hub)
     if(field.dead||(!labStart&&hub.nearby()?.kind==='dungeon'&&!field.safe))return
@@ -313,7 +325,7 @@ class HeathScene extends Phaser.Scene{
     }
     if(e.code==='KeyE')this.expedition.use()
     if(e.code==='KeyQ')this.expedition.plant()
-    if(e.code==='ShiftLeft')game.action('smoke')
+    if(e.code==='ShiftLeft'||e.code==='ShiftRight')game.action('smoke')
    }else if(e.code==='KeyX')game.action('extract')
    if(e.code==='KeyF')game.action('drink')
    if(!this.expedition&&e.code==='KeyQ')game.action('smoke')
@@ -341,6 +353,7 @@ class HeathScene extends Phaser.Scene{
   const game=this.controller
   if(this.hub){
    const hub=this.hub,field=this.frontier,outside=hub.area==='woodland'
+   showControls(hub.area)
    if(outside)field.sync(hub)
    const areaName=outside?'Вересковые рубежи':hub.area==='lodge'?'Зал странников':'Оплот Странников'
    if(heading.textContent!==areaName)heading.textContent=areaName
