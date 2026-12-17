@@ -1,4 +1,5 @@
 import {KeeperMotion} from './keeper-motion.js'
+import {orangeBudAtlas} from './arena-orange-palette.js'
 import {paintKeeper,keeperGround} from './keeper-paint.js'
 import {SporeMotion} from './spore-motion.js'
 import {paintSpore,paintBud} from './spore-paint.js'
@@ -15,6 +16,8 @@ export class Guardian{
   this.s=newGuardian(480,295,this.variant.hp)
   this.keeper=this.variant.key==='prison-1-0'?new KeeperMotion(this.s):null
   this.spore=campaign&&this.variant.key==='prison-1-2'?new SporeMotion(this.s):null
+  this.keeperBuds=campaign&&this.keeper?new SporeMotion(this.s):null
+  this.orangeParts=null
  }
  s=newGuardian(480,295,138)
  age=0
@@ -22,7 +25,7 @@ export class Guardian{
  moving=false
  advanceCampaign(game){
   if(this.spore)this.spore.tick(this,game,false)
-  else this.tick(game)
+  else {this.tick(game);this.keeperBuds?.update(this.s,game.snapshot().actors)}
  }
  tick(game){
   const s=this.s,{actors,p,health}=game.snapshot()
@@ -74,9 +77,10 @@ export class Guardian{
   if(layer==='body'&&this.keeper&&images.keeperParts)return paintKeeper(c,images.keeperParts,this)
   if(layer==='ground'&&this.keeper)keeperGround(c,this)
   if(layer==='runner'){
-   const bud=this.spore?.buds.get(actor.id)
+   const bud=(this.keeperBuds||this.spore)?.buds.get(actor.id)
    if(!bud||!images.sporeParts)return false
-   paintBud(c,images.sporeParts,actor,bud,this.variant.tint)
+   if(this.keeperBuds){this.orangeParts??=orangeBudAtlas(images.sporeParts);paintBud(c,this.orangeParts,actor,bud,0)}
+   else paintBud(c,images.sporeParts,actor,bud,this.variant.tint)
    return true
   }
   if(layer==='body'&&this.s.hp&&this.spore&&images.sporeParts)

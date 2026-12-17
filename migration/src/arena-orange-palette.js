@@ -1,10 +1,13 @@
-// Recolor only the existing adult and emerging cap masks. Preserve alpha,
-// lightness, and saturation; the body, limbs and purple original stay untouched.
+// Recolor only the adult and emerging cap masks. Keep alpha, dark outlines
+// and near-white highlights; boost midtone chroma toward the keeper's orange.
 export function orangeCapPixel(r,g,b){
  const hi=Math.max(r,g,b)/255,lo=Math.min(r,g,b)/255,l=(hi+lo)/2,d=hi-lo
- if(d<.015)return [r,g,b]
- const sat=d/(1-Math.abs(2*l-1)),h=(28+12*(r-b)/255)/60
- const chroma=(1-Math.abs(2*l-1))*sat,x=chroma*(1-Math.abs(h%2-1)),m=l-chroma/2
+ if(l<.10||l>.94)return [r,g,b]
+ const sat=d/(1-Math.abs(2*l-1))
+ const edge=Math.min(1,(l-.10)/.10,(.94-l)/.12)
+ const vivid=Math.max(sat,.94*edge),h=(24+18*Math.max(0,(l-.46)/.48))/60
+ const light=Math.min(.94,l+.045*edge)
+ const chroma=(1-Math.abs(2*light-1))*vivid,x=chroma*(1-Math.abs(h%2-1)),m=light-chroma/2
  return [chroma+m,x+m,m].map(v=>Math.round(v*255))
 }
 export function orangeBudAtlas(source,makeCanvas=()=>document.createElement('canvas')){

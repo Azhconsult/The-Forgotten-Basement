@@ -1,4 +1,5 @@
 import {orangeBudAtlas} from './arena-orange-palette.js'
+import {keeperHurtbox,keeperSegmentEntry} from './keeper-hurtbox.js'
 import {KeeperMotion} from './keeper-motion.js'
 import {keeperFire} from './keeper-fire.js'
 import {volley} from './volley.js'
@@ -56,7 +57,7 @@ export async function startArena(textures,create,version){
  <div class="bar"><button id="pauseBtn">Пауза</button><button id="prev" title="Предыдущий кадр (←)">Кадр −</button><button id="next" title="Следующий кадр (→)">Кадр +</button>
  <select aria-label="Скорость" id="speed"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option></select>
  <select aria-label="Масштаб" id="zoom"><option value="1">Общий план</option><option value="1.7">Крупно</option><option value="2.6">Детали</option></select>
- <output id="phase"></output></div></div>
+ <output id="phase"></output></div><div class="bar" id="hurtboxBar"><label style="display:flex;align-items:center;gap:7px"><input type="checkbox" id="hurtbox"> Хитбокс · клик для проверки</label><output id="hitResult"></output></div></div>
  <p>В режиме «Бой» клик по арене перемещает цель. Пробел — пауза, ← / → — кадр назад / вперёд. В бою можно пересмотреть историю текущего призыва; новый призыв сбрасывает её. На стенде нет наград и записи в профиль.</p>
  <p id="spec"></p><a id="duel" hidden>Сразиться за героя</a></section>
  <aside><div class="tag">ПРОТИВНИК</div><label>Каталог<select id="kind"><option>Боссы</option><option>Мобы</option></select></label>
@@ -81,7 +82,7 @@ export async function startArena(textures,create,version){
  const parts=images.sporeParts
  const orangeParts=parts&&orangeBudAtlas(parts)
  const newGame=()=>create(images,()=>document.createElement('canvas'),{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1})
- let game,motion,keeperBuds
+ let game,motion,keeperBuds,probe=null
  const canvas=main.querySelector('canvas'),ctx=canvas.getContext('2d')
  const floor=document.createElement('canvas');floor.width=960;floor.height=540
  // The inspection camera can follow indefinitely without a jump at clip wrap.
@@ -140,7 +141,7 @@ export async function startArena(textures,create,version){
   }
  }
  function spawn(){
-  entry=list[+$('model').value];t=0;timeline.reset(target);initActors(target);pause(false)
+  entry=list[+$('model').value];t=0;probe=null;timeline.reset(target);initActors(target);$('hurtboxBar').style.display=boss?.keeper?'flex':'none';$('hitResult').textContent='';pause(false)
   const {type,region,depth}=entry
   $('who').textContent=entry.name
   $('where').textContent=type?'Моб':(region==='garden'?'Сад':'Тюрьма')+' · этаж '+depth
@@ -262,11 +263,25 @@ export async function startArena(textures,create,version){
    for(const w of runners)if(w.y<s.y)drawRunner(w)
    paintSpore(ctx,parts,boss,motion)
    for(const w of runners)if(w.y>=s.y)drawRunner(w)
+  }else if(boss?.keeper&&keeperBuds&&!mode){
+   const runners=game.snapshot().actors.filter(w=>w.type==='runner'&&w.hp>0)
+   const drawRunner=w=>paintBud(ctx,orangeParts,w,keeperBuds.buds.get(w.id),0)
+   // Feet are the depth anchor, not the top of the sprite or hero position.
+   const ordered=runners.map(w=>({y:w.y,draw:()=>{if(keeperBuds.buds.has(w.id))drawRunner(w)}}))
+   ordered.push({y:s.y,draw:()=>boss.art(ctx,images,'body')})
+   ordered.sort((a,b)=>a.y-b.y)
+   for(const item of ordered)item.draw()
   }else{
    if(boss)boss.art(ctx,images,'body')
    game.actors(ctx,false);game.actors(ctx,true)
   }
   if(!mode)game.effects(ctx)
+  if(boss?.keeper&&s.hp&&$('hurtbox').checked){
+   ctx.save();ctx.strokeStyle='#7cffb4';ctx.fillStyle='#7cffb41a';ctx.lineWidth=2
+   ctx.beginPath();ctx.ellipse(s.x,s.y+keeperHurtbox.offsetY,keeperHurtbox.rx,keeperHurtbox.ry,0,0,Math.PI*2);ctx.fill();ctx.stroke()
+   if(probe){ctx.fillStyle=probe.hit?'#7cffb4':'#ff6767';ctx.beginPath();ctx.arc(probe.x,probe.y,5,0,Math.PI*2);ctx.fill()}
+   ctx.restore()
+  }
   if(boss?.keeper&&mode===2&&s.attack==='slam'&&s.state!=='windup'){
    const elapsed=s.state==='active'?0:ATTACKS.slam.recover-s.ticks+1
    for(const q of volley('prison',boss.variant,s,0,1)){
@@ -305,8 +320,15 @@ export async function startArena(textures,create,version){
   if(motion){boss.variant.tint=Number($('palette').value);draw()}
  }
  $('zoom').onchange=draw
+ $('hurtbox').onchange=()=>{probe=null;$('hitResult').textContent='';draw()}
  canvas.onclick=e=>{
   const box=canvas.getBoundingClientRect()
+  if(boss?.keeper&&$('hurtbox').checked){
+   pause(true)
+   const x=focus.x+(960*(e.clientX-box.left)/box.width-480)/scale,y=focus.y+(540*(e.clientY-box.top)/box.height-270)/scale
+   const hit=!!boss.s.hp&&keeperSegmentEntry({...boss.s,keeperHurtbox:true},x,y,x,y)!==null
+   probe={x,y,hit};$('hitResult').textContent=hit?'Попадание':'Промах';draw();return
+  }
   const center=(motion||boss?.keeper)&&mode===1?{x:480,y:270}:focus
   target={x:Math.max(90,Math.min(870,center.x+(960*(e.clientX-box.left)/box.width-480)/scale)),y:Math.max(125,Math.min(465,center.y+(540*(e.clientY-box.top)/box.height-270)/scale))}
   if(mode){mode=0;spawn()}else{timeline.branch(t);if(paused)draw()}

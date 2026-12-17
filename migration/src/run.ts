@@ -136,7 +136,7 @@ export class Expedition{
   const formation:EncounterFormation|undefined=arena&&battle?[['keeper',480,295]]:battle&&!this.space.legacyFixture?encounterFor(this.space,this.distances.get(this.space.id)??1,buildObstacles(this.space)).formation as EncounterFormation:undefined
   g.enter(battle?fights[main.seed%3]:'quiet',Math.floor(main.seed/3)%3,main.type==='treasure'&&!main.rewardClaimed,arrival,keepWalking,this.space,formation)
   if(arena&&battle&&this.talent.consume(7))g.action('shield')
-  if(arena&&battle)Object.assign(g.snapshot().actors[0],{hp:this.guardian.s.maxHp,maxHP:this.guardian.s.maxHp})
+  if(arena&&battle)Object.assign(g.snapshot().actors[0],{hp:this.guardian.s.maxHp,maxHP:this.guardian.s.maxHp,keeperHurtbox:!!this.guardian.keeper})
   if(!this.space.legacyFixture)g.bindBlocks(this.debris.blocks(this.space),b=>this.debris.strike(this.space,this.drops,b))
   this.traps.reset(this.space,this.debris.blocks(this.space),battle&&this.hazardRooms.has(this.space.id))
   this.drops.message=""

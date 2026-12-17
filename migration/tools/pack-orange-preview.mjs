@@ -68,9 +68,10 @@ function create(textures){
  mod(source('dungeon-large-art'),'paintDungeonLarge')+
  mod(source('arena-timeline'),'ArenaTimeline,previousPoseTick,nextPoseTick')+
  mod(source('arena-orange-palette'),'orangeBudAtlas,orangeCapPixel')+
+ mod(source('keeper-hurtbox'),'keeperHurtbox,targetCenterY,targetRadius,keeperSegmentEntry')+
  mod(actors+adapter,'create')+arena
  const urls=Object.fromEntries(Object.entries(assets).map(([k,v])=>[k,image(v)]))
- const launch="startArena("+JSON.stringify(urls)+",create,'0.9.2 / orange-test').catch(e=>{document.querySelector('main').textContent='Ошибка запуска. '+e.message})"
+ const launch="startArena("+JSON.stringify(urls)+",create,'0.9.2 / orange-test.2').catch(e=>{document.querySelector('main').textContent='Ошибка запуска. '+e.message})"
  const html=`<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Тест оранжевых грибочков</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;font:16px system-ui,sans-serif}main{margin:auto}h1{font:32px Georgia,serif;margin:6px 0}button,select{font:inherit;font-size:14px;color:#f8e9d8;cursor:pointer;border:1px solid #625361;border-radius:6px;background:#322e39}button:disabled{opacity:.5;cursor:default}label{gap:6px}.offline{color:#d9af75;font-size:14px}.well,aside{border-radius:12px;overflow:hidden}@media(max-width:600px){.offline{display:none}.desk aside{display:flex;flex-direction:column}}</style></head><body><main>Загрузка арены…</main><script>'use strict';\n${code}\n${launch}\n</script></body></html>`
  return {html,code}
 }
