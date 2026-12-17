@@ -105,8 +105,8 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
     all:()=>{for(const k of ['vest','boots','bracers','crown','mask','monocle'])wear(k)}}
    return actions[id]()
   },
-  hubHero(c,x,y,dir,frame,moving){
-   ctx=c;const sc=.56;IdleRig.update(1/60,moving)
+  hubHero(c,x,y,dir,frame,moving,animate=true){
+   ctx=c;const sc=.56;if(animate)IdleRig.update(1/60,moving)
    if(moving){sprite(dir,frame,x,y,sc,false);drawGear('walk',dir,frame,x,y,sc)}
    else IdleRig.render(c,images,slots,dir,x,y,sc)
   },
