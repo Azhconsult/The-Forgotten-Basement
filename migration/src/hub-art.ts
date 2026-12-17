@@ -11,6 +11,11 @@ export const environment={
  land2:new URL('../art/ART-002.1/atlases/atlas-02.png?no-inline',import.meta.url).href
 }
 type C=CanvasRenderingContext2D
+const cell:Record<string,number>={oak:0,berry_bush:1,fern:2,boulder:3,ruined_arch:4,wall_pillar:6,house_timber:8,house_stone:9,lantern_post:10,gate_open:11}
+function propHeight(id:string,w:number,f:Frame){
+ if(id==='gate_open')return Math.round(w*.5)
+ return cell[id]===undefined?w*f.h/f.w:w
+}
 type Ground='city'|'lodge'|number
 type Frame={x:number,y:number,w:number,h:number,img:HTMLImageElement}
 function layer(w:number,h:number){
@@ -34,10 +39,9 @@ export class HubArt{
   })
  }
  private stamp(c:C,id:string,x:number,y:number,w:number,h?:number){
-  const cell:Record<string,number>={oak:0,berry_bush:1,fern:2,boulder:3,ruined_arch:4,wall_pillar:6,house_timber:8,house_stone:9,lantern_post:10,gate_open:11}
   const index=cell[id]
   if(index!==undefined){
-   const H=h??w
+   const H=h??propHeight(id,w,this.frames[id])
    c.drawImage(this.images.world091,index%4*160,Math.floor(index/4)*160,160,160,Math.round(x-w/2),Math.round(y-H),w,H);return
   }
   const f=this.frames[id],height=h??Math.round(w*f.h/f.w)
@@ -184,7 +188,7 @@ export class HubArt{
   c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
  }
  private object(c:C,o:Scenery,world:HubWorld){
-  const {id,x,y,width:w}=o,f=this.frames[id],h=w*f.h/f.w
+  const {id,x,y,width:w}=o,f=this.frames[id],h=propHeight(id,w,f)
   if(id==='gate_closed'){
    c.save()
    if(world.pos.y<y-39&&Math.abs(world.pos.x-x)<123)c.globalAlpha=.5
