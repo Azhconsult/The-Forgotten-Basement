@@ -13,7 +13,7 @@ const slope=(a,b,c,j)=>{if(!a||!c)return 0;const p=(b[j]-a[j])/(b[0]-a[0]),q=(c[
 export function morelPose(name,u){const a=morelKeys[name]||morelKeys.head;let i=1;while(i<a.length-1&&u>a[i][0])i++;const l=a[i-1],r=a[i],h=r[0]-l[0],t=clamp((u-l[0])/h);return l.map((v,j)=>v+(r[j]-v)*smooth(t)+h*t*(1-t)*((1-t)*slope(a[i-2],l,r,j)-t*slope(l,r,a[i+1],j)))}
 export class MorelMotion{
  constructor(s){
-  this.angle=s.aim;this.row=octant(s.aim);this.legs=new Feet(s.x,s.y,18,10)
+  this.angle=s.aim;this.row=octant(s.aim);this.legs=new Feet(s.x,s.y,32,10)
   this.pose=rest;this.open=0;this.side=-1;this.age=0;this.cycle=0;this.step=0;this.time=0
   this.update({s})
  }
@@ -24,28 +24,34 @@ export class MorelMotion{
   if(Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))>Math.PI*.142)this.row=octant(this.angle)
   this.legs.step(s.x,s.y)
   const q=this.cue
-  this.pose=q?morelPose(q.kind,q.elapsed<q.wind?q.elapsed/q.wind:1+(q.elapsed-q.wind)/q.recovery):rest
-  const [,sink,lean,reach,lift,,,spread,jaw]=this.pose
+  if(s.hp)this.pose=q?morelPose(q.kind,q.elapsed<q.wind?q.elapsed/q.wind:1+(q.elapsed-q.wind)/q.recovery):rest
+  const [,sink,lean,reach,lift,,,spread,jaw]=this.pose.map(v=>s.hp?v:v*smooth((s.ticks-66)/24))
   const dx=Math.cos(this.angle),dy=Math.sin(this.angle),sway=this.legs.blend*Math.sin(this.legs.pace)
   const death=s.hp?0:clamp(1-s.ticks/90),fall=smooth(death*1.6),breath=Math.sin(this.age*.075)
   const twist=this.stage==='turn'?Math.sin((this.time+1)*Math.PI/30)*this.side:0
   const bx=dx*lean+dx*3.2+twist*6+Math.sin(this.age*.9)*(boss.flash||0)*.46,by=sink*.55-Math.abs(sway)*2+fall*26+breath*1.65
   this.body={bx,by,sway,fall,death,twist}
+  if(death&&!this.collapse)this.collapse=this.heads
   this.heads=[-1,1].map(side=>{
    const active=q?.side===side,plate=side===this.side?this.open:0
    const distance=active?reach:0
    const h={side,plate,jaw:active?jaw:0,
-    x:bx+side*(36-6*Math.abs(dx)+plate*7+fall*18+(active?spread:0))+dx*distance,
-    y:-83+by+side*dx*13+dy*distance*.62-(active?lift:0)+fall*20-plate*6+Math.sin(this.age*.085+side)*2.5,
-    rot:side*(.08+fall*.65+plate*.1)+dx*distance*.009}
+    x:bx+side*(34-9*Math.abs(dx)+plate*7+fall*18+(active?spread:0))+dx*distance,
+    y:-83+by+side*dx*8-5*Math.abs(dx)+dy*distance*.62-(active?lift:0)+fall*20-plate*6+Math.sin(this.age*.085+side)*2.5,
+    rot:side*(.01+fall*.65+plate*.1)+dx*distance*.006+sway*.035}
    // A locked muzzle is the end of the windup, even during breathing.
    if(active){
     const u=q.elapsed/q.wind
-    const weight=smooth((u-(q.kind==='overhead'?.86:.8))/(q.kind==='overhead'?.14:.2))*
+    const blend=q.kind==='overhead'?.34:q.second?.43:.29
+    const weight=smooth((u-1+blend)/blend)*
      (1-smooth(((q.elapsed-q.wind)/q.recovery-.09)/.65))
     const end=q.kind==='head'?32:0
     h.x+=(q.x+Math.cos(q.angle)*end-s.x-h.x-dx*7)*weight
     h.y+=(q.y+Math.sin(q.angle)*end-s.y-h.y-17)*weight
+   }
+   if(death&&this.collapse){
+    const from=this.collapse.find(h=>h.side===side),u=smooth(death*3)
+    for(const k of ['x','y','rot','jaw'])h[k]=from[k]+(h[k]-from[k])*u
    }
    if(!this.walkPreview)h.y=Math.max(h.y,61-s.y)
    h.mx=s.x+h.x+dx*7;h.my=s.y+h.y+17

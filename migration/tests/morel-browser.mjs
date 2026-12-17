@@ -1,4 +1,4 @@
-// Run after the offline build and pack-morel-preview.mjs --duel.
+// Run after npm run build on the current two-boss integration.
 import {chromium} from 'playwright-core'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
@@ -7,7 +7,7 @@ const browser=await chromium.launch({executablePath:process.env.BROWSER_PATH,hea
 try{
  const page=await browser.newPage(),errors=[]
  page.on('pageerror',e=>errors.push(String(e)))
- await page.goto(pathToFileURL('dist/Morel-Duel.html').href)
+ await page.goto(pathToFileURL('dist/Forgotten.html').href+'?duel=morel')
  await page.waitForFunction(()=>window.scene?.expedition?.guardian?.morel)
  const result=await page.evaluate(()=>{
   scene.game.loop.sleep()
@@ -37,7 +37,7 @@ try{
  assert.equal(result.key,'prison-1-1')
  assert.ok(result.phase2&&result.dead&&result.hp>0)
  assert.deepEqual([result.coins,result.after,result.arrows,result.rewards],[2,2,0,1])
- await page.goto(pathToFileURL('migration/reports/arena-morel/Morel-Arena.html').href)
+ await page.goto(pathToFileURL('dist/Forgotten.html').href+'?arena&boss=morel')
  await page.waitForFunction(()=>document.querySelector('#phase')?.textContent)
  const matches=await page.evaluate(()=>{
   const el=id=>document.getElementById(id)

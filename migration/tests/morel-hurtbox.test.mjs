@@ -76,3 +76,34 @@ test('morel: rank 4 shield drops on kill or exactly 180 ticks, helper pays no ki
   assert.equal(morelContact(actor,cx,cy,cx,cy).k,1)
  }
 })
+
+// Same generated damage path; Shell has no per-lobe multiplier.
+import {bindShell} from '../src/burning-shell.js'
+for(const k of [.55,1])test('Shell: live pre-HP gate '+k+' across all delivery paths',()=>{
+ for(const kind of ['projectile','pierce','beam','field','ring','venom','pet','fatal']){
+  const {room,FX,Conditions,pet,tickVenom}=runtime(),b=new Guardian(),w=room.actors[0]
+  b.configure({region:'prison',depth:1},8,true);bindShell(b,w)
+  if(k===1)b.shell.stage='cool'
+  let n=1
+  if(kind==='venom'){
+   Conditions.apply(w,{spec:{elements:['poison']}},room)
+   for(const time of [.75,1.5,2.25,3])tickVenom(w,{time,damage:room.damage})
+   n=.45
+  }else if(kind==='pet'){pet(1/60,room);n=.25}
+  else if(kind==='fatal'){
+   room.damage(w,118,.65);assert.equal(room.kills,k===1?1:0)
+   if(k===1)assert.equal(w.hp,0)
+   else assert.ok(w.hp>0)
+   continue
+  }else{
+   const out=[]
+   if(kind==='pierce')FX.configure('pierce',true)
+   else FX.configure('delivery',kind)
+   FX.emit(out,480-(kind==='field'?100:kind==='ring'?0:170),235,0)
+   for(let i=0;i<110;i++)FX.step(1/60,out,room.targets(),true,(a,n,shot,v)=>room.damage(a,n,v))
+  }
+  assert.ok(Math.abs(w.hp-(117-n*k))<1e-7,kind+' '+w.hp)
+  b.advanceCampaign({snapshot:()=>({p:{x:300,y:285},actors:[w],health:{},arrows:[]}),guardHit(){}})
+  assert.equal(b.s.hp,w.hp)
+ }
+})

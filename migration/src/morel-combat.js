@@ -46,7 +46,7 @@ function strike(boss,game,p){
  const {s,morel:m}=boss,q=m.cue
  if(q.elapsed===q.wind){
   s.state='active';s.ticks=1
-  if(q.kind==='triple')game.snapshot().arrows.push(...morelShots(q))
+  if(q.kind==='triple')game.snapshot().arrows.push(...morelShots(q).slice(0,Math.max(0,48-game.snapshot().arrows.length)))
   else if(morelStrike(q,p))game.guardHit(.5,p.x-q.x,p.y-q.y)
  }else if(q.elapsed>q.wind){
   s.state='recover';s.ticks=q.wind+q.recovery-q.elapsed
@@ -71,7 +71,7 @@ export function tickMorel(boss,game){
  if(!s.hp){
   arrows.length=0
   if(m.bud)m.bud.hp=0
-  m.open=0;m.cue=null;m.blink=false
+  m.open*=.84;m.cue=null;m.blink=false
   tickGuardian(s,p);m.update(boss);return
  }
  if(s.hp<=s.maxHp/2)s.phase=2

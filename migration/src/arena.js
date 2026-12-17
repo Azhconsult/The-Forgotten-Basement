@@ -1,3 +1,5 @@
+import {shellSeeds,armShell,bindShell} from './burning-shell.js'
+import {ShellMotion} from './burning-shell-motion.js'
 import {MorelMotion} from './morel-motion.js'
 import {morelSeeds,bindMorel,lockMorel,morelShots} from './morel-combat.js'
 import {morelSpore} from './morel-paint.js'
@@ -77,7 +79,7 @@ export async function startArena(textures,create,version){
  const images={}
  // Keep wardrobe and town pages out of the arena. Eager decode of every
  // atlas in parallel can exhaust the browser's image decode budget.
- const needed=new Set(('morelParts keeperParts sporeParts death092 world091 rat091 gardenStrike prisonStrike mobStrike crow091 boar091 garden091 prison091 treasury rewards monsters mycelium relicIcons fungusBoss neutral archer boar spider relics arrow wolf extra props grass biomeProps biomeFloor dagger deathPoses fxhammer fxorb throw0').split(' '))
+ const needed=new Set(('shellParts morelParts keeperParts sporeParts death092 world091 rat091 gardenStrike prisonStrike mobStrike crow091 boar091 garden091 prison091 treasury rewards monsters mycelium relicIcons fungusBoss neutral archer boar spider relics arrow wolf extra props grass biomeProps biomeFloor dagger deathPoses fxhammer fxorb throw0').split(' '))
  await Promise.all(Object.entries(textures).filter(([key])=>needed.has(key)).map(([key,url])=>new Promise((resolve,reject)=>{
   const img=new Image()
   img.onload=()=>{images[key]=img;resolve()}
@@ -111,7 +113,7 @@ export async function startArena(textures,create,version){
    if(group?.label!==title){group=document.createElement('optgroup');group.label=title;$('model').append(group)}
    group.append(new Option(v.name,String(i)))
   })
-  $('model').value=mobs?'50':new URLSearchParams(location.search).get('boss')==='morel'?'1':new URLSearchParams(location.search).get('boss')==='keeper'?'0':'2'
+  $('model').value=mobs?'50':new URLSearchParams(location.search).get('boss')==='morel'?'1':new URLSearchParams(location.search).get('boss')==='shell'?'3':new URLSearchParams(location.search).get('boss')==='keeper'?'0':'2'
   spawn()
  }
  function pause(value){paused=value;carry=0;$('pauseBtn').textContent=value?'Продолжить':'Пауза';if(value)draw()}
@@ -123,12 +125,13 @@ export async function startArena(textures,create,version){
   game.enter('quiet',-1,false,{...target,dir:0},false,undefined,[[type||'keeper',480,310]])
   mob=game.snapshot().actors[0]
   if(boss){
-   boss.configure({region,depth},entry===list[1]?morelSeeds[$('morelRank').selectedIndex]:seed);mob.hp=boss.s.hp
-   boss.s.x=480;boss.s.y=boss.morel?295:310
+   boss.configure({region,depth},entry===list[3]?shellSeeds[$('morelRank').selectedIndex]:entry===list[1]?morelSeeds[$('morelRank').selectedIndex]:seed);mob.hp=boss.s.hp
+   boss.s.x=480;boss.s.y=boss.morel||boss.shell?295:310
    if(boss.keeper)boss.keeper=new KeeperMotion(boss.s)
-   if(boss.morel){
+   if(boss.morel||boss.shell){
     if($('morelPhase').selectedIndex){boss.s.hp=Math.floor(boss.s.maxHp/2);boss.s.phase=2}
-    bindMorel(boss,mob)
+    if(boss.shell)bindShell(boss,mob)
+    else bindMorel(boss,mob)
     if(!mode)game.guardArt(boss.art.bind(boss))
    }
    if(boss.variant.key==='prison-1-2'){
@@ -140,8 +143,8 @@ export async function startArena(textures,create,version){
  function spawn(){
   entry=list[+$('model').value];t=0;timeline.reset(target);initActors(target);pause(false)
   const {type,region,depth}=entry
-  $('who').textContent=boss?.morel?boss.variant.name:entry.name
-  for(const id of ['morelRankLabel','morelPhaseLabel'])$(id).style.display=boss?.morel?'grid':'none'
+  $('who').textContent=boss?.morel||boss?.shell?boss.variant.name:entry.name
+  for(const id of ['morelRankLabel','morelPhaseLabel'])$(id).style.display=boss?.morel||boss?.shell?'grid':'none'
   $('hit').options[2].textContent='Рывок'
   $('hit').options[3].textContent='Призыв'
   $('where').textContent=type?'Моб':(region==='garden'?'Сад':'Тюрьма')+' · этаж '+depth
@@ -155,11 +158,17 @@ export async function startArena(textures,create,version){
    const names=['Залп справа','Залп слева','Удар справа','Удар слева']
    names.forEach((v,i)=>$('hit').options[i].textContent=v)
   }
+  const hooks=boss?.shell?['маршрут','большой выброс','две тройки','гонец','два выброса']:['разворот','сверху','два залпа','защита','смена сторон']
+  hooks.forEach((v,i)=>{const o=$('morelRank').options[i+1];o.textContent=o.textContent.split(' · ')[0]+' · '+v})
+  if(boss?.shell){
+   $('spec').textContent='Четыре трещины предупреждают о выбросе. После него броня раскрывается на три секунды.'
+   ;['Топот','Огненные споры','Рывок','Выброс и охлаждение'].forEach((v,i)=>$('hit').options[i].textContent=v)
+  }
   $('duel').hidden=location.protocol==='file:'||!(boss?.keeper||motion)
   $('duel').href=boss?.keeper?'?duel=keeper':'?duel=spore'
-  if(boss?.morel){
+  if(boss?.morel||boss?.shell){
    $('duel').hidden=false
-   $('duel').href='?duel=morel&rank='+boss.variant.rank
+   $('duel').href='?duel='+(boss.shell?'shell':'morel')+'&rank='+boss.variant.rank
   }
   $('hitLabel').hidden=!!type
   for(const b of $('actions').children)b.classList.toggle('on',b.textContent===modes[mode])
@@ -176,6 +185,29 @@ export async function startArena(textures,create,version){
    const s=boss.s,attack=$('hit').value,h=ATTACKS[attack]
    boss.age=at;boss.moving=mode===1
    Object.assign(s,p,{aim:a,attack,state:'idle',ticks:20})
+   if(boss.shell){
+    const idx=$('hit').selectedIndex,kind=['stomp','fire','rush','vent'][idx]
+    const start=mode===1?Math.max(0,Math.floor(at/22)*22-44):0
+    const place=i=>{s.x=480+x*1.48*i;s.y=295+y*1.48*i}
+    place(start)
+    const m=boss.shell=new ShellMotion(s)
+    if(mode===1)for(let i=start+1;i<=at;i++){place(i);m.age=i;m.update(boss)}
+    if(mode===3){s.state='dying';s.ticks=Math.max(0,90-at%120);s.hp=0;m.update(boss)}
+    if(mode===2){
+     const angle=a-(idx===3?(s.phase===2?-1:1)*24*Math.PI/180:0)
+     const snap={actors:[mob],arrows:[],health:{},p:{x:480+Math.cos(angle)*200,y:295+Math.sin(angle)*200}}
+     const mock={snapshot:()=>snap,guardHit(){}}
+     m.heat=idx===3?4:idx;m.seq=idx
+     armShell(boss,snap.p,kind)
+     const n=m.wind+m.active+m.recovery+(idx===3?24+(boss.variant.rank===5?138:0):idx===1&&boss.variant.rank===3?37:0)
+     for(let i=0;i<=at%n;i++){
+      for(const q of snap.arrows){q.x+=Math.cos(q.a)*2.25;q.y+=Math.sin(q.a)*2.25}
+      boss.tick(mock)
+     }
+     m.preview=snap.arrows
+    }
+    return
+   }
    if(boss.morel){
     const m=boss.morel=new MorelMotion(s)
     m.age=at;s.attack=null
@@ -231,7 +263,7 @@ export async function startArena(textures,create,version){
   const snap=game.snapshot()
   Object.assign(snap.p,target)
   if(motion){motion.tick(boss,game);return}
-  if(boss?.morel){
+  if(boss?.morel||boss?.shell){
    // The inspection marker is immortal. Rewind replays the same fixed-step flights.
    for(const a of snap.arrows){
     a.x+=Math.cos(a.a)*a.speed/60;a.y+=Math.sin(a.a)*a.speed/60;a.remaining-=a.speed/60
@@ -261,7 +293,7 @@ export async function startArena(textures,create,version){
   pause(true)
   if(t===0)return
   if(mode){
-   t=entry===list[2]?previousPoseTick(t,sporeKey):Math.max(0,t-(boss?.keeper||boss?.morel?1:5))
+   t=entry===list[2]?previousPoseTick(t,sporeKey):Math.max(0,t-(boss?.keeper||boss?.morel||boss?.shell?1:5))
    pose()
   }else{
    t--
@@ -272,13 +304,13 @@ export async function startArena(textures,create,version){
  function draw(){
   const s=boss?.s||mob
   scale=+$('zoom').value;focus=scale===1?{x:480,y:270}:{x:s.x,y:s.y-(boss?66:26)}
-  if((motion||boss?.keeper||boss?.morel)&&mode===1&&scale===1)focus={x:s.x,y:s.y-40}
-  if((motion||boss?.keeper||boss?.morel)&&mode===2&&s.attack==='charge'){
+  if((motion||boss?.keeper||boss?.morel||boss?.shell)&&mode===1&&scale===1)focus={x:s.x,y:s.y-40}
+  if((motion||boss?.keeper||boss?.morel||boss?.shell)&&mode===2&&s.attack==='charge'){
    // Keep the inspection camera on the boss across the loop boundary.
    focus={x:s.x,y:s.y-(scale===1?40:66)}
   }
   ctx.save();ctx.translate(480,270);ctx.scale(scale,scale);ctx.translate(-focus.x,-focus.y)
-  if((motion||boss?.keeper||boss?.morel)&&(mode===1||mode===2&&s.attack==='charge')){
+  if((motion||boss?.keeper||boss?.morel||boss?.shell)&&(mode===1||mode===2&&s.attack==='charge')){
    const h=ATTACKS.charge
    const loops=mode===1?0:Math.floor(t/(h.windup+h.active+h.recover))
    const shift=loops*h.active*h.speed
@@ -289,13 +321,13 @@ export async function startArena(textures,create,version){
   }else{
    ctx.fillStyle='#17121b';ctx.fillRect(-960,-540,2880,1620);ctx.drawImage(floor,0,0)
   }
-  if(boss?.keeper||boss?.morel)boss.art(ctx,images,'ground')
+  if(boss?.keeper||boss?.morel||boss?.shell)boss.art(ctx,images,'ground')
   if(!mode){
    game.groundEffects(ctx)
    ctx.strokeStyle='#ffce74';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(target.x,target.y,23,10,0,0,7);ctx.stroke()
-   if(!boss?.morel)game.hubHero(ctx,target.x,target.y,0,0,false,false)
+   if(!boss?.morel&&!boss?.shell)game.hubHero(ctx,target.x,target.y,0,0,false,false)
   }
-  if(boss?.morel&&!mode){game.actors(ctx,false);game.hubHero(ctx,target.x,target.y,0,0,false,false);game.actors(ctx,true)}
+  if((boss?.morel||boss?.shell)&&!mode){game.actors(ctx,false);game.hubHero(ctx,target.x,target.y,0,0,false,false);game.actors(ctx,true)}
   else if(motion&&mode!==3&&s.hp){
    const runners=game.snapshot().actors.filter(w=>w.type==='runner'&&w.hp>0)
    const drawRunner=w=>paintBud(ctx,parts,w,motion.buds.get(w.id),boss.variant.tint)
@@ -315,6 +347,9 @@ export async function startArena(textures,create,version){
     morelSpore(ctx);ctx.restore()
    }
   }else if(!mode)game.effects(ctx)
+  if(boss?.shell&&mode===2)for(const q of boss.shell.preview||[]){
+   ctx.save();ctx.translate(q.x,q.y-30);ctx.rotate(q.a);keeperFire(ctx);ctx.restore()
+  }
   if(boss?.keeper&&mode===2&&s.attack==='slam'&&s.state!=='windup'){
    const elapsed=s.state==='active'?0:ATTACKS.slam.recover-s.ticks+1
    for(const q of volley('prison',boss.variant,s,0,1)){
@@ -325,7 +360,7 @@ export async function startArena(textures,create,version){
   ctx.restore()
   const state=s.state||s.phase
   const label=({idle:boss?.moving?'Ходьба':'Стойка',windup:'Замах',active:'Удар',recover:'Возврат',recovery:'Возврат',chase:'Преследование',dead:'Смерть',dying:'Смерть',dive:'Бросок',charge:'Рывок'})[state]||state
-  const frame=boss?.morel?' · '+dirs[boss.morel.row]:boss?.keeper?' · '+dirs[boss.keeper.row]:motion&&mode!==3?' · '+dirs[motion.row]:entry===list[2]?' · '+(sporeFrame(s,boss.age,boss.moving,ATTACKS[s.attack],boss.recovery??ATTACKS[s.attack]?.recover)[1]+1)+'/6':''
+  const frame=boss?.shell?' · '+dirs[boss.shell.row]+' · Жар '+boss.shell.heat+'/4':boss?.morel?' · '+dirs[boss.morel.row]:boss?.keeper?' · '+dirs[boss.keeper.row]:motion&&mode!==3?' · '+dirs[motion.row]:entry===list[2]?' · '+(sporeFrame(s,boss.age,boss.moving,ATTACKS[s.attack],boss.recovery??ATTACKS[s.attack]?.recover)[1]+1)+'/6':''
   $('prev').disabled=t===0
   const verb=boss?.keeper&&s.state==='active'?$('hit').querySelector('[value='+s.attack+']').textContent:motion&&s.state==='active'?({roots:'Призыв',charge:'Рывок',sweep:'Взмах',slam:'Удар'})[s.attack]:label
   const morelVerb=boss?.morel&&mode===0?({turn:'Разворот',blink:'Смена сторон',rest:'Отдых',open:'Раскрытие',close:'Закрытие',window:'Пластина'})[boss.morel.stage]:null
@@ -347,7 +382,7 @@ export async function startArena(textures,create,version){
   pause(true)
   if(entry===list[2]&&mode){
    t=nextPoseTick(t,sporeKey);pose()
-  }else for(let i=0;i<(mode&&!boss?.keeper&&!boss?.morel?5:1);i++)advance()
+  }else for(let i=0;i<(mode&&!boss?.keeper&&!boss?.morel&&!boss?.shell?5:1);i++)advance()
   // An automatic respawn must not accidentally release frame-by-frame pause.
   pause(true)
  }
@@ -357,7 +392,7 @@ export async function startArena(textures,create,version){
  $('zoom').onchange=draw
  canvas.onclick=e=>{
   const box=canvas.getBoundingClientRect()
-  const center=(motion||boss?.keeper||boss?.morel)&&mode===1?{x:480,y:270}:focus
+  const center=(motion||boss?.keeper||boss?.morel||boss?.shell)&&mode===1?{x:480,y:270}:focus
   target={x:Math.max(90,Math.min(870,center.x+(960*(e.clientX-box.left)/box.width-480)/scale)),y:Math.max(125,Math.min(465,center.y+(540*(e.clientY-box.top)/box.height-270)/scale))}
   if(mode){mode=0;spawn()}else{timeline.branch(t);if(paused)draw()}
  }

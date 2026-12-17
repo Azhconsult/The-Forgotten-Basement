@@ -19,17 +19,19 @@ import {FixedClock} from './core'
 import {Display,type View} from './render'
 declare const __VERSION__:string,__SHA__:string
 // Rehearse a real seeded campaign room without loading or paying the profile.
+import {shellSeeds} from './burning-shell.js'
 import {morelSeeds} from './morel-combat.js'
 const morelDemo=document.documentElement.hasAttribute('data-morel-demo')
 const duel=new URLSearchParams(location.search).get('duel')??(morelDemo?'morel':null)
 const morelRank=Number(new URLSearchParams(location.search).get('rank'))
-const duelSeed=duel==='keeper'?109:duel==='spore'?106:duel==='morel'?(morelSeeds[morelRank]??3):0
+const duelSeed=duel==='shell'?(shellSeeds[morelRank]??8):duel==='keeper'?109:duel==='spore'?106:duel==='morel'?(morelSeeds[morelRank]??3):0
 const guardianDemo=!!duelSeed||document.documentElement.hasAttribute("data-guardian-demo")
 const prisonDemo=document.documentElement.hasAttribute("data-prison-demo")
 const qa=prisonDemo||guardianDemo||new URLSearchParams(location.search).has('replay')
 const labStart=qa&&!prisonDemo&&!guardianDemo&&!new URLSearchParams(location.search).has('world')
 import {setPrisonAtlas} from './drops'
 const textures={
+ shellParts:new URL('../art/095/shell/shell.png?no-inline',import.meta.url).href,
  morelParts:new URL('../art/094/morel/morel-atlas.png?no-inline',import.meta.url).href,
  keeperParts:new URL('../art/093/keeper/keeper.png?no-inline',import.meta.url).href,
  sporeParts:new URL('../art/092/arena/spore.png?no-inline',import.meta.url).href,
@@ -477,10 +479,10 @@ const arena=new URLSearchParams(location.search).has('arena')||location.hash==='
 if(arena)startArena(textures,create,__VERSION__)
 else {
  const arenaLink=document.createElement('a')
- arenaLink.href=duel==='morel'?'?arena&boss=morel&rank='+morelRank:location.protocol==='file:'?'#arena':duel==='keeper'?'?arena&boss=keeper':'?arena'
+ arenaLink.href=duel==='morel'||duel==='shell'?'?arena&boss='+duel+'&rank='+morelRank:location.protocol==='file:'?'#arena':duel==='keeper'?'?arena&boss=keeper':'?arena'
  arenaLink.textContent='Стенд врагов'
  arenaLink.style.color='#ffdb92'
- if(location.protocol==='file:'&&duel!=='morel')arenaLink.onclick=()=>setTimeout(()=>location.reload(),0)
+ if(location.protocol==='file:'&&duel!=='morel'&&duel!=='shell')arenaLink.onclick=()=>setTimeout(()=>location.reload(),0)
  el('build').after(arenaLink)
  new Phaser.Game({type:Phaser.CANVAS,width:960,height:540,parent:'play',scene:HeathScene,
  render:{antialias:false,roundPixels:false},fps:{smoothStep:false},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH}})

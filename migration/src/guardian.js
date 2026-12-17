@@ -1,3 +1,6 @@
+import {tickShell} from './burning-shell.js'
+import {ShellMotion} from './burning-shell-motion.js'
+import {paintShell,shellMeter,shellGround,flameRunner} from './burning-shell-paint.js'
 import {tickMorel} from './morel-combat.js'
 import {MorelMotion} from './morel-motion.js'
 import {paintMorel,morelGround,morelSpore} from './morel-paint.js'
@@ -21,6 +24,7 @@ export class Guardian{
   this.spore=campaign&&this.variant.key==='prison-1-2'?new SporeMotion(this.s):null
   this.keeperBuds=campaign&&this.keeper?new SporeMotion(this.s):null
   this.orangeParts=null
+  this.shell=this.variant.key==='prison-1-3'?new ShellMotion(this.s):null
   this.morel=this.variant.key==='prison-1-1'?new MorelMotion(this.s):null
  }
  s=newGuardian(480,295,138)
@@ -32,6 +36,7 @@ export class Guardian{
   else {this.tick(game);this.keeperBuds?.update(this.s,game.snapshot().actors)}
  }
  tick(game){
+  if(this.shell)return tickShell(this,game)
   if(this.morel)return tickMorel(this,game)
   const s=this.s,{actors,p,health}=game.snapshot()
   if(s.defeated){this.age++;return}
@@ -79,6 +84,11 @@ export class Guardian{
   if(target){target.x=s.x;target.y=s.y}
  }
  art(c,images,layer,actor){
+  if(this.shell){
+   if(layer==='body'&&images.shellParts)return paintShell(c,images.shellParts,this)
+   if(layer==='ground'&&!this.s.defeated)return shellGround(c,this)
+   if(layer==='flame')return flameRunner(c,this,images.sporeParts)
+  }
   if(layer==='morelSpore'&&this.morel)return morelSpore(c)
   if(layer==='body'&&this.morel&&images.morelParts)return paintMorel(c,this,images.morelParts)
   if(layer==='ground'&&this.morel&&!this.s.defeated)return morelGround(c,this)
@@ -205,12 +215,13 @@ export class Guardian{
     c.fillRect(s.x+Math.sin(i*9)*(90-t),s.y-30-(90-t)*(i%4)*.43,4,4)
    }
   }else if(!s.defeated){
-   if(this.morel&&s.y<260&&Math.abs(s.x-480)<290)c.translate(0,387)
+   if((this.morel||this.shell)&&s.y<260&&Math.abs(s.x-480)<290)c.translate(0,this.shell?344:387)
+   if(this.shell)shellMeter(c,this.shell)
    c.fillStyle='#140f0dec';c.fillRect(300,62,360,39)
    c.fillStyle=this.flash>3?'#fff4cd':s.phase===2?'#e46837':'#cf9e49';c.fillRect(306,88,348*s.hp/s.maxHp,7)
    if(s.state==='windup'){
     c.fillStyle='#ffbf5b'
-    c.fillRect(306,97,348*(1-t/(this.morel?.cue?.wind??a.windup)),3)
+    c.fillRect(306,97,348*(1-t/(this.shell?.wind??this.morel?.cue?.wind??a.windup)),3)
    }
    c.font='bold 16px Georgia';c.fillStyle='#fff0c1';c.textAlign='center'
    c.fillText(s.state==='phaseShift'?'Печать расколота!':(this.variant?.name??'Страж грибницы')+(s.phase===2?' · II':''),480,81)

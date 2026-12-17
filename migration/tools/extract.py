@@ -178,11 +178,11 @@ code='\n'.join(units).replace("document.createElement('canvas')",'surface()').re
 # Non-geometric hits (venom, companion) address the trunk. The helper is
 # stationary, excluded from separation, kill credit and ordinary death events.
 code=replace(code,'(actor,amount,a)=>{room.damage(actor,amount)', '(actor,amount,a,k)=>{room.damage(actor,amount,k)')
-code=replace(code,'function damage(w,n){','function damage(w,n,k){if(w?.keeperHurtbox?.zones)n*=k??.65')
+code=replace(code,'function damage(w,n){','function damage(w,n,k){if(w?.keeperHurtbox?.zones)n*=w.keeperHurtbox.gate?.()??k??.65')
 code=replace(code,"transition(w,'dead');w.moving", "if(w.morelBud){w.hidden=true;return}transition(w,'dead');w.moving")
 code=replace(code,'Conditions.step(w,api);if(!w.hp','Conditions.step(w,api);if(w.morelBud||!w.hp')
-code=replace(code,'for(const w of sorted){if(w.keeperHurtbox)', 'for(const w of sorted){if(w.morelBud)continue;if(w.keeperHurtbox)')
-code=replace(code,'if(struck)hit(ux,uy,a.damage)','if(struck&&(!a.morel||room.actors[0].hp>0))hit(ux,uy,a.damage)')
+code=replace(code,'for(const w of sorted){if(w.keeperHurtbox)', 'for(const w of sorted){if(w.shellRunner){if(w.hp)guardianArt?.(c,images,"flame",w);continue}if(w.morelBud)continue;if(w.keeperHurtbox)')
+code=replace(code,'if(struck)hit(ux,uy,a.damage)','if(struck&&(!a.morel&&!a.shell||room.actors[0].hp>0))hit(ux,uy,a.damage)')
 # Prison-specific presentation, projectiles and release velocity. No changes to the archive.
 code=replace(code,"Math.hypot(p.x-430,p.y-276)","Math.hypot(p.x-(dungeonSpace?.region?480:430),p.y-276)")
 code=replace(code,"Relics.icon(c,item.id,430,237,42)","Relics.icon(c,item.id,dungeonSpace?.region?480:430,237,42)")

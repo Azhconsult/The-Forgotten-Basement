@@ -1,3 +1,4 @@
+import {bindShell} from './burning-shell.js'
 import {bindMorel} from './morel-combat.js'
 import {panel,RunHud} from './hud091.ts'
 import {FloorTalent} from './loadouts.ts'
@@ -137,7 +138,8 @@ export class Expedition{
   const formation:EncounterFormation|undefined=arena&&battle?[['keeper',480,295]]:battle&&!this.space.legacyFixture?encounterFor(this.space,this.distances.get(this.space.id)??1,buildObstacles(this.space)).formation as EncounterFormation:undefined
   g.enter(battle?fights[main.seed%3]:'quiet',Math.floor(main.seed/3)%3,main.type==='treasure'&&!main.rewardClaimed,arrival,keepWalking,this.space,formation)
   if(arena&&battle&&this.talent.consume(7))g.action('shield')
-  if(arena&&battle&&this.guardian.morel)bindMorel(this.guardian,g.snapshot().actors[0])
+  if(arena&&battle&&this.guardian.shell)bindShell(this.guardian,g.snapshot().actors[0])
+  else if(arena&&battle&&this.guardian.morel)bindMorel(this.guardian,g.snapshot().actors[0])
   else if(arena&&battle)Object.assign(g.snapshot().actors[0],{hp:this.guardian.s.maxHp,maxHP:this.guardian.s.maxHp,keeperHurtbox:!!this.guardian.keeper})
   if(!this.space.legacyFixture)g.bindBlocks(this.debris.blocks(this.space),b=>this.debris.strike(this.space,this.drops,b))
   this.traps.reset(this.space,this.debris.blocks(this.space),battle&&this.hazardRooms.has(this.space.id))
@@ -187,8 +189,8 @@ export class Expedition{
    this.guardian.advanceCampaign(this.game)
    if(!this.guardian.s.defeated)return
    if(!this.room.cleared){
-    if(this.guardian.morel&&!this.guardian.s.rewardClaimed)
-     this.guardian.s.rewardClaimed=this.drops.receive(this.drops.receipt(this.space.id,'morel'),2)
+    if((this.guardian.morel||this.guardian.shell&&this.guardian.variant?.rank)&&!this.guardian.s.rewardClaimed)
+     this.guardian.s.rewardClaimed=this.drops.receive(this.drops.receipt(this.space.id,this.guardian.shell?'shell':'morel'),2)
     const reward=this.drops.add(this.space.id,'guardian','trinket',1,this.room.seed,{x:348,y:270})
     const owned=this.game.inventory().owned
     const pool=this.game.catalog.filter(i=>i.pools.includes('boss')&&!owned.includes(i.id)&&i.id.startsWith('IT-'))

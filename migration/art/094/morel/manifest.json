@@ -1,12 +1,97 @@
 {
-  "boss":"prison-1-1", "status":"candidate", "version":"0.9.4-rc.1",
-  "atlas":"morel-atlas.png", "width":512, "height":384, "tile":128, "columns":4, "rows":3,
-  "parts":{"heads":["E","SE","S","SW","W","NW","N","NE"],"body":8,"foot":9,"arm":10},
-  "source":"../../../src/morel-paint.js", "motion":"../../../src/morel-motion.js",
-  "controller":"../../../src/morel-combat.js", "hz":60,
-  "anchor":"feet", "original_art":"migration/art/campaign/monsters.png#tile-0",
-  "donor":"1abdc0a0103bc3214a64611c38074a29e675cb1e",
-  "atlasBlob":"826743b7fa11df752b25c4dbd44cacff37544b0f",
-  "layers":["feet","arms","necks","trunk","heads","jaws","plate","tether","cue"],
-  "seeds":[3,120,61,14,135,158]
+  "id": "prison-1-1",
+  "source": "migration/art/campaign/monsters-source.png",
+  "sourceRect": [
+    0,
+    0,
+    310,
+    310
+  ],
+  "foot": [
+    155,
+    300
+  ],
+  "scale": 0.53,
+  "parts": {
+    "right": [
+      0,
+      0,
+      320,
+      320
+    ],
+    "left": [
+      320,
+      0,
+      320,
+      320
+    ],
+    "profile92": [
+      640,
+      0,
+      320,
+      320
+    ],
+    "back92": [
+      960,
+      0,
+      320,
+      320
+    ],
+    "profile220": [
+      0,
+      320,
+      320,
+      320
+    ],
+    "back220": [
+      320,
+      320,
+      320,
+      320
+    ],
+    "trunk": [
+      640,
+      320,
+      320,
+      320
+    ],
+    "eyes": [
+      960,
+      320,
+      320,
+      320
+    ],
+    "leftRoot": [
+      0,
+      640,
+      320,
+      320
+    ],
+    "rightRoot": [
+      320,
+      640,
+      320,
+      320
+    ],
+    "leftPaw": [
+      640,
+      640,
+      320,
+      320
+    ],
+    "rightPaw": [
+      960,
+      640,
+      320,
+      320
+    ],
+    "pore": [
+      0,
+      960,
+      320,
+      320
+    ]
+  },
+  "atlas": "morel-atlas.png",
+  "sha256": "2911f34b917230315608824aece869e540c6f559789d357ffa702191e8f9507d"
 }

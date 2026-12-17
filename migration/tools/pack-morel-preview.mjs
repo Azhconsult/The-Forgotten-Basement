@@ -49,7 +49,7 @@ function create(textures){
 }
 `
  const arena=plain(source('arena'))
- .replace("new URLSearchParams(location.search).get('boss')==='morel'?'1':new URLSearchParams(location.search).get('boss')==='keeper'?'0':'2'","'1'")
+ .replace("new URLSearchParams(location.search).get('boss')==='morel'?'1':new URLSearchParams(location.search).get('boss')==='shell'?'3':new URLSearchParams(location.search).get('boss')==='keeper'?'0':'2'","'1'")
  .replace(/ if\(location.protocol==='file:'\).*\n/,'\n')
  .replace(/<a id="back".*?<\/a>/,'<span class="offline">Отдельная тестовая копия</span>')
  .replace('Стенд врагов</h1>','Двуглавый сморчок · кандидат</h1>')
@@ -69,7 +69,8 @@ function create(textures){
  mod(source('keeper-motion'),'KeeperMotion,dustLife')+mod(source('keeper-paint'),'paintKeeper,keeperGround')+
  mod(source('keeper-fire'),'keeperFire')+
  mod(source('morel-motion'),'MorelMotion,morelPose,morelKeys')+
- mod(source('morel-paint'),'paintMorel,morelGround,morelAtlas,morelSpore')+
+ mod(source('cap-palette'),'capPalette')+
+ mod(source('morel-paint'),'paintMorel,morelGround,morelSpore')+
  mod(source('morel-combat'),'morelSeeds,bindMorel,lockMorel,morelShots,tickMorel')+
  mod(source('guardian'),'Guardian')+
  mod(source('dungeon-large-art'),'paintDungeonLarge')+
