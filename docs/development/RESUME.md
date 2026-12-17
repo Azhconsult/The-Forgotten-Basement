@@ -1,3 +1,7 @@
+## TECH 0.9.2 · замечания от 17.12.2026 · разработка на паузе
+
+[План следующей итерации](ARENA_092.md) — Шипастый споронос, его грибочки и Страж грибницы. Начать после команды Андрея. Публикация № 8 остаётся без изменений.
+
 ## TECH 0.9.2 · 17.12.2026 · ожидает оценки Шипастого спороноса
 
 [Стенд врагов](https://forgotten-basement-lab-7b3a18.glossykumquat9.chatgpt.site/?arena) · [код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/c59b4725a912609569e8675f405067b75f6b7751) · [порядок приёмки](https://github.com/Azhconsult/The-Forgotten-Basement/blob/dev/phaser-migration/docs/development/ARENA_092.md)
