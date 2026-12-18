@@ -42,9 +42,9 @@ for(const [rank,seed] of morelSeeds.entries())for(const phase of [1,2])test('mor
   if(m.stage==='turn'&&m.time===0)turns.push(Math.abs(m.angle-m.startAngle))
   if(m.stage==='window'&&m.time===1)open.push(m.side)
   if(q?.elapsed===0){
-   assert.equal(q.side,-m.side)
-   assert.equal(q.wind,({triple:60,overhead:96,head:q.second?42:75})[q.kind])
-   assert.equal(q.recovery,q.kind==='triple'?48:q.second?36:69)
+   assert.equal(q.side,rank===5&&q.second?m.side:-m.side)
+   assert.equal(q.wind,({triple:60,overhead:96,head:q.second?54:84})[q.kind])
+   assert.equal(q.recovery,q.kind==='triple'?48:q.second?42:60)
    log.push({name:q.kind,side:q.side,angle:q.angle,x:q.x,y:q.y,t:b.age})
   }
   if(q){
@@ -67,7 +67,7 @@ for(const [rank,seed] of morelSeeds.entries())for(const phase of [1,2])test('mor
  }
  assert.equal(m.cycle,1);assert.deepEqual(open,[-1,1])
  assert.equal(counts.open,78);assert.equal(counts.window,384);assert.equal(counts.close,36);assert.equal(counts.rest,150)
- const half=['triple',...(rank===3?['triple']:[]),rank===2?'overhead':'head',...(phase===2?['head']:[])]
+ const half=['triple',...(rank===3?['triple']:[]),rank===2?'overhead':'head',...(phase===2||rank===5?['head']:[])]
  assert.deepEqual(log.map(r=>r.name),[...half,...half])
  if(rank===1){assert.equal(turns.length,2);assert.ok(turns.every(a=>Math.abs(a-Math.PI/4)<1e-6))}
  if(rank===4){assert.equal(snap.actors.length,2);assert.equal(m.bud.hp,0)}
@@ -78,12 +78,13 @@ for(const [rank,seed] of morelSeeds.entries())for(const phase of [1,2])test('mor
  }
 })
 test('morel: slow walk at 105/s clears locked sectors and overhead even after 12 ticks of reaction',()=>{
- for(const [kind,r,wind] of [['head',85,75],['head',85,42],['overhead',52,96]]){
-  const q={x:0,y:0,r,angle:0,kind}
+ for(const [kind,r,wind,degrees] of [['head',166,84,63],['head',166,84,73],['head',127,54,49],['overhead',86,96,180]]){
+  const q={x:0,y:0,r,angle:0,kind,half:degrees*Math.PI/180}
   assert.ok(morelStrike(q,{x:r,y:0}));assert.ok(!morelStrike(q,{x:r+.1,y:0}))
   for(let x=0;x<=r;x++){
    const d=105*(wind-12)/60
-   assert.ok(!morelStrike(q,{x:x+d,y:0})||!morelStrike(q,{x,y:d}))
+   const moves=Array.from({length:8},(_,i)=>i*Math.PI/4)
+   assert.ok(moves.some(a=>!morelStrike(q,{x:x+d*Math.cos(a),y:d*Math.sin(a)})))
   }
  }
 })
