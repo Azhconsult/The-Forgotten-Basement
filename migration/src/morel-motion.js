@@ -34,20 +34,36 @@ export class MorelMotion{
   if(death&&!this.collapse)this.collapse=this.heads
   this.heads=[-1,1].map(side=>{
    const active=q?.side===side,plate=side===this.side?this.open:0
-   const distance=active?reach:0
+   const distance=active?reach:-reach*.16
    const h={side,plate,jaw:active?jaw:0,
     x:bx+side*(34-9*Math.abs(dx)+plate*7+fall*18+(active?spread:0))+dx*distance,
-    y:-83+by+side*dx*8-5*Math.abs(dx)+dy*distance*.62-(active?lift:0)+fall*20-plate*6+Math.sin(this.age*.085+side)*2.5,
+    y:-83+by+side*dx*8-5*Math.abs(dx)+dy*distance*.62-(active?lift:lift*.14)+fall*20-plate*6+Math.sin(this.age*.085+side)*2.5,
     rot:side*(.01+fall*.65+plate*.1)+dx*distance*.006+sway*.035}
    // A locked muzzle is the end of the windup, even during breathing.
    if(active){
     const u=q.elapsed/q.wind
-    const blend=q.kind==='overhead'?.34:q.second?.43:.29
+    const shot=q.kind==='triple',high=q.kind==='overhead'
+    const blend=shot?.32:high?.52:q.second?.54:.44
     const weight=smooth((u-1+blend)/blend)*
-     (1-smooth(((q.elapsed-q.wind)/q.recovery-.09)/.65))
-    const end=q.kind==='head'?32:0
-    h.x+=(q.x+Math.cos(q.angle)*end-s.x-h.x-dx*7)*weight
-    h.y+=(q.y+Math.sin(q.angle)*end-s.y-h.y-17)*weight
+     (1-smooth(((q.elapsed-q.wind)/q.recovery-.09)/.73))
+    // The neck drives the leading edge. A ground shock carries the remaining distance.
+    const tx=shot?q.x:high?q.x:s.x+side*21+dx*55
+    const ty=shot?q.y:high?q.y-16:s.y-35+dy*35
+    let ux=tx-s.x-dx*7-side*22,uy=ty-s.y-17+75
+    const k=shot?1:Math.min(1,79/Math.max(1,Math.hypot(ux,uy)))
+    const arc=shot?0:Math.sin(Math.PI*weight)*(q.elapsed<=q.wind?1:-.32)
+    h.x+=(side*22+ux*k-h.x)*weight+side*arc*(high?8:16)
+    h.y+=(-75+uy*k-h.y)*weight-arc*(high?16:6)
+    h.rot+=weight*dx*.14
+   }
+   if(q&&!active&&q.kind!=='triple'){
+    // Counterbalance the swing across the fork. The resting cap clears the striking cap.
+    const u=q.elapsed/q.wind,v=(q.elapsed-q.wind)/q.recovery
+    const cross=clamp(-q.side*Math.cos(q.angle))
+    const brace=smooth((u-.38)/.55)*(1-smooth((v-.09)/.85))
+    h.y-=brace*(9+cross*22)
+    h.x+=brace*(side*8-dx*13)
+    h.rot+=brace*side*.17
    }
    if(death&&this.collapse){
     const from=this.collapse.find(h=>h.side===side),u=smooth(death*3)

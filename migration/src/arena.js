@@ -194,12 +194,12 @@ export async function startArena(textures,create,version){
     if(mode===1)for(let i=start+1;i<=at;i++){place(i);m.age=i;m.update(boss)}
     if(mode===3){s.state='dying';s.ticks=Math.max(0,90-at%120);s.hp=0;m.update(boss)}
     if(mode===2){
-     const angle=a-(idx===3?(s.phase===2?-1:1)*24*Math.PI/180:0)
+     const angle=a-(idx===3?(s.phase===2?-1:1)*(boss.variant.rank===5?48:24)*Math.PI/180:0)
      const snap={actors:[mob],arrows:[],health:{},p:{x:480+Math.cos(angle)*200,y:295+Math.sin(angle)*200}}
      const mock={snapshot:()=>snap,guardHit(){}}
      m.heat=idx===3?4:idx;m.seq=idx
      armShell(boss,snap.p,kind)
-     const n=m.wind+m.active+m.recovery+(idx===3?24+(boss.variant.rank===5?138:0):idx===1&&boss.variant.rank===3?37:0)
+     const n=m.wind+m.active+m.recovery+(idx===3?24+(boss.variant.rank===5?m.wind+m.active:0):idx===1&&boss.variant.rank===3?43:0)
      for(let i=0;i<=at%n;i++){
       for(const q of snap.arrows){q.x+=Math.cos(q.a)*2.25;q.y+=Math.sin(q.a)*2.25}
       boss.tick(mock)
@@ -218,7 +218,7 @@ export async function startArena(textures,create,version){
      m.side=-side
      if(idx<2){m.stage='window';m.time=1+at%108;m.open=1;m.update(boss)}
      const h=m.heads.find(h=>h.side===side)
-     lockMorel(boss,{x:h.mx+x*100,y:h.my+y*100+(idx<2?30:0)},kind,side)
+     lockMorel(boss,{x:(idx<2?h.mx:s.x+side*16)+x*100,y:(idx<2?h.my+30:s.y-12)+y*100},kind,side)
      const q=m.cue
      q.elapsed=at%(q.wind+q.recovery)
      s.state=q.elapsed<q.wind?'windup':q.elapsed===q.wind?'active':'recover'

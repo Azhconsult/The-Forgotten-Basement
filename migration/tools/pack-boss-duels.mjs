@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {build} from 'esbuild'
 const images={}
-const keys=new Set(('walk idle dagger throw0 throw1 throw2 deathPoses fxhammer fxorb neutral relics arrow props grass biomeProps biomeFloor shellParts morelParts sporeParts mycelium treasury monsters rewards relicIcons').split(' '))
+const keys=new Set(('walk idle dagger throw0 throw1 throw2 deathPoses fxhammer fxorb neutral relics arrow props grass biomeProps biomeFloor shellParts morelParts mycelium treasury monsters rewards relicIcons').split(' '))
 for(const file of ['migration/.generated/assets.js','migration/src/main.ts']){
  const source=fs.readFileSync(file,'utf8')
  for(const [,key,url] of source.matchAll(/(\w+):new URL\(["']([^"']+)["']/g)){

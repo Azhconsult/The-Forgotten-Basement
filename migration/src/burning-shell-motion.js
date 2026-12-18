@@ -34,7 +34,8 @@ export class ShellMotion{
   if(Math.abs(Math.atan2(Math.sin(offset),Math.cos(offset)))>Math.PI*.142)this.row=octant(this.angle)
   const rush=this.stage==='active'&&this.kind==='rush'
   this.legs.step(s.x,s.y,rush)
-  const f=this.time/this.length,step=this.legs.blend*Math.sin(this.legs.pace)
+  // Wind ends one tick short of the contact pose. The feet already bear the load on impact.
+  const f=this.time/(this.length+Number(this.stage==='wind')),step=this.legs.blend*Math.sin(this.legs.pace)
   let pose=rest
   if(this.stage==='wind'){
    pose=sample(this.kind,f)
@@ -44,17 +45,22 @@ export class ShellMotion{
    }
   }
   if(this.stage==='active')pose=sample(this.kind,1+(this.kind==='vent'?.4*f:this.kind==='rush'?.09*f:0))
+  if(this.stage==='wind'&&this.second&&this.kind==='fire'){
+   // Exhale, draw back and re-open the same nozzle for the other bank.
+   const pull=Math.sin(Math.PI*f)
+   pose[2]-=6*pull;pose[6]*=1-.82*pull
+  }
   if(this.stage==='recover')pose=sample(this.kind,(this.kind==='rush'?1.09+.91*f:1+f))
   if(this.stage==='cool')pose=sample('vent',1.4+.6*sat(f*5))
   if(this.stage==='close')pose=sample('vent',2).map(v=>v*(1-ease(f)))
   if(this.stage==='intro')pose=[0,7*(1-ease(f)),0,0,0,0,0,0]
   if(s.hp)this.last=pose
   const death=s.hp?0:sat(1-s.ticks/90),fall=ease(death*1.6)
-  if(death)pose=this.last.map(v=>v*(1-ease(death*3)))
+  if(!s.hp)pose=this.last.map(v=>v*(1-ease(death*3)))
   const [,y,reach,lift,spread,pitch,jaw,open]=pose
   const dx=Math.cos(this.angle),dy=Math.sin(this.angle)
   const sink=y+1.55*Math.sin(this.age*.067)-Math.abs(step)*2.8+fall*29
-  const lean=dx*(4+reach)+step*2.7+Math.sin(this.age*.95)*(b.flash||0)*.62
+  const lean=dx*(4+reach)+step*2.7+Math.sin(this.age*.49)*(b.flash||0)*.38
   const align=this.kind==='fire'&&this.source&&jaw?ease(jaw*1.12):0
   const mx=lean+dx*30,my=sink-48+dy*6
   this.pose={dx,dy,lean,sink,lift,spread,pitch,jaw,open,step,death,fall,

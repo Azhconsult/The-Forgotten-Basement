@@ -28,14 +28,14 @@ for(const rank of shellSeeds.keys())for(const phase of [1,2])test('Shell seed '+
    stages.push(m.kind)
    if(m.kind==='vent'){
     assert.equal(m.marks.length,2)
-    assert.equal(m.radius,rank===2?161:140)
-    assert.equal(m.wind,rank===2?120:102)
+    assert.equal(m.radius,rank===2?222:186)
+    assert.equal(m.wind,rank===2?144:120)
     vents.push(m.dir-Math.atan2(snap.p.y-s.y,snap.p.x-s.x))
    }
   }
   if(m.stage==='active'&&m.time===1){
    if(m.kind!=='vent'&&!m.second){
-    if(was&&rank!==3)assert.equal(i-t0,was==='rush'?240:180)
+    if(was&&rank!==3)assert.equal(i-t0,was==='rush'?270:180)
     was=m.kind;t0=i
    }
    if(m.kind==='fire'){
@@ -50,7 +50,7 @@ for(const rank of shellSeeds.keys())for(const phase of [1,2])test('Shell seed '+
   assert.ok(m.spots.length<=2&&snap.arrows.length<=48&&snap.actors.length<=2)
   if(m.stage==='close')break
  }
- assert.equal(cool,180);assert.equal(s.phase,phase);assert.equal(route,rank===1?54:0)
+ assert.equal(cool,180);assert.equal(s.phase,phase);assert.equal(route,rank===1?83:0)
  assert.deepEqual(heat,[0,1,2,3,4,0]);assert.equal(vents.length,rank===5?2:1)
  assert.equal(Math.sign(vents[0]),phase===1?1:-1)
  if(rank===5)near(vents[0],-vents[1])
@@ -62,7 +62,7 @@ for(const rank of shellSeeds.keys())for(const phase of [1,2])test('Shell seed '+
 test('Shell: runner kill, expiry, full cooldown and death cancel',()=>{
  for(const fate of ['kill','expire']){
   const {m,snap,s,tick}=setup(4)
-  for(let i=0;i<380;i++)tick()
+  for(let i=0;i<389;i++)tick()
   if(fate==='kill')m.runner.hp=0
   else m.runner.ttl=1
   tick();assert.equal(m.runner.hp,0);assert.equal(m.heat,2)
@@ -84,29 +84,31 @@ test('Shell: contact, single swept rush, immobilised lock, wall, gates and shot 
   for(let i=0;i<m.wind+m.active;i++){tick();near(a,m.dir)}
   if(k==='fire')assert.equal(snap.arrows.length,48)
   else assert.deepEqual(hits,[k==='vent'?1.5:.5])
-  if(k==='rush')near(m.travel,136.5)
+  if(k==='rush')near(m.travel,224)
  }
  const {b,s,m,snap,tick}=setup()
  s.x=865;snap.p.x=900
  armShell(b,snap.p,'rush')
- for(let i=0;i<95;i++)tick()
+ for(let i=0;i<m.wind+2;i++)tick()
  near(s.x,870);near(s.hp,117);assert.equal(m.heat,1)
+ for(let i=0;i<36;i++)tick()
+ near(s.x,865)
 })
 test('Shell: no reset on a mid-attack threshold, death clears active spots',()=>{
  const {b,s,m,snap,tick}=setup()
  armShell(b,snap.p,'stomp');snap.actors[0].hp=51
- for(let i=0;i<100;i++)tick()
+ for(let i=0;i<m.wind+5;i++)tick()
  assert.equal(s.phase,1);assert.equal(m.heat,1)
  for(let i=0;i<60;i++)tick()
  assert.equal(s.phase,2);assert.equal(m.heat,1)
  armShell(b,snap.p,'vent')
- for(let i=0;i<105;i++)tick()
+ for(let i=0;i<m.wind+3;i++)tick()
  assert.equal(m.spots.length,2)
  snap.actors[0].hp=0;tick()
  assert.equal(m.spots.length,0);assert.equal(s.state,'dying')
 })
 test('Shell: reachable radial escape at 105/s after 12-tick reaction; sector boundary',()=>{
- for(const [r,t] of [[72,90],[140,102],[161,120]]){
+ for(const [r,t] of [[142,104],[156,104],[186,120],[222,144]]){
   assert.ok((t-12)*105/60>r)
   for(const a of [0,.6,2.4,-3.1]){
    const at=(d,u)=>inVent(d*Math.cos(a+u),d*Math.sin(a+u),a,r)

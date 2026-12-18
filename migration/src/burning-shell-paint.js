@@ -1,6 +1,7 @@
 import {capPalette} from './cap-palette.js'
-import {orangeBudAtlas} from './arena-orange-palette.js'
-import {paintBud} from './spore-paint.js'
+import {courier} from './shell-courier.js'
+import {rushWidth} from './burning-shell.js'
+import {mantle,accent} from './duel-ornaments.js'
 const tau=Math.PI*2,rad=tau/360
 function oval(c,x,y,rx,ry,color){
  c.beginPath();c.ellipse(x,y,rx,ry,0,0,tau);c.fillStyle=color;c.fill()
@@ -13,6 +14,14 @@ function disc(c,x,y,r,fire){
  c.beginPath();c.arc(x,y,r,0,tau)
  if(fire){c.fillStyle='#ff5a257d';c.fill()}
  rim(c,fire?'#ff9b32':'#ffce87')
+}
+function area(c,m,progress=1){
+ c.beginPath()
+ if(m.kind==='rush'){
+  const d=(m.distance-m.travel)*progress,w=rushWidth
+  c.roundRect(-w,-w,d+2*w,2*w,w)
+ }else if(m.kind==='stomp')c.arc(0,0,m.radius*progress,0,tau)
+ else{c.moveTo(0,0);c.arc(0,0,m.radius*progress,-75*rad,75*rad);c.closePath()}
 }
 export function shellGround(c,b){
  const {s,shell:m}=b
@@ -37,19 +46,23 @@ export function shellGround(c,b){
   const active=m.stage!=='wind'
   if(m.stage==='recover')c.globalAlpha=1-m.time/12
   c.translate(s.x,s.y);c.rotate(m.dir)
-  if(m.kind==='rush'){
-   const d=m.distance-m.travel
-   c.beginPath();c.roundRect(-38,-38,d+76,76,38)
-  }else if(m.kind==='stomp'){c.beginPath();c.arc(0,0,72,0,tau)}
-  else if(m.kind==='vent'){
-   c.beginPath();c.moveTo(0,0);c.arc(0,0,m.radius,-75*rad,75*rad);c.closePath()
-  }
   if(m.kind!=='fire'){
-   c.fillStyle=active?'#ff9c496e':'#eb552548';c.fill();rim(c,active?'#fff5b0':'#ffae46')
-   if(m.radius===161&&m.kind==='vent'){
+   area(c,m)
+   c.fillStyle=active?'#ff9c496e':'#eb552548';c.fill();rim(c,active?'#fff5b0':accent[b.variant.rank])
+   if(!active){
+    area(c,m,m.time/m.length);c.lineWidth=2;c.strokeStyle='#ffedb9';c.stroke()
+   }
+   if(m.kind==='stomp'&&active){
+    for(let i=0;i<16;i++){
+     c.rotate(tau/16);c.beginPath();c.moveTo(49,0)
+     c.lineTo(84,-9);c.lineTo(103,3);c.lineTo(m.radius-10,0)
+     rim(c,'#ffb653')
+    }
+   }
+   if(b.variant.rank===2&&m.kind==='vent'){
     c.beginPath()
     for(let i=-25;i<=25;i++){
-     const a=i*3*rad,r=i%2?151:157;c.lineTo(r*Math.cos(a),r*Math.sin(a))
+     const a=i*3*rad,r=m.radius-(i%2?12:4);c.lineTo(r*Math.cos(a),r*Math.sin(a))
     }
     rim(c)
    }
@@ -61,25 +74,15 @@ export function shellGround(c,b){
  }
  c.restore()
 }
-const flames=new WeakMap()
-function flameAtlas(src){
- const a=orangeBudAtlas(src),c=a.getContext('2d')
- for(const x of [0,544]){
-  const p=c.getImageData(x,192,64,64),d=p.data
-  for(let i=0;i<d.length;i+=4)if(d[i]>d[i+1]*1.3)d[i+1]*=.52
-  c.putImageData(p,x,192)
- }
- return a
-}
-export function flameRunner(c,b,src){
+export function flameRunner(c,b){
  const m=b.shell,w=m.runner
- if(!w?.hp||!src)return
- if(!flames.has(src))flames.set(src,flameAtlas(src))
- c.save();c.beginPath();c.moveTo(w.x,w.y-32);c.lineTo(b.s.x,b.s.y-37)
- c.lineWidth=1.6;c.strokeStyle='#ffad4b';c.stroke()
- paintBud(c,flames.get(src),w,m.bud,0)
- for(let i=-1;i<=1;i++)oval(c,w.x+7*i,w.y-51,3,3,w.hp>i+1?'#ffe89a':'#482021')
- oval(c,w.x,w.y-61,4,6,'#ff5428');oval(c,w.x,w.y-59,2,4,'#fff479')
+ if(!w?.hp)return
+ const g=Math.min(1,1-w.rising/.55)
+ c.save();c.translate(w.x,w.y)
+ oval(c,0,0,21,6,'#25142280')
+ c.translate(0,-18*g);c.scale(.65+.35*g,.45+.55*g)
+ courier(c,m.bud.angle,m.bud.legs.pace/tau)
+ for(let i=-1;i<=1;i++)oval(c,7*i,-41,3,3,w.hp>i+1?'#ffe89a':'#482021')
  c.restore()
 }
 export function paintShell(c,img,b){
@@ -108,7 +111,9 @@ export function paintShell(c,img,b){
  const hand=i=>{
   const z=i?1:-1,d=z*dx,rock=z*step
   const x=lean*.65+z*(55-side*14+spread+fall*15)+dx*(lift*.24-rock*6)
-  const y=-21+sink*.24-lift-d*6+rock*4+fall*9
+  const strike=m.kind==='stomp'&&['wind','recover','active'].includes(m.stage)
+  const contact=strike?Math.max(0,Math.min(1,(sink-3)/8)):0
+  const y=-21+sink*.24-lift-d*6*(1-contact)+rock*4+fall*9
   const k=1-d*.105
   const r=z*(lift*.015+.06*open+fall*.45)+rock*.15
   tile(4+i,x,y,i?259:55,254,k,k,r)
@@ -139,6 +144,16 @@ export function paintShell(c,img,b){
  for(let i=0;i<Math.max(1,m.heat);i++){
   c.save();c.globalAlpha*=m.heat?.93+.07*Math.sin(m.age*.19+i):.26*Math.min(1,m.age/30);cap(13+i);c.restore()
  }
+ if(!fall){
+  for(const z of [-1,1]){
+   const rank=b.variant.rank
+   mantle(c,rank,lean+z*(46-side*6),sink-90-7*open+z*dx*pitch*40,z,m.age,m.heat*.25)
+  }
+  if(m.delivered&&m.age-m.delivered<22){
+   c.save();const u=(m.age-m.delivered)/22;c.globalAlpha=1-u
+   c.beginPath();c.arc(cx,cy-24,24+55*u,0,tau);rim(c,'#ffdc6b');c.restore()
+  }
+ }
  if(behind<1){c.save();c.globalAlpha*=1-behind;hand(1-near);c.restore()}
  hand(near)
  if(jaw>.01){
@@ -155,7 +170,7 @@ export function paintShell(c,img,b){
   for(let i=0;i<(erupt?44:18);i++){
    const t=death||((m.age+i*13)%32)/32
    const a=erupt?m.dir+((i%11)/10-.5)*150*rad:i*7
-   const d=erupt?m.radius*t:death?100*t:dust?12+18*t:52+t*24
+   const d=erupt?m.radius*t:death?100*t:dust?12+18*t:steam?52+t*24:52+(m.radius-52)*(m.time+t)/15
    const x=steam?Math.sin(i*12)*41:Math.cos(a)*d-(dust?dx*56*t:0)
    const y=steam?-42-94*t:Math.sin(a)*d-(dust?dy*56*t:0)-(erupt?54*(1-t):death?65+Math.sin(t*Math.PI)*56-70*t:16*t)
    c.globalAlpha=3*t*(1-t)*(steam?open:1)
@@ -175,10 +190,7 @@ export function paintShell(c,img,b){
    }
   }else{
    c.translate(s.x,s.y);c.rotate(m.dir)
-   c.beginPath()
-   if(m.kind==='rush'){c.moveTo(0,-38);c.lineTo(m.distance,-38);c.arc(m.distance,0,38,-Math.PI/2,Math.PI/2);c.lineTo(0,38)}
-   else if(m.kind==='vent'){c.moveTo(0,0);c.arc(0,0,m.radius,-75*rad,75*rad);c.closePath()}
-   else c.arc(0,0,72,0,tau)
+   area(c,m)
    c.globalAlpha=.66;c.strokeStyle='#ffe0a2';c.lineWidth=1.5;c.stroke()
   }
   c.restore()

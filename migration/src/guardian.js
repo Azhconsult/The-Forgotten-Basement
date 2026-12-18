@@ -87,7 +87,7 @@ export class Guardian{
   if(this.shell){
    if(layer==='body'&&images.shellParts)return paintShell(c,images.shellParts,this)
    if(layer==='ground'&&!this.s.defeated)return shellGround(c,this)
-   if(layer==='flame')return flameRunner(c,this,images.sporeParts)
+   if(layer==='flame')return flameRunner(c,this)
   }
   if(layer==='morelSpore'&&this.morel)return morelSpore(c)
   if(layer==='body'&&this.morel&&images.morelParts)return paintMorel(c,this,images.morelParts)

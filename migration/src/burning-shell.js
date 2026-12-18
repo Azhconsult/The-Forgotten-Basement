@@ -4,7 +4,10 @@ export const shellSeeds=[8,43,185,157,450,34]
 const rad=Math.PI/180
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 const cycle=['stomp','fire','rush','stomp']
-const timing={stomp:[90,1,60,180],fire:[72,1,60,180],rush:[90,39,78,240],vent:[102,36,180,480]}
+const chains={2:['rush','stomp','fire','stomp'],3:['fire','stomp','rush','stomp']}
+const timing={stomp:[104,1,60,180],fire:[72,1,60,180],rush:[90,64,78,270],vent:[120,36,180,480]}
+export const rushWidth=52
+export const rushStep=3.5
 export function bindShell(b,actor){
  const s=b.s,gate=()=>b.shell.stage==='cool'?1:.55
  Object.assign(actor,{x:s.x,y:s.y,hp:s.hp,maxHP:s.maxHp,keeperHurtbox:{
@@ -34,21 +37,24 @@ function deliver(m,s){
  if(--w.ttl<=0){w.hp=0;return}
  if(w.rising>0){w.rising=Math.max(0,w.rising-1/60);return}
  const a=m.bud.angle=aim(w,s)
- w.x+=1.1*Math.cos(a);w.y+=1.1*Math.sin(a)
+ const hop=1.38+.28*Math.sin(w.ttl*.44)
+ w.x+=hop*Math.cos(a);w.y+=hop*Math.sin(a)
  m.bud.legs.step(w.x,w.y)
  if(Math.hypot(w.x-s.x,w.y-s.y)<30){
-  w.hp=0;m.heat=Math.min(3,m.heat+1)
+  w.hp=0;m.delivered=m.age;m.heat=Math.min(3,m.heat+1)
  }
 }
 function flank(s,a,r){
  // Both markers stay in front. At the wall, slide inward along the
  // announced arc, never clamp an ember into the player's rear escape.
  const pts=[]
- for(const side of [-1,1])for(const offset of [55,42,30,22]){
-  const dir=a+offset*side*rad,d=r-42
+ for(const side of [-1,1]) {
+  search:for(let d=r-42;d>=94;d-=10)for(const offset of [55,47,38,30,22,18]){
+  const dir=a+offset*side*rad
   const x=s.x+Math.cos(dir)*d,y=s.y+Math.sin(dir)*d
   if(x>=60&&x<=900&&y>=85&&y<=490&&pts.every(p=>Math.hypot(x-p.x,y-p.y)>84)){
-   pts.push({x,y});break
+   pts.push({x,y});break search
+  }
   }
  }
  return pts
@@ -57,13 +63,13 @@ export function armShell(b,p,kind,second=false){
  const {shell:m,s,variant:{rank}}=b
  const [wind,active,recovery,cd]=timing[kind]
  if(!second||kind==='vent')m.actionId++
- m.wind=kind==='vent'&&rank===2?120:second&&kind==='fire'?36:wind
+ m.wind=kind==='vent'&&rank===2?144:second&&kind==='fire'?42:wind
  Object.assign(m,{kind,active,recovery,cd,second,hit:false,marks:[],rays:[],travel:0})
  enter(m,'wind',m.wind)
  if(kind==='vent'){
   if(m.runner)m.runner.hp=0
-  m.radius=rank===2?161:140
-  m.dir=aim(s,p)+(s.phase===2?-1:1)*(second?-1:1)*24*rad
+  m.radius=rank===2?222:186
+  m.dir=aim(s,p)+(s.phase===2?-1:1)*(second?-1:1)*(rank===5?48:24)*rad
   m.marks=flank(s,m.dir,m.radius)
   if(second)m.spots=[]
  }else if(kind==='fire'){
@@ -76,17 +82,18 @@ export function armShell(b,p,kind,second=false){
  }else{
   m.dir=aim(s,p)
   const dx=Math.cos(m.dir),dy=Math.sin(m.dir)
-  m.distance=Math.min(136.5,dx?(dx>0?870-s.x:90-s.x)/dx:Infinity,dy?(dy>0?463-s.y:130-s.y)/dy:Infinity)
+  m.radius=m.heat>=3?156:142
+  m.distance=Math.min(active*rushStep,dx?(dx>0?870-s.x:90-s.x)/dx:Infinity,dy?(dy>0?463-s.y:130-s.y)/dy:Infinity)
  }
  s.aim=m.dir;s.attack=kind
 }
 function next(b,p){
- const {s,shell:m,variant:{rank}}=b
+ const {s,shell:m,variant:{rank}}=b,chain=chains[rank]??cycle
  // Freeze the entire attack, including the second burst, through phase changes.
  if(!['wind','active'].includes(m.stage)&&s.hp<=s.maxHp*.5)s.phase=2
  switch(m.stage){
  case 'intro':return enter(m,'move',30)
- case 'move':return armShell(b,p,cycle[m.seq])
+ case 'move':return armShell(b,p,chain[m.seq])
  case 'wind':return enter(m,'active',m.active)
  case 'active':
   if(m.kind==='vent'){
@@ -99,14 +106,14 @@ function next(b,p){
   if(m.heat===4){
    if(rank===1){
     const paths=[-1,1].map(side=>aim(s,p)+side*Math.PI/2)
-    m.path=paths.find(a=>s.x+54*Math.cos(a)>90&&s.x+54*Math.cos(a)<870&&s.y+54*Math.sin(a)>130&&s.y+54*Math.sin(a)<463)??aim(s,{x:480,y:295})
-    m.node={x:s.x+36*1.48*Math.cos(m.path),y:s.y+36*1.48*Math.sin(m.path)}
-    return enter(m,'route',54)
+    m.path=paths.find(a=>s.x+97*Math.cos(a)>90&&s.x+97*Math.cos(a)<870&&s.y+97*Math.sin(a)>130&&s.y+97*Math.sin(a)<463)??aim(s,{x:480,y:295})
+    m.node={x:s.x+65*1.48*Math.cos(m.path),y:s.y+65*1.48*Math.sin(m.path)}
+    return enter(m,'route',83)
    }
    return armShell(b,p,'vent')
   }
   m.seq++
-  return enter(m,'move',Math.max(1,m.cd-m.active-m.recovery-timing[cycle[m.seq]][0]))
+  return enter(m,'move',Math.max(1,m.cd-m.active-m.recovery-timing[chain[m.seq]][0]))
  case 'route':return armShell(b,p,'vent')
  case 'cool':m.heat=m.seq=0;return enter(m,'close',24)
  case 'close':return enter(m,'move',42)
@@ -120,16 +127,19 @@ function activeTick(b,p,game,actors,arrows){
  const {s,shell:m,variant:{rank}}=b
  const x=p.x-s.x,y=p.y-s.y,dx=Math.cos(m.dir),dy=Math.sin(m.dir)
  let struck=false
- if(m.kind==='stomp')struck=Math.hypot(x,y)<=72
+ if(m.kind==='stomp')struck=Math.hypot(x,y)<=m.radius
  if(m.kind==='fire'){
   for(const a of m.rays)if(arrows.length<48)
    arrows.push({x:m.source.x,y:m.source.y+30,a,speed:135,radius:5,remaining:820,damage:.5,spore:true,keeperFire:true,shell:true})
  }
  if(m.kind==='rush'){
-  const d=Math.min(3.5,m.distance-m.travel),t=clamp(x*dx+y*dy,0,d)
-  struck=Math.hypot(x-dx*t,y-dy*t)<=38
+  const d=Math.min(rushStep,m.distance-m.travel),t=clamp(x*dx+y*dy,0,d)
+  struck=Math.hypot(x-dx*t,y-dy*t)<=rushWidth
   m.travel+=d;s.x+=d*dx;s.y+=d*dy;b.moving=true
-  if(m.distance-m.travel<1e-6)m.length=m.time+1
+  if(m.distance-m.travel<1e-6){
+   m.length=m.time+1
+   m.recoil=Math.hypot(p.x-s.x,p.y-s.y)<55?Math.min(m.travel,43):0
+  }
  }
  if(m.kind==='vent'){
   struck=inVent(x,y,m.dir,m.radius)
@@ -162,9 +172,17 @@ export function tickShell(b,game){
   if(Math.hypot(p.x-s.x,p.y-s.y)>69)move(b,s.aim)
  }
  if(m.stage==='route'&&m.time>=18)move(b,m.path)
+ if(m.stage==='recover'&&m.kind==='rush'&&m.recoil&&m.time<36){
+  // If the charge ends on the hero, unload the armour onto the back foot.
+  const d=m.recoil*Math.sin(Math.PI*(m.time+.5)/36)*Math.sin(Math.PI/72)
+  s.x-=d*Math.cos(m.dir);s.y-=d*Math.sin(m.dir);b.moving=true
+ }
  if(m.stage==='active')activeTick(b,p,game,actors,arrows)
  const d=Math.hypot(p.x-s.x,p.y-s.y)
- if(!['cool','intro'].includes(m.stage)&&s.state!=='active'&&d<42)game.guardHit(.5,p.x-s.x,p.y-s.y)
+ if(d>48)m.touch=false
+ if(!m.touch&&!['cool','intro','recover'].includes(m.stage)&&s.state!=='active'&&d<42){
+  game.guardHit(.5,p.x-s.x,p.y-s.y);m.touch=true
+ }
  for(const spot of m.spots){
   if(Math.hypot(p.x-spot.x,p.y-spot.y)<=42)game.guardHit(.5,p.x-spot.x,p.y-spot.y)
   spot.ttl--

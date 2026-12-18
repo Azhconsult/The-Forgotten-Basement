@@ -1,0 +1,25 @@
+{
+  "atlas": "helpers.png",
+  "cell": 160,
+  "frames": 8,
+  "rows": [
+    "root-emerge",
+    "root-guard",
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE"
+  ],
+  "pivot": [
+    80,
+    88
+  ],
+  "scale": 0.5,
+  "root": "prison-1-1/rank4",
+  "courier": "prison-1-3/rank4",
+  "sha256": "f74b6c8873228455361a3fc16baacd966fa4cefdddca074b642ee0afb1c13cbb"
+}

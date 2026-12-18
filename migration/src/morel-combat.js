@@ -13,7 +13,7 @@ function helper(m,actors,s){
  // One stable slot. Never schedule a normal mob death or a loot event.
  const bud=m.bud??={type:'keeper',id:actors.length,morelBud:true,spec:{radius:12,hp:3},count:0}
  if(!actors.includes(bud))actors.push(bud)
- Object.assign(bud,{x:bound(s.x+h.x+48*m.side,72,886),y:s.y+h.y+50,hp:3,maxHP:3,
+ Object.assign(bud,{x:bound(s.x+h.x+62*m.side,76,884),y:bound(s.y+h.y+54,111,450),hp:3,maxHP:3,
   ttl:180,hidden:false,fx:{},magic:undefined,age:0,flash:0,phase:'idle',contactWait:0})
 }
 function approach(boss,p){
@@ -26,18 +26,20 @@ function approach(boss,p){
 export function lockMorel(boss,p,kind,side,second=false){
  const {s,morel:m}=boss,h=m.heads.find(h=>h.side===side)
  const short=second&&kind==='head',triple=kind==='triple',over=kind==='overhead'
- const wind=triple?60:over?96:short?42:75,recovery=triple?48:short?36:69
- // Arrows move on the ground plane, drawn 30 px above it. Sectors are on the floor.
- const angle=Math.atan2(p.y-(triple?30:0)-h.my,p.x-h.mx)+(triple&&second?15*rad:0)
- const reach=Math.min(108,Math.hypot(p.y-h.my,p.x-h.mx))
- const x=over?h.mx+reach*Math.cos(angle):h.mx,y=over?h.my+reach*Math.sin(angle):h.my
- m.cue={kind,side,angle,x,y,wind,recovery,elapsed:0,second,r:over?52:85,
+ const wind=triple?60:over?96:short?54:84,recovery=triple?48:short?42:60
+ // Keep projectiles in sprite space. The swing and its shock front use the floor.
+ const ox=triple?h.mx:s.x+side*16,oy=triple?h.my:s.y-12
+ const angle=Math.atan2(p.y-(triple?30:0)-oy,p.x-ox)+(triple&&second?15*rad:0)
+ const reach=Math.min(137,Math.hypot(p.y-oy,p.x-ox))
+ const x=over?ox+reach*Math.cos(angle):ox,y=over?oy+reach*Math.sin(angle):oy
+ const half=(short?49:boss.variant.rank===1?73:63)*rad
+ m.cue={kind,side,angle,x,y,wind,recovery,elapsed:0,second,r:over?86:short?127:166,half,
   rays:[-22,0,22].map(d=>angle+d*rad)}
  s.attack=kind;s.aim=angle;s.state='windup';s.ticks=wind
 }
 export function morelStrike(q,p){
  const x=p.x-q.x,y=p.y-q.y,d=Math.hypot(x,y)
- return d<=q.r&&(q.kind==='overhead'||x*Math.cos(q.angle)+y*Math.sin(q.angle)>=d*Math.SQRT1_2-1e-8)
+ return q.kind!=='triple'&&d<=q.r+1e-8&&(q.kind==='overhead'||x*Math.cos(q.angle)+y*Math.sin(q.angle)>=d*Math.cos(q.half)-1e-8)
 }
 export function morelShots(q){
  return q.rays.map(a=>({x:q.x,y:q.y+30,a,speed:145,radius:5,remaining:820,damage:.5,spore:true,morel:true}))
@@ -53,12 +55,12 @@ function strike(boss,game,p){
  }else s.ticks=q.wind-q.elapsed
 }
 function schedule(m,rank){
- m.side=rank===5&&m.cycle>0?1:-1
+ m.side=rank===5&&m.cycle%2?1:-1
  m.step=0
  m.plan=[]
  for(const side of [m.side,-m.side]){
   if(rank===1)m.plan.push(['turn',30,side])
-  if(rank===5&&m.cycle>0&&side===1)m.plan.push(['blink',32,side])
+  if(rank===5&&side===m.side)m.plan.push(['blink',32,side])
   m.plan.push(['open',39,side],['window',192,side],['close',18,side],['head',0,side])
  }
  m.plan.push(['rest',150,-m.side])
@@ -81,7 +83,7 @@ export function tickMorel(boss,game){
  if(m.cue&&++m.cue.elapsed>=m.cue.wind+m.cue.recovery){
   const q=m.cue;m.cue=null
   if(q.kind!=='triple'){
-   if(!q.second&&s.phase===2)lockMorel(boss,p,'head',q.side,true)
+   if(!q.second&&(s.phase===2||rank===5))lockMorel(boss,p,'head',rank===5?-q.side:q.side,true)
    else {m.step++;m.time=0}
   }
  }
@@ -89,7 +91,15 @@ export function tickMorel(boss,game){
  m.stage=name;m.side=side;m.blink=false
  if(!m.cue){s.state='idle';s.attack=null;s.ticks=length-t}
  if(name==='turn'){
-  if(!t)m.startAngle=m.angle
+  if(!t){
+   m.startAngle=m.angle
+   const flank=Math.atan2(p.y-s.y,p.x-s.x)+side*Math.PI/2
+   m.shift={x:Math.cos(flank)*boss.variant.speed,y:Math.sin(flank)*boss.variant.speed}
+   if(s.x+m.shift.x*length<90||s.x+m.shift.x*length>870||s.y+m.shift.y*length<130||s.y+m.shift.y*length>463){
+    m.shift.x*=-1;m.shift.y*=-1
+   }
+  }
+  s.x=bound(s.x+m.shift.x,90,870);s.y=bound(s.y+m.shift.y,130,463);boss.moving=true
   s.aim=m.startAngle+side*Math.PI/4*ease((t+1)/length)
  }else if(name==='blink')m.blink=t%16>=4&&t%16<11
  else if(name==='open'){
@@ -101,7 +111,7 @@ export function tickMorel(boss,game){
   m.open=1
   if(!t&&rank===4)helper(m,actors,s)
   if(t===(rank===3?84:0))lockMorel(boss,p,'triple',-side,rank===3)
-  if(!m.cue)approach(boss,p)
+  if(!m.cue||m.cue.elapsed>m.cue.wind+16)approach(boss,p)
  }else if(name==='close'){
   m.open=1-ease((t+1)/18);approach(boss,p)
  }else if(name==='head'&&!m.cue)lockMorel(boss,p,rank===2?'overhead':'head',-side)
