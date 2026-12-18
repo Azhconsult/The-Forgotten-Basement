@@ -1,7 +1,0 @@
-{
-  "name":"tfb-city-route",
-  "version":"0.6.0",
-  "private":true,
-  "scripts":{"build":"node build.cjs","test":"node test.cjs","test:logic":"node progression.test.mjs"},
-  "devDependencies":{"esbuild":"0.25.12"}
-}
