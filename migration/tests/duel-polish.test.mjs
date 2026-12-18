@@ -50,7 +50,11 @@ for(const rank of morelSeeds.keys())test('Morel: phase II, full plan, mouths, lo
    actions.push([q.kind,q.side,q.second])
    snap.p.x=960-snap.p.x
   }
-  if(q)assert.deepEqual([q.x,q.y,q.angle],locked)
+  if(q){
+   assert.deepEqual([q.x,q.y],locked.slice(0,2))
+   if(q.kind==='triple')near(q.angle,locked[2])
+   else if(q.elapsed===q.wind)near(q.angle,Math.atan2(snap.p.y-q.y,snap.p.x-q.x))
+  }
   if(q?.elapsed===q?.wind&&q?.kind==='triple'){
    const h=m.heads.find(h=>h.side===q.side)
    for(const a of snap.arrows){near(h.mx,a.x);near(h.my,a.y-30)}
@@ -60,7 +64,7 @@ for(const rank of morelSeeds.keys())test('Morel: phase II, full plan, mouths, lo
  }
  assert.equal(m.cycle,1)
  assert.equal(shield,rank===4);assert.equal(blink,rank===5);assert.equal(turned,rank===1)
- assert.equal(actions.filter(([k])=>k==='triple').length,[4,4,4,4,6,8][rank])
+ assert.equal(actions.filter(([k])=>k==='triple').length,[6,6,6,6,8,10][rank])
  const swings=actions.filter(([k])=>k!=='triple')
  assert.equal(swings.length,4)
  assert.equal(swings[0][0],rank===2?'overhead':'wave')
@@ -92,11 +96,11 @@ test('Shell: rank-specific openings, no third burn or hidden second vent',()=>{
    if(m.stage==='wind'){
     first??=m.kind
     if(m.kind==='vent'&&m.time===1){
-     assert.equal(m.spots.length,1);burst++
-     near(m.spots[0].x,snap.p.x);near(m.spots[0].y,snap.p.y)
+     assert.equal(m.spots.at(-1).age,1);burst++
+     near(m.spots.at(-1).x,snap.p.x);near(m.spots.at(-1).y,snap.p.y)
     }
    }
-   assert.ok(m.spots.length<=2&&snap.actors.length<=2)
+   assert.ok(m.spots.length<=[2,2,2,3,4,8][rank]&&snap.actors.length<=2)
    if(m.stage==='cool')break
   }
   assert.equal(first,rank===2?'rush':rank===3?'fire':'stomp')
@@ -124,8 +128,8 @@ test('Duo: no pre-drawn ground path for volleys, rush, stomp or mushroom wave',a
  }
 })
 test('Morel: escalating salvos, three distinct beats per cascade, no retarget between beats',()=>{
- const beats=[[[3],[3]],[[4],[4]],[[3],[2,2,2]],[[2,2,2],[2,2,2]],
-  [[1,2,2],[2,2,1],[1,2,2]],[[2,2,2],[2,2,1],[2,2,2],[1,2,2]]]
+ const beats=[[[3],[3],[3]],[[4],[4],[4]],[[3],[2,2,2],[3]],[[2,2,2],[2,2,2],[2,2,2]],
+  [[1,2,2],[2,2,1],[1,2,2],[2,2,1]],[[2,2,2],[2,2,1],[2,2,2],[1,2,2],[2,2,2]]]
  for(const rank of morelSeeds.keys()){
   const {tick,b,snap}=setup(rank)
   const series=[]
@@ -150,7 +154,7 @@ test('Morel: delayed waves and diverging fans grow by distance with the same foo
   b.s.x=100
   lockMorel(b,snap.p,'wave',1)
   growWave(m,m.cue)
-  assert.deepEqual(m.waves.map(w=>Math.abs(w.age)),[[0],[0,42],[0,26],[0,18,36],[0,0,0],[0,0,0,0,0]][rank])
+  assert.deepEqual(m.waves.map(w=>Math.abs(w.age)),[[0],[0,32],[0,21],[0,18,36],[0,0,0],[0,0,0,0,0]][rank])
   for(const w of m.waves){
    for(const [i,n] of w.nodes.entries()){
     if(i)assert.ok(n.r>w.nodes[i-1].r)
@@ -187,7 +191,7 @@ test('Shell: distinguish the six stomp patterns by timing, direction and origin'
   assert.equal(m.heat,1)
  }
 })
-test('Shell: only the crimson charge emits paired side shots along the travelled path',()=>{
+test('Shell: all charges emit increasingly dense pairs along the travelled path',()=>{
  for(const rank of shellSeeds.keys()){
   const {b,snap,tick}=setup(rank,true)
   armShell(b,snap.p,'rush')
@@ -200,7 +204,7 @@ test('Shell: only the crimson charge emits paired side shots along the travelled
    near(r.a-l.a,Math.PI);near(r.a-b.shell.dir,Math.PI/2)
    near(Math.hypot(l.x-b.s.x,l.y-b.s.y),22)
   }
-  assert.deepEqual(times,rank===2?[5,15,25,35,45]:[])
+  assert.deepEqual(times,[[12,36],[7,23,39],[5,15,25,35,45],[4,14,24,34,44],[4,12,20,28,36,44],[3,10,17,24,31,38,45]][rank])
  }
 })
 test('Shell: intercepting the courier prevents its delayed ring',()=>{
@@ -233,4 +237,67 @@ test('Shell: the shoulders and shell rock out of phase on fixed feet, then settl
   near(trace.at(-1),0);near(m.pose.lag,0)
   tick();assert.equal(m.stage,'close')
  }
+})
+test('Morel: each delayed line takes a new bearing without bending the live lines',async()=>{
+ const {waveTick}=await import('../src/morel-combat.js')
+ for(const rank of [1,2,3]){
+  const {b,snap}=setup(rank),m=b.morel
+  lockMorel(b,snap.p,'wave',1)
+  const q=m.cue
+  growWave(m,q)
+  const directions=[0,Math.PI/2,Math.PI]
+  const starts=m.waves.map(w=>-w.age)
+  q.angle=0
+  for(let i=1;i<=44;i++){
+   const j=i<=starts[1]?1:2,a=directions[j]
+   waveTick(m,{guardHit(){}},{x:q.x+150*Math.cos(a),y:q.y+150*Math.sin(a)})
+   for(const [k,w] of m.waves.entries()){
+    if(i<starts[k])continue
+    const n=w.nodes.at(-1),angle=k?directions[k]:Math.atan2(snap.p.y-q.y,snap.p.x-q.x)
+    near(Math.atan2(n.y-q.y,n.x-q.x),angle)
+   }
+  }
+ }
+})
+test('Shell: higher ranks ignite extra ground at distinct hero positions with a full escape delay',()=>{
+ for(let rank=0;rank<6;rank++){
+  const {b,tick,snap}=setup(rank,true),m=b.shell
+  armShell(b,snap.p,'vent')
+  const sources=[]
+  for(let i=0;i<148;i++){
+   snap.p.x=140+i*2
+   tick()
+   if(m.spots.at(-1)?.age===1)sources.push(snap.p.x)
+   for(const [j,w] of m.spots.entries()){
+    near(w.x,sources[j])
+    assert.equal(w.ttl+w.age,214)
+   }
+  }
+  assert.equal(sources.length,[2,2,2,3,4,5][rank])
+ }
+})
+test('Duo: painted meteor and seed use champion pigment, warm amber remains unchanged',async()=>{
+ const {createCanvas,loadImage}=await import('@napi-rs/canvas')
+ const {shotPalette}=await import('../src/duel-fx.js')
+ const image=await loadImage('migration/art/095/duel-fx/atlas.png')
+ const previous=globalThis.document
+ try{
+  globalThis.document={createElement:()=>createCanvas(1,1)}
+  assert.equal(shotPalette(image,0),image)
+  assert.equal(shotPalette(image,3),image)
+  for(const rank of [1,2,4,5]){
+   const atlas=shotPalette(image,rank)
+   assert.equal(atlas,shotPalette(image,rank))
+   for(let j=0;j<2;j++){
+    const data=atlas.getContext('2d').getImageData(0,160*j,480,160).data
+    let tinted=0
+    for(let i=0;i<data.length;i+=4){
+     const r=data[i],g=data[i+1],b=data[i+2]
+     if(data[i+3]<120)continue
+     if(rank===1?b>g&&g>r+55:rank===2?r>g+55&&r>b+55:rank===4?g>b&&b>r+45:b>r&&r>g+35)tinted++
+    }
+    assert.ok(tinted>1000,'rank '+rank+' strip '+j)
+   }
+  }
+ }finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous}
 })

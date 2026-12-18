@@ -19,7 +19,8 @@ export class MorelMotion{
  }
  update(boss){
   const s=boss.s,delta=Math.atan2(Math.sin(s.aim-this.angle),Math.cos(s.aim-this.angle))
-  this.angle+=Math.max(-.19,Math.min(.19,delta))
+  const turn=this.cue&&this.cue.kind!=='triple'&&this.cue.elapsed>this.cue.wind*.55?.068:.19
+  this.angle+=Math.max(-turn,Math.min(turn,delta))
   const d=this.angle-this.row*Math.PI/4
   if(Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))>Math.PI*.142)this.row=octant(this.angle)
   this.legs.step(s.x,s.y)
@@ -44,7 +45,7 @@ export class MorelMotion{
    if(active){
     const u=q.elapsed/q.wind
     const shot=q.kind==='triple',high=q.kind==='overhead'
-    const blend=shot?.32:high?.52:q.second?.54:.44
+    const blend=shot?.46:high?.52:q.second?.76:.64
     const weight=smooth((u-1+blend)/blend)*
      (1-smooth((recoil-.09)/.73))
     // The neck drives the leading edge. A ground shock carries the remaining distance.
@@ -53,14 +54,14 @@ export class MorelMotion{
     let ux=tx-s.x-dx*7-side*22,uy=ty-s.y-17+75
     const k=shot?1:Math.min(1,79/Math.max(1,Math.hypot(ux,uy)))
     const arc=shot?0:Math.sin(Math.PI*weight)*(q.elapsed<=q.wind?1:-.32)
-    h.x+=(side*22+ux*k-h.x)*weight+side*arc*(high?8:16)
+    h.x+=(side*22+ux*k-h.x)*weight+side*arc*(high?8:9)
     h.y+=(-75+uy*k-h.y)*weight-arc*(high?16:6)
     h.rot+=weight*dx*.14
    }
    if(q&&!active&&q.kind!=='triple'){
     // Counterbalance the swing across the fork. The resting cap clears the striking cap.
     const u=q.elapsed/q.wind,v=recoil
-    const cross=clamp(-q.side*Math.cos(q.angle))
+    const cross=clamp(-q.side*dx)
     const brace=smooth((u-.38)/.55)*(1-smooth((v-.09)/.85))
     h.y-=brace*(9+cross*22)
     h.x+=brace*(side*8-dx*13)

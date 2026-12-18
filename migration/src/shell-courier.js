@@ -18,7 +18,13 @@ export function courier(c,a,phase){
  oval(0,0,18,12,'#23141e');oval(0,0,15,10,'#7c3826')
  for(const z of [-1,1]){
   c.save();c.scale(z,1)
-  stone(c,[[1,-7],[10,-12],[19,-5],[15,5],[5,7]],'#a33a24','#ffc372')
+  // Raised overlapping green elytra surround the hot payload.
+  c.beginPath();c.moveTo(1,-8);c.bezierCurveTo(10,-16,22,-9,18,4)
+  c.quadraticCurveTo(11,10,2,6);c.closePath()
+  c.lineWidth=3.3;c.strokeStyle='#281822';c.stroke();c.fillStyle='#129478';c.fill()
+  c.beginPath();c.moveTo(4,-7);c.quadraticCurveTo(15,-13,16,-2)
+  c.lineWidth=3;c.strokeStyle='#69fcbc';c.stroke()
+  oval(10,1,3.8,3.4,'#ffd289')
   c.restore()
  }
  oval(dx*13,dy*7+1,8,7,'#31151b')

@@ -43,8 +43,8 @@ for(const [rank,seed] of morelSeeds.entries())for(const phase of [1,2])test('mor
   if(m.stage==='window'&&m.time===1)open.push(m.side)
   if(q?.elapsed===0){
    assert.equal(q.side,rank===5&&q.second&&q.kind!=='triple'?m.side:-m.side)
-   assert.equal(q.wind,({triple:[43,41,38,36,32,25][rank],overhead:88,wave:q.second?62:76})[q.kind])
-   assert.equal(q.recovery,q.kind==='triple'?[26,25,24,25,16,10][rank]:q.kind==='overhead'?52:q.second?41:51)
+   assert.equal(q.wind,({triple:[35,33,32,32,24,18][rank],overhead:62,wave:q.second?47:54})[q.kind])
+   assert.equal(q.recovery,q.kind==='triple'?[21,21,17,16,11,8][rank]:q.kind==='overhead'?40:q.second?34:38)
    log.push({name:q.kind,side:q.side,angle:q.angle,x:q.x,y:q.y,t:b.age})
   }
   if(q){
@@ -69,7 +69,7 @@ for(const [rank,seed] of morelSeeds.entries())for(const phase of [1,2])test('mor
  }
  assert.equal(m.cycle,1);assert.deepEqual(open,[-1,1])
  assert.equal(counts.open,78);assert.equal(counts.window,384);assert.equal(counts.close,36);assert.equal(counts.rest,85)
- const half=[...Array([2,2,2,2,3,4][rank]).fill('triple'),rank===2?'overhead':'wave',...(phase===2||rank===5?['wave']:[])]
+ const half=[...Array([3,3,3,3,4,5][rank]).fill('triple'),rank===2?'overhead':'wave',...(phase===2||rank===5?['wave']:[])]
  assert.deepEqual(log.map(r=>r.name),[...half,...half])
  if(rank===1){assert.equal(turns.length,2);assert.ok(turns.every(a=>Math.abs(a-Math.PI/4)<1e-6))}
  if(rank===4){assert.equal(snap.actors.length,2);assert.equal(m.bud.hp,0)}

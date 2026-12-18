@@ -1,4 +1,5 @@
-import {calyx} from './morel-ward.js'
+import {shotColors} from './duel-fx.js'
+import {calyx,ward} from './morel-ward.js'
 import {sproutRadius} from './morel-combat.js'
 import {mantle} from './duel-ornaments.js'
 import {morelPalette} from './morel-palette.js'
@@ -103,9 +104,10 @@ function cap(c,boss,h,a,view,flip,vent){
   const X=vent.x,Y=vent.y
   c.save();c.translate(X,Y);c.rotate(tilt);c.globalAlpha*=k
   const fire=c.createRadialGradient(0,0,0,0,0,16)
-  fire.addColorStop(0,'#ffec75');fire.addColorStop(1,'#ff802100')
+  const tint=shotColors[rank]||'#ff9625'
+  fire.addColorStop(0,tint);fire.addColorStop(1,tint+'00')
   oval(c,0,0,16,10,fire)
-  oval(c,0,0,12*k,2.7*k,'#ff9625')
+  oval(c,0,0,12*k,2.7*k,tint)
   oval(c,0,0,10*k,1.35*k,'#fffcad')
   if(q.elapsed<q.wind)for(let i=0;i<5;i++){
    const t=(q.elapsed/23+i*.2)%1
@@ -159,7 +161,7 @@ export function paintMorel(c,boss,atlas){
  }
  if(m.bud?.hp>0){
   const b=m.bud,h=m.heads.find(h=>h.side===m.side),x=b.x-s.x,y=b.y-s.y-26
-  c.strokeStyle='#76f3cd';c.lineWidth=2;c.beginPath();c.moveTo(h.x,h.y-16);c.quadraticCurveTo(x,y-38,x,y);c.stroke()
+  ward(c,h,x,y,m.age,b.hp)
   oval(c,x,y+17,15,5,'#130d2177')
   c.save();c.translate(x,y)
   calyx(c,(180-b.ttl)%48/48,clamp((181-b.ttl)/20))

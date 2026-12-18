@@ -5,7 +5,7 @@ import {chromium} from 'playwright-core'
 import {existsSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 const executablePath=process.env.BROWSER_PATH||['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync)
-test('Duo RC5: offline file, 12 forms, keyboard, fractional clock, rewind', {skip:!executablePath}, async()=>{
+test('Duo RC6: offline file, 12 forms, keyboard, fractional clock, rewind', {skip:!executablePath}, async()=>{
  const browser=await chromium.launch({executablePath,headless:true})
  try{
   const page=await browser.newPage({offline:true}),errors=[]
@@ -47,7 +47,7 @@ test('Duo RC5: offline file, 12 forms, keyboard, fractional clock, rewind', {ski
 // Exercise the generated Phaser bridge after a build, including the shot layer.
 // Use normal keyboard actions, with no writes to the simulation or health.
 import {installDuelDriver} from './duel-driver.mjs'
-test('Duo RC5: Phaser campaign, both bosses, flight, wave and ignition', {
+test('Duo RC6: Phaser campaign, both bosses, flight, wave and ignition', {
  skip:!executablePath||!existsSync('dist/Forgotten.html')
 },async()=>{
  const browser=await chromium.launch({executablePath,headless:true})

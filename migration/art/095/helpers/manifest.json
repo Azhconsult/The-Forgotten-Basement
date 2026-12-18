@@ -1,4 +1,6 @@
 {
+  "version": "0.9.5-rc.6",
+  "crests": "prison-1-3, right socket, heat 0..1, mirror for left",
   "atlas": "helpers.png",
   "cell": 160,
   "frames": 8,
@@ -12,7 +14,12 @@
     "W",
     "NW",
     "N",
-    "NE"
+    "NE",
+    "crest-azure",
+    "crest-crimson",
+    "crest-amber",
+    "crest-malachite",
+    "crest-amethyst"
   ],
   "pivot": [
     80,
@@ -21,5 +28,5 @@
   "scale": 0.5,
   "root": "prison-1-1/rank4",
   "courier": "prison-1-3/rank4",
-  "sha256": "f74b6c8873228455361a3fc16baacd966fa4cefdddca074b642ee0afb1c13cbb"
+  "sha256": "9f95419976c89270100ce150d1635f7d83bb4968f3fa3083c3e2cd7e82d15ba3"
 }

@@ -27,7 +27,7 @@ for(const rank of shellSeeds.keys())for(const phase of [1,2])test('Shell seed '+
   if(m.stage==='wind'&&m.time===1){
    stages.push(m.kind)
    if(m.kind==='vent'){
-    assert.equal(m.spots.length,1)
+    assert.equal(m.spots.at(-1).age,1)
     assert.equal(m.radius,rank===2?222:186)
     assert.equal(m.wind,rank===2?144:120)
     vents.push(m.dir-Math.atan2(snap.p.y-s.y,snap.p.x-s.x))
@@ -35,7 +35,7 @@ for(const rank of shellSeeds.keys())for(const phase of [1,2])test('Shell seed '+
   }
   if(m.stage==='active'&&m.time===1){
    if(m.kind!=='vent'&&!m.second){
-    if(was&&rank!==3)assert.equal(i-t0,was==='rush'?270-48+rushDuration:180)
+    if(was&&rank!==3)assert.equal(i-t0,was==='rush'?228-48+rushDuration:180)
     was=m.kind;t0=i
     if(was==='rush')rushDuration=Math.ceil(m.distance/rushStep)
    }
@@ -48,7 +48,7 @@ for(const rank of shellSeeds.keys())for(const phase of [1,2])test('Shell seed '+
   }
   if(m.heat!==heat.at(-1))heat.push(m.heat)
   if(m.runner?.hp>0)seen.push(m.runner.id)
-  assert.ok(m.spots.length<=2&&snap.arrows.length<=48&&snap.actors.length<=2)
+  assert.ok(m.spots.length<=[2,2,2,3,4,8][rank]&&snap.arrows.length<=48&&snap.actors.length<=2)
   snap.arrows.length=0
   if(m.stage==='close')break
  }
@@ -57,18 +57,19 @@ for(const rank of shellSeeds.keys())for(const phase of [1,2])test('Shell seed '+
  assert.equal(Math.sign(vents[0]),phase===1?1:-1)
  if(rank===5)near(vents[0],-vents[1])
  assert.equal(new Set(seen).size,rank===4?1:0)
- assert.equal(stages.filter(v=>v==='stomp').length,rank===4?1:2)
- assert.equal(stages.filter(v=>v==='fire').length,rank===3?2:1)
- assert.deepEqual(fans.map(q=>Math.round((q.a-Math.atan2(snap.p.y-q.y,snap.p.x-q.x))*180/Math.PI)),rank===3?[-60,-48,-36,-24,-12,12,24,36,48,60]:[-60,-40,-20,0,20,40,60])
+ assert.equal(stages.filter(v=>v==='stomp').length,1)
+ assert.equal(stages.filter(v=>v==='rush').length,2)
+ assert.equal(stages.filter(v=>v==='fire').length,rank===3?2:rank===4?0:1)
+ assert.deepEqual(fans.map(q=>Math.round((q.a-Math.atan2(snap.p.y-q.y,snap.p.x-q.x))*180/Math.PI)),rank===4?[]:rank===3?[-60,-48,-36,-24,-12,12,24,36,48,60]:[-60,-40,-20,0,20,40,60])
 })
 test('Shell: runner kill, expiry, full cooldown and death cancel',()=>{
  for(const fate of ['kill','expire']){
   const {m,snap,s,tick}=setup(4)
-  for(let i=0;i<389;i++)tick()
+  for(let i=0;i<600&&!m.runner;i++)tick()
   if(fate==='kill')m.runner.hp=0
   else m.runner.ttl=1
   tick();assert.equal(m.runner.hp,0);assert.equal(m.heat,2)
-  for(let i=0;i<260;i++)tick()
+  for(let i=0;i<300&&m.heat<3;i++)tick()
   assert.equal(m.heat,3)
   snap.actors[0].hp=0
   for(let i=0;i<90;i++)tick()

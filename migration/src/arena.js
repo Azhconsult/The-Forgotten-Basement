@@ -158,7 +158,7 @@ export async function startArena(textures,create,version){
    const names=['Залп справа','Залп слева','Волна справа','Волна слева']
    names.forEach((v,i)=>$('hit').options[i].textContent=v)
   }
-  const hooks=boss?.shell?['двойное кольцо','огненный след','спираль','два очага','тройное кольцо']:['двойная волна','боковой каскад','три волны','три каскада','пять дорожек']
+  const hooks=boss?.shell?['двойное кольцо','огненный след','спираль','два очага','тройное кольцо']:['двойная волна','боковой каскад','три волны','страж трещины','пять дорожек']
   hooks.forEach((v,i)=>{const o=$('morelRank').options[i+1];o.textContent=o.textContent.split(' · ')[0]+' · '+v})
   if(boss?.shell){
    $('spec').textContent='Четыре трещины предупреждают о выбросе. После него броня раскрывается на три секунды.'

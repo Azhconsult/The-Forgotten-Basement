@@ -13,7 +13,7 @@ function helper(m,actors,s){
  // One stable slot. Never schedule a normal mob death or a loot event.
  const bud=m.bud??={type:'keeper',id:actors.length,morelBud:true,spec:{radius:12,hp:3},count:0}
  if(!actors.includes(bud))actors.push(bud)
- Object.assign(bud,{x:bound(s.x+h.x+62*m.side,76,884),y:bound(s.y+h.y+54,111,450),hp:3,maxHP:3,
+ Object.assign(bud,{x:bound(s.x+h.x+85*m.side,76,884),y:bound(s.y+h.y+63,111,450),hp:3,maxHP:3,
   ttl:180,hidden:false,fx:{},magic:undefined,age:0,flash:0,phase:'idle',contactWait:0})
 }
 function approach(boss,p){
@@ -30,22 +30,22 @@ const sweep=[[-40,-24],[-8,8],[24,40]]
 const crown=[[-42,42],[-21,21],[0]]
 const fork=[[0],[-21,21],[-42,42]]
 const series=[
- [fan,fan],[wide,wide],[fan,sweep],[sweep,sweep],
- [fork,crown,fork],[sweep,crown,sweep,fork]
+ [fan,fan,fan],[wide,wide,wide],[fan,sweep,fan],[sweep,sweep,sweep],
+ [fork,crown,fork,crown],[sweep,crown,sweep,fork,sweep]
 ]
-const rhythm=[[43,26,84],[41,25,84],[38,24,84],[36,25,84],[32,16,63],[25,10,47]]
-// Degrees from the captured target and delay from impact. Late waves are
-// independent of the attack pose, and cannot re-aim after the slam.
+const rhythm=[[35,21,65],[33,21,64],[32,17,64],[32,16,64],[24,11,48],[18,8,38]]
+// Fan angles are simultaneous. Sequential eruptions sample the hero
+// again at release. A visible line never bends after it starts growing.
 const trails=[
- [[0,0]],[[0,0],[0,42]],[[0,0],[21,26]],[[0,0],[-20,18],[20,36]],
+ [[0,0]],[[0,0],[0,32]],[[0,0],[0,21]],[[0,0],[0,18],[0,36]],
  [[-24,0],[0,0],[24,0]],[[-44,0],[-22,0],[0,0],[22,0],[44,0]]
 ]
 export function lockMorel(boss,p,kind,side,second=false,index=0){
  const {s,morel:m,variant:{rank}}=boss,h=m.heads.find(h=>h.side===side)
  const shot=kind==='triple',high=kind==='overhead'
- const [wind,recovery]=shot?rhythm[rank]:high?[88,52]:second?[62,41]:[76,51]
+ const [wind,recovery]=shot?rhythm[rank]:high?[62,40]:second?[47,34]:[54,38]
  const x=shot?h.mx:s.x+side*16,y=shot?h.my:s.y-12
- const bend=rank===0&&index?12:shot&&rank===1?(index?10:-10):0
+ const bend=shot&&rank===0&&index?12*index:shot&&rank===1?(index-1)*10:0
  const angle=Math.atan2(p.y-(shot?30:0)-y,p.x-x)+bend*side*rad
  const sign=side*(index%2?-1:1)
  const beats=shot?series[rank][index].map(group=>group.map(d=>angle+sign*d*rad)):[]
@@ -62,9 +62,9 @@ export function sproutLine(q,angle=q.angle){
  const nodes=[]
  const n=Math.max(1,Math.ceil((end-20)/21))
  for(let i=0;i<=n;i++){
-  const d=end<21?end:20+(end-20)*i/n
+  const d=end<25?end:20+(end-20)*i/n
   nodes.push({x:q.x+d*dx,y:q.y+d*dy,birth:Math.round(d/4),r:13+24*d/(d+240)})
-  if(end<21)break
+  if(end<25)break
  }
  return {nodes,age:0,hit:false,until:nodes.at(-1).birth+36}
 }
@@ -73,6 +73,7 @@ export function growWave(m,q){
  for(const [degrees,delay] of lines){
   const w=sproutLine(q,q.angle+degrees*q.side*rad)
   w.age=-delay
+  if(delay)w.origin={x:q.x,y:q.y}
   m.waves.push(w)
  }
 }
@@ -82,7 +83,12 @@ export function sproutRadius(t,r){
 }
 export function waveTick(m,game,p){
  for(const w of m.waves){
-  w.age++
+  if(++w.age<0)continue
+  if(w.origin){
+   const {x,y}=w.origin
+   Object.assign(w,sproutLine(w.origin,Math.atan2(p.y-y,p.x-x)))
+   delete w.origin
+  }
   if(w.hit)continue
   for(const node of w.nodes){
    const t=w.age-node.birth,r=sproutRadius(t,node.r)
@@ -99,6 +105,9 @@ export function morelShots(q,beat=0){
 function strike(boss,game,p){
  const {s,morel:m}=boss,q=m.cue
  const t=q.elapsed-q.wind
+ if(q.kind!=='triple'&&t<=0){
+  q.angle=s.aim=Math.atan2(p.y-q.y,p.x-q.x)
+ }
  if(t<0){s.ticks=-t;return}
  if(t<=q.hold){
   s.state='active';s.ticks=1+q.hold-t
@@ -169,7 +178,7 @@ export function tickMorel(boss,game){
   if(!t&&rank===4)helper(m,actors,s)
   const interval=rhythm[rank][2],index=t/interval
   if(Number.isInteger(index)&&index<series[rank].length)lockMorel(boss,p,'triple',-side,index>0,index)
-  if(!m.cue||m.cue.elapsed>m.cue.wind+m.cue.hold+4)approach(boss,p)
+  if(!m.cue||m.cue.elapsed>m.cue.wind+m.cue.hold+2)approach(boss,p)
  }else if(name==='close'){
   m.open=1-ease((t+1)/18);approach(boss,p)
  }else if(name==='wave'&&!m.cue)lockMorel(boss,p,rank===2?'overhead':'wave',-side)

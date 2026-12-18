@@ -3,9 +3,9 @@ import {hurtGuardian,tickGuardian} from '../art/dungeon-003/guardian/boss-rules.
 export const shellSeeds=[8,43,185,157,450,34]
 const rad=Math.PI/180
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
-const cycle=['stomp','fire','rush','stomp']
-const chains={2:['rush','stomp','fire','stomp'],3:['fire','stomp','rush','stomp']}
-const timing={stomp:[104,1,60,180],fire:[72,1,60,180],rush:[90,48,78,270],vent:[120,36,180,480]}
+const cycle=['stomp','rush','fire','rush']
+const chains={2:['rush','stomp','rush','fire'],3:['fire','rush','stomp','rush'],4:['stomp','rush','rush','fire']}
+const timing={stomp:[104,1,60,180],fire:[72,1,60,180],rush:[90,48,56,228],vent:[120,36,180,480]}
 export const rushWidth=52
 export const rushStep=6.25
 export function bindShell(b,actor){
@@ -48,8 +48,10 @@ function deliver(m,s){
 // even after 12 ticks of reaction. Repeated casts never follow the hero.
 export const kindle=46
 export const poolLife=168
+// Each hot spot gets a full ignition cue, even in the last volley.
+export const vents=[[0,54],[0,54],[0,54],[0,39,78],[0,30,60,90],[0,24,48,72,96]]
+const banks=[[12,36],[7,23,39],[5,15,25,35,45],[4,14,24,34,44],[4,12,20,28,36,44],[3,10,17,24,31,38,45]]
 function ignition(m,p){
- if(m.spots.length===2)m.spots.shift()
  m.spots.push({x:p.x,y:p.y,age:0,ttl:poolLife+kindle})
 }
 export function armShell(b,p,kind,second=false){
@@ -63,7 +65,7 @@ export function armShell(b,p,kind,second=false){
   if(m.runner)m.runner.hp=0
   m.radius=rank===2?222:186
   m.dir=aim(s,p)+(s.phase===2?-1:1)*(second?-1:1)*(rank===5?48:24)*rad
-  if(second)m.spots=[]
+  // The next vent starts while the last fires of the first one fade.
  }else if(kind==='fire'){
   if(!second){
    const a=aim(s,p)
@@ -168,7 +170,7 @@ function activeTick(b,p,game,actors,arrows){
   const d=Math.min(rushStep,m.distance-m.travel),t=clamp(x*dx+y*dy,0,d)
   struck=Math.hypot(x-dx*t,y-dy*t)<=rushWidth
   m.travel+=d;s.x+=d*dx;s.y+=d*dy;b.moving=true
-  if(rank===2&&m.time%10===5){
+  if(banks[rank].includes(m.time)){
    for(const z of [-1,1])launch(arrows,s.x-dx*22,s.y-dy*22,m.dir+z*Math.PI/2,143)
   }
   if(m.distance-m.travel<1e-6){
@@ -222,7 +224,7 @@ export function tickShell(b,game){
  if(!m.touch&&!['cool','intro','recover'].includes(m.stage)&&s.state!=='active'&&d<42){
   game.guardHit(.5,p.x-s.x,p.y-s.y);m.touch=true
  }
- if(m.kind==='vent'&&m.stage==='wind'&&(m.time===0||m.time===54))ignition(m,p)
+ if(m.kind==='vent'&&m.stage==='wind'&&vents[b.variant.rank].includes(m.time))ignition(m,p)
  for(const spot of m.spots){
   spot.age++
   if(spot.age>kindle&&spot.ttl>12&&Math.hypot((p.x-spot.x)/42,(p.y-spot.y)/31)<=1)game.guardHit(.5,p.x-spot.x,p.y-spot.y)

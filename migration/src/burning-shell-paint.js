@@ -1,8 +1,8 @@
 import {capPalette} from './cap-palette.js'
 import {courier} from './shell-courier.js'
 import {kindle,ventFront} from './burning-shell.js'
-import {heatGlow,effect} from './duel-fx.js'
-import {mantle} from './duel-ornaments.js'
+import {heatGlow,effect,shotColors} from './duel-fx.js'
+import {crest} from './shell-crests.js'
 const tau=Math.PI*2,rad=tau/360
 function oval(c,x,y,rx,ry,color){
  c.beginPath();c.ellipse(x,y,rx,ry,0,0,tau);c.fillStyle=color;c.fill()
@@ -133,17 +133,19 @@ export function paintShell(c,img,b,fx){
   tile(10+i,cx+z*(18+open*12),cy-open*3,i?190:124,250,1-side*.15,1,z*(.49*open+.45*fall))
  }
  tile(12,cx,cy+open*9,157,253,1-side*.18,1-.34*open,step*.05)
- const cap=(i)=>tile(i,lean,-66+sink-7*open+dy*3,157,173,1-.11*side+.04*fall,1-.35*fall-.065*back,pitch*dx+lag*.082+step*.042+fall*.23)
+ const base=-66+sink-7*open+dy*3,roll=pitch*dx+lag*.082+step*.042+fall*.23
+ const scaleX=1-.11*side+.04*fall,scaleY=1-.35*fall-.065*back
+ const cap=(i)=>tile(i,lean,base,157,173,scaleX,scaleY,roll)
  cap(0)
  if(back>0){c.save();c.globalAlpha*=back;cap(1);c.restore()}
  for(let i=0;i<Math.max(1,m.heat);i++){
   c.save();c.globalAlpha*=m.heat?.93+.07*Math.sin(m.age*.19+i):.26*Math.min(1,m.age/30);cap(13+i);c.restore()
  }
+ if(b.variant.rank)for(const z of [-1,1]){
+  c.save();c.translate(lean,base);c.rotate(roll);c.scale(z*scaleX,scaleY)
+  c.translate(46,-26);crest(c,b.variant.rank,m.heat*.25);c.restore()
+ }
  if(!fall){
-  for(const z of [-1,1]){
-   const rank=b.variant.rank
-   mantle(c,rank,lean+z*(46-side*6),sink-90-7*open+z*(dx*pitch+lag*.082)*40,z,m.age,m.heat*.25)
-  }
   if(m.delivered&&m.age-m.delivered<22){
    c.save();const u=(m.age-m.delivered)/22;c.globalAlpha=1-u
    c.beginPath();c.arc(cx,cy-24,24+55*u,0,tau);rim(c,'#ffdc6b');c.restore()
@@ -175,7 +177,7 @@ export function paintShell(c,img,b,fx){
  if(m.stage==='wind'){
   const f=m.time/m.wind
   c.imageSmoothingEnabled=true
-  if(m.kind==='fire')heatGlow(c,mx,my,22*f,'#ffca4eff')
+  if(m.kind==='fire')heatGlow(c,mx,my,22*f,shotColors[b.variant.rank]||'#ffca4eff')
   if(m.kind==='rush'){
    const k=f*f
    for(let j=0;j<7;j++){

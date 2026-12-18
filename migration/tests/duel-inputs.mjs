@@ -46,6 +46,7 @@ for(let idle of [true,false])for(let boss=0;boss<2;boss++)for(let rank=0;rank<6;
 
   if(hp!==health.hp){hits.push(t);hp=health.hp}
  }
+ c.getImageData(0,0,1,1) // Flush deferred Canvas paints before constructing the next scene.
  console.log(idle?'static':'fight',boss,rank,s.defeated?'win':'loss',t,'boss',s.hp,'hp',game.snapshot().health.hp,'shots',game.snapshot().shots,'dash',dash,'cool',cooling,'hits',hits.join(','))
  if(idle){assert.ok(game.snapshot().health.dead);continue}
  assert.ok(s.defeated&&game.snapshot().health.hp>0)
@@ -58,4 +59,15 @@ for(let idle of [true,false])for(let boss=0;boss<2;boss++)for(let rank=0;rank<6;
  assert.equal(coins,boss&&!rank?0:2)
  assert.ok(run.drops.list(run.space.id).filter(v=>v.id==='guardian').length<=1)
  assert.equal(game.snapshot().arrows.length,0)
+}
+// Confirm perpendicular steering on the actual release. A stationary throw
+// retains its speed and heading. No adjustments to the actor's position.
+for(const direction of [-1,0,1]){
+ const {key,game,run}=select(0,0)
+ if(direction)key(direction<0?'KeyW':'KeyS',true)
+ key('ArrowRight',true)
+ for(let t=0;t<45&&!game.snapshot().projectiles.length;t++)run.step()
+ const q=game.snapshot().projectiles[0]
+ assert.ok(Math.abs(q.inheritedSpeed*Math.sin(q.angle)-direction*.65*105)<1e-6)
+ assert.ok(Math.abs(q.inheritedSpeed*Math.cos(q.angle)-310)<1e-6)
 }
