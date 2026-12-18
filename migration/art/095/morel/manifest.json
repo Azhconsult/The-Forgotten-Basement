@@ -1,0 +1,275 @@
+{
+  "version": "0.9.5-rc.3",
+  "image": "morel-atlas.png",
+  "size": 352,
+  "columns": 5,
+  "views": [
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne"
+  ],
+  "mirror": [
+    3,
+    4,
+    5
+  ],
+  "frames": {
+    "cap-s": {
+      "index": 0,
+      "source": "morel-source.png",
+      "rect": [
+        51,
+        76,
+        330,
+        263
+      ],
+      "origin": [
+        11,
+        45
+      ]
+    },
+    "cap-se": {
+      "index": 1,
+      "source": "morel-source.png",
+      "rect": [
+        470,
+        80,
+        312,
+        255
+      ],
+      "origin": [
+        20,
+        49
+      ]
+    },
+    "cap-n": {
+      "index": 2,
+      "source": "morel-source.png",
+      "rect": [
+        878,
+        83,
+        328,
+        254
+      ],
+      "origin": [
+        12,
+        49
+      ]
+    },
+    "body-s": {
+      "index": 3,
+      "source": "morel-source.png",
+      "rect": [
+        59,
+        502,
+        305,
+        227
+      ],
+      "origin": [
+        24,
+        63
+      ]
+    },
+    "body-se": {
+      "index": 4,
+      "source": "morel-source.png",
+      "rect": [
+        477,
+        500,
+        300,
+        232
+      ],
+      "origin": [
+        26,
+        60
+      ]
+    },
+    "body-n": {
+      "index": 5,
+      "source": "morel-source.png",
+      "rect": [
+        890,
+        505,
+        305,
+        225
+      ],
+      "origin": [
+        24,
+        64
+      ]
+    },
+    "stem": {
+      "index": 6,
+      "source": "morel-source.png",
+      "rect": [
+        150,
+        886,
+        136,
+        295
+      ],
+      "origin": [
+        108,
+        29
+      ]
+    },
+    "leg": {
+      "index": 7,
+      "source": "morel-source.png",
+      "rect": [
+        513,
+        898,
+        223,
+        273
+      ],
+      "origin": [
+        65,
+        40
+      ]
+    },
+    "foot-s": {
+      "index": 8,
+      "source": "morel-source.png",
+      "rect": [
+        912,
+        962,
+        238,
+        184
+      ],
+      "origin": [
+        57,
+        84
+      ]
+    },
+    "cap-e": {
+      "index": 9,
+      "source": "morel-angles.png",
+      "rect": [
+        79,
+        77,
+        289,
+        258
+      ],
+      "origin": [
+        32,
+        47
+      ]
+    },
+    "cap-ne": {
+      "index": 10,
+      "source": "morel-angles.png",
+      "rect": [
+        494,
+        85,
+        279,
+        250
+      ],
+      "origin": [
+        37,
+        51
+      ]
+    },
+    "vent": {
+      "index": 11,
+      "source": "morel-angles.png",
+      "rect": [
+        878,
+        77,
+        327,
+        258
+      ],
+      "origin": [
+        13,
+        47
+      ]
+    },
+    "body-e": {
+      "index": 12,
+      "source": "morel-angles.png",
+      "rect": [
+        70,
+        492,
+        290,
+        243
+      ],
+      "origin": [
+        31,
+        55
+      ]
+    },
+    "body-ne": {
+      "index": 13,
+      "source": "morel-angles.png",
+      "rect": [
+        474,
+        494,
+        293,
+        242
+      ],
+      "origin": [
+        30,
+        55
+      ]
+    },
+    "blink": {
+      "index": 14,
+      "source": "morel-angles.png",
+      "rect": [
+        886,
+        502,
+        310,
+        230
+      ],
+      "origin": [
+        21,
+        61
+      ]
+    },
+    "foot-e": {
+      "index": 15,
+      "source": "morel-angles.png",
+      "rect": [
+        117,
+        952,
+        192,
+        187
+      ],
+      "origin": [
+        80,
+        83
+      ]
+    },
+    "foot-n": {
+      "index": 16,
+      "source": "morel-angles.png",
+      "rect": [
+        520,
+        949,
+        234,
+        192
+      ],
+      "origin": [
+        59,
+        80
+      ]
+    },
+    "foot-se": {
+      "index": 17,
+      "source": "morel-angles.png",
+      "rect": [
+        915,
+        950,
+        247,
+        193
+      ],
+      "origin": [
+        53,
+        80
+      ]
+    }
+  }
+}

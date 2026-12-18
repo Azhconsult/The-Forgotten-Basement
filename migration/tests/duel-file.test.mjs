@@ -5,7 +5,7 @@ import {chromium} from 'playwright-core'
 import {existsSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 const executablePath=process.env.BROWSER_PATH||['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync)
-test('Duo RC2: offline file, 12 forms, keyboard, fractional clock, rewind', {skip:!executablePath}, async()=>{
+test('Duo RC3: offline file, 12 forms, keyboard, fractional clock, rewind', {skip:!executablePath}, async()=>{
  const browser=await chromium.launch({executablePath,headless:true})
  try{
   const page=await browser.newPage({offline:true}),errors=[]
@@ -25,6 +25,12 @@ test('Duo RC2: offline file, 12 forms, keyboard, fractional clock, rewind', {ski
     key('ArrowRight',true)
     for(let i=0;i<70;i++)frameCallback(clock+=100)
     const at=canvas.toDataURL()
+    if(!b){
+     el('detail').click()
+     if(canvas.toDataURL()===at)throw Error('No close-up')
+     el('detail').click()
+     if(canvas.toDataURL()!==at)throw Error('Camera changed simulation')
+    }
     el('prev').click();const prev=el('state').textContent
     el('next').click();const same=canvas.toDataURL()===at
     el('slow').click();el('start').click()

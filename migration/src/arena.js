@@ -154,7 +154,7 @@ export async function startArena(textures,create,version){
   $('hit').options[1].textContent=boss?.keeper?'Огненный залп':'Удар'
   if(boss?.keeper)$('spec').textContent='Страж грибницы · Нажмите на пол, чтобы переместить героя. В атаке выберите приём и направление. Один кадр равен 1/60 с.'
   if(boss?.morel){
-   $('spec').textContent='Алая пластина принимает полный урон. Бирюзовая защищена грибом. Во второй фазе следите за повторным ударом.'
+   $('spec').textContent='Светящаяся трещина указывает уязвимую голову. Бирюзовые корни защищают её. Споры вылетают из-под второй шляпки.'
    const names=['Залп справа','Залп слева','Удар справа','Удар слева']
    names.forEach((v,i)=>$('hit').options[i].textContent=v)
   }
@@ -363,7 +363,7 @@ export async function startArena(textures,create,version){
   const frame=boss?.shell?' · '+dirs[boss.shell.row]+' · Жар '+boss.shell.heat+'/4':boss?.morel?' · '+dirs[boss.morel.row]:boss?.keeper?' · '+dirs[boss.keeper.row]:motion&&mode!==3?' · '+dirs[motion.row]:entry===list[2]?' · '+(sporeFrame(s,boss.age,boss.moving,ATTACKS[s.attack],boss.recovery??ATTACKS[s.attack]?.recover)[1]+1)+'/6':''
   $('prev').disabled=t===0
   const verb=boss?.keeper&&s.state==='active'?$('hit').querySelector('[value='+s.attack+']').textContent:motion&&s.state==='active'?({roots:'Призыв',charge:'Рывок',sweep:'Взмах',slam:'Удар'})[s.attack]:label
-  const morelVerb=boss?.morel&&mode===0?({turn:'Разворот',blink:'Смена сторон',rest:'Отдых',open:'Раскрытие',close:'Закрытие',window:'Пластина'})[boss.morel.stage]:null
+  const morelVerb=boss?.morel&&mode===0?({turn:'Разворот',blink:'Смена сторон',rest:'Отдых',open:'Раскрытие',close:'Закрытие',window:'Трещина'})[boss.morel.stage]:null
   const caption=(s.state==='idle'&&morelVerb||verb)+frame+' · '+t
   if($('phase').textContent!==caption)$('phase').textContent=caption
  }

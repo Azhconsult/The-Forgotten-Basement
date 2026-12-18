@@ -8,7 +8,7 @@ const boss=$('boss'),form=$('form'),start=$('start'),c=document.querySelector('c
 const forms=['Обычная','Лазурь','Багрянец','Янтарь','Малахит','Аметист']
 const hooks=[['','разворот','удар сверху','двойной веер','корневой страж','ответ второй головы'],['','обход','рывок и большой выброс','раздельные потоки','огненный гонец','двойной выброс']]
 const images={},keys={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'}
-let game,run,paused=true,ready=false,rate=1,acc=0,last=0,steps=0,dead=0
+let detail=false,game,run,paused=true,ready=false,rate=1,acc=0,last=0,steps=0,dead=0
 let events=[],log=[],held=new Set()
 function init(){
  const seed=(boss.selectedIndex?shellSeeds:morelSeeds)[form.selectedIndex]
@@ -20,13 +20,19 @@ function init(){
 function draw(){
  const {p,health}=game.snapshot()
  c.save()
+ if(detail){
+  const {x,y}=run.guardian.s
+  c.fillStyle='#160f0c';c.fillRect(0,0,960,540)
+  c.translate(480,270);c.scale(2,2);c.translate(-x,66-y)
+ }
  game.terrain(c,run.doorStates(),run.space)
  run.debris.draw(c,run.space);game.floorHazards(c,run.traps)
  game.actors(c,false)
  if(!health.dead){
   c.fillStyle='#160f0c77';c.beginPath();c.ellipse(p.x,p.y-2,20,7,0,0,7);c.fill()
  }
- game.hero(c);game.actors(c,true);game.effects(c);game.hud(c);run.draw(c);c.restore()
+ game.hero(c);game.actors(c,true);game.effects(c);c.restore()
+ if(!detail){c.save();game.hud(c);run.draw(c);c.restore()}
 }
 const done=()=>run.guardian.s.defeated||dead>=120
 function label(){
@@ -38,11 +44,11 @@ function reset(){
  log=[];paused=true;init();draw();label()
 }
 const advice=[
- ['Бейте по светлой пластине. Уходите за боковую границу взмаха, во второй фазе ждите повтор.',
-  'Лазурь отступает вбок перед раскрытием. Следуйте за светлой пластиной и выходите за широкий сектор.',
+ ['Бейте по светящейся трещине. Споры вылетают из-под другой шляпки. Во второй фазе ждите повторного взмаха.',
+  'Лазурь отступает вбок перед раскрытием. Следуйте за трещиной и выходите за широкий сектор.',
   'Тёмная тень отмечает удар сверху. Выйдите за край круга и атакуйте вторую голову.',
   'Дождитесь разворота второго веера. Пересеките промежуток между дорожками спор.',
-  'Три попадания разрушают корневого стража. Пока тянется нить, пластина защищена.',
+  'Три попадания разрушают корневого стража. Пока тянется нить, трещина защищена.',
   'Двойное моргание отмечает первую голову. После взмаха вторая ударит по новой позиции.'],
  ['Уходите поперёк рывка. После четвёртой трещины обойдите выброс и бейте в раскрытую броню.',
   'Голубой след показывает обход. Перед выбросом дождитесь остановки и смените фланг.',
@@ -55,7 +61,15 @@ function changeForm(){
  $('hint').textContent=advice[boss.selectedIndex][form.selectedIndex]
  reset()
 }
+function magnify(on){
+ detail=on&&boss.selectedIndex===0
+ $('detail').textContent=detail?'Вся арена':'Модель ×2'
+ $('detail').hidden=boss.selectedIndex!==0
+ $('stage').className=detail?'closeup':''
+}
+$('detail').onclick=()=>{if(ready){magnify(!detail);draw()}}
 function select(){
+ magnify(false)
  const i=Math.max(0,form.selectedIndex)
  form.replaceChildren(...forms.map((v,j)=>new Option(v+(j?' · '+hooks[boss.selectedIndex][j]:''))))
  form.selectedIndex=i
