@@ -42,7 +42,7 @@ for(let idle of [true,false])for(let boss=0;boss<2;boss++)for(let rank=0;rank<6;
   held=input
   if(shift){key('ShiftLeft',true);key('ShiftLeft',false);dash++}
   run.step()
-  if(t%30===0)render(game,run)
+  if(t%30===0||s.defeated)render(game,run)
 
   if(hp!==health.hp){hits.push(t);hp=health.hp}
  }

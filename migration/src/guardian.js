@@ -85,12 +85,14 @@ export class Guardian{
   if(target){target.x=s.x;target.y=s.y}
  }
  art(c,images,layer,actor){
+  // The standalone duel stops on victory and has no world exit atlas.
+  if(layer==='ground'&&(this.morel||this.shell)&&this.s.defeated&&!images.world091)return
   if(this.shell){
    if(layer==='body'&&images.shellParts)return paintShell(c,images.shellParts,this,images.duelFx)
    if(layer==='ground'&&!this.s.defeated)return shellGround(c,this,images.duelFx)
    if(layer==='flame')return flameRunner(c,this)
   }
-  if(layer==='duelShot'&&(this.morel||this.shell))return duelShot(c,images.duelFx,this.age,!!this.shell)
+  if(layer==='duelShot'&&(this.morel||this.shell))return duelShot(c,images.duelFx,this.age,!!this.shell,this.variant.rank)
   if(layer==='body'&&this.morel&&images.morelParts)return paintMorel(c,this,images.morelParts)
   if(layer==='ground'&&this.morel&&!this.s.defeated)return morelGround(c,this,images.morelParts)
   if(layer==='body'&&this.keeper&&images.keeperParts)return paintKeeper(c,images.keeperParts,this)

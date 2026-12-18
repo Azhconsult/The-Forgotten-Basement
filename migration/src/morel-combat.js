@@ -23,19 +23,34 @@ function approach(boss,p){
  boss.moving=true
  s.x=bound(s.x+dx/d*v.speed,90,870);s.y=bound(s.y+dy/d*v.speed,130,463)
 }
-// Wind, recovery, interval. Each sequence fits inside one weak-cap window.
-export const fans=[2,3,3,4,3,4]
-const rhythms={2:[43,26,84],3:[36,18,60],4:[29,15,47]}
-const bends=[[0,12],[-14,0,14],[0,11,-11,0],[-18,-6,6,18],[0,14,-14],[12,-12,12,-12]]
+// A fan releases all seeds at once. Each cascade has three beats from
+// the same locked gills, separated by six ticks. Angles are local to the aim.
+const fan=[[-22,0,22]],wide=[[-39,-13,13,39]]
+const sweep=[[-40,-24],[-8,8],[24,40]]
+const crown=[[-42,42],[-21,21],[0]]
+const fork=[[0],[-21,21],[-42,42]]
+const series=[
+ [fan,fan],[wide,wide],[fan,sweep],[sweep,sweep],
+ [fork,crown,fork],[sweep,crown,sweep,fork]
+]
+const rhythm=[[43,26,84],[41,25,84],[38,24,84],[36,25,84],[32,16,63],[25,10,47]]
+// Degrees from the captured target and delay from impact. Late waves are
+// independent of the attack pose, and cannot re-aim after the slam.
+const trails=[
+ [[0,0]],[[0,0],[0,42]],[[0,0],[21,26]],[[0,0],[-20,18],[20,36]],
+ [[-24,0],[0,0],[24,0]],[[-44,0],[-22,0],[0,0],[22,0],[44,0]]
+]
 export function lockMorel(boss,p,kind,side,second=false,index=0){
  const {s,morel:m,variant:{rank}}=boss,h=m.heads.find(h=>h.side===side)
  const shot=kind==='triple',high=kind==='overhead'
- const [wind,recovery]=shot?rhythms[fans[rank]]:high?[88,52]:second?[62,41]:[76,51]
+ const [wind,recovery]=shot?rhythm[rank]:high?[88,52]:second?[62,41]:[76,51]
  const x=shot?h.mx:s.x+side*16,y=shot?h.my:s.y-12
- const angle=Math.atan2(p.y-(shot?30:0)-y,p.x-x)+(shot?bends[rank][index]*side*rad:0)
- const spread=rank===2?[-32,-16,0,16,32]:rank===4?[-30,-10,10,30]:[-22,0,22]
- m.cue={kind,side,angle,x,y,wind,recovery,elapsed:0,second,index,
-  rays:shot?spread.map(d=>angle+d*rad):[]}
+ const bend=rank===0&&index?12:shot&&rank===1?(index?10:-10):0
+ const angle=Math.atan2(p.y-(shot?30:0)-y,p.x-x)+bend*side*rad
+ const sign=side*(index%2?-1:1)
+ const beats=shot?series[rank][index].map(group=>group.map(d=>angle+sign*d*rad)):[]
+ const hold=shot?(beats.length-1)*6:0
+ m.cue={kind,side,angle,x,y,wind,recovery,elapsed:0,second,index,rank,beats,hold}
  s.attack=kind;s.aim=angle;s.state='windup';s.ticks=wind
 }
 // Each mushroom has its own birth tick. The exact same footprint is used
@@ -48,14 +63,18 @@ export function sproutLine(q,angle=q.angle){
  const n=Math.max(1,Math.ceil((end-20)/21))
  for(let i=0;i<=n;i++){
   const d=end<21?end:20+(end-20)*i/n
-  nodes.push({x:q.x+d*dx,y:q.y+d*dy,birth:Math.round(d/4),r:q.kind==='overhead'?23:19})
+  nodes.push({x:q.x+d*dx,y:q.y+d*dy,birth:Math.round(d/4),r:13+24*d/(d+240)})
   if(end<21)break
  }
  return {nodes,age:0,hit:false,until:nodes.at(-1).birth+36}
 }
 export function growWave(m,q){
- const offsets=q.kind==='overhead'?[-15,0,15]:[0]
- for(const d of offsets)m.waves.push(sproutLine(q,q.angle+d*rad))
+ const lines=q.second?trails[0]:trails[q.rank]
+ for(const [degrees,delay] of lines){
+  const w=sproutLine(q,q.angle+degrees*q.side*rad)
+  w.age=-delay
+  m.waves.push(w)
+ }
 }
 export function sproutRadius(t,r){
  if(t<=0||t>=36)return 0
@@ -74,18 +93,23 @@ export function waveTick(m,game,p){
  }
  if(m.waves.length)m.waves=m.waves.filter(w=>w.age<w.until)
 }
-export function morelShots(q){
- return q.rays.map(a=>({x:q.x,y:q.y+30,a,speed:145,radius:5,remaining:990,damage:.5,spore:true,morel:true}))
+export function morelShots(q,beat=0){
+ return q.beats[beat].map(a=>({x:q.x,y:q.y+30,a,speed:157,radius:5,remaining:990,damage:.5,spore:true,morel:true}))
 }
 function strike(boss,game,p){
  const {s,morel:m}=boss,q=m.cue
- if(q.elapsed===q.wind){
-  s.state='active';s.ticks=1
-  if(q.kind==='triple')game.snapshot().arrows.push(...morelShots(q).slice(0,Math.max(0,48-game.snapshot().arrows.length)))
-  else growWave(m,q)
- }else if(q.elapsed>q.wind){
-  s.state='recover';s.ticks=q.wind+q.recovery-q.elapsed
- }else s.ticks=q.wind-q.elapsed
+ const t=q.elapsed-q.wind
+ if(t<0){s.ticks=-t;return}
+ if(t<=q.hold){
+  s.state='active';s.ticks=1+q.hold-t
+  if(q.kind!=='triple')growWave(m,q)
+  else if(t%6===0){
+   const arrows=game.snapshot().arrows
+   arrows.push(...morelShots(q,t/6).slice(0,Math.max(0,48-arrows.length)))
+  }
+ }else{
+  s.state='recover';s.ticks=q.recovery+q.hold-t
+ }
 }
 function schedule(m,rank){
  m.side=rank===5&&m.cycle%2?1:-1
@@ -115,7 +139,7 @@ export function tickMorel(boss,game){
  if(gap>55)m.touch=false
  if(gap<39&&!m.touch){game.guardHit(.5,p.x-s.x,p.y-s.y);m.touch=true}
  if(!m.plan)schedule(m,rank)
- if(m.cue&&++m.cue.elapsed>=m.cue.wind+m.cue.recovery){
+ if(m.cue&&++m.cue.elapsed>=m.cue.wind+m.cue.hold+m.cue.recovery){
   const q=m.cue;m.cue=null
   if(q.kind!=='triple'){
    if(!q.second&&(s.phase===2||rank===5))lockMorel(boss,p,'wave',rank===5?-q.side:q.side,true)
@@ -143,9 +167,9 @@ export function tickMorel(boss,game){
  }else if(name==='window'){
   m.open=1
   if(!t&&rank===4)helper(m,actors,s)
-  const interval=rhythms[fans[rank]][2],index=t/interval
-  if(Number.isInteger(index)&&index<fans[rank])lockMorel(boss,p,'triple',-side,index>0,index)
-  if(!m.cue||m.cue.elapsed>m.cue.wind+4)approach(boss,p)
+  const interval=rhythm[rank][2],index=t/interval
+  if(Number.isInteger(index)&&index<series[rank].length)lockMorel(boss,p,'triple',-side,index>0,index)
+  if(!m.cue||m.cue.elapsed>m.cue.wind+m.cue.hold+4)approach(boss,p)
  }else if(name==='close'){
   m.open=1-ease((t+1)/18);approach(boss,p)
  }else if(name==='wave'&&!m.cue)lockMorel(boss,p,rank===2?'overhead':'wave',-side)

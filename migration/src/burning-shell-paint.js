@@ -42,6 +42,12 @@ export function shellGround(c,b,fx){
  const {s,shell:m}=b
  c.save()
  for(const v of m.spots)lava(c,v,fx)
+ if(m.kind==='stomp'&&m.age-m.lastPulse<10&&s.hp){
+  const k=1-(m.age-m.lastPulse)/10
+  for(const x of b.variant.rank===4?[-m.separation,m.separation]:[0]){
+   heatGlow(c,s.x+x,s.y-23,45+40*k,'#ffb037cf')
+  }
+ }
  if(m.kind==='vent'&&m.stage==='active'){
   const r=ventFront(m)
   c.imageSmoothingEnabled=true
@@ -77,7 +83,7 @@ export function flameRunner(c,b){
 export function paintShell(c,img,b,fx){
  const {shell:m,s}=b
  if(s.defeated)return
- const {dx,dy,lean,sink,lift,spread,pitch,jaw,open,step,death,fall,mx,my}=m.pose
+ const {sway,lag,dx,dy,lean,sink,lift,spread,pitch,jaw,open,step,death,fall,mx,my}=m.pose
  const side=Math.abs(dx),back=Math.max(0,Math.min(1,(-dy+.08)*2.5))
  const atlas=capPalette(img,b.variant.rank,true)
  function tile(i,x,y,ax,ay,sx=1,sy=1,rot=0){
@@ -102,7 +108,7 @@ export function paintShell(c,img,b,fx){
   const x=lean*.65+z*(55-side*14+spread+fall*15)+dx*(lift*.24-rock*6)
   const strike=m.kind==='stomp'&&['wind','recover','active'].includes(m.stage)
   const contact=strike?Math.max(0,Math.min(1,(sink-3)/8)):0
-  const y=-21+sink*.24-lift-d*6*(1-contact)+rock*4+fall*9
+  const y=-21+z*3*sway+sink*.24-lift-d*6*(1-contact)+rock*4+fall*9
   const k=1-d*.105
   const r=z*(lift*.015+.06*open+fall*.45)+rock*.15
   tile(4+i,x,y,i?259:55,254,k,k,r)
@@ -110,10 +116,10 @@ export function paintShell(c,img,b,fx){
  }
  const behind=Math.max(0,Math.min(1,(side-.16)/.44))
  if(behind>0)hand(1-near)
- tile(2,lean,-42+sink,157,216,1-side*.13,1-.34*fall,step*.038)
+ tile(2,lean,-42+sink,157,216,1-side*.13,1-.34*fall,step*.038+.05*sway)
  if(back<1){
   c.save();c.globalAlpha*=1-back
-  tile(3,lean+dx*24,-45+sink,158,211,1-side*.34,1-.5*fall,dx*.06)
+  tile(3,lean+dx*24,-45+sink,158,211,1-side*.34,1-.5*fall,dx*.06+.05*sway)
   c.restore()
  }
  const cx=lean*.85+dx*13,cy=-21+sink*.53
@@ -127,7 +133,7 @@ export function paintShell(c,img,b,fx){
   tile(10+i,cx+z*(18+open*12),cy-open*3,i?190:124,250,1-side*.15,1,z*(.49*open+.45*fall))
  }
  tile(12,cx,cy+open*9,157,253,1-side*.18,1-.34*open,step*.05)
- const cap=(i)=>tile(i,lean,-66+sink-7*open+dy*3,157,173,1-.11*side+.04*fall,1-.35*fall-.065*back,pitch*dx+step*.042+fall*.23)
+ const cap=(i)=>tile(i,lean,-66+sink-7*open+dy*3,157,173,1-.11*side+.04*fall,1-.35*fall-.065*back,pitch*dx+lag*.082+step*.042+fall*.23)
  cap(0)
  if(back>0){c.save();c.globalAlpha*=back;cap(1);c.restore()}
  for(let i=0;i<Math.max(1,m.heat);i++){
@@ -136,7 +142,7 @@ export function paintShell(c,img,b,fx){
  if(!fall){
   for(const z of [-1,1]){
    const rank=b.variant.rank
-   mantle(c,rank,lean+z*(46-side*6),sink-90-7*open+z*dx*pitch*40,z,m.age,m.heat*.25)
+   mantle(c,rank,lean+z*(46-side*6),sink-90-7*open+z*(dx*pitch+lag*.082)*40,z,m.age,m.heat*.25)
   }
   if(m.delivered&&m.age-m.delivered<22){
    c.save();const u=(m.age-m.delivered)/22;c.globalAlpha=1-u

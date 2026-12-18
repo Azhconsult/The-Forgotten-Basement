@@ -24,7 +24,8 @@ export class MorelMotion{
   if(Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))>Math.PI*.142)this.row=octant(this.angle)
   this.legs.step(s.x,s.y)
   const q=this.cue
-  if(s.hp)this.pose=q?morelPose(q.kind,q.elapsed<q.wind?q.elapsed/q.wind:1+(q.elapsed-q.wind)/q.recovery):rest
+  const recoil=q?Math.max(0,q.elapsed-q.wind-q.hold)/q.recovery:0
+  if(s.hp)this.pose=q?morelPose(q.kind,q.elapsed<q.wind?q.elapsed/q.wind:1+recoil):rest
   const [,sink,lean,reach,lift,,,spread,jaw]=this.pose.map(v=>s.hp?v:v*smooth((s.ticks-66)/24))
   const dx=Math.cos(this.angle),dy=Math.sin(this.angle),sway=this.legs.blend*Math.sin(this.legs.pace)
   const death=s.hp?0:clamp(1-s.ticks/90),fall=smooth(death*1.6),breath=Math.sin(this.age*.075)
@@ -45,7 +46,7 @@ export class MorelMotion{
     const shot=q.kind==='triple',high=q.kind==='overhead'
     const blend=shot?.32:high?.52:q.second?.54:.44
     const weight=smooth((u-1+blend)/blend)*
-     (1-smooth(((q.elapsed-q.wind)/q.recovery-.09)/.73))
+     (1-smooth((recoil-.09)/.73))
     // The neck drives the leading edge. A ground shock carries the remaining distance.
     const tx=shot?q.x:q.x+dx*48
     const ty=shot?q.y:s.y-26+dy*31
@@ -58,7 +59,7 @@ export class MorelMotion{
    }
    if(q&&!active&&q.kind!=='triple'){
     // Counterbalance the swing across the fork. The resting cap clears the striking cap.
-    const u=q.elapsed/q.wind,v=(q.elapsed-q.wind)/q.recovery
+    const u=q.elapsed/q.wind,v=recoil
     const cross=clamp(-q.side*Math.cos(q.angle))
     const brace=smooth((u-.38)/.55)*(1-smooth((v-.09)/.85))
     h.y-=brace*(9+cross*22)

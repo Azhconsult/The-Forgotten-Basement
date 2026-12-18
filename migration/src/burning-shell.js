@@ -122,24 +122,55 @@ function launch(arrows,x,y,a,speed){
  if(arrows.length>=48)return
  arrows.push({x,y,a,speed,radius:6,remaining:990,damage:.5,spore:true,shell:true})
 }
+// Echoes belong to this stomp only. Time zero is the impact, and subsequent
+// pulses share its direction and heat, even while the arms are recovering.
+function ring(b,arrows,count,offset=0,x=b.s.x,r=38){
+ const {s,shell:m}=b
+ for(let i=0;i<count;i++){
+  const a=m.dir+(i+offset)*Math.PI*2/count
+  launch(arrows,x+r*Math.cos(a),s.y+r*Math.sin(a),a,143)
+ }
+ m.lastPulse=m.age
+}
+function pulse(b,arrows,t){
+ const {s,shell:m,variant:{rank}}=b
+ const hot=m.radius===78
+ const emit=(n,k=0,x,r)=>ring(b,arrows,n,k+(hot?.5:0),x,r)
+ switch(rank){
+ case 1:
+  if(t===0||t===28)emit(hot?12:10,t?.5:0)
+  break
+ case 3:
+  if(t%7===0&&t<=35)emit(4,t/42*(s.phase===2?-1:1))
+  break
+ case 4:
+  // Two independent vents under the fists. Their inner rays cross.
+  if(t===0)for(const z of [-1,1])emit(hot?12:10,z*.25,s.x+z*m.separation,14)
+  break
+ case 5:
+  if(t%22===0&&t<=44)emit(hot?10:8,t/66)
+  break
+ default:
+  if(t===0)emit((hot?18:14)+(rank===2?2:0))
+ }
+}
 function activeTick(b,p,game,actors,arrows){
  const {s,shell:m,variant:{rank}}=b
  const x=p.x-s.x,y=p.y-s.y,dx=Math.cos(m.dir),dy=Math.sin(m.dir)
  let struck=false
  if(m.kind==='stomp'){
   struck=Math.hypot(x,y)<=m.radius
-  // A full ring with walkable lanes. Heat changes the spacing and rotation.
-  const count=m.heat>=3?18:14
-  for(let i=0;i<count;i++){
-   const a=m.dir+(i+(m.heat>=3?.5:0))*Math.PI*2/count
-   launch(arrows,s.x+Math.cos(a)*38,s.y+Math.sin(a)*38,a,132)
-  }
+  m.separation=63-14*Math.abs(dx)
+  pulse(b,arrows,0)
  }
- if(m.kind==='fire')for(const a of m.rays)launch(arrows,m.source.x,m.source.y+30,a,152)
+ if(m.kind==='fire')for(const a of m.rays)launch(arrows,m.source.x,m.source.y+30,a,164)
  if(m.kind==='rush'){
   const d=Math.min(rushStep,m.distance-m.travel),t=clamp(x*dx+y*dy,0,d)
   struck=Math.hypot(x-dx*t,y-dy*t)<=rushWidth
   m.travel+=d;s.x+=d*dx;s.y+=d*dy;b.moving=true
+  if(rank===2&&m.time%10===5){
+   for(const z of [-1,1])launch(arrows,s.x-dx*22,s.y-dy*22,m.dir+z*Math.PI/2,143)
+  }
   if(m.distance-m.travel<1e-6){
    m.length=m.time+1
    m.recoil=Math.hypot(p.x-s.x,p.y-s.y)<55?Math.min(m.travel,43):0
@@ -169,6 +200,9 @@ export function tickShell(b,game){
  }
  if(m.time===m.length)next(b,p)
  deliver(m,s)
+ // A courier that reaches the shell primes a single extra ring. The
+ // existing delivery flare has 21 ticks to expand before it releases.
+ if(m.age-m.delivered===21)ring(b,arrows,12)
  s.state=({wind:'windup',recover:'recover',active:'active'})[m.stage]||'idle'
  if(s.state==='idle')s.attack=null
  if(m.stage==='move'){
@@ -182,6 +216,7 @@ export function tickShell(b,game){
   s.x-=d*Math.cos(m.dir);s.y-=d*Math.sin(m.dir);b.moving=true
  }
  if(m.stage==='active')activeTick(b,p,game,actors,arrows)
+ if(m.stage==='recover'&&m.kind==='stomp')pulse(b,arrows,m.time+1)
  const d=Math.hypot(p.x-s.x,p.y-s.y)
  if(d>48)m.touch=false
  if(!m.touch&&!['cool','intro','recover'].includes(m.stage)&&s.state!=='active'&&d<42){

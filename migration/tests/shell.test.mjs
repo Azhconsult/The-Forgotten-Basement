@@ -42,13 +42,14 @@ for(const rank of shellSeeds.keys())for(const phase of [1,2])test('Shell seed '+
    if(m.kind==='fire'){
     for(const a of snap.arrows.slice(-m.rays.length)){
      near(a.x,s.x+m.pose.mx);near(a.y-30,s.y+m.pose.my)
-     assert.equal(a.speed,152);fans.push(a)
+     assert.equal(a.speed,164);fans.push(a)
     }
    }
   }
   if(m.heat!==heat.at(-1))heat.push(m.heat)
   if(m.runner?.hp>0)seen.push(m.runner.id)
   assert.ok(m.spots.length<=2&&snap.arrows.length<=48&&snap.actors.length<=2)
+  snap.arrows.length=0
   if(m.stage==='close')break
  }
  assert.equal(cool,180);assert.equal(s.phase,phase);assert.equal(route,rank===1?83:0)
@@ -176,7 +177,7 @@ test('Shell: ring has open lanes, reaches opposite wall and leaves the impact gr
   assert.equal(hits.length,0)
   assert.equal(shots.length,heat?18:14)
   for(const [i,a] of shots.entries()){
-   assert.ok(a.shell&&a.remaining>=940&&a.speed===132)
+   assert.ok(a.shell&&a.remaining>=940&&a.speed===143)
    near(Math.hypot(a.x-s.x,a.y-s.y),38)
    if(i)near(a.a-shots[i-1].a,2*Math.PI/shots.length)
   }

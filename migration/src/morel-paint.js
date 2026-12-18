@@ -97,7 +97,9 @@ function cap(c,boss,h,a,view,flip,vent){
  c.restore()
  if(h.plate>.005)split(c,m,h)
  if(firing&&charge>.44){
-  const q=m.cue,k=clamp((charge-.44)/.56)
+  const q=m.cue,t=q.elapsed-q.wind
+  const pulse=t>=0&&t<=q.hold?1-.6*(t%6)/6:1
+  const k=clamp((charge-.44)/.56)*pulse
   const X=vent.x,Y=vent.y
   c.save();c.translate(X,Y);c.rotate(tilt);c.globalAlpha*=k
   const fire=c.createRadialGradient(0,0,0,0,0,16)
@@ -186,7 +188,7 @@ export function morelGround(c,boss,atlas){
    c.save();c.translate(n.x,n.y)
    // A tuft rises from a split in the earth. Vary its height and bias
    // along the wave so successive stalks never read as identical markers.
-   const h=r*(1.16+.38*Math.sin(i*8.6))
+   const h=r*(1.22+.06*Math.sin(i*8.6))
    oval(c,0,0,r*.98,r*.47,'#2916229a')
    for(let j=-2;j<=2;j++){
     const u=j*.36

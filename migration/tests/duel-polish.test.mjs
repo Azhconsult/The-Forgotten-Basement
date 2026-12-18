@@ -19,7 +19,7 @@ test('Morel: locked paths end at the wall on all eight headings from both sides'
   snap.p={x:80,y:112}
   near(Math.cos(q.angle),Math.cos(a));near(Math.sin(q.angle),Math.sin(a))
   growWave(b.morel,q)
-  assert.equal(b.morel.waves.length,rank===2?3:1)
+  assert.equal(b.morel.waves.length,[1,2,2,3,3,5][rank])
   for(const w of b.morel.waves){
    const last=w.nodes.at(-1)
    near(Math.min(last.x-60,900-last.x,last.y-84,485-last.y),0)
@@ -53,13 +53,14 @@ for(const rank of morelSeeds.keys())test('Morel: phase II, full plan, mouths, lo
   if(q)assert.deepEqual([q.x,q.y,q.angle],locked)
   if(q?.elapsed===q?.wind&&q?.kind==='triple'){
    const h=m.heads.find(h=>h.side===q.side)
-   for(const a of snap.arrows.slice(-3)){near(h.mx,a.x);near(h.my,a.y-30)}
+   for(const a of snap.arrows){near(h.mx,a.x);near(h.my,a.y-30)}
   }
+  snap.arrows.length=0
   if(m.cycle===1)break
  }
  assert.equal(m.cycle,1)
  assert.equal(shield,rank===4);assert.equal(blink,rank===5);assert.equal(turned,rank===1)
- assert.equal(actions.filter(([k])=>k==='triple').length,[4,6,6,8,6,8][rank])
+ assert.equal(actions.filter(([k])=>k==='triple').length,[4,4,4,4,6,8][rank])
  const swings=actions.filter(([k])=>k!=='triple')
  assert.equal(swings.length,4)
  assert.equal(swings[0][0],rank===2?'overhead':'wave')
@@ -120,5 +121,116 @@ test('Duo: no pre-drawn ground path for volleys, rush, stomp or mushroom wave',a
    f.b.morel.cue.elapsed=f.b.morel.cue.wind-1
    morelGround(c,f.b)
   }
+ }
+})
+test('Morel: escalating salvos, three distinct beats per cascade, no retarget between beats',()=>{
+ const beats=[[[3],[3]],[[4],[4]],[[3],[2,2,2]],[[2,2,2],[2,2,2]],
+  [[1,2,2],[2,2,1],[1,2,2]],[[2,2,2],[2,2,1],[2,2,2],[1,2,2]]]
+ for(const rank of morelSeeds.keys()){
+  const {tick,b,snap}=setup(rank)
+  const series=[]
+  for(let i=0;i<300;i++){
+   tick()
+   const q=b.morel.cue
+   if(q?.kind!=='triple')continue
+   if(!q.elapsed){series.push([]);snap.p.y=420-snap.p.y/2}
+   if(!snap.arrows.length)continue
+   const emitted=series.at(-1),angles=snap.arrows.splice(0).map(a=>a.a)
+   assert.equal(q.elapsed-q.wind,6*emitted.length)
+   emitted.push(angles)
+   assert.equal(new Set(emitted.flat()).size,emitted.flat().length)
+  }
+  assert.deepEqual(series.map(s=>s.map(a=>a.length)),beats[rank])
+ }
+})
+test('Morel: delayed waves and diverging fans grow by distance with the same footprint for hits',async()=>{
+ const {waveTick,sproutRadius}=await import('../src/morel-combat.js')
+ for(const rank of morelSeeds.keys()){
+  const {b,snap}=setup(rank),m=b.morel
+  b.s.x=100
+  lockMorel(b,snap.p,'wave',1)
+  growWave(m,m.cue)
+  assert.deepEqual(m.waves.map(w=>Math.abs(w.age)),[[0],[0,42],[0,26],[0,18,36],[0,0,0],[0,0,0,0,0]][rank])
+  for(const w of m.waves){
+   for(const [i,n] of w.nodes.entries()){
+    if(i)assert.ok(n.r>w.nodes[i-1].r)
+    assert.equal(sproutRadius(9,n.r),n.r)
+   }
+  }
+  const line=m.waves.find(w=>w.nodes.at(-1).x>890)
+  assert.ok(line.nodes.at(-1).r>2*line.nodes[0].r)
+  for(const n of [line.nodes[0],line.nodes.at(-1)])for(const delta of [-.01,.01]){
+   let hits=0
+   waveTick({waves:[{nodes:[n],age:n.birth+10,until:n.birth+36}]},{guardHit(){hits++}},{x:n.x,y:n.y+n.r+delta})
+   assert.equal(hits,delta<0?1:0)
+  }
+ }
+})
+test('Shell: distinguish the six stomp patterns by timing, direction and origin',()=>{
+ for(const rank of shellSeeds.keys()){
+  const {b,snap,tick}=setup(rank,true),m=b.shell,bursts=[]
+  armShell(b,snap.p,'stomp')
+  for(let i=-m.wind;i<=60;i++){
+   tick()
+   const shots=snap.arrows.splice(0)
+   if(!shots.length)continue
+   bursts.push([i,shots.length])
+   assert.ok(i>=0&&shots.every(a=>a.speed===143&&a.damage===.5&&a.radius===6))
+   if(rank===4){
+    for(const [j,a] of shots.entries())near(a.x-Math.cos(a.a)*14,b.s.x+(j<10?-1:1)*m.separation)
+   }else{
+    const shift=rank===3?i/42:rank===5?i/66:i?.5:0
+    near(shots[0].a,m.dir+shift*2*Math.PI/shots.length)
+   }
+  }
+  assert.deepEqual(bursts,[[[0,14]],[[0,10],[28,10]],[[0,16]],[[0,4],[7,4],[14,4],[21,4],[28,4],[35,4]],[[0,20]],[[0,8],[22,8],[44,8]]][rank])
+  assert.equal(m.heat,1)
+ }
+})
+test('Shell: only the crimson charge emits paired side shots along the travelled path',()=>{
+ for(const rank of shellSeeds.keys()){
+  const {b,snap,tick}=setup(rank,true)
+  armShell(b,snap.p,'rush')
+  const times=[]
+  for(let i=-b.shell.wind;i<48;i++){
+   tick()
+   if(!snap.arrows.length)continue
+   times.push(i)
+   const [l,r]=snap.arrows.splice(0)
+   near(r.a-l.a,Math.PI);near(r.a-b.shell.dir,Math.PI/2)
+   near(Math.hypot(l.x-b.s.x,l.y-b.s.y),22)
+  }
+  assert.deepEqual(times,rank===2?[5,15,25,35,45]:[])
+ }
+})
+test('Shell: intercepting the courier prevents its delayed ring',()=>{
+ for(const block of [true,false]){
+  const {b,snap,tick}=setup(4,true),m=b.shell
+  const pulses=[]
+  for(let i=0;i<650;i++){
+   tick()
+   if(block&&m.runner)m.runner.hp=0
+   if(snap.arrows.length===12)pulses.push(m.age)
+   snap.arrows.length=0
+  }
+  assert.deepEqual(pulses,block?[]:[m.delivered+21])
+ }
+})
+test('Shell: the shoulders and shell rock out of phase on fixed feet, then settle',()=>{
+ for(const rank of shellSeeds.keys()){
+  const {b,snap,tick}=setup(rank,true),m=b.shell,trace=[]
+  armShell(b,snap.p,'vent',rank===5)
+  for(let i=0;i<m.wind+m.active;i++)tick()
+  const feet=()=>m.legs.feet.map(f=>[f.x,f.y,f.z]),planted=feet()
+  for(let i=0;i<180;i++){
+   tick()
+   assert.equal(m.stage,'cool')
+   assert.deepEqual(feet(),planted)
+   trace.push(m.pose.sway)
+   if(i===31)assert.ok(m.pose.lag>.3&&m.pose.sway<0)
+  }
+  assert.ok(Math.max(...trace)>.85&&Math.min(...trace)<-.85)
+  near(trace.at(-1),0);near(m.pose.lag,0)
+  tick();assert.equal(m.stage,'close')
  }
 })

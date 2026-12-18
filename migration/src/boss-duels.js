@@ -6,7 +6,10 @@ import {shellSeeds} from './burning-shell.js'
 const $=id=>document.getElementById(id)
 const boss=$('boss'),form=$('form'),start=$('start'),c=document.querySelector('canvas').getContext('2d')
 const forms=['Обычная','Лазурь','Багрянец','Янтарь','Малахит','Аметист']
-const hooks=[['двойной веер','обход · три веера','три гребня · три веера','четыре веера','страж · три веера','ответ · четыре веера'],['','обход','рывок и большой выброс','раздельные потоки','огненный гонец','двойной выброс']]
+const hooks=[
+ ['два веера · одна волна','два веера · две волны','каскад · косая волна','два каскада · три волны','три каскада · трезубец','четыре каскада · пять лучей'],
+ ['одно кольцо','два кольца · обход','боковой огонь в рывке','огненная спираль','два очага · гонец','три кольца · два выброса']
+]
 const images={},keys={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'}
 let detail=false,game,run,paused=true,ready=false,rate=1,acc=0,last=0,steps=0,dead=0
 let events=[],log=[],held=new Set()

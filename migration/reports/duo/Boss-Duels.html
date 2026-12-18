@@ -18,7 +18,7 @@ section.closeup #state{left:16px;bottom:15px;transform:none;font-size:16px;paddi
 button:focus-visible,select:focus-visible{outline:2px solid #ffd08a;outline-offset:3px}
 @media(max-width:820px){nav select{min-width:0}footer{gap:7px}small{letter-spacing:1px}}
 </style>
-<main><header><h1>Тюрьма · Карантин</h1><small>THE FORGOTTEN BASEMENT &nbsp; / &nbsp; 0.9.5 RC4</small></header>
+<main><header><h1>Тюрьма · Карантин</h1><small>THE FORGOTTEN BASEMENT &nbsp; / &nbsp; 0.9.5 RC5</small></header>
 <nav><select id="boss" aria-label="Босс"><option>Двуглавый сморчок</option><option>Горящий панцирь</option></select>
 <select id="form" aria-label="Форма"></select><button id="start" disabled>Начать бой</button></nav>
 <section id="stage"><canvas width="960" height="540"></canvas><div id="state">Загрузка арены…</div></section>
@@ -360,24 +360,55 @@ function launch(arrows,x,y,a,speed){
  if(arrows.length>=48)return
  arrows.push({x,y,a,speed,radius:6,remaining:990,damage:.5,spore:true,shell:true})
 }
+// Echoes belong to this stomp only. Time zero is the impact, and subsequent
+// pulses share its direction and heat, even while the arms are recovering.
+function ring(b,arrows,count,offset=0,x=b.s.x,r=38){
+ const {s,shell:m}=b
+ for(let i=0;i<count;i++){
+  const a=m.dir+(i+offset)*Math.PI*2/count
+  launch(arrows,x+r*Math.cos(a),s.y+r*Math.sin(a),a,143)
+ }
+ m.lastPulse=m.age
+}
+function pulse(b,arrows,t){
+ const {s,shell:m,variant:{rank}}=b
+ const hot=m.radius===78
+ const emit=(n,k=0,x,r)=>ring(b,arrows,n,k+(hot?.5:0),x,r)
+ switch(rank){
+ case 1:
+  if(t===0||t===28)emit(hot?12:10,t?.5:0)
+  break
+ case 3:
+  if(t%7===0&&t<=35)emit(4,t/42*(s.phase===2?-1:1))
+  break
+ case 4:
+  // Two independent vents under the fists. Their inner rays cross.
+  if(t===0)for(const z of [-1,1])emit(hot?12:10,z*.25,s.x+z*m.separation,14)
+  break
+ case 5:
+  if(t%22===0&&t<=44)emit(hot?10:8,t/66)
+  break
+ default:
+  if(t===0)emit((hot?18:14)+(rank===2?2:0))
+ }
+}
 function activeTick(b,p,game,actors,arrows){
  const {s,shell:m,variant:{rank}}=b
  const x=p.x-s.x,y=p.y-s.y,dx=Math.cos(m.dir),dy=Math.sin(m.dir)
  let struck=false
  if(m.kind==='stomp'){
   struck=Math.hypot(x,y)<=m.radius
-  // A full ring with walkable lanes. Heat changes the spacing and rotation.
-  const count=m.heat>=3?18:14
-  for(let i=0;i<count;i++){
-   const a=m.dir+(i+(m.heat>=3?.5:0))*Math.PI*2/count
-   launch(arrows,s.x+Math.cos(a)*38,s.y+Math.sin(a)*38,a,132)
-  }
+  m.separation=63-14*Math.abs(dx)
+  pulse(b,arrows,0)
  }
- if(m.kind==='fire')for(const a of m.rays)launch(arrows,m.source.x,m.source.y+30,a,152)
+ if(m.kind==='fire')for(const a of m.rays)launch(arrows,m.source.x,m.source.y+30,a,164)
  if(m.kind==='rush'){
   const d=Math.min(rushStep,m.distance-m.travel),t=clamp(x*dx+y*dy,0,d)
   struck=Math.hypot(x-dx*t,y-dy*t)<=rushWidth
   m.travel+=d;s.x+=d*dx;s.y+=d*dy;b.moving=true
+  if(rank===2&&m.time%10===5){
+   for(const z of [-1,1])launch(arrows,s.x-dx*22,s.y-dy*22,m.dir+z*Math.PI/2,143)
+  }
   if(m.distance-m.travel<1e-6){
    m.length=m.time+1
    m.recoil=Math.hypot(p.x-s.x,p.y-s.y)<55?Math.min(m.travel,43):0
@@ -407,6 +438,9 @@ function tickShell(b,game){
  }
  if(m.time===m.length)next(b,p)
  deliver(m,s)
+ // A courier that reaches the shell primes a single extra ring. The
+ // existing delivery flare has 21 ticks to expand before it releases.
+ if(m.age-m.delivered===21)ring(b,arrows,12)
  s.state=({wind:'windup',recover:'recover',active:'active'})[m.stage]||'idle'
  if(s.state==='idle')s.attack=null
  if(m.stage==='move'){
@@ -420,6 +454,7 @@ function tickShell(b,game){
   s.x-=d*Math.cos(m.dir);s.y-=d*Math.sin(m.dir);b.moving=true
  }
  if(m.stage==='active')activeTick(b,p,game,actors,arrows)
+ if(m.stage==='recover'&&m.kind==='stomp')pulse(b,arrows,m.time+1)
  const d=Math.hypot(p.x-s.x,p.y-s.y)
  if(d>48)m.touch=false
  if(!m.touch&&!['cool','intro','recover'].includes(m.stage)&&s.state!=='active'&&d<42){
@@ -517,19 +552,34 @@ function approach(boss,p){
  boss.moving=true
  s.x=bound(s.x+dx/d*v.speed,90,870);s.y=bound(s.y+dy/d*v.speed,130,463)
 }
-// Wind, recovery, interval. Each sequence fits inside one weak-cap window.
-const fans=[2,3,3,4,3,4]
-const rhythms={2:[43,26,84],3:[36,18,60],4:[29,15,47]}
-const bends=[[0,12],[-14,0,14],[0,11,-11,0],[-18,-6,6,18],[0,14,-14],[12,-12,12,-12]]
+// A fan releases all seeds at once. Each cascade has three beats from
+// the same locked gills, separated by six ticks. Angles are local to the aim.
+const fan=[[-22,0,22]],wide=[[-39,-13,13,39]]
+const sweep=[[-40,-24],[-8,8],[24,40]]
+const crown=[[-42,42],[-21,21],[0]]
+const fork=[[0],[-21,21],[-42,42]]
+const series=[
+ [fan,fan],[wide,wide],[fan,sweep],[sweep,sweep],
+ [fork,crown,fork],[sweep,crown,sweep,fork]
+]
+const rhythm=[[43,26,84],[41,25,84],[38,24,84],[36,25,84],[32,16,63],[25,10,47]]
+// Degrees from the captured target and delay from impact. Late waves are
+// independent of the attack pose, and cannot re-aim after the slam.
+const trails=[
+ [[0,0]],[[0,0],[0,42]],[[0,0],[21,26]],[[0,0],[-20,18],[20,36]],
+ [[-24,0],[0,0],[24,0]],[[-44,0],[-22,0],[0,0],[22,0],[44,0]]
+]
 function lockMorel(boss,p,kind,side,second=false,index=0){
  const {s,morel:m,variant:{rank}}=boss,h=m.heads.find(h=>h.side===side)
  const shot=kind==='triple',high=kind==='overhead'
- const [wind,recovery]=shot?rhythms[fans[rank]]:high?[88,52]:second?[62,41]:[76,51]
+ const [wind,recovery]=shot?rhythm[rank]:high?[88,52]:second?[62,41]:[76,51]
  const x=shot?h.mx:s.x+side*16,y=shot?h.my:s.y-12
- const angle=Math.atan2(p.y-(shot?30:0)-y,p.x-x)+(shot?bends[rank][index]*side*rad:0)
- const spread=rank===2?[-32,-16,0,16,32]:rank===4?[-30,-10,10,30]:[-22,0,22]
- m.cue={kind,side,angle,x,y,wind,recovery,elapsed:0,second,index,
-  rays:shot?spread.map(d=>angle+d*rad):[]}
+ const bend=rank===0&&index?12:shot&&rank===1?(index?10:-10):0
+ const angle=Math.atan2(p.y-(shot?30:0)-y,p.x-x)+bend*side*rad
+ const sign=side*(index%2?-1:1)
+ const beats=shot?series[rank][index].map(group=>group.map(d=>angle+sign*d*rad)):[]
+ const hold=shot?(beats.length-1)*6:0
+ m.cue={kind,side,angle,x,y,wind,recovery,elapsed:0,second,index,rank,beats,hold}
  s.attack=kind;s.aim=angle;s.state='windup';s.ticks=wind
 }
 // Each mushroom has its own birth tick. The exact same footprint is used
@@ -542,14 +592,18 @@ function sproutLine(q,angle=q.angle){
  const n=Math.max(1,Math.ceil((end-20)/21))
  for(let i=0;i<=n;i++){
   const d=end<21?end:20+(end-20)*i/n
-  nodes.push({x:q.x+d*dx,y:q.y+d*dy,birth:Math.round(d/4),r:q.kind==='overhead'?23:19})
+  nodes.push({x:q.x+d*dx,y:q.y+d*dy,birth:Math.round(d/4),r:13+24*d/(d+240)})
   if(end<21)break
  }
  return {nodes,age:0,hit:false,until:nodes.at(-1).birth+36}
 }
 function growWave(m,q){
- const offsets=q.kind==='overhead'?[-15,0,15]:[0]
- for(const d of offsets)m.waves.push(sproutLine(q,q.angle+d*rad))
+ const lines=q.second?trails[0]:trails[q.rank]
+ for(const [degrees,delay] of lines){
+  const w=sproutLine(q,q.angle+degrees*q.side*rad)
+  w.age=-delay
+  m.waves.push(w)
+ }
 }
 function sproutRadius(t,r){
  if(t<=0||t>=36)return 0
@@ -568,18 +622,23 @@ function waveTick(m,game,p){
  }
  if(m.waves.length)m.waves=m.waves.filter(w=>w.age<w.until)
 }
-function morelShots(q){
- return q.rays.map(a=>({x:q.x,y:q.y+30,a,speed:145,radius:5,remaining:990,damage:.5,spore:true,morel:true}))
+function morelShots(q,beat=0){
+ return q.beats[beat].map(a=>({x:q.x,y:q.y+30,a,speed:157,radius:5,remaining:990,damage:.5,spore:true,morel:true}))
 }
 function strike(boss,game,p){
  const {s,morel:m}=boss,q=m.cue
- if(q.elapsed===q.wind){
-  s.state='active';s.ticks=1
-  if(q.kind==='triple')game.snapshot().arrows.push(...morelShots(q).slice(0,Math.max(0,48-game.snapshot().arrows.length)))
-  else growWave(m,q)
- }else if(q.elapsed>q.wind){
-  s.state='recover';s.ticks=q.wind+q.recovery-q.elapsed
- }else s.ticks=q.wind-q.elapsed
+ const t=q.elapsed-q.wind
+ if(t<0){s.ticks=-t;return}
+ if(t<=q.hold){
+  s.state='active';s.ticks=1+q.hold-t
+  if(q.kind!=='triple')growWave(m,q)
+  else if(t%6===0){
+   const arrows=game.snapshot().arrows
+   arrows.push(...morelShots(q,t/6).slice(0,Math.max(0,48-arrows.length)))
+  }
+ }else{
+  s.state='recover';s.ticks=q.recovery+q.hold-t
+ }
 }
 function schedule(m,rank){
  m.side=rank===5&&m.cycle%2?1:-1
@@ -609,7 +668,7 @@ function tickMorel(boss,game){
  if(gap>55)m.touch=false
  if(gap<39&&!m.touch){game.guardHit(.5,p.x-s.x,p.y-s.y);m.touch=true}
  if(!m.plan)schedule(m,rank)
- if(m.cue&&++m.cue.elapsed>=m.cue.wind+m.cue.recovery){
+ if(m.cue&&++m.cue.elapsed>=m.cue.wind+m.cue.hold+m.cue.recovery){
   const q=m.cue;m.cue=null
   if(q.kind!=='triple'){
    if(!q.second&&(s.phase===2||rank===5))lockMorel(boss,p,'wave',rank===5?-q.side:q.side,true)
@@ -637,9 +696,9 @@ function tickMorel(boss,game){
  }else if(name==='window'){
   m.open=1
   if(!t&&rank===4)helper(m,actors,s)
-  const interval=rhythms[fans[rank]][2],index=t/interval
-  if(Number.isInteger(index)&&index<fans[rank])lockMorel(boss,p,'triple',-side,index>0,index)
-  if(!m.cue||m.cue.elapsed>m.cue.wind+4)approach(boss,p)
+  const interval=rhythm[rank][2],index=t/interval
+  if(Number.isInteger(index)&&index<series[rank].length)lockMorel(boss,p,'triple',-side,index>0,index)
+  if(!m.cue||m.cue.elapsed>m.cue.wind+m.cue.hold+4)approach(boss,p)
  }else if(name==='close'){
   m.open=1-ease((t+1)/18);approach(boss,p)
  }else if(name==='wave'&&!m.cue)lockMorel(boss,p,rank===2?'overhead':'wave',-side)
@@ -654,7 +713,7 @@ function tickMorel(boss,game){
  }
 }
 
-return {morelSeeds,bindMorel,fans,lockMorel,sproutLine,growWave,sproutRadius,waveTick,morelShots,tickMorel}})();
+return {morelSeeds,bindMorel,lockMorel,sproutLine,growWave,sproutRadius,waveTick,morelShots,tickMorel}})();
 const module10=(()=>{
 function stream(seed) {
     return (n)=>{
@@ -1346,11 +1405,15 @@ class ShellMotion{
   if(!s.hp)pose=this.last.map(v=>v*(1-ease(death*3)))
   const [,y,reach,lift,spread,pitch,jaw,open]=pose
   const dx=Math.cos(this.angle),dy=Math.sin(this.angle)
-  const sink=y+1.55*Math.sin(this.age*.067)-Math.abs(step)*2.8+fall*29
-  const lean=dx*(4+reach)+step*2.7+Math.sin(this.age*.49)*(b.flash||0)*.38
+  // The weight stays on the planted feet. The shell lags the shoulder
+  // line and settles before the plates close.
+  const stun=this.stage==='cool'?ease(this.time/16)*ease((this.length-this.time)/36)*(1-.36*f):0
+  const sway=stun*Math.sin(this.time*.10),lag=stun*Math.sin(this.time*.10-.48)
+  const sink=y+stun*(3+1.5*Math.cos(this.time*.20))+1.55*Math.sin(this.age*.067)-Math.abs(step)*2.8+fall*29
+  const lean=5*sway+dx*(4+reach)+step*2.7+Math.sin(this.age*.49)*(b.flash||0)*.38
   const align=this.kind==='fire'&&this.source&&jaw?ease(jaw*1.12):0
   const mx=lean+dx*30,my=sink-48+dy*6
-  this.pose={dx,dy,lean,sink,lift,spread,pitch,jaw,open,step,death,fall,
+  this.pose={sway,lag,dx,dy,lean,sink,lift,spread,pitch,jaw,open,step,death,fall,
    mx:align?mx+(this.source.x-s.x-mx)*align:mx,my:align?my+(this.source.y-s.y-my)*align:my}
  }
 }
@@ -1468,8 +1531,10 @@ function heatGlow(c,x,y,r,color){
  g.addColorStop(0,color);g.addColorStop(1,'#ff760000')
  c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
 }
-function duelShot(c,img,age,fire){
- c.save();c.imageSmoothingEnabled=true
+const corona=['','#76e5ff','#ff506a','#ffb33a','#4effaa','#ce88ff']
+function duelShot(c,img,age,fire,rank=0){
+ c.save();c.imageSmoothingEnabled=true;c.scale(1.12,1.12)
+ if(rank)heatGlow(c,-4,0,fire?23:19,corona[rank])
  heatGlow(c,0,0,fire?19:15,fire?'#ffa72ad9':'#fff34cd4')
  effect(c,img,fire?0:3,age,fire?-24:-17,fire?-8.5:-9,fire?32:24,fire?17:18)
  c.restore()
@@ -1521,6 +1586,12 @@ function shellGround(c,b,fx){
  const {s,shell:m}=b
  c.save()
  for(const v of m.spots)lava(c,v,fx)
+ if(m.kind==='stomp'&&m.age-m.lastPulse<10&&s.hp){
+  const k=1-(m.age-m.lastPulse)/10
+  for(const x of b.variant.rank===4?[-m.separation,m.separation]:[0]){
+   heatGlow(c,s.x+x,s.y-23,45+40*k,'#ffb037cf')
+  }
+ }
  if(m.kind==='vent'&&m.stage==='active'){
   const r=ventFront(m)
   c.imageSmoothingEnabled=true
@@ -1556,7 +1627,7 @@ function flameRunner(c,b){
 function paintShell(c,img,b,fx){
  const {shell:m,s}=b
  if(s.defeated)return
- const {dx,dy,lean,sink,lift,spread,pitch,jaw,open,step,death,fall,mx,my}=m.pose
+ const {sway,lag,dx,dy,lean,sink,lift,spread,pitch,jaw,open,step,death,fall,mx,my}=m.pose
  const side=Math.abs(dx),back=Math.max(0,Math.min(1,(-dy+.08)*2.5))
  const atlas=capPalette(img,b.variant.rank,true)
  function tile(i,x,y,ax,ay,sx=1,sy=1,rot=0){
@@ -1581,7 +1652,7 @@ function paintShell(c,img,b,fx){
   const x=lean*.65+z*(55-side*14+spread+fall*15)+dx*(lift*.24-rock*6)
   const strike=m.kind==='stomp'&&['wind','recover','active'].includes(m.stage)
   const contact=strike?Math.max(0,Math.min(1,(sink-3)/8)):0
-  const y=-21+sink*.24-lift-d*6*(1-contact)+rock*4+fall*9
+  const y=-21+z*3*sway+sink*.24-lift-d*6*(1-contact)+rock*4+fall*9
   const k=1-d*.105
   const r=z*(lift*.015+.06*open+fall*.45)+rock*.15
   tile(4+i,x,y,i?259:55,254,k,k,r)
@@ -1589,10 +1660,10 @@ function paintShell(c,img,b,fx){
  }
  const behind=Math.max(0,Math.min(1,(side-.16)/.44))
  if(behind>0)hand(1-near)
- tile(2,lean,-42+sink,157,216,1-side*.13,1-.34*fall,step*.038)
+ tile(2,lean,-42+sink,157,216,1-side*.13,1-.34*fall,step*.038+.05*sway)
  if(back<1){
   c.save();c.globalAlpha*=1-back
-  tile(3,lean+dx*24,-45+sink,158,211,1-side*.34,1-.5*fall,dx*.06)
+  tile(3,lean+dx*24,-45+sink,158,211,1-side*.34,1-.5*fall,dx*.06+.05*sway)
   c.restore()
  }
  const cx=lean*.85+dx*13,cy=-21+sink*.53
@@ -1606,7 +1677,7 @@ function paintShell(c,img,b,fx){
   tile(10+i,cx+z*(18+open*12),cy-open*3,i?190:124,250,1-side*.15,1,z*(.49*open+.45*fall))
  }
  tile(12,cx,cy+open*9,157,253,1-side*.18,1-.34*open,step*.05)
- const cap=(i)=>tile(i,lean,-66+sink-7*open+dy*3,157,173,1-.11*side+.04*fall,1-.35*fall-.065*back,pitch*dx+step*.042+fall*.23)
+ const cap=(i)=>tile(i,lean,-66+sink-7*open+dy*3,157,173,1-.11*side+.04*fall,1-.35*fall-.065*back,pitch*dx+lag*.082+step*.042+fall*.23)
  cap(0)
  if(back>0){c.save();c.globalAlpha*=back;cap(1);c.restore()}
  for(let i=0;i<Math.max(1,m.heat);i++){
@@ -1615,7 +1686,7 @@ function paintShell(c,img,b,fx){
  if(!fall){
   for(const z of [-1,1]){
    const rank=b.variant.rank
-   mantle(c,rank,lean+z*(46-side*6),sink-90-7*open+z*dx*pitch*40,z,m.age,m.heat*.25)
+   mantle(c,rank,lean+z*(46-side*6),sink-90-7*open+z*(dx*pitch+lag*.082)*40,z,m.age,m.heat*.25)
   }
   if(m.delivered&&m.age-m.delivered<22){
    c.save();const u=(m.age-m.delivered)/22;c.globalAlpha=1-u
@@ -1709,7 +1780,8 @@ class MorelMotion{
   if(Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))>Math.PI*.142)this.row=octant(this.angle)
   this.legs.step(s.x,s.y)
   const q=this.cue
-  if(s.hp)this.pose=q?morelPose(q.kind,q.elapsed<q.wind?q.elapsed/q.wind:1+(q.elapsed-q.wind)/q.recovery):rest
+  const recoil=q?Math.max(0,q.elapsed-q.wind-q.hold)/q.recovery:0
+  if(s.hp)this.pose=q?morelPose(q.kind,q.elapsed<q.wind?q.elapsed/q.wind:1+recoil):rest
   const [,sink,lean,reach,lift,,,spread,jaw]=this.pose.map(v=>s.hp?v:v*smooth((s.ticks-66)/24))
   const dx=Math.cos(this.angle),dy=Math.sin(this.angle),sway=this.legs.blend*Math.sin(this.legs.pace)
   const death=s.hp?0:clamp(1-s.ticks/90),fall=smooth(death*1.6),breath=Math.sin(this.age*.075)
@@ -1730,7 +1802,7 @@ class MorelMotion{
     const shot=q.kind==='triple',high=q.kind==='overhead'
     const blend=shot?.32:high?.52:q.second?.54:.44
     const weight=smooth((u-1+blend)/blend)*
-     (1-smooth(((q.elapsed-q.wind)/q.recovery-.09)/.73))
+     (1-smooth((recoil-.09)/.73))
     // The neck drives the leading edge. A ground shock carries the remaining distance.
     const tx=shot?q.x:q.x+dx*48
     const ty=shot?q.y:s.y-26+dy*31
@@ -1743,7 +1815,7 @@ class MorelMotion{
    }
    if(q&&!active&&q.kind!=='triple'){
     // Counterbalance the swing across the fork. The resting cap clears the striking cap.
-    const u=q.elapsed/q.wind,v=(q.elapsed-q.wind)/q.recovery
+    const u=q.elapsed/q.wind,v=recoil
     const cross=clamp(-q.side*Math.cos(q.angle))
     const brace=smooth((u-.38)/.55)*(1-smooth((v-.09)/.85))
     h.y-=brace*(9+cross*22)
@@ -1957,7 +2029,9 @@ function cap(c,boss,h,a,view,flip,vent){
  c.restore()
  if(h.plate>.005)split(c,m,h)
  if(firing&&charge>.44){
-  const q=m.cue,k=clamp((charge-.44)/.56)
+  const q=m.cue,t=q.elapsed-q.wind
+  const pulse=t>=0&&t<=q.hold?1-.6*(t%6)/6:1
+  const k=clamp((charge-.44)/.56)*pulse
   const X=vent.x,Y=vent.y
   c.save();c.translate(X,Y);c.rotate(tilt);c.globalAlpha*=k
   const fire=c.createRadialGradient(0,0,0,0,0,16)
@@ -2046,7 +2120,7 @@ function morelGround(c,boss,atlas){
    c.save();c.translate(n.x,n.y)
    // A tuft rises from a split in the earth. Vary its height and bias
    // along the wave so successive stalks never read as identical markers.
-   const h=r*(1.16+.38*Math.sin(i*8.6))
+   const h=r*(1.22+.06*Math.sin(i*8.6))
    oval(c,0,0,r*.98,r*.47,'#2916229a')
    for(let j=-2;j<=2;j++){
     const u=j*.36
@@ -2668,12 +2742,14 @@ class Guardian{
   if(target){target.x=s.x;target.y=s.y}
  }
  art(c,images,layer,actor){
+  // The standalone duel stops on victory and has no world exit atlas.
+  if(layer==='ground'&&(this.morel||this.shell)&&this.s.defeated&&!images.world091)return
   if(this.shell){
    if(layer==='body'&&images.shellParts)return paintShell(c,images.shellParts,this,images.duelFx)
    if(layer==='ground'&&!this.s.defeated)return shellGround(c,this,images.duelFx)
    if(layer==='flame')return flameRunner(c,this)
   }
-  if(layer==='duelShot'&&(this.morel||this.shell))return duelShot(c,images.duelFx,this.age,!!this.shell)
+  if(layer==='duelShot'&&(this.morel||this.shell))return duelShot(c,images.duelFx,this.age,!!this.shell,this.variant.rank)
   if(layer==='body'&&this.morel&&images.morelParts)return paintMorel(c,this,images.morelParts)
   if(layer==='ground'&&this.morel&&!this.s.defeated)return morelGround(c,this,images.morelParts)
   if(layer==='body'&&this.keeper&&images.keeperParts)return paintKeeper(c,images.keeperParts,this)
@@ -4469,7 +4545,10 @@ const {shellSeeds}=module4;
 const $=id=>document.getElementById(id)
 const boss=$('boss'),form=$('form'),start=$('start'),c=document.querySelector('canvas').getContext('2d')
 const forms=['Обычная','Лазурь','Багрянец','Янтарь','Малахит','Аметист']
-const hooks=[['двойной веер','обход · три веера','три гребня · три веера','четыре веера','страж · три веера','ответ · четыре веера'],['','обход','рывок и большой выброс','раздельные потоки','огненный гонец','двойной выброс']]
+const hooks=[
+ ['два веера · одна волна','два веера · две волны','каскад · косая волна','два каскада · три волны','три каскада · трезубец','четыре каскада · пять лучей'],
+ ['одно кольцо','два кольца · обход','боковой огонь в рывке','огненная спираль','два очага · гонец','три кольца · два выброса']
+]
 const images={},keys={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'}
 let detail=false,game,run,paused=true,ready=false,rate=1,acc=0,last=0,steps=0,dead=0
 let events=[],log=[],held=new Set()

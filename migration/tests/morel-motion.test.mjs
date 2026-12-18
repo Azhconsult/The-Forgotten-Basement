@@ -43,22 +43,23 @@ for(const [rank,seed] of morelSeeds.entries())for(const phase of [1,2])test('mor
   if(m.stage==='window'&&m.time===1)open.push(m.side)
   if(q?.elapsed===0){
    assert.equal(q.side,rank===5&&q.second&&q.kind!=='triple'?m.side:-m.side)
-   assert.equal(q.wind,({triple:[43,36,36,29,36,29][rank],overhead:88,wave:q.second?62:76})[q.kind])
-   assert.equal(q.recovery,q.kind==='triple'?[26,18,18,15,18,15][rank]:q.kind==='overhead'?52:q.second?41:51)
+   assert.equal(q.wind,({triple:[43,41,38,36,32,25][rank],overhead:88,wave:q.second?62:76})[q.kind])
+   assert.equal(q.recovery,q.kind==='triple'?[26,25,24,25,16,10][rank]:q.kind==='overhead'?52:q.second?41:51)
    log.push({name:q.kind,side:q.side,angle:q.angle,x:q.x,y:q.y,t:b.age})
   }
   if(q){
    const rec=log.at(-1);assert.equal(rec.angle,q.angle);assert.equal(q.x,rec.x);assert.equal(q.y,rec.y)
    if(b.s.state==='active'){
-    assert.equal(b.age-rec.t,q.wind)
+    const lag=b.age-rec.t-q.wind
+    assert.ok(lag>=0&&lag<=q.hold)
     if(q.kind==='triple'){
      const shots=snap.arrows.splice(0),h=m.heads.find(h=>h.side===q.side)
-     const spread=rank===2?[-32,-16,0,16,32]:rank===4?[-30,-10,10,30]:[-22,0,22]
+     const spread=lag%6?[]:q.beats[lag/6]
      assert.equal(shots.length,spread.length)
      for(const [i,a] of shots.entries()){
       assert.ok(Math.hypot(a.x-h.mx,a.y-30-h.my)<1e-6)
-      assert.ok(Math.abs((a.a-q.angle)*180/Math.PI-spread[i])<1e-6)
-      assert.equal(a.speed,145);assert.equal(a.radius,5);assert.equal(a.damage,.5)
+      assert.equal(a.a,spread[i])
+      assert.equal(a.speed,157);assert.equal(a.radius,5);assert.equal(a.damage,.5)
      }
      assert.equal(q.second,q.index>0)
     }
@@ -68,7 +69,7 @@ for(const [rank,seed] of morelSeeds.entries())for(const phase of [1,2])test('mor
  }
  assert.equal(m.cycle,1);assert.deepEqual(open,[-1,1])
  assert.equal(counts.open,78);assert.equal(counts.window,384);assert.equal(counts.close,36);assert.equal(counts.rest,85)
- const half=[...Array([2,3,3,4,3,4][rank]).fill('triple'),rank===2?'overhead':'wave',...(phase===2||rank===5?['wave']:[])]
+ const half=[...Array([2,2,2,2,3,4][rank]).fill('triple'),rank===2?'overhead':'wave',...(phase===2||rank===5?['wave']:[])]
  assert.deepEqual(log.map(r=>r.name),[...half,...half])
  if(rank===1){assert.equal(turns.length,2);assert.ok(turns.every(a=>Math.abs(a-Math.PI/4)<1e-6))}
  if(rank===4){assert.equal(snap.actors.length,2);assert.equal(m.bud.hp,0)}
@@ -79,14 +80,14 @@ for(const [rank,seed] of morelSeeds.entries())for(const phase of [1,2])test('mor
  }
 })
 test('morel: only grown mushrooms hurt, a sidestep avoids them and old ground clears',()=>{
- for(const y of [265,295]){
+ for(const y of [255,295]){
   const m={waves:[sproutLine({x:90,y:295,angle:0,kind:'wave'})]}
   let hits=[]
   for(let t=1;t<=260;t++){
    const p={x:780,y:t>12?Math.max(y,295-(t-12)*105/60):295}
    waveTick(m,{guardHit(){hits.push(t)}},p)
   }
-  assert.equal(hits.length,y===265?0:1)
+  assert.equal(hits.length,y===255?0:1)
   if(hits.length)assert.ok(hits[0]>160&&hits[0]<185)
   assert.equal(m.waves.length,0)
  }

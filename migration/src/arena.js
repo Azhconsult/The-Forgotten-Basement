@@ -158,7 +158,7 @@ export async function startArena(textures,create,version){
    const names=['Залп справа','Залп слева','Волна справа','Волна слева']
    names.forEach((v,i)=>$('hit').options[i].textContent=v)
   }
-  const hooks=boss?.shell?['маршрут','большой выброс','два потока','гонец','два выброса']:['разворот','три гребня','четыре веера','защита','смена сторон']
+  const hooks=boss?.shell?['двойное кольцо','огненный след','спираль','два очага','тройное кольцо']:['двойная волна','боковой каскад','три волны','три каскада','пять дорожек']
   hooks.forEach((v,i)=>{const o=$('morelRank').options[i+1];o.textContent=o.textContent.split(' · ')[0]+' · '+v})
   if(boss?.shell){
    $('spec').textContent='Четыре трещины предупреждают о выбросе. После него броня раскрывается на три секунды.'
@@ -223,9 +223,9 @@ export async function startArena(textures,create,version){
      q.elapsed=at%(q.wind+(idx<2?100:156))
      if(idx>=2&&q.elapsed>=q.wind){
       growWave(m,q)
-      for(const w of m.waves)w.age=q.elapsed-q.wind
+      for(const w of m.waves)w.age+=q.elapsed-q.wind
      }
-     s.state=q.elapsed<q.wind?'windup':q.elapsed===q.wind?'active':'recover'
+     s.state=q.elapsed<q.wind?'windup':q.elapsed<=q.wind+q.hold?'active':'recover'
      m.update(boss)
     }
     return
@@ -344,15 +344,16 @@ export async function startArena(textures,create,version){
   }
   if(boss?.morel){
    const q=boss.morel.cue
-   const shots=!mode?game.snapshot().arrows:mode===2&&q.kind==='triple'&&q.elapsed>=q.wind?morelShots(q):[]
+   const shots=!mode?game.snapshot().arrows:mode===2&&q.kind==='triple'?
+    q.beats.flatMap((_,j)=>q.elapsed<q.wind+j*6?[]:morelShots(q,j).map(a=>({...a,delay:j*6}))):[]
    for(const a of shots){
     ctx.save();ctx.translate(a.x,a.y-30);ctx.rotate(a.a)
-    if(mode)ctx.translate((q.elapsed-q.wind)*a.speed/60,0)
-    duelShot(ctx,images.duelFx,boss.age,false);ctx.restore()
+    if(mode)ctx.translate((q.elapsed-q.wind-a.delay)*a.speed/60,0)
+    duelShot(ctx,images.duelFx,boss.age,false,boss.variant.rank);ctx.restore()
    }
   }else if(!mode)game.effects(ctx)
   if(boss?.shell&&mode===2)for(const q of boss.shell.preview||[]){
-   ctx.save();ctx.translate(q.x,q.y-30);ctx.rotate(q.a);duelShot(ctx,images.duelFx,boss.shell.age,true);ctx.restore()
+   ctx.save();ctx.translate(q.x,q.y-30);ctx.rotate(q.a);duelShot(ctx,images.duelFx,boss.shell.age,true,boss.variant.rank);ctx.restore()
   }
   if(boss?.keeper&&mode===2&&s.attack==='slam'&&s.state!=='windup'){
    const elapsed=s.state==='active'?0:ATTACKS.slam.recover-s.ticks+1

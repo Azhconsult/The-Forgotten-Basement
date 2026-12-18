@@ -59,11 +59,15 @@ export class ShellMotion{
   if(!s.hp)pose=this.last.map(v=>v*(1-ease(death*3)))
   const [,y,reach,lift,spread,pitch,jaw,open]=pose
   const dx=Math.cos(this.angle),dy=Math.sin(this.angle)
-  const sink=y+1.55*Math.sin(this.age*.067)-Math.abs(step)*2.8+fall*29
-  const lean=dx*(4+reach)+step*2.7+Math.sin(this.age*.49)*(b.flash||0)*.38
+  // The weight stays on the planted feet. The shell lags the shoulder
+  // line and settles before the plates close.
+  const stun=this.stage==='cool'?ease(this.time/16)*ease((this.length-this.time)/36)*(1-.36*f):0
+  const sway=stun*Math.sin(this.time*.10),lag=stun*Math.sin(this.time*.10-.48)
+  const sink=y+stun*(3+1.5*Math.cos(this.time*.20))+1.55*Math.sin(this.age*.067)-Math.abs(step)*2.8+fall*29
+  const lean=5*sway+dx*(4+reach)+step*2.7+Math.sin(this.age*.49)*(b.flash||0)*.38
   const align=this.kind==='fire'&&this.source&&jaw?ease(jaw*1.12):0
   const mx=lean+dx*30,my=sink-48+dy*6
-  this.pose={dx,dy,lean,sink,lift,spread,pitch,jaw,open,step,death,fall,
+  this.pose={sway,lag,dx,dy,lean,sink,lift,spread,pitch,jaw,open,step,death,fall,
    mx:align?mx+(this.source.x-s.x-mx)*align:mx,my:align?my+(this.source.y-s.y-my)*align:my}
  }
 }
