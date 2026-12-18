@@ -13,6 +13,7 @@
 | Генерация, тюрьма и скрытый вход | [исследование](../development/dungeon-003/00-RESEARCH.md), [проектные требования](DUNGEON_WORLD_DESIGN_NOTES.md), [legacy ТЗ — только правила донора](../../TZ_The_Forgotten_Basement.md) |
 | Баланс, математические симуляции | [R-011](research/R-011-mathematical-balance.md), [R-011A](research/R-011A-expanded-balance.md), [R-014](research/R-014-regression-vertical-slice.md) |
 | Художественное направление | [R-012](research/R-012-art-bible.md), [ART-002](ART-002_ENVIRONMENT.md), [стандарт](../development/ART_STANDARD.md) |
+| Технические исследования и исторические выводы о стеке | [TECH-REVIEW-001/001A](TECH_REVIEW_001.md) — не обязательное чтение |
 | Дорожная карта и идеи расширения | [META](META_001_004.md), [ROADMAP](../development/RELEASE_ROADMAP.md), [перспективы](PROTOTYPE_DESIGN_NOTES.md) |
 
 Все существующие JSON, CSV, скрипты симуляций, исследования боссов и их этапы остаются на прежних путях. При противоречии статуса сверять ACCEPTANCE/STATUS и последнее решение пользователя; не уничтожать исходную идею.
