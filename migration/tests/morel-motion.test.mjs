@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {MorelMotion,morelPose,morelKeys} from '../src/morel-motion.js'
-import {morelSeeds,bindMorel,morelStrike} from '../src/morel-combat.js'
+import {morelSeeds,bindMorel,sproutLine,waveTick} from '../src/morel-combat.js'
 import {Guardian} from '../src/guardian.js'
 import {ArenaTimeline} from '../src/arena-timeline.js'
 import {newGuardian} from '../art/dungeon-003/guardian/boss-rules.mjs'
@@ -42,9 +42,9 @@ for(const [rank,seed] of morelSeeds.entries())for(const phase of [1,2])test('mor
   if(m.stage==='turn'&&m.time===0)turns.push(Math.abs(m.angle-m.startAngle))
   if(m.stage==='window'&&m.time===1)open.push(m.side)
   if(q?.elapsed===0){
-   assert.equal(q.side,rank===5&&q.second?m.side:-m.side)
-   assert.equal(q.wind,({triple:60,overhead:96,head:q.second?54:84})[q.kind])
-   assert.equal(q.recovery,q.kind==='triple'?48:q.second?42:60)
+   assert.equal(q.side,rank===5&&q.second&&q.kind!=='triple'?m.side:-m.side)
+   assert.equal(q.wind,({triple:[43,36,36,29,36,29][rank],overhead:88,wave:q.second?62:76})[q.kind])
+   assert.equal(q.recovery,q.kind==='triple'?[26,18,18,15,18,15][rank]:q.kind==='overhead'?52:q.second?41:51)
    log.push({name:q.kind,side:q.side,angle:q.angle,x:q.x,y:q.y,t:b.age})
   }
   if(q){
@@ -53,21 +53,22 @@ for(const [rank,seed] of morelSeeds.entries())for(const phase of [1,2])test('mor
     assert.equal(b.age-rec.t,q.wind)
     if(q.kind==='triple'){
      const shots=snap.arrows.splice(0),h=m.heads.find(h=>h.side===q.side)
-     assert.equal(shots.length,3)
+     const spread=rank===2?[-32,-16,0,16,32]:rank===4?[-30,-10,10,30]:[-22,0,22]
+     assert.equal(shots.length,spread.length)
      for(const [i,a] of shots.entries()){
       assert.ok(Math.hypot(a.x-h.mx,a.y-30-h.my)<1e-6)
-      assert.ok(Math.abs((a.a-q.angle)*180/Math.PI-22*(i-1))<1e-6)
+      assert.ok(Math.abs((a.a-q.angle)*180/Math.PI-spread[i])<1e-6)
       assert.equal(a.speed,145);assert.equal(a.radius,5);assert.equal(a.damage,.5)
      }
-     if(q.second)assert.ok(Math.abs(q.angle-Math.atan2(snap.p.y-30-q.y,snap.p.x-q.x)-Math.PI/12)<1e-6)
+     assert.equal(q.second,q.index>0)
     }
    }
   }
   if(m.bud?.hp>0)assert.equal(snap.actors.length,2)
  }
  assert.equal(m.cycle,1);assert.deepEqual(open,[-1,1])
- assert.equal(counts.open,78);assert.equal(counts.window,384);assert.equal(counts.close,36);assert.equal(counts.rest,150)
- const half=['triple',...(rank===3?['triple']:[]),rank===2?'overhead':'head',...(phase===2||rank===5?['head']:[])]
+ assert.equal(counts.open,78);assert.equal(counts.window,384);assert.equal(counts.close,36);assert.equal(counts.rest,85)
+ const half=[...Array([2,3,3,4,3,4][rank]).fill('triple'),rank===2?'overhead':'wave',...(phase===2||rank===5?['wave']:[])]
  assert.deepEqual(log.map(r=>r.name),[...half,...half])
  if(rank===1){assert.equal(turns.length,2);assert.ok(turns.every(a=>Math.abs(a-Math.PI/4)<1e-6))}
  if(rank===4){assert.equal(snap.actors.length,2);assert.equal(m.bud.hp,0)}
@@ -77,15 +78,17 @@ for(const [rank,seed] of morelSeeds.entries())for(const phase of [1,2])test('mor
   assert.equal(flashes,2);assert.equal(m.side,1);assert.equal(m.stage,'window')
  }
 })
-test('morel: slow walk at 105/s clears locked sectors and overhead even after 12 ticks of reaction',()=>{
- for(const [kind,r,wind,degrees] of [['head',166,84,63],['head',166,84,73],['head',127,54,49],['overhead',86,96,180]]){
-  const q={x:0,y:0,r,angle:0,kind,half:degrees*Math.PI/180}
-  assert.ok(morelStrike(q,{x:r,y:0}));assert.ok(!morelStrike(q,{x:r+.1,y:0}))
-  for(let x=0;x<=r;x++){
-   const d=105*(wind-12)/60
-   const moves=Array.from({length:8},(_,i)=>i*Math.PI/4)
-   assert.ok(moves.some(a=>!morelStrike(q,{x:x+d*Math.cos(a),y:d*Math.sin(a)})))
+test('morel: only grown mushrooms hurt, a sidestep avoids them and old ground clears',()=>{
+ for(const y of [265,295]){
+  const m={waves:[sproutLine({x:90,y:295,angle:0,kind:'wave'})]}
+  let hits=[]
+  for(let t=1;t<=260;t++){
+   const p={x:780,y:t>12?Math.max(y,295-(t-12)*105/60):295}
+   waveTick(m,{guardHit(){hits.push(t)}},p)
   }
+  assert.equal(hits.length,y===265?0:1)
+  if(hits.length)assert.ok(hits[0]>160&&hits[0]<185)
+  assert.equal(m.waves.length,0)
  }
 })
 test('morel: deterministic target rewind, death cancels both helper and airborne threats',()=>{

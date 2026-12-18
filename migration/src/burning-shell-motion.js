@@ -24,7 +24,7 @@ function sample(name,u){
 export class ShellMotion{
  constructor(s){
   Object.assign(this,{stage:'intro',time:0,length:72,age:0,seq:0,actionId:0,heat:0,
-   legs:new Feet(s.x,s.y,23,11),angle:s.aim,row:octant(s.aim),spots:[],marks:[],rays:[],last:rest})
+   legs:new Feet(s.x,s.y,23,11),angle:s.aim,row:octant(s.aim),spots:[],rays:[],last:rest})
   this.update({s})
  }
  update(b){

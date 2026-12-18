@@ -1,8 +1,8 @@
 import {shellSeeds,armShell,bindShell} from './burning-shell.js'
 import {ShellMotion} from './burning-shell-motion.js'
 import {MorelMotion} from './morel-motion.js'
-import {morelSeeds,bindMorel,lockMorel,morelShots} from './morel-combat.js'
-import {morelSpore} from './morel-paint.js'
+import {morelSeeds,bindMorel,lockMorel,morelShots,growWave} from './morel-combat.js'
+import {duelShot} from './duel-fx.js'
 import {KeeperMotion} from './keeper-motion.js'
 import {keeperFire} from './keeper-fire.js'
 import {volley} from './volley.js'
@@ -79,7 +79,7 @@ export async function startArena(textures,create,version){
  const images={}
  // Keep wardrobe and town pages out of the arena. Eager decode of every
  // atlas in parallel can exhaust the browser's image decode budget.
- const needed=new Set(('shellParts morelParts keeperParts sporeParts death092 world091 rat091 gardenStrike prisonStrike mobStrike crow091 boar091 garden091 prison091 treasury rewards monsters mycelium relicIcons fungusBoss neutral archer boar spider relics arrow wolf extra props grass biomeProps biomeFloor dagger deathPoses fxhammer fxorb throw0').split(' '))
+ const needed=new Set(('duelFx shellParts morelParts keeperParts sporeParts death092 world091 rat091 gardenStrike prisonStrike mobStrike crow091 boar091 garden091 prison091 treasury rewards monsters mycelium relicIcons fungusBoss neutral archer boar spider relics arrow wolf extra props grass biomeProps biomeFloor dagger deathPoses fxhammer fxorb throw0').split(' '))
  await Promise.all(Object.entries(textures).filter(([key])=>needed.has(key)).map(([key,url])=>new Promise((resolve,reject)=>{
   const img=new Image()
   img.onload=()=>{images[key]=img;resolve()}
@@ -155,10 +155,10 @@ export async function startArena(textures,create,version){
   if(boss?.keeper)$('spec').textContent='Страж грибницы · Нажмите на пол, чтобы переместить героя. В атаке выберите приём и направление. Один кадр равен 1/60 с.'
   if(boss?.morel){
    $('spec').textContent='Светящаяся трещина указывает уязвимую голову. Бирюзовые корни защищают её. Споры вылетают из-под второй шляпки.'
-   const names=['Залп справа','Залп слева','Удар справа','Удар слева']
+   const names=['Залп справа','Залп слева','Волна справа','Волна слева']
    names.forEach((v,i)=>$('hit').options[i].textContent=v)
   }
-  const hooks=boss?.shell?['маршрут','большой выброс','две тройки','гонец','два выброса']:['разворот','сверху','два залпа','защита','смена сторон']
+  const hooks=boss?.shell?['маршрут','большой выброс','два потока','гонец','два выброса']:['разворот','три гребня','четыре веера','защита','смена сторон']
   hooks.forEach((v,i)=>{const o=$('morelRank').options[i+1];o.textContent=o.textContent.split(' · ')[0]+' · '+v})
   if(boss?.shell){
    $('spec').textContent='Четыре трещины предупреждают о выбросе. После него броня раскрывается на три секунды.'
@@ -201,7 +201,7 @@ export async function startArena(textures,create,version){
      armShell(boss,snap.p,kind)
      const n=m.wind+m.active+m.recovery+(idx===3?24+(boss.variant.rank===5?m.wind+m.active:0):idx===1&&boss.variant.rank===3?43:0)
      for(let i=0;i<=at%n;i++){
-      for(const q of snap.arrows){q.x+=Math.cos(q.a)*2.25;q.y+=Math.sin(q.a)*2.25}
+      for(const q of snap.arrows){q.x+=Math.cos(q.a)*q.speed/60;q.y+=Math.sin(q.a)*q.speed/60}
       boss.tick(mock)
      }
      m.preview=snap.arrows
@@ -214,13 +214,17 @@ export async function startArena(textures,create,version){
     if(mode===1)boss.morel=MorelMotion.seek(boss,at)
     if(mode===3){s.state='dying';s.ticks=Math.max(0,90-at%120);s.hp=0;m.update(boss)}
     if(mode===2){
-     const idx=$('hit').selectedIndex,side=idx%2?-1:1,kind=idx<2?'triple':boss.variant.rank===2?'overhead':'head'
+     const idx=$('hit').selectedIndex,side=idx%2?-1:1,kind=idx<2?'triple':boss.variant.rank===2?'overhead':'wave'
      m.side=-side
      if(idx<2){m.stage='window';m.time=1+at%108;m.open=1;m.update(boss)}
      const h=m.heads.find(h=>h.side===side)
      lockMorel(boss,{x:(idx<2?h.mx:s.x+side*16)+x*100,y:(idx<2?h.my+30:s.y-12)+y*100},kind,side)
      const q=m.cue
-     q.elapsed=at%(q.wind+q.recovery)
+     q.elapsed=at%(q.wind+(idx<2?100:156))
+     if(idx>=2&&q.elapsed>=q.wind){
+      growWave(m,q)
+      for(const w of m.waves)w.age=q.elapsed-q.wind
+     }
      s.state=q.elapsed<q.wind?'windup':q.elapsed===q.wind?'active':'recover'
      m.update(boss)
     }
@@ -344,11 +348,11 @@ export async function startArena(textures,create,version){
    for(const a of shots){
     ctx.save();ctx.translate(a.x,a.y-30);ctx.rotate(a.a)
     if(mode)ctx.translate((q.elapsed-q.wind)*a.speed/60,0)
-    morelSpore(ctx);ctx.restore()
+    duelShot(ctx,images.duelFx,boss.age,false);ctx.restore()
    }
   }else if(!mode)game.effects(ctx)
   if(boss?.shell&&mode===2)for(const q of boss.shell.preview||[]){
-   ctx.save();ctx.translate(q.x,q.y-30);ctx.rotate(q.a);keeperFire(ctx);ctx.restore()
+   ctx.save();ctx.translate(q.x,q.y-30);ctx.rotate(q.a);duelShot(ctx,images.duelFx,boss.shell.age,true);ctx.restore()
   }
   if(boss?.keeper&&mode===2&&s.attack==='slam'&&s.state!=='windup'){
    const elapsed=s.state==='active'?0:ATTACKS.slam.recover-s.ticks+1

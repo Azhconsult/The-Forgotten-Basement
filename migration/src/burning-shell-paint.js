@@ -1,7 +1,8 @@
 import {capPalette} from './cap-palette.js'
 import {courier} from './shell-courier.js'
-import {rushWidth} from './burning-shell.js'
-import {mantle,accent} from './duel-ornaments.js'
+import {kindle,ventFront} from './burning-shell.js'
+import {heatGlow,effect} from './duel-fx.js'
+import {mantle} from './duel-ornaments.js'
 const tau=Math.PI*2,rad=tau/360
 function oval(c,x,y,rx,ry,color){
  c.beginPath();c.ellipse(x,y,rx,ry,0,0,tau);c.fillStyle=color;c.fill()
@@ -10,66 +11,54 @@ function rim(c,color='#ffcd68'){
  c.lineWidth=4;c.strokeStyle='#4b241b';c.stroke()
  c.lineWidth=2;c.strokeStyle=color;c.stroke()
 }
-function disc(c,x,y,r,fire){
- c.beginPath();c.arc(x,y,r,0,tau)
- if(fire){c.fillStyle='#ff5a257d';c.fill()}
- rim(c,fire?'#ff9b32':'#ffce87')
+function lava(c,v,fx){
+ const lit=v.age>kindle,t=Math.min(1,v.age/kindle)
+ c.save();c.translate(v.x,v.y);c.imageSmoothingEnabled=true
+ c.globalAlpha=Math.min(1,v.ttl/18)
+ if(lit){
+  heatGlow(c,0,0,62,'#ff6300e0')
+  effect(c,fx,1,v.age,-46,-46,92,79)
+  for(let j=0;j<4;j++){
+   const h=21+5*Math.sin(v.age*.19+j)
+   effect(c,fx,2,v.age+j*6,Math.cos(j*2.7)*31-10,Math.sin(j*2.7)*17-h,20,h)
+  }
+ }else{
+  // Hairline cracks and rising sparks are the first stage of ignition.
+  heatGlow(c,0,0,22+t*32,'#ff6500b0')
+  c.lineJoin='round'
+  for(let i=0;i<7;i++){
+   c.save();c.rotate(i*tau/7)
+   c.beginPath();c.moveTo(0,0);c.lineTo(13*t,5);c.lineTo(24*t,-2);c.lineTo(38*t,3)
+   c.lineWidth=4;c.strokeStyle='#411c16';c.stroke()
+   c.lineWidth=1.8;c.strokeStyle=t>.74?'#fff39b':'#ff922d';c.stroke()
+   c.restore()
+   const u=(v.age+i*5)%21/21
+   oval(c,Math.sin(i*7)*24*t,Math.cos(i*7)*14-22*u,1.8,2.4,'#ffdc62')
+  }
+ }
+ c.restore()
 }
-function area(c,m,progress=1){
- c.beginPath()
- if(m.kind==='rush'){
-  const d=(m.distance-m.travel)*progress,w=rushWidth
-  c.roundRect(-w,-w,d+2*w,2*w,w)
- }else if(m.kind==='stomp')c.arc(0,0,m.radius*progress,0,tau)
- else{c.moveTo(0,0);c.arc(0,0,m.radius*progress,-75*rad,75*rad);c.closePath()}
-}
-export function shellGround(c,b){
+export function shellGround(c,b,fx){
  const {s,shell:m}=b
  c.save()
- for(const v of m.spots){
-  c.globalAlpha=Math.min(1,v.ttl/20);disc(c,v.x,v.y,42,true)
-  for(let i=0;i<8;i++){
-   const t=(m.age+13*i)%32/32
-   oval(c,v.x+Math.sin(i*9)*30,v.y+Math.cos(i*9)*25-10*t,4-3*t,5+4*t,i%2?'#ffda5e':'#ff7936')
+ for(const v of m.spots)lava(c,v,fx)
+ if(m.kind==='vent'&&m.stage==='active'){
+  const r=ventFront(m)
+  c.imageSmoothingEnabled=true
+  const n=Math.ceil(r*150*rad/15)
+  for(let i=0;i<=n;i++){
+   const a=m.dir+150*rad*(i/n-.5),x=s.x+Math.cos(a)*(r-5),y=s.y+Math.sin(a)*(r-5)
+   heatGlow(c,x,y,23,'#ff7a00de')
+   effect(c,fx,2,m.age+i*4,x-14,y-32,28,40)
   }
  }
- c.globalAlpha=1
- if(m.stage==='route'){
-  c.beginPath();c.moveTo(s.x,s.y);c.lineTo(m.node.x,m.node.y);rim(c,'#83deff')
-  disc(c,m.node.x,m.node.y,10,false)
- }
- const w=m.runner
- if(w?.hp){
-  c.beginPath();c.moveTo(s.x,s.y);c.lineTo(w.x,w.y);c.setLineDash([6,6]);rim(c,'#faca4d');c.setLineDash([])
- }
- if(m.stage==='wind'||m.stage==='active'||m.stage==='recover'&&m.time<12){
-  const active=m.stage!=='wind'
-  if(m.stage==='recover')c.globalAlpha=1-m.time/12
-  c.translate(s.x,s.y);c.rotate(m.dir)
-  if(m.kind!=='fire'){
-   area(c,m)
-   c.fillStyle=active?'#ff9c496e':'#eb552548';c.fill();rim(c,active?'#fff5b0':accent[b.variant.rank])
-   if(!active){
-    area(c,m,m.time/m.length);c.lineWidth=2;c.strokeStyle='#ffedb9';c.stroke()
-   }
-   if(m.kind==='stomp'&&active){
-    for(let i=0;i<16;i++){
-     c.rotate(tau/16);c.beginPath();c.moveTo(49,0)
-     c.lineTo(84,-9);c.lineTo(103,3);c.lineTo(m.radius-10,0)
-     rim(c,'#ffb653')
-    }
-   }
-   if(b.variant.rank===2&&m.kind==='vent'){
-    c.beginPath()
-    for(let i=-25;i<=25;i++){
-     const a=i*3*rad,r=m.radius-(i%2?12:4);c.lineTo(r*Math.cos(a),r*Math.sin(a))
-    }
-    rim(c)
-   }
-  }
-  if(m.kind==='vent'&&!active){
-   c.rotate(-m.dir)
-   for(const v of m.marks)disc(c,v.x-s.x,v.y-s.y,42,false)
+ if(m.kind==='stomp'&&(m.stage==='active'||m.stage==='recover'&&m.time<=14)){
+  const u=m.stage==='active'?0:m.time/15
+  c.globalAlpha=1-u;c.translate(s.x,s.y)
+  for(let j=0;j<14;j++){
+   c.rotate(tau/14);const r=m.radius*(1+u*.36)
+   c.beginPath();c.moveTo(12,0);c.lineTo(r*.7,6);c.lineTo(r*.83,0);c.lineTo(r,4)
+   rim(c,'#ffbd50')
   }
  }
  c.restore()
@@ -85,7 +74,7 @@ export function flameRunner(c,b){
  for(let i=-1;i<=1;i++)oval(c,7*i,-41,3,3,w.hp>i+1?'#ffe89a':'#482021')
  c.restore()
 }
-export function paintShell(c,img,b){
+export function paintShell(c,img,b,fx){
  const {shell:m,s}=b
  if(s.defeated)return
  const {dx,dy,lean,sink,lift,spread,pitch,jaw,open,step,death,fall,mx,my}=m.pose
@@ -170,31 +159,36 @@ export function paintShell(c,img,b){
   for(let i=0;i<(erupt?44:18);i++){
    const t=death||((m.age+i*13)%32)/32
    const a=erupt?m.dir+((i%11)/10-.5)*150*rad:i*7
-   const d=erupt?m.radius*t:death?100*t:dust?12+18*t:steam?52+t*24:52+(m.radius-52)*(m.time+t)/15
+   const d=erupt?ventFront(m)*t:death?100*t:dust?12+18*t:steam?52+t*24:52+(m.radius-52)*(m.time+t)/15
    const x=steam?Math.sin(i*12)*41:Math.cos(a)*d-(dust?dx*56*t:0)
    const y=steam?-42-94*t:Math.sin(a)*d-(dust?dy*56*t:0)-(erupt?54*(1-t):death?65+Math.sin(t*Math.PI)*56-70*t:16*t)
    c.globalAlpha=3*t*(1-t)*(steam?open:1)
    oval(c,x,y,steam?4+t*7:5,erupt?10:4+t*4,steam?'#fff2cb':erupt||death?i%2?'#ffc249':'#ff6b20':'#d6b180')
   }
  }
- c.restore()
  if(m.stage==='wind'){
-  c.save()
-  if(m.kind==='fire'){
-   c.translate(m.source.x,m.source.y)
-   for(const a of m.rays)for(let i=1;i<=12;i++){
-    const d=i*17+m.time%17
-    c.globalAlpha=1-i*.045
-    oval(c,d*Math.cos(a),d*Math.sin(a),3,3,'#713125')
-    oval(c,d*Math.cos(a),d*Math.sin(a),2,2,'#ffdf87')
+  const f=m.time/m.wind
+  c.imageSmoothingEnabled=true
+  if(m.kind==='fire')heatGlow(c,mx,my,22*f,'#ffca4eff')
+  if(m.kind==='rush'){
+   const k=f*f
+   for(let j=0;j<7;j++){
+    const u=(m.age+j*7)%21/21
+    c.globalAlpha=k*(1-u)
+    oval(c,-dx*(30+u*42)+Math.sin(7*j)*32,-dy*(30+u*42)-6-u*14,4+7*u,4+4*u,'#efca91')
    }
-  }else{
-   c.translate(s.x,s.y);c.rotate(m.dir)
-   area(c,m)
-   c.globalAlpha=.66;c.strokeStyle='#ffe0a2';c.lineWidth=1.5;c.stroke()
+   c.globalAlpha=1
+   heatGlow(c,dx*42,-32+dy*25,32*k,'#ff912aee')
   }
-  c.restore()
+  if(m.kind==='stomp'||m.kind==='vent'){
+   for(const z of [-1,1]){
+    const x=lean*.65+z*(55-side*14+spread)+dx*lift*.24,y=-21+sink*.24-lift-z*dx*6
+    heatGlow(c,x,y,32*f,'#ff781bdf')
+    effect(c,fx,2,m.age+z*6+6,x-13*f,y-30*f,26*f,32*f)
+   }
+  }
  }
+ c.restore()
 }
 export function shellMeter(c,m){
  c.fillStyle='#231419';c.fillRect(397,101,166,10)

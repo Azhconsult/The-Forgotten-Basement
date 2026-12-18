@@ -1,5 +1,6 @@
 import {calyx} from './morel-ward.js'
-import {accent,mantle} from './duel-ornaments.js'
+import {sproutRadius} from './morel-combat.js'
+import {mantle} from './duel-ornaments.js'
 import {morelPalette} from './morel-palette.js'
 import {parts} from './morel-parts.js'
 const TAU=Math.PI*2,clamp=x=>Math.max(0,Math.min(1,x))
@@ -169,93 +170,40 @@ export function paintMorel(c,boss,atlas){
   stamp(c,morelPalette(atlas,boss.variant.rank),'cap-n',Math.sin(i*7)*(32+51*t),-66-75*t+123*t*t+Math.sin(i)*29,8,6,i+t*4)
  }
  c.restore()
- morelGround(c,boss,true)
+
 }
-export function morelSpore(c){
- const g=c.createRadialGradient(0,0,1,0,0,13)
- g.addColorStop(0,'#fff694');g.addColorStop(1,'#b7ee3600')
- oval(c,0,0,13,13,g)
- oval(c,-8,0,5,2,'#cedb5888');oval(c,0,0,6,6,'#392325')
- oval(c,0,0,5,5,'#ffb537');oval(c,-1,-1,3,3,'#fff9c1')
-}
-export function morelGround(c,boss,rim=false){
- const m=boss.morel,q=m.cue,rank=boss.variant.rank
- if(!rim&&m.stage==='turn'&&m.shift){
-  c.save();c.translate(boss.s.x,boss.s.y);c.rotate(Math.atan2(m.shift.y,m.shift.x))
-  for(let i=0;i<3;i++){
-   const x=58+i*15+m.time%15
-   c.beginPath();c.moveTo(x,-11);c.lineTo(x+10,0);c.lineTo(x,11)
-   c.strokeStyle=accent[1];c.lineWidth=4;c.stroke()
-  }
-  c.restore()
- }
- if(rim&&m.stage==='blink'){
-  const x=boss.s.x+m.side*67,y=boss.s.y-82
-  c.save();c.strokeStyle=accent[5];c.lineWidth=3
-  for(const z of [-1,1]){
-   c.beginPath();c.arc(x,y,10+m.time%16,z<0?0:Math.PI,z<0?Math.PI:TAU);c.stroke()
-  }
-  c.restore()
- }
- if(!q||q.elapsed>q.wind+9)return
- const f=clamp(q.elapsed/q.wind),fade=1-clamp((q.elapsed-q.wind)/10)
- const {x,y,r,angle}=q
- c.save();c.globalAlpha=fade*(rim?.92:.4);c.lineJoin='round';c.lineCap='round'
- const triple=q.kind==='triple',over=q.kind==='overhead'
- const color=q.second?'#ff9486':accent[rank]
- if(triple){
-  if(rim&&q.elapsed<=q.wind){
-   const vent=morelVent(boss)
-   const sx=boss.s.x+vent.x,sy=boss.s.y+vent.y
-   const other=m.heads.find(h=>h!==vent.h)
-   // Near the gills the marks ride the breathing animation. Far marks
-   // remain on the locked world rays. Both coincide at the release tick.
-   for(const a of q.rays){
-    for(let i=0;i<13;i++){
-     const d=10+i*15+f*4,k=clamp(1-d/120)
-     const px=x+Math.cos(a)*d+(sx-x)*k,py=y+Math.sin(a)*d+(sy-y)*k
-     const ox=px-boss.s.x-other.x,oy=py-boss.s.y-other.y+9
-     if((ox/43)**2+(oy/34)**2<1)continue
-     c.globalAlpha=(1-i*.053)*(.62+.38*f)
-     c.save();c.translate(px,py);c.rotate(a)
-     oval(c,0,0,4.2,2,'#432523');oval(c,0,0,3.3,1.15,color)
-     c.restore()
-    }
+// No projected path. Only the earth and mushrooms that have actually risen.
+export function morelGround(c,boss,atlas){
+ const m=boss.morel
+ if(!m.waves.length)return
+ const a=morelPalette(atlas,boss.variant.rank)
+ c.save();c.imageSmoothingEnabled=true
+ for(const w of m.waves){
+  for(const [i,n] of w.nodes.entries()){
+   const t=w.age-n.birth,r=sproutRadius(t,n.r)
+   if(!r)continue
+   const z=i%2?1:-1
+   c.save();c.translate(n.x,n.y)
+   // A tuft rises from a split in the earth. Vary its height and bias
+   // along the wave so successive stalks never read as identical markers.
+   const h=r*(1.16+.38*Math.sin(i*8.6))
+   oval(c,0,0,r*.98,r*.47,'#2916229a')
+   for(let j=-2;j<=2;j++){
+    const u=j*.36
+    oval(c,u*r,Math.sin(j*5+i)*r*.18,r*.24,r*.2,j%2?'#77402a':'#472720')
    }
-  }
- }else{
-  c.beginPath()
-  if(over)c.arc(x,y,r,0,TAU)
-  else {c.moveTo(x,y);c.arc(x,y,r,angle-q.half,angle+q.half);c.closePath()}
-  if(!rim){
-   c.fillStyle=f<1?'#d83e30':'#ffed9f';c.fill()
-   if(over){
-    oval(c,x,y,20+47*f,12+29*f,'#300f18')
-    oval(c,x,y,9+25*f,6+15*f,'#160e16')
+   if(t>=6&&t<=28)oval(c,0,-1,r*.64,r*.12,'#ffc450')
+   stamp(c,atlas,'stem',z*r*.11,-h*.35,r*.44,h*.84,z*.21)
+   stamp(c,a,'cap-s',z*r*.2,-h*.8,1.22*r,r*.94,z*.16)
+   if(i%3!==1){
+    stamp(c,atlas,'stem',-z*r*.51,-r*.22,r*.23,r*.57,-z*.24)
+    stamp(c,a,'cap-se',-z*r*.56,-r*.58,r*.7,r*.55,-z*.22)
    }
-  }
-  else{
-   c.strokeStyle='#472435';c.lineWidth=4;c.stroke()
-   c.strokeStyle=color;c.lineWidth=2;c.stroke()
-   c.beginPath();c.arc(x,y,Math.max(1,r*f),over?0:angle-q.half,over?TAU:angle+q.half)
-   c.strokeStyle='#fff2b4';c.stroke()
-   if(f>.74){
-    const t=clamp((f-.74)/.26)
-    c.save();c.globalAlpha*=t*.88
-    const a=angle+q.side*(.73-1.46*t)*q.half
-    for(let i=0;i<3;i++){
-     const rad=r*(.89-i*.105)
-     c.beginPath()
-     if(over)c.arc(x,y,rad*(.58+.42*t),0,TAU)
-     else c.arc(x,y,rad,a,a+q.side*q.half*(.25-i*.055),q.side<0)
-     c.strokeStyle=i===0?'#fff5c3':color;c.lineWidth=(f===1?6:3)-i;c.stroke()
-    }
-    c.restore()
+   if(t<16)for(let k=0;k<4;k++){
+    const u=t/16
+    oval(c,(k-1.5)*u*15,-Math.sin(Math.PI*u)*(9+4*k),2.6*(1-u),2.6*(1-u),k%2?'#ffde78':'#573422')
    }
-   if(f===1)for(let i=0;i<14;i++){
-    const a=over?i*TAU/14:angle+(i/13-.5)*q.half*2
-    oval(c,x+Math.cos(a)*(r+q.elapsed-q.wind),y+Math.sin(a)*(r+q.elapsed-q.wind),3,3,color)
-   }
+   c.restore()
   }
  }
  c.restore()

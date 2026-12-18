@@ -6,7 +6,7 @@ import {shellSeeds} from './burning-shell.js'
 const $=id=>document.getElementById(id)
 const boss=$('boss'),form=$('form'),start=$('start'),c=document.querySelector('canvas').getContext('2d')
 const forms=['Обычная','Лазурь','Багрянец','Янтарь','Малахит','Аметист']
-const hooks=[['','разворот','удар сверху','двойной веер','корневой страж','ответ второй головы'],['','обход','рывок и большой выброс','раздельные потоки','огненный гонец','двойной выброс']]
+const hooks=[['двойной веер','обход · три веера','три гребня · три веера','четыре веера','страж · три веера','ответ · четыре веера'],['','обход','рывок и большой выброс','раздельные потоки','огненный гонец','двойной выброс']]
 const images={},keys={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'}
 let detail=false,game,run,paused=true,ready=false,rate=1,acc=0,last=0,steps=0,dead=0
 let events=[],log=[],held=new Set()
@@ -43,35 +43,17 @@ function reset(){
  if(!ready)return
  log=[];paused=true;init();draw();label()
 }
-const advice=[
- ['Бейте по светящейся трещине. Споры вылетают из-под другой шляпки. Во второй фазе ждите повторного взмаха.',
-  'Лазурь отступает вбок перед раскрытием. Следуйте за трещиной и выходите за широкий сектор.',
-  'Тёмная тень отмечает удар сверху. Выйдите за край круга и атакуйте вторую голову.',
-  'Дождитесь разворота второго веера. Пересеките промежуток между дорожками спор.',
-  'Три попадания разрушают корневого стража. Пока тянется нить, трещина защищена.',
-  'Двойное моргание отмечает первую голову. После взмаха вторая ударит по новой позиции.'],
- ['Уходите поперёк рывка. После четвёртой трещины обойдите выброс и бейте в раскрытую броню.',
-  'Голубой след показывает обход. Перед выбросом дождитесь остановки и смените фланг.',
-  'Сначала рывок. Двойной зубчатый край отмечает большой выброс. Держите путь к спине открытым.',
-  'У двух потоков искр общий просвет в центре. После второй очереди отойдите от лап.',
-  'Перехватите гонца с угольком. Если он успеет к панцирю, выброс начнётся на один приём раньше.',
-  'Уйдите от двух последовательных секторов. Только после второго выброса броня раскроется.']
-]
-function changeForm(){
- $('hint').textContent=advice[boss.selectedIndex][form.selectedIndex]
- reset()
-}
+function changeForm(){reset()}
 function magnify(on){
- detail=on&&boss.selectedIndex===0
+ detail=on
  $('detail').textContent=detail?'Вся арена':'Модель ×2'
- $('detail').hidden=boss.selectedIndex!==0
  $('stage').className=detail?'closeup':''
 }
 $('detail').onclick=()=>{if(ready){magnify(!detail);draw()}}
 function select(){
  magnify(false)
  const i=Math.max(0,form.selectedIndex)
- form.replaceChildren(...forms.map((v,j)=>new Option(v+(j?' · '+hooks[boss.selectedIndex][j]:''))))
+ form.replaceChildren(...forms.map((v,j)=>new Option(v+(hooks[boss.selectedIndex][j]?' · '+hooks[boss.selectedIndex][j]:''))))
  form.selectedIndex=i
  changeForm()
 }

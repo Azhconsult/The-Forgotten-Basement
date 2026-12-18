@@ -3,7 +3,8 @@ import {ShellMotion} from './burning-shell-motion.js'
 import {paintShell,shellMeter,shellGround,flameRunner} from './burning-shell-paint.js'
 import {tickMorel} from './morel-combat.js'
 import {MorelMotion} from './morel-motion.js'
-import {paintMorel,morelGround,morelSpore} from './morel-paint.js'
+import {duelShot} from './duel-fx.js'
+import {paintMorel,morelGround} from './morel-paint.js'
 import {KeeperMotion} from './keeper-motion.js'
 import {orangeBudAtlas} from './arena-orange-palette.js'
 import {paintKeeper,keeperGround} from './keeper-paint.js'
@@ -85,13 +86,13 @@ export class Guardian{
  }
  art(c,images,layer,actor){
   if(this.shell){
-   if(layer==='body'&&images.shellParts)return paintShell(c,images.shellParts,this)
-   if(layer==='ground'&&!this.s.defeated)return shellGround(c,this)
+   if(layer==='body'&&images.shellParts)return paintShell(c,images.shellParts,this,images.duelFx)
+   if(layer==='ground'&&!this.s.defeated)return shellGround(c,this,images.duelFx)
    if(layer==='flame')return flameRunner(c,this)
   }
-  if(layer==='morelSpore'&&this.morel)return morelSpore(c)
+  if(layer==='duelShot'&&(this.morel||this.shell))return duelShot(c,images.duelFx,this.age,!!this.shell)
   if(layer==='body'&&this.morel&&images.morelParts)return paintMorel(c,this,images.morelParts)
-  if(layer==='ground'&&this.morel&&!this.s.defeated)return morelGround(c,this)
+  if(layer==='ground'&&this.morel&&!this.s.defeated)return morelGround(c,this,images.morelParts)
   if(layer==='body'&&this.keeper&&images.keeperParts)return paintKeeper(c,images.keeperParts,this)
   if(layer==='ground'&&this.keeper)keeperGround(c,this)
   if(layer==='runner'){

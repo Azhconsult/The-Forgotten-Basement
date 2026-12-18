@@ -14,15 +14,15 @@ select{flex:1}button,select{cursor:pointer}button:hover,select:hover{border-colo
 section{position:relative;margin:12px 0;box-shadow:0 12px 34px #06030566;outline:1px solid #89633f}
 canvas{display:block;width:100%;aspect-ratio:16/9}
 #state{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#211610ef;padding:10px 24px;color:#ffe1a4;border:1px solid #a87e47;border-radius:4px;font:21px Georgia;pointer-events:none}
-section.closeup #state{left:16px;bottom:15px;transform:none;font-size:16px;padding:6px 12px}#state:empty{display:none}footer{font-size:13px;color:#cbb798;justify-content:space-between}footer button{padding:6px 12px}b{color:#ffe8b7}#hint{margin:10px 0 0;font-size:14px;color:#efd29a;min-height:1.55em}
+section.closeup #state{left:16px;bottom:15px;transform:none;font-size:16px;padding:6px 12px}#state:empty{display:none}footer{font-size:13px;color:#cbb798;justify-content:space-between}footer button{padding:6px 12px}b{color:#ffe8b7}
 button:focus-visible,select:focus-visible{outline:2px solid #ffd08a;outline-offset:3px}
-@media(max-width:820px){nav select{min-width:0}footer{gap:7px}small{letter-spacing:1px}#hint{font-size:13px}}
+@media(max-width:820px){nav select{min-width:0}footer{gap:7px}small{letter-spacing:1px}}
 </style>
-<main><header><h1>Тюрьма · Карантин</h1><small>THE FORGOTTEN BASEMENT &nbsp; / &nbsp; 0.9.5 RC3</small></header>
+<main><header><h1>Тюрьма · Карантин</h1><small>THE FORGOTTEN BASEMENT &nbsp; / &nbsp; 0.9.5 RC4</small></header>
 <nav><select id="boss" aria-label="Босс"><option>Двуглавый сморчок</option><option>Горящий панцирь</option></select>
 <select id="form" aria-label="Форма"></select><button id="start" disabled>Начать бой</button></nav>
 <section id="stage"><canvas width="960" height="540"></canvas><div id="state">Загрузка арены…</div></section>
 <footer><span><b>WASD</b> движение &nbsp; <b>Стрелки</b> кинжалы &nbsp; <b>Shift</b> рывок &nbsp; <b>P</b> пауза &nbsp; <b>R</b> заново</span>
-<span><button id="detail" title="Приблизить Сморчка без изменения хода боя">Модель ×2</button> <button id="prev" title="Назад (запятая)">− кадр</button> <button id="next" title="Вперёд (точка)">+ кадр</button> <button id="slow">×1</button></span></footer>
-<p id="hint"></p></main>
+<span><button id="detail" title="Приблизить босса без изменения хода боя">Модель ×2</button> <button id="prev" title="Назад (запятая)">− кадр</button> <button id="next" title="Вперёд (точка)">+ кадр</button> <button id="slow">×1</button></span></footer>
+</main>
 <script>/* BOOT */</script></html>

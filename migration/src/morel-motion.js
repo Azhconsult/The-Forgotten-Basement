@@ -5,16 +5,16 @@ const smooth=x=>clamp(x)**2*(3-2*clamp(x))
 const rest=[0,0,0,0,0,0,0,0,0]
 // phase, sink, lean, active reach/lift, passive reach/lift, spread, jaw
 export const morelKeys={
- head:[rest,[.35,4,-5,-9,4,0,0,2,0],[.78,-5,-9,-18,18,0,0,6,.64],[1,10,9,34,-8,0,0,2,1],[1.22,8,7,27,-4,0,0,0,.3],[1.66,1,-1,0,2,0,0,0,0],[2,...rest.slice(1)]],
+ wave:[rest,[.35,4,-5,-9,4,0,0,2,0],[.78,-5,-9,-18,18,0,0,6,.64],[1,10,9,34,-8,0,0,2,1],[1.22,8,7,27,-4,0,0,0,.3],[1.66,1,-1,0,2,0,0,0,0],[2,...rest.slice(1)]],
  triple:[rest,[.4,3,-2,-4,4,0,0,3,.32],[.84,-4,-5,-9,11,0,0,5,.9],[1,1,2,0,0,0,0,0,1],[1.13,0,-5,-9,5,0,0,3,.6],[1.65,0,0,0,0,0,0,0,0],[2,...rest.slice(1)]],
  overhead:[rest,[.42,3,-5,-7,14,0,0,3,.22],[.88,-9,-6,-10,36,0,0,8,.95],[1,15,7,6,-18,0,0,6,1],[1.15,10,5,3,-13,0,0,4,.5],[1.78,-2,0,0,1,0,0,0,0],[2,...rest.slice(1)]]
 }
 const slope=(a,b,c,j)=>{if(!a||!c)return 0;const p=(b[j]-a[j])/(b[0]-a[0]),q=(c[j]-b[j])/(c[0]-b[0]);return p*q<=0?0:2*p*q/(p+q)}
-export function morelPose(name,u){const a=morelKeys[name]||morelKeys.head;let i=1;while(i<a.length-1&&u>a[i][0])i++;const l=a[i-1],r=a[i],h=r[0]-l[0],t=clamp((u-l[0])/h);return l.map((v,j)=>v+(r[j]-v)*smooth(t)+h*t*(1-t)*((1-t)*slope(a[i-2],l,r,j)-t*slope(l,r,a[i+1],j)))}
+export function morelPose(name,u){const a=morelKeys[name]||morelKeys.wave;let i=1;while(i<a.length-1&&u>a[i][0])i++;const l=a[i-1],r=a[i],h=r[0]-l[0],t=clamp((u-l[0])/h);return l.map((v,j)=>v+(r[j]-v)*smooth(t)+h*t*(1-t)*((1-t)*slope(a[i-2],l,r,j)-t*slope(l,r,a[i+1],j)))}
 export class MorelMotion{
  constructor(s){
   this.angle=s.aim;this.row=octant(s.aim);this.legs=new Feet(s.x,s.y,32,10)
-  this.pose=rest;this.open=0;this.side=-1;this.age=0;this.cycle=0;this.step=0;this.time=0
+  this.waves=[];this.pose=rest;this.open=0;this.side=-1;this.age=0;this.cycle=0;this.step=0;this.time=0
   this.update({s})
  }
  update(boss){
@@ -47,8 +47,8 @@ export class MorelMotion{
     const weight=smooth((u-1+blend)/blend)*
      (1-smooth(((q.elapsed-q.wind)/q.recovery-.09)/.73))
     // The neck drives the leading edge. A ground shock carries the remaining distance.
-    const tx=shot?q.x:high?q.x:s.x+side*21+dx*55
-    const ty=shot?q.y:high?q.y-16:s.y-35+dy*35
+    const tx=shot?q.x:q.x+dx*48
+    const ty=shot?q.y:s.y-26+dy*31
     let ux=tx-s.x-dx*7-side*22,uy=ty-s.y-17+75
     const k=shot?1:Math.min(1,79/Math.max(1,Math.hypot(ux,uy)))
     const arc=shot?0:Math.sin(Math.PI*weight)*(q.elapsed<=q.wind?1:-.32)

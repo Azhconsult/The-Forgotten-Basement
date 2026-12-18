@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Guardian} from '../src/guardian.js'
-import {bindShell,shellSeeds,armShell,inVent} from '../src/burning-shell.js'
+import {bindShell,shellSeeds,armShell,inVent,rushStep,kindle} from '../src/burning-shell.js'
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-6,[x,y].join(' != '))
 function setup(rank=0,phase=1){
  const b=new Guardian(),snap={actors:[{id:0}],p:{x:820,y:295},arrows:[],health:{}},hits=[]
@@ -16,7 +16,7 @@ function setup(rank=0,phase=1){
 for(const rank of shellSeeds.keys())for(const phase of [1,2])test('Shell seed '+shellSeeds[rank]+', phase '+phase+', full heat cycle',()=>{
  const {tick,snap,m,s,b}=setup(rank,phase)
  const stages=[],heat=[0],seen=[],vents=[]
- let cool=0,was,route=0,t0
+ const fans=[];let cool=0,was,route=0,t0,rushDuration
  for(let i=1;i<1700;i++){
   const ox=s.x,oy=s.y
   tick()
@@ -27,7 +27,7 @@ for(const rank of shellSeeds.keys())for(const phase of [1,2])test('Shell seed '+
   if(m.stage==='wind'&&m.time===1){
    stages.push(m.kind)
    if(m.kind==='vent'){
-    assert.equal(m.marks.length,2)
+    assert.equal(m.spots.length,1)
     assert.equal(m.radius,rank===2?222:186)
     assert.equal(m.wind,rank===2?144:120)
     vents.push(m.dir-Math.atan2(snap.p.y-s.y,snap.p.x-s.x))
@@ -35,13 +35,14 @@ for(const rank of shellSeeds.keys())for(const phase of [1,2])test('Shell seed '+
   }
   if(m.stage==='active'&&m.time===1){
    if(m.kind!=='vent'&&!m.second){
-    if(was&&rank!==3)assert.equal(i-t0,was==='rush'?270:180)
+    if(was&&rank!==3)assert.equal(i-t0,was==='rush'?270-48+rushDuration:180)
     was=m.kind;t0=i
+    if(was==='rush')rushDuration=Math.ceil(m.distance/rushStep)
    }
    if(m.kind==='fire'){
     for(const a of snap.arrows.slice(-m.rays.length)){
      near(a.x,s.x+m.pose.mx);near(a.y-30,s.y+m.pose.my)
-     assert.equal(a.speed,135)
+     assert.equal(a.speed,152);fans.push(a)
     }
    }
   }
@@ -57,7 +58,7 @@ for(const rank of shellSeeds.keys())for(const phase of [1,2])test('Shell seed '+
  assert.equal(new Set(seen).size,rank===4?1:0)
  assert.equal(stages.filter(v=>v==='stomp').length,rank===4?1:2)
  assert.equal(stages.filter(v=>v==='fire').length,rank===3?2:1)
- assert.deepEqual(snap.arrows.map(q=>Math.round((q.a-Math.atan2(snap.p.y-q.y,snap.p.x-q.x))*180/Math.PI)),rank===3?[-50,-35,-20,20,35,50]:[-50,-25,0,25,50])
+ assert.deepEqual(fans.map(q=>Math.round((q.a-Math.atan2(snap.p.y-q.y,snap.p.x-q.x))*180/Math.PI)),rank===3?[-60,-48,-36,-24,-12,12,24,36,48,60]:[-60,-40,-20,0,20,40,60])
 })
 test('Shell: runner kill, expiry, full cooldown and death cancel',()=>{
  for(const fate of ['kill','expire']){
@@ -81,15 +82,20 @@ test('Shell: contact, single swept rush, immobilised lock, wall, gates and shot 
   const a=m.dir
   snap.p.x=480+(k==='rush'?110:62)*Math.cos(a);snap.p.y=295+62*Math.sin(a)
   if(k==='fire')snap.arrows.length=47
-  for(let i=0;i<m.wind+m.active;i++){tick();near(a,m.dir)}
+  if(k==='vent')snap.p.x=800
+  for(let i=0;i<m.wind+m.active;i++){
+   if(k==='vent'&&i===10)snap.p.x=695
+   if(k==='vent'&&i===65)snap.p.x=542
+   tick();near(a,m.dir)
+  }
   if(k==='fire')assert.equal(snap.arrows.length,48)
   else assert.deepEqual(hits,[k==='vent'?1.5:.5])
-  if(k==='rush')near(m.travel,224)
+  if(k==='rush')near(m.travel,300)
  }
  const {b,s,m,snap,tick}=setup()
  s.x=865;snap.p.x=900
  armShell(b,snap.p,'rush')
- for(let i=0;i<m.wind+2;i++)tick()
+ for(let i=0;i<m.wind+1;i++)tick()
  near(s.x,870);near(s.hp,117);assert.equal(m.heat,1)
  for(let i=0;i<36;i++)tick()
  near(s.x,865)
@@ -108,7 +114,7 @@ test('Shell: no reset on a mid-attack threshold, death clears active spots',()=>
  assert.equal(m.spots.length,0);assert.equal(s.state,'dying')
 })
 test('Shell: reachable radial escape at 105/s after 12-tick reaction; sector boundary',()=>{
- for(const [r,t] of [[142,104],[156,104],[186,120],[222,144]]){
+ for(const [r,t] of [[68,104],[78,104],[186,120],[222,144]]){
   assert.ok((t-12)*105/60>r)
   for(const a of [0,.6,2.4,-3.1]){
    const at=(d,u)=>inVent(d*Math.cos(a+u),d*Math.sin(a+u),a,r)
@@ -133,4 +139,57 @@ test('Shell: all eight headings, planted support and repeatable action poses',()
   }
   assert.deepEqual(trace(),trace())
  }
+})
+test('Shell: 90 ticks of compression, 300 units of continuous fast travel',()=>{
+ const {tick,s,m,b,snap}=setup()
+ armShell(b,snap.p,'rush')
+ for(let i=0;i<90;i++){tick();near(s.x,480)}
+ for(let i=0;i<48;i++){tick();near(s.x,480+6.25*(i+1))}
+ near(m.travel,300)
+})
+test('Shell: ignitions capture two hero positions, never track, allow walking out',()=>{
+ for(const escape of [true,false]){
+  const {b,snap,tick,hits,m}=setup()
+  armShell(b,snap.p,'vent')
+  for(let i=1;i<=kindle;i++){
+   tick()
+   if(escape&&i>12)snap.p.y+=105/60
+   near(m.spots[0].y,295)
+   assert.equal(hits.length,0)
+  }
+  tick();assert.equal(hits.length,escape?0:1)
+  snap.p.x=685
+  while(m.time<55)tick()
+  assert.deepEqual(m.spots.map(p=>p.x),[820,685])
+  snap.p.x=780;tick()
+  assert.deepEqual(m.spots.map(p=>p.x),[820,685])
+ }
+})
+test('Shell: ring has open lanes, reaches opposite wall and leaves the impact gradually',()=>{
+ for(const heat of [0,3]){
+  const {b,m,s,snap,tick,hits}=setup()
+  m.heat=heat;armShell(b,snap.p,'stomp')
+  for(let i=0;i<104;i++)tick()
+  assert.equal(snap.arrows.length,0)
+  tick()
+  const shots=snap.arrows
+  assert.equal(hits.length,0)
+  assert.equal(shots.length,heat?18:14)
+  for(const [i,a] of shots.entries()){
+   assert.ok(a.shell&&a.remaining>=940&&a.speed===132)
+   near(Math.hypot(a.x-s.x,a.y-s.y),38)
+   if(i)near(a.a-shots[i-1].a,2*Math.PI/shots.length)
+  }
+  assert.ok(125*Math.sin(Math.PI/shots.length)>17)
+ }
+})
+test('Shell: vent reaches a distant hero only when the flames arrive',()=>{
+ const {b,snap,tick,hits,m}=setup()
+ armShell(b,snap.p,'vent')
+ for(let j=0;j<m.wind;j++){if(j===10)snap.p.x=690;if(j===66)snap.p.x=751;tick()}
+ snap.p.x=646
+ for(let j=0;j<20;j++)tick()
+ assert.equal(hits.length,0)
+ for(let j=20;j<36;j++)tick()
+ assert.deepEqual(hits,[1])
 })

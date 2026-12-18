@@ -1,3 +1,5 @@
+import {installDuelDriver} from './duel-driver.mjs'
+installDuelDriver()
 // Run from the repository root after prepare:game and packing the offline HTML.
 import {createCanvas,loadImage} from '@napi-rs/canvas'
 import {readFileSync} from 'node:fs'
@@ -33,32 +35,27 @@ for(let idle of [true,false])for(let boss=0;boss<2;boss++)for(let rank=0;rank<6;
  let {game,run,key}=select(boss,rank)
  let b=run.guardian,s=b.s,held={},cooling=0,dash=0,t=0,hits=[],hp=game.snapshot().health.hp
  for(;t<10800&&!s.defeated&&!game.snapshot().health.dead;t++){
-  const {p,arrows,health}=game.snapshot()
-  const m=b.shell||b.morel
-  const side=p.x<s.x?-1:1,dx=Math.abs(s.x-p.x),dy=p.y-s.y
-  let target=s.y-(boss?28:m.stage==='window'&&m.side===side?59:27)
-  const threat=arrows.find(a=>Math.abs(a.x-p.x)<91&&Math.abs(a.y-p.y)<35&&Math.cos(a.a)*(p.x-a.x)>0)
-  if(threat)target=p.y+(p.y>=threat.y?80:-80)
-  if(boss&&m.kind==='rush'&&(m.stage==='wind'&&m.time>7||m.stage==='active'))target=s.y+(s.y<319?134:-134)
-  if(m.stage==='cool')cooling++
-  if(boss&&rank===2&&m.stage==='wind'&&m.kind==='vent')target=s.y+(s.y<291?212:-212)
-  const cross=(s.x<260&&side<0||s.x>700&&side>0)&&Math.abs(dy)>58
-  const k=cross?-side:dx<199?side:dx>286?-side:0
-  const input={ArrowRight:side<0,ArrowLeft:side>0,KeyW:!idle&&p.y>target+3,KeyS:!idle&&p.y<target-3,KeyA:!idle&&k<0,KeyD:!idle&&k>0}
-  for(let n in input)if(!!held[n]!==input[n])key(n,input[n])
+  const snap=game.snapshot(),{health}=snap
+  const {input,shift}=duelDriver(b,snap,idle)
+  if(b.shell?.stage==='cool')cooling++
+  for(const name in input)if(!!held[name]!==input[name])key(name,input[name])
   held=input
-  if(!idle&&((m.kind==='rush'&&m.stage==='wind'&&m.time===27&&dx<200)||(m.cue?.kind==='head'&&m.cue.elapsed===30&&dx<155))){key('ShiftLeft',true);key('ShiftLeft',false);dash++}
+  if(shift){key('ShiftLeft',true);key('ShiftLeft',false);dash++}
   run.step()
   if(t%30===0)render(game,run)
+
   if(hp!==health.hp){hits.push(t);hp=health.hp}
  }
  console.log(idle?'static':'fight',boss,rank,s.defeated?'win':'loss',t,'boss',s.hp,'hp',game.snapshot().health.hp,'shots',game.snapshot().shots,'dash',dash,'cool',cooling,'hits',hits.join(','))
  if(idle){assert.ok(game.snapshot().health.dead);continue}
  assert.ok(s.defeated&&game.snapshot().health.hp>0)
+ // Count the reward before the hero can walk over it.
  const coins=run.drops.coins
+ assert.equal(run.drops.list(run.space.id).filter(v=>v.id==='guardian').length,1)
+ for(const name in held)if(held[name])key(name,false)
  for(let j=0;j<210;j++)run.step()
  assert.equal(run.drops.coins,coins)
  assert.equal(coins,boss&&!rank?0:2)
- assert.equal(run.drops.list(run.space.id).filter(v=>v.id==='guardian').length,1)
+ assert.ok(run.drops.list(run.space.id).filter(v=>v.id==='guardian').length<=1)
  assert.equal(game.snapshot().arrows.length,0)
 }

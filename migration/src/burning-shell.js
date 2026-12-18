@@ -5,9 +5,9 @@ const rad=Math.PI/180
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 const cycle=['stomp','fire','rush','stomp']
 const chains={2:['rush','stomp','fire','stomp'],3:['fire','stomp','rush','stomp']}
-const timing={stomp:[104,1,60,180],fire:[72,1,60,180],rush:[90,64,78,270],vent:[120,36,180,480]}
+const timing={stomp:[104,1,60,180],fire:[72,1,60,180],rush:[90,48,78,270],vent:[120,36,180,480]}
 export const rushWidth=52
-export const rushStep=3.5
+export const rushStep=6.25
 export function bindShell(b,actor){
  const s=b.s,gate=()=>b.shell.stage==='cool'?1:.55
  Object.assign(actor,{x:s.x,y:s.y,hp:s.hp,maxHP:s.maxHp,keeperHurtbox:{
@@ -44,33 +44,25 @@ function deliver(m,s){
   w.hp=0;m.delivered=m.age;m.heat=Math.min(3,m.heat+1)
  }
 }
-function flank(s,a,r){
- // Both markers stay in front. At the wall, slide inward along the
- // announced arc, never clamp an ember into the player's rear escape.
- const pts=[]
- for(const side of [-1,1]) {
-  search:for(let d=r-42;d>=94;d-=10)for(const offset of [55,47,38,30,22,18]){
-  const dir=a+offset*side*rad
-  const x=s.x+Math.cos(dir)*d,y=s.y+Math.sin(dir)*d
-  if(x>=60&&x<=900&&y>=85&&y<=490&&pts.every(p=>Math.hypot(x-p.x,y-p.y)>84)){
-   pts.push({x,y});break search
-  }
-  }
- }
- return pts
+// A target is sampled once per ignition. Walking out of the embers works
+// even after 12 ticks of reaction. Repeated casts never follow the hero.
+export const kindle=46
+export const poolLife=168
+function ignition(m,p){
+ if(m.spots.length===2)m.spots.shift()
+ m.spots.push({x:p.x,y:p.y,age:0,ttl:poolLife+kindle})
 }
 export function armShell(b,p,kind,second=false){
  const {shell:m,s,variant:{rank}}=b
  const [wind,active,recovery,cd]=timing[kind]
  if(!second||kind==='vent')m.actionId++
  m.wind=kind==='vent'&&rank===2?144:second&&kind==='fire'?42:wind
- Object.assign(m,{kind,active,recovery,cd,second,hit:false,marks:[],rays:[],travel:0})
+ Object.assign(m,{kind,active,recovery,cd,second,hit:false,rays:[],travel:0})
  enter(m,'wind',m.wind)
  if(kind==='vent'){
   if(m.runner)m.runner.hp=0
   m.radius=rank===2?222:186
   m.dir=aim(s,p)+(s.phase===2?-1:1)*(second?-1:1)*(rank===5?48:24)*rad
-  m.marks=flank(s,m.dir,m.radius)
   if(second)m.spots=[]
  }else if(kind==='fire'){
   if(!second){
@@ -78,11 +70,11 @@ export function armShell(b,p,kind,second=false){
    m.source={x:s.x+37*Math.cos(a),y:s.y-52+13*Math.sin(a)}
    m.dir=Math.atan2(p.y-30-m.source.y,p.x-m.source.x)
   }
-  m.rays=(rank===3?second?[20,35,50]:[-50,-35,-20]:[-50,-25,0,25,50]).map(x=>m.dir+x*rad)
+  m.rays=(rank===3?second?[12,24,36,48,60]:[-60,-48,-36,-24,-12]:[-60,-40,-20,0,20,40,60]).map(x=>m.dir+x*rad)
  }else{
   m.dir=aim(s,p)
   const dx=Math.cos(m.dir),dy=Math.sin(m.dir)
-  m.radius=m.heat>=3?156:142
+  m.radius=m.heat>=3?78:68
   m.distance=Math.min(active*rushStep,dx?(dx>0?870-s.x:90-s.x)/dx:Infinity,dy?(dy>0?463-s.y:130-s.y)/dy:Infinity)
  }
  s.aim=m.dir;s.attack=kind
@@ -123,15 +115,27 @@ export function inVent(x,y,a,r){
  const d=Math.hypot(x,y)
  return d<=r+1e-8&&x*Math.cos(a)+y*Math.sin(a)>=d*Math.cos(75*rad)-1e-8
 }
+export function ventFront(m,time=m.time){
+ return 28+(m.radius-28)*Math.min(1,time/m.active)
+}
+function launch(arrows,x,y,a,speed){
+ if(arrows.length>=48)return
+ arrows.push({x,y,a,speed,radius:6,remaining:990,damage:.5,spore:true,shell:true})
+}
 function activeTick(b,p,game,actors,arrows){
  const {s,shell:m,variant:{rank}}=b
  const x=p.x-s.x,y=p.y-s.y,dx=Math.cos(m.dir),dy=Math.sin(m.dir)
  let struck=false
- if(m.kind==='stomp')struck=Math.hypot(x,y)<=m.radius
- if(m.kind==='fire'){
-  for(const a of m.rays)if(arrows.length<48)
-   arrows.push({x:m.source.x,y:m.source.y+30,a,speed:135,radius:5,remaining:820,damage:.5,spore:true,keeperFire:true,shell:true})
+ if(m.kind==='stomp'){
+  struck=Math.hypot(x,y)<=m.radius
+  // A full ring with walkable lanes. Heat changes the spacing and rotation.
+  const count=m.heat>=3?18:14
+  for(let i=0;i<count;i++){
+   const a=m.dir+(i+(m.heat>=3?.5:0))*Math.PI*2/count
+   launch(arrows,s.x+Math.cos(a)*38,s.y+Math.sin(a)*38,a,132)
+  }
  }
+ if(m.kind==='fire')for(const a of m.rays)launch(arrows,m.source.x,m.source.y+30,a,152)
  if(m.kind==='rush'){
   const d=Math.min(rushStep,m.distance-m.travel),t=clamp(x*dx+y*dy,0,d)
   struck=Math.hypot(x-dx*t,y-dy*t)<=rushWidth
@@ -142,8 +146,8 @@ function activeTick(b,p,game,actors,arrows){
   }
  }
  if(m.kind==='vent'){
-  struck=inVent(x,y,m.dir,m.radius)
-  if(!m.time)m.spots=m.marks.map(v=>({...v,ttl:240}))
+  const front=ventFront(m,m.time+1)
+  struck=inVent(x,y,m.dir,front+12)&&Math.hypot(x,y)>=front-24
  }
  if(struck&&!m.hit){
   game.guardHit(m.kind==='vent'?(rank===2?1.5:1):.5,x,y);m.hit=true
@@ -159,7 +163,7 @@ export function tickShell(b,game){
  b.age++;m.age++;b.moving=false;b.flash=Math.max(0,b.flash-1)
  if(body.hp<s.hp){hurtGuardian(s,s.hp-body.hp);b.flash=6}
  if(!s.hp){
-  arrows.length=0;m.spots=[];m.marks=[];m.stage='death'
+  arrows.length=0;m.spots=[];m.stage='death'
   if(m.runner)m.runner.hp=0
   tickGuardian(s,p);m.update(b);return
  }
@@ -183,8 +187,10 @@ export function tickShell(b,game){
  if(!m.touch&&!['cool','intro','recover'].includes(m.stage)&&s.state!=='active'&&d<42){
   game.guardHit(.5,p.x-s.x,p.y-s.y);m.touch=true
  }
+ if(m.kind==='vent'&&m.stage==='wind'&&(m.time===0||m.time===54))ignition(m,p)
  for(const spot of m.spots){
-  if(Math.hypot(p.x-spot.x,p.y-spot.y)<=42)game.guardHit(.5,p.x-spot.x,p.y-spot.y)
+  spot.age++
+  if(spot.age>kindle&&spot.ttl>12&&Math.hypot((p.x-spot.x)/42,(p.y-spot.y)/31)<=1)game.guardHit(.5,p.x-spot.x,p.y-spot.y)
   spot.ttl--
  }
  m.spots=m.spots.filter(v=>v.ttl>0)

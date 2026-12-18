@@ -70,11 +70,11 @@ test('morel: a single connected body through eight walk cycles and a reversal',(
  }
 })
 test('morel: both sides of each strike stay attached across windup, contact and recovery',()=>{
- for(let row=0;row<8;row++)for(const side of [-1,1])for(const kind of ['head','overhead','triple']){
+ for(let row=0;row<8;row++)for(const side of [-1,1])for(const kind of ['wave','overhead','triple']){
   const b=boss(0),{s}=b
   s.aim=row*Math.PI/4
   const m=b.morel=new MorelMotion(s)
-  m.stage=kind==='triple'?'window':'head';m.side=-side;m.open=Number(kind==='triple')
+  m.stage=kind==='triple'?'window':'wave';m.side=-side;m.open=Number(kind==='triple')
   lockMorel(b,{x:s.x+190*Math.cos(s.aim),y:s.y+190*Math.sin(s.aim)},kind,side)
   const q=m.cue
   for(const f of [0,.38,.7,.84,.9,.95,1,1.08,1.29,1.6,1.99]){
