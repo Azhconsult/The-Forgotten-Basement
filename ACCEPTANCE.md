@@ -14,7 +14,7 @@
 | Бомба и взрыв | APPROVED замечания TECH 0.8.3 | docs/development/PRISON_083.md |
 | Шипастый споронос | APPROVED анимации/переходы | [стандарт](docs/development/BOSS_ANIMATION_STANDARD.md) |
 | Страж грибницы | APPROVED исправления помощников, ориентир качества; не приёмка всей сборки | [принятый просмотр](https://github.com/Azhconsult/The-Forgotten-Basement/tree/0d29d0930b9776fbb9a557ff1420f48814e1b4ce/migration/reports/arena-orange-test) |
-| Сморчок 0.9.4 | REJECTED художественная модель | историческая контрольная точка, не использовать |
+| Сморчок 0.9.4 | REJECTED художественная модель | исключена из рабочих деревьев; не искать и не восстанавливать |
 | Сморчок и Панцирь 0.9.5-rc.1 | AWAITING_USER_REVIEW, интегрированы как кандидаты | [дуэль](migration/reports/duo/README.md) |
 | Полная игра | Не принята, закрытая публикация отдельно | STATUS.md |
 
