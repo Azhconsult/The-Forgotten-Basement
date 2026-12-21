@@ -23,6 +23,7 @@ jobs:
       - run: npm run build
       - run: node --test migration/tests/c09*.test.mjs
       - uses: actions/upload-artifact@v4
+        if: github.event.repository.private == true
         with:
           name: Forgotten-offline
           path: |
