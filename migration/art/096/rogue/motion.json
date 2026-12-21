@@ -3,11 +3,11 @@
   "sheet": "motion.png",
   "cell": [
     120,
-    120
+    134
   ],
   "pivot": [
     60,
-    98
+    114
   ],
   "cols": 12,
   "tickRate": 60,
@@ -16,56 +16,56 @@
       "action": "walk",
       "view": "S",
       "row": 0,
-      "ticks": 26,
+      "ticks": 23,
       "loop": true
     },
     {
       "action": "walk",
       "view": "SW",
       "row": 1,
-      "ticks": 26,
+      "ticks": 23,
       "loop": true
     },
     {
       "action": "walk",
       "view": "W",
       "row": 2,
-      "ticks": 26,
+      "ticks": 23,
       "loop": true
     },
     {
       "action": "walk",
       "view": "NW",
       "row": 3,
-      "ticks": 26,
+      "ticks": 23,
       "loop": true
     },
     {
       "action": "walk",
       "view": "N",
       "row": 4,
-      "ticks": 26,
+      "ticks": 23,
       "loop": true
     },
     {
       "action": "walk",
       "view": "NE",
       "row": 5,
-      "ticks": 26,
+      "ticks": 23,
       "loop": true
     },
     {
       "action": "walk",
       "view": "E",
       "row": 6,
-      "ticks": 26,
+      "ticks": 23,
       "loop": true
     },
     {
       "action": "walk",
       "view": "SE",
       "row": 7,
-      "ticks": 26,
+      "ticks": 23,
       "loop": true
     },
     {
@@ -192,6 +192,76 @@
       "view": "S",
       "row": 25,
       "ticks": 108,
+      "loop": false
+    },
+    {
+      "action": "glide",
+      "view": "S",
+      "row": 26,
+      "ticks": 68,
+      "loop": true
+    },
+    {
+      "action": "glide",
+      "view": "SW",
+      "row": 27,
+      "ticks": 68,
+      "loop": true
+    },
+    {
+      "action": "glide",
+      "view": "W",
+      "row": 28,
+      "ticks": 68,
+      "loop": true
+    },
+    {
+      "action": "glide",
+      "view": "NW",
+      "row": 29,
+      "ticks": 68,
+      "loop": true
+    },
+    {
+      "action": "glide",
+      "view": "N",
+      "row": 30,
+      "ticks": 68,
+      "loop": true
+    },
+    {
+      "action": "glide",
+      "view": "NE",
+      "row": 31,
+      "ticks": 68,
+      "loop": true
+    },
+    {
+      "action": "glide",
+      "view": "E",
+      "row": 32,
+      "ticks": 68,
+      "loop": true
+    },
+    {
+      "action": "glide",
+      "view": "SE",
+      "row": 33,
+      "ticks": 68,
+      "loop": true
+    },
+    {
+      "action": "rise",
+      "view": "S",
+      "row": 34,
+      "ticks": 23,
+      "loop": false
+    },
+    {
+      "action": "land",
+      "view": "S",
+      "row": 35,
+      "ticks": 23,
       "loop": false
     }
   ]

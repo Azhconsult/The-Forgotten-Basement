@@ -124,6 +124,10 @@ items=replace(items,cut(" function init()", " return {reward:",items),"").replac
 door_walk=re.sub(r'^export ', '',Path('migration/src/dungeon-walk.js').read_text(),flags=re.M)
 obstacles='const buildObstacles=(()=>{'+re.sub(r'^export ', '',Path('migration/src/dungeon-obstacles.js').read_text(),flags=re.M)+'\nreturn buildObstacles})()'
 geometry=js('geometry')
+# Optional hero-only traversal. Other actors and shot/door checks retain the
+# original obstacle registry. Only the C08 preview installs a clearance hook.
+geometry=replace(geometry,'   if(d<gap){w.x=', '''   if(w===p&&w.clearLow?.(b,d,gap))continue
+   if(d<gap){w.x=''')
 geometry=replace(geometry,'  w.x=clamp(w.x,80,880);w.y=clamp(w.y,115,475)','  if(dungeonDoors&&w===p)Object.assign(w,limitDungeonWalk(w,w,dungeonDoors,dungeonSpace));else{w.x=clamp(w.x,80,880);w.y=clamp(w.y,115,475)}')
 code_walk='''if(dungeonDoors){
  const from={x:p.x,y:p.y},dx=x/n*sp*dt,dy=y/n*sp*dt,next=limitDungeonWalk(from,{x:from.x+dx,y:from.y+dy},dungeonDoors,dungeonSpace);

@@ -10,19 +10,23 @@ function draw(){
  const old=v.classic,duel=!!v.mode,p=v.p
  v.draw(stage,zoom)
  mirror.clearRect(0,0,460,410)
- mirror.save();mirror.translate(230,350);mirror.scale(3.65,3.65)
+ mirror.save();mirror.translate(230,350);const scale=3.65-v.glide.air*.68;mirror.scale(scale,scale)
  if(v.seat)stamp(mirror,images.rogue096,'bench',0,-39,108,79)
  else shadow(mirror,0,0,22,5)
  mirror.translate(-p.x,-p.y);v.game.hero(mirror);mirror.restore()
- const ui=[v.mode,old,v.sitting,v.prompt,v.total,!!v.absent,!!v.loot,v.gear.join(),v.blade,paused?frame:-1,rate,zoom].join('|')
+ const ui=[v.mode,old,v.glide.requested,!!v.glide.ticks,v.sitting,v.prompt,v.total,!!v.absent,!!v.loot,v.gear.join(),v.blade,paused?frame:-1,rate,zoom].join('|')
  if(previousUI===ui)return
  previousUI=ui
  el('play').textContent=v.done?'Повторить':paused?(duel&&!frame?'Начать бой':'Продолжить'):'Пауза'
  el('state').textContent=[v.prompt,paused&&!v.done?'Пауза · '+frame:''].filter(Boolean).join('   /   ')
+ el('compare').disabled=v.glide.requested||!!v.glide.ticks
+ el('fly').textContent=v.glide.requested?'Приземлиться · V':'Взлететь · V'
+ el('fly').disabled=old||v.sitting||!!v.loot||!!v.done
+ pressed(el('fly'),v.glide.requested)
  el('compare').textContent=old?'Новый герой':'Прежний герой'
  el('caption').textContent=old?'Прежний':'Разбойник'
  el('play').disabled=false
- el('rank').hidden=el('hint').hidden=!duel
+ el('rank').hidden=!duel
  el('previous').hidden=el('nextDir').hidden=el('weapons').hidden=el('clear').hidden=el('use').hidden=el('actions').hidden=duel
  el('previous').disabled=el('nextDir').disabled=v.sitting
  el('wardrobe').textContent=duel?'НАДЕТО В БОЮ':'ГАРДЕРОБ'
@@ -42,7 +46,7 @@ function start(mode){
  if(v&&!v.mode){wardrobe=v.gear;blade=v.blade}
  initial=[mode,el('rank').selectedIndex,wardrobe,blade,v?.classic||false]
  v=new Review(images,...initial)
- el('hint').textContent='Подойдите к предмету на полу, чтобы надеть его. Вещи из двора остаются в гардеробе.'
+ el('hint').textContent=!mode?'Нажмите V и перелетите через сундук справа внизу. Для посадки нажмите V ещё раз на свободном месте.':'Подойдите к предмету на полу, чтобы надеть его. Вещи из двора остаются в гардеробе.'
  frame=acc=0;last=null;log=[];paused=!!mode;zoom=1;draw()
 }
 function send(k,on=true){
@@ -101,6 +105,7 @@ async function boot(){
  el('rank').onchange=()=>{el('rank').blur();start(v.mode)}
  el('reset').onclick=()=>start(v.mode)
  el('compare').onclick=()=>{send('art',!v.classic);draw()}
+ el('fly').onclick=()=>{send('KeyV');draw()}
  el('play').onclick=pause
  el('slow').onclick=()=>{rate=rate===1?.25:1;draw()}
  el('zoom').onclick=()=>{zoom=zoom===1?2.45:1;draw()}
@@ -122,7 +127,7 @@ async function boot(){
    if(k==='Space'||k==='KeyP'){pause();return}
    if(k==='Comma'||k==='Period'){seek(k==='Comma'?-1:1);return}
   }
-  if(!paused&&/^(Key[WASDEF]|Arrow(Up|Down|Left|Right)|ShiftLeft)$/.test(k))send(k,down)
+  if(!paused&&/^(Key[WASDEFV]|Arrow(Up|Down|Left|Right)|ShiftLeft)$/.test(k))send(k,down)
  }
  window.onblur=()=>{if(!paused){paused=true;draw()}}
  start(0);requestAnimationFrame(loop)

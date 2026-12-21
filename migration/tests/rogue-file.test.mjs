@@ -32,6 +32,13 @@ test('C08: offline HTML, wardrobe comparison, action playback, rewind and both d
    click('prev');click('next')
    const same=motion===pic()
    key('KeyD',false);key('ArrowRight',false)
+   click('play');click('fly');run(6)
+   const floating=pic()
+   if(!el('compare').disabled||el('fly').getAttribute('aria-pressed')!=='true')throw Error('Glide not enabled')
+   click('prev');click('next')
+   if(pic()!==floating)throw Error('Glide rewind')
+   click('play');key('KeyV',true);key('KeyV',false);run(5)
+   if(el('compare').disabled)throw Error('Landing')
    click('eat');run(39)
    const sitting=el('sit').textContent==='Встать'
    click('take');run(60)
@@ -58,15 +65,16 @@ test('C08: Phaser opt-in displays hero and blade in the campaign',{skip:!executa
   await page.waitForFunction(()=>window.scene?.expedition?.guardian?.morel)
   const result=await page.evaluate(()=>{
    scene.game.loop.sleep()
+   scene.input.keyboard.emit('keydown',new KeyboardEvent('keydown',{code:'KeyV'}))
    lab.key('arrowright',true)
    for(let i=0;i<16;i++){
     scene.expedition.step()
     scene.game.step(performance.now(),0)
    }
    const texture=scene.textures.get('rogue096')
-   return [texture.key,texture.getFrameNames().length>4,lab.snapshot().projectiles.length>0]
+   return [texture.key,texture.getFrameNames().length>4,lab.snapshot().projectiles.length>0,!!lab.snapshot().p.clearLow]
   })
   assert.deepEqual(errors,[])
-  assert.deepEqual(result,['rogue096',true,true])
+  assert.deepEqual(result,['rogue096',true,true,true])
  }finally{await b.close()}
 })

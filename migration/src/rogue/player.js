@@ -1,3 +1,4 @@
+import {Glide,elevation} from './air.js'
 import {Motion} from './motion.js'
 import {drawRogue,blade} from './paint.js'
 export function outfit(wear){
@@ -50,12 +51,19 @@ function spark(c,kind,x,y,w,h){
 export function equipRogue(game,images,clothes=null){
  const img=images.rogue096,m=new Motion()
  const fx=game.effects.bind(game),step=game.step.bind(game)
- const rig={motion:m,action:{},enabled:true}
+ const glide=new Glide(),launches=new WeakMap()
+ const rig={motion:m,action:{},enabled:true,glide}
  let hold=null,source,pen,queue=[],i=0
  game.step=(...args)=>{
+  const before=game.snapshot()
+  glide.step(before.p,rig.enabled,before.health.dead)
   const result=step(...args)
   const {p,attack,lastRelease}=game.snapshot()
   m.advance(p,attack)
+  rig.action.air=glide.air
+  for(const shot of game.snapshot().projectiles){
+   if(shot.spec.shape==='knife'&&!launches.has(shot))launches.set(shot,elevation(glide.air,m.clock))
+  }
   if(!attack?.released)hold=null
   else if(!hold&&lastRelease)hold=[lastRelease.handX-p.x,lastRelease.handY-p.y]
   return result
@@ -82,9 +90,20 @@ export function equipRogue(game,images,clothes=null){
     if(kind&&queue.some(q=>q.spec.elements.includes(kind)))spark(c,kind,x,y,w,h)
     else c.fillRect(x,y,w,h)
    }
+   // Move the entire visual cast, including the elemental glow. Fade the
+   // apparent height over the opening stretch without changing hit positions.
+   const translate=(x,y)=>{
+    const shot=queue[i]
+    if(shot&&x===Math.round(shot.x)&&y===Math.round(shot.y)){
+     const u=Math.max(0,1-shot.age/.26)
+     y-=(launches.get(shot)||0)*u*u*(3-2*u)
+    }
+    c.translate(x,y)
+   }
    const methods=new Map()
    pen=new Proxy(c,{set(target,key,value){target[key]=value;return true},get(target,key){
     if(key==='drawImage')return draw
+    if(key==='translate')return translate
     if(key==='fillRect')return particle
     const v=target[key]
     if(typeof v!=='function')return v
@@ -112,6 +131,9 @@ export function candidate(images,town,city,field){
  }
  let underground,owner
  return {
+  flight(){
+   if(underground?.enabled)underground.glide.set(!underground.glide.requested)
+  },
   tick(){cityMotion.advance({...city.pos,dir:city.dir,moving:city.moving})},
   forest(fallback){
    roaming.enabled=active()
@@ -122,6 +144,7 @@ export function candidate(images,town,city,field){
     underground=equipRogue(game,images)
     owner=game
    }
+   underground.glide.set(false)
    underground.enabled=preview||active()
    return underground.enabled?underground.actor:fallback
   }

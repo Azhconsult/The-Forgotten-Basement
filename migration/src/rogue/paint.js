@@ -23,12 +23,32 @@ function part(c,img,key,a,b,w,extra){
 export function blade(c,img,index,x,y,angle,size=36){
  stamp(c,img,'blade'+index,x,y,size,size*.423,angle)
 }
+// Two small currents wind around the boots. A full-size mount would hide
+// the floor anchor, which is also the point used to pick up items.
+function wisps(c,q,t){
+ c.save();c.globalAlpha=q.air
+ for(const {toe,z} of q.legs){
+  const [x,y]=toe
+  const g=c.createRadialGradient(x,y-2,0,x,y-2,13)
+  g.addColorStop(0,'#96ffe39f');g.addColorStop(1,'#52daba00')
+  shadow(c,x,y-2,13,13,g)
+  for(let i=0;i<3;i++){
+   const k=(i/3+t/40+(z===1?.15:0))%1
+   const x1=x+Math.sin(k*5+t*.04+z)*6-z*3,y1=y+k*13
+   c.globalAlpha=q.air*(1-k)
+   c.strokeStyle=i===1?'#e4ffdc':'#70ffe0';c.lineCap='round';c.lineWidth=1.65-k
+   c.beginPath();c.moveTo(x1,y1-4);c.quadraticCurveTo(x1-z*2,y1-2,x1+z,y1+1);c.stroke()
+  }
+  c.globalAlpha=q.air
+ }
+ c.restore()
+}
 export function drawRogue(c,img,m,p,attack,gear={},action={}){
  const q=pose(m,p,attack,action)
  const {head,hips,center,legs,arms,dir,tilt,fx,fy,blow,reach,fall}=q
  const view=Math.min(dir,8-dir),mirror=dir>=1&&dir<=3?-1:1
- const walkView=Math.min(p.dir,8-p.dir),walkSign=p.dir>=1&&p.dir<=3?-1:1
- c.save();c.translate(p.x,p.y-q.seat*10)
+ const walkView=Math.min(q.walkDir,8-q.walkDir),walkSign=q.walkDir>=1&&q.walkDir<=3?-1:1
+ c.save();c.translate(p.x,p.y-q.seat*10-q.altitude)
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
  if(fall){c.translate(13*fall,0);c.rotate(-1.36*fall);c.translate(0,8*fall)}
  const arm=h=>{
@@ -54,13 +74,13 @@ export function drawRogue(c,img,m,p,attack,gear={},action={}){
   c.restore()
  }
  if(gear.back&&fy>=0)cloak()
- for(const {z,knee,toe,tilt:angle} of legs){
-  const hip=[hips[0]+z*fy*6,hips[1]-z*fx*2]
-  cord(c,hip,knee,11,'#48405a')
-  if(q.seat>0)shadow(c,knee[0],knee[1],5.9*q.seat,5.7*q.seat,'#594e64')
-  cord(c,knee,[toe[0],toe[1]-6],9.5,'#583b33')
-  const i=gear.feet?(walkView===1?2:walkView===3?4:walkView):walkView===3?4:walkView
-  stamp(c,img,(gear.feet?'iron':'boot')+i,toe[0],toe[1]+1,walkSign*(i===2?16.8:i===1?14:11.5),14.7,angle,.5,.95)
+ if(q.air)wisps(c,q,m.clock)
+ for(const {hip,knee,toe,tilt:angle} of legs){
+  // The upper leg overlaps the integrated boot cuff. The sole stays fixed.
+  cord(c,hip,knee,10.4,'#463042')
+  const i=walkView
+  stamp(c,img,(gear.feet?'iron':'boot')+i,toe[0],toe[1],walkSign*[11,13.4,15.2,12.6,11][i],
+   20,angle,[.5,.4,.35,.45,.5][i],.965)
  }
  for(const h of arms)if(!h.front)arm(h)
  stamp(c,img,(gear.torso?'armor':'torso')+view,...center,mirror*widths[view]*27.8,32,tilt)

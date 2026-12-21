@@ -369,6 +369,7 @@ class HeathScene extends Phaser.Scene{
    if(this.expedition){
     if(this.clock.paused||this.expedition.ended)return
     if(e.code==='Tab'){e.preventDefault();this.expedition.largeMap=!this.expedition.largeMap}
+    if(e.code==='KeyV'&&!e.repeat)hero?.flight()
     if(e.code==='F8'&&qa)this.expedition.diagnostic=!this.expedition.diagnostic
     if(e.code==='Escape')this.expedition.confirming=false
     if(e.code==='KeyX'){

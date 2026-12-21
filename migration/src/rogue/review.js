@@ -6,6 +6,7 @@ import {shellSeeds} from '../burning-shell.js'
 import {equipRogue} from './player.js'
 import {stamp,shadow} from './paint.js'
 const bench={x:296,y:216},bag={x:600,y:363},target={x:714,y:305}
+const chest={kind:'chest',x:730,y:406,radius:23,state:'intact'}
 const movement={KeyA:'a',KeyW:'w',KeyD:'d',KeyS:'s'}
 const keys={...movement,ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'}
 const elements=[[],['poison'],['fire'],['shadow']]
@@ -30,7 +31,7 @@ export class Review{
   }else{
    g.newRun(17)
    g.enter('quiet',0,false,{x:480,y:285,dir:0})
-   g.bindBlocks([],()=>{})
+   g.bindBlocks([chest],()=>{})
    for(const k of wardrobe)g.wear(k,false)
    this.weapon(blade)
   }
@@ -50,12 +51,14 @@ export class Review{
   if(this.mode||!elements[i])return
   this.blade=i;this.game.configure('elements',elements[i])
  }
+ get glide(){return this.rig.glide}
  get done(){return this.run&&(this.run.guardian.s.defeated||this.game.snapshot().death.finished)}
  get sitting(){return !!(this.seat||this.rest)}
  get p(){return this.game.snapshot().p}
  get gear(){return Object.values(this.game.snapshot().slots).filter(Boolean)}
  get prompt(){
   if(this.done)return this.run.guardian.s.defeated?'Победа':'Поражение'
+  if(this.glide.blocked&&!this.glide.requested)return 'Для посадки отлетите в сторону'
   if(this.mode)return this.feedback>0?'Предмет надет':''
   if(this.eat)return 'Перекус'
   if(this.sitting)return 'E · Встать     F · Яблоко'
@@ -70,7 +73,13 @@ export class Review{
  }
  input(k,on=true){
   if(k==='stop'){this.stop();return}
-  if(k==='art'){this.switchArt(on);return}
+  if(k==='art'){if(!this.glide.ticks&&!this.glide.requested)this.switchArt(on);return}
+  if(k==='KeyV'&&on&&!this.classic&&!this.done&&!this.sitting&&!this.loot){
+   if(this.goal)this.stop()
+   this.snack=false
+   this.glide.set(!this.glide.requested)
+   return
+  }
   if(!this.mode){
    if(k==='gear'&&gearKeys.includes(on)){this.game.wear(on,true);return}
    if(k==='weapon'){this.weapon(on);return}
@@ -80,19 +89,20 @@ export class Review{
     else if(distance(this.p,bag)<57)k='take'
    }
    if(k==='sit'&&on&&!this.classic){
-    this.stop()
+    this.glide.set(false);this.stop()
     if(this.sitting){this.rest=false;this.eat=0;this.snack=false}
     else this.goal=bench
     return
    }
    if(k==='KeyF'&&on&&!this.classic){
     if(this.eat)return
+    this.glide.set(false)
     if(!this.rest){this.stop();this.goal=bench}
     this.snack=true
     return
    }
    if(k==='take'&&on&&!this.absent){
-    this.stop();this.rest=false;this.snack=false;this.eat=0;this.goal=bag
+    this.glide.set(false);this.stop();this.rest=false;this.snack=false;this.eat=0;this.goal=bag
     return
    }
    if(k==='face'&&!this.sitting){
@@ -116,10 +126,18 @@ export class Review{
   if(this.feedback)this.feedback--
   const act=this.rig.action
   if(this.goal&&!this.seat&&!this.loot){
-   const q=this.goal,dx=q.x-p.x,dy=q.y-p.y
+   // Walk around the low practice chest on the way back from the right wall.
+   const q=this.goal
+   let dx=q.x-p.x,dy=q.y-p.y
+   if(p.x>chest.x-14&&p.y>chest.y-45&&!this.glide.ticks){
+    dx=p.x>=chest.x?0:Math.min(dx,-52)
+    dy=-60
+    if(p.y>chest.y&&Math.abs(p.x-chest.x)<42){dx=-65;dy=0}
+   }
    if(distance(p,q)<(q===bench?2.4:19)){
     this.stop()
-    if(q===bench){this.rest=true;p.dir=0}
+    if(this.glide.ticks){this.goal=q}
+    else if(q===bench){this.rest=true;p.dir=0}
     else {this.loot=1;p.dir=(Math.round(Math.atan2(-dx,dy)*4/Math.PI)+8)%8}
    }else{
     this.held={a:dx<-1.2,d:dx>1.2,w:dy<-1.2,s:dy>1.2}
@@ -171,14 +189,16 @@ export class Review{
   }else{
    c.drawImage(this.images.yard,0,0,960,540)
    const props=[
+    [chest.y,()=>{shadow(c,chest.x,chest.y,30,7);stamp(c,img,'chest',chest.x,chest.y,45,32,0,.5,1)}],
     [bench.y-5,()=>{shadow(c,bench.x,bench.y-12,59,12);stamp(c,img,'bench',bench.x,bench.y-39,108,79)}],
     [target.y,()=>{shadow(c,target.x,target.y,40,9);stamp(c,img,'dummy',target.x,target.y,72,89,Math.sin(this.shake)*this.shake*.007,.5,1)}],
     [bag.y,()=>{if(!this.absent){shadow(c,bag.x,bag.y,17,5);stamp(c,img,'bag',bag.x,bag.y-16,30,33)}}]
    ]
-   for(const [y,draw] of props)if(y<=p.y)draw()
-   this.fore=props.filter(([y])=>y>p.y)
+   const depth=p.y+this.glide.air*45
+   for(const [y,draw] of props)if(y<=depth)draw()
+   this.fore=props.filter(([y])=>y>depth)
   }
-  if(!g.snapshot().health.dead&&!this.seat)shadow(c,p.x,p.y-1,18,5)
+  if(!g.snapshot().health.dead&&!this.seat)shadow(c,p.x,p.y-1,18-4*this.glide.air,5-this.glide.air,this.glide.air>0?'#27192a6e':'#37201c59')
   g.hero(c)
   if(run)g.actors(c,true)
   else for(const [,draw] of this.fore)draw()
