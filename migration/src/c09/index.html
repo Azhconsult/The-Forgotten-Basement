@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мастерская героев · The Forgotten Basement</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5e7cc;background:radial-gradient(ellipse at 38% 30%,#2b3639,#14191f 76%);font:15px system-ui,Arial,sans-serif;min-height:100vh}
+main{width:min(1170px,96%);margin:auto;padding:20px 0}
+header,.row,.line,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:16px}
+h1,h2{font-family:Georgia,serif;margin:0;font-weight:600}h1{font-size:30px}h2{font-size:22px}
+small,.tiny,footer{font-size:12px;color:#b9c3be}small{color:#dfb46f;font-size:10px;font-weight:bold;letter-spacing:2.4px}
+button,select{border:1px solid #495153;background:#30393e;border-radius:8px;color:#ede4cf;cursor:pointer;padding:9px 13px;font:inherit;font-weight:500;transition:background .12s}
+button:hover,select:hover{background:#465054;border-color:#cfac6c}
+:focus-visible{outline:2px solid #ffdc92;outline-offset:2px}
+button.on,.gold{background:#ecc789;color:#352415;border-color:#ffdf9c;font-weight:650}
+.gold:hover,button.on:hover{background:#f8dca8}
+#crew{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.family{text-align:center;background:#20292e;border:1px solid #3b4448;border-radius:12px;padding:7px}
+.family span{display:block;color:#d4cbba;font-size:13px;font-weight:600;letter-spacing:.3px;margin-bottom:5px}
+.family div{display:flex;gap:5px}
+.family button{padding:0;flex:1;min-width:0;height:62px;background:linear-gradient(#3c4748,#30373c)}
+.family button.on{background:linear-gradient(#f6d69d,#b38a58);box-shadow:0 0 0 1px #ffda92 inset}
+.family canvas{height:100%;width:100%;object-fit:contain;display:block}
+article{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}
+section,aside{border-radius:16px;border:1px solid #454c4e;background:#20292e;overflow:hidden}
+#stage{position:relative;background:radial-gradient(ellipse at 50% 43%,#fff0c9 0,#e2bf8e 66%,#b58d65 100%);isolation:isolate}
+#stage:before{content:"";position:absolute;inset:9px;border:1px solid #88643766;border-radius:9px;pointer-events:none}
+#screen{width:100%;display:block;touch-action:none;cursor:grab}
+#stage nav{position:absolute;top:17px;left:50%;transform:translateX(-50%);white-space:nowrap;gap:3px;background:#3e3127eb;border-radius:10px;padding:3px}
+nav button{font-size:13px;background:transparent;border-color:transparent;padding:7px 12px}
+#caption{position:absolute;bottom:19px;left:23px;font:600 16px Georgia;color:#52391f}
+#turn{position:absolute;bottom:17px;right:19px;display:grid;grid-template-columns:repeat(3,30px);gap:2px}
+#turn button{padding:0;height:29px;font-size:18px;border:0;background:#f9e3b585;color:#60452c}
+#turn button.on{background:#513924;color:#ffe0a6}
+#turn button:hover{background:#ad8058;color:white}
+#deck{padding:16px 19px}
+#deck select{width:auto}
+#deck .row{justify-content:flex-start}
+#play{min-width:90px}
+#counter{font:13px monospace;white-space:nowrap;color:#eccc96}
+input{accent-color:#e4ba78;min-width:0;flex:1;cursor:pointer}
+.line{margin-top:13px}
+aside{padding:18px;display:flex;flex-direction:column;gap:13px}
+aside .row{margin-bottom:2px}
+aside button{font-size:13px;padding:8px}
+label{display:flex;align-items:center;justify-content:space-between;color:#cdd3cc;font-size:14px;gap:6px}
+select{font-size:14px;padding:9px 10px;width:62%}
+#actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#actions button{font-size:14px}
+hr{margin:1px 0;border:0;border-bottom:1px solid #41494c}
+#extras{display:flex;gap:6px}#extras button{flex:1}
+footer{padding:14px 2px;flex-wrap:wrap}
+@media(max-width:950px){article{grid-template-columns:minmax(0,1fr) 284px}aside{padding:12px;gap:9px}#deck .row{flex-wrap:wrap}#turn{grid-template-columns:repeat(3,25px)}#turn button{height:25px}section{align-self:start}}
+@media(max-width:760px){article{display:flex;flex-direction:column}section,aside{width:100%}main{padding-top:10px}#crew{gap:4px}h1{font-size:23px}small{letter-spacing:1px}.family{padding:3px}.family span{font-size:11px}.family button{height:42px}.family div{gap:2px}#stage nav{top:9px}nav button{font-size:11px;padding:5px 8px}#caption{font-size:12px;bottom:12px;left:14px}#turn{bottom:12px;right:12px;grid-template-columns:repeat(3,21px)}#turn button{height:21px;font-size:14px}#deck{padding:10px}#deck button,#deck select{padding:7px;font-size:12px}#actions{grid-template-columns:repeat(3,1fr)}header button{font-size:12px}#play{min-width:65px}}
+</style>
+<main><header><div><small>THE FORGOTTEN BASEMENT</small><h1>Мастерская героев</h1></div><button id="save">↓ Кадр PNG</button></header>
+<div id="crew"></div>
+<article><section>
+<div id="stage"><canvas id="screen" width="1600" height="920"></canvas>
+<nav id="views"><button class="on">Модель</button><button>8 ракурсов</button><button>Рядом с боссами</button></nav>
+<div id="caption">Загрузка…</div><div id="turn"></div></div>
+<div id="deck"><div class="row"><button id="prev" title="Кадр назад">−1</button><button id="play" class="gold">Пауза</button><button id="next" title="Кадр вперёд">+1</button>
+<select aria-label="Скорость" id="speed"><option value=".25">× 0,25</option><option value=".5">× 0,5</option><option value="1" selected>× 1</option><option value="1.5">× 1,5</option></select>
+<input type="range" min="0" max="47" id="seek" value="0" aria-label="Кадр"><div id="counter"></div></div>
+<div class="line tiny"><span>Пробел — пауза · ← → кадры · WASD — поворот</span><button id="spin">Автоповорот</button></div></div>
+</section>
+<aside><div class="row"><h2>Снаряжение</h2><button id="reset">Сбросить</button></div>
+<label>Одежда<select id="coat"><option>По эскизу</option><option>Кожа</option><option>Латы</option><option>Рваная туника</option></select></label>
+<label>Оружие<select id="weapon"><option value="none">Свободная рука</option><option value="sword">Меч</option><option value="axe">Топор</option><option value="hammer">Молот</option><option value="pick">Кирка</option></select></label>
+<label>Сапоги и рукавицы<select id="metal"><option>Кожа</option><option>Сталь</option></select></label>
+<label>Волосы<select id="dye"><option>Исходные</option><option>Медные</option><option>Пепельные</option><option>Сливовые</option></select></label>
+<label>Выражение<select id="expression"><option>Боевое</option><option>Спокойное</option><option>Радость</option></select></label>
+<div id="extras"><button id="helmet">Шлем</button><button id="shield">Щит</button><button id="scarf" class="on">Шарф</button></div>
+<hr><h2>Движение</h2><div id="actions"></div>
+<div class="tiny" id="hint"></div></aside></article>
+<footer><span>PAPERDOLL · C09 · 0.9.7-rc.1</span><span id="status">10 героев · 8 направлений</span></footer>
+</main><script>/*CODE*/</script></html>
