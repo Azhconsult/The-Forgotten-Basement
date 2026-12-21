@@ -4,6 +4,7 @@
 
 | Компонент | Статус / границы | Эталон |
 |---|---|---|
+| C08 Разбойник 0.9.6-rc.1 | REVIEW · сменные слои, бросок, движение, посадка и еда во дворе. Включение только по параметру | [Проверка](migration/reports/rogue/README.md) |
 | C07 Разбойник V5.5.6 | APPROVED исходная модель; защищённые кадры | fantasy/data/approved-hero-png-sha256.json |
 | EN02 V5.6.1 | APPROVED бой; более поздняя графика V5.6.3 не подтверждена | fantasy/src/wolf-logic-v561-reference.js |
 | ART-001 v3 | APPROVED композиция | docs/fantasy/research/ART-001-rogue-room-style-key.md |
