@@ -13,15 +13,15 @@ test('C09 · saves before model selection and isolation of the two wardrobes',()
  const s=fresh()
  delete s.model;delete s.dye
  assert.ok(valid(s))
- Object.assign(s,{model:10,dye:1});assert.equal(valid(s),false)
- for(let model=0;model<10;model++){
+ Object.assign(s,{model:22,dye:1});assert.equal(valid(s),false)
+ for(let model=0;model<22;model++){
   Object.assign(s,{model,dye:model%4})
   assert.ok(valid(s))
   s.wear.tool='pickaxe';s.wear.coat='order'
   const hub=equipment(s),run=equipment(s,{}),plate=equipment(s,{torso:'vest',legs:'boots',head:'crown'})
   assert.equal(hub.id,model);assert.equal(run.id,model);assert.equal(run.weapon,'none')
   assert.equal(hub.weapon,'pick');assert.equal(hub.coat,2);assert.equal(run.coat,0)
-  assert.ok(plate.crown&&plate.metal&&plate.coat===2)
+  assert.ok(plate.crown&&plate.metal===+(model<20)&&plate.coat===2)
  }
  assert.deepEqual(Array.from({length:8},(_,d)=>direction(d)),[0,7,6,5,4,3,2,1])
 })
@@ -38,14 +38,15 @@ test('C09 · 24 actual first-floor fights resolve the chosen boss, rank, art and
   assert.equal(campaign.purse.transferable,0)
  }
 })
-test('C09 · ten actors in the world and while firing. Cache stays bounded',async()=>{
+test('C09 · 22 actors in the world and while firing. Cache stays bounded',async()=>{
  globalThis.document={createElement:()=>createCanvas(1,1)}
  try{
   const images=Object.fromEntries(await Promise.all(['skin','hair','face','kit'].map(async k=>['c09'+k,await loadImage('migration/art/c09/atlas/'+k+'.png')])))
+  images.c10kin=await loadImage('migration/art/c10/atlas/kin.png')
   images.rogue096=await loadImage('migration/art/096/rogue/rogue.png')
   const town={s:fresh()},wardrobe={},g=game(),heroes=gameHeroes(images,town,wardrobe,g)
   const c=createCanvas(960,540).getContext('2d')
-  for(let i=0;i<10;i++){
+  for(let i=0;i<22;i++){
    town.s.model=i
    for(const job of ['mining','smithing',null]){
     town.s.wear.tool=job==='mining'?'pickaxe':'hammer'
@@ -69,7 +70,7 @@ test('C09 · ten actors in the world and while firing. Cache stays bounded',asyn
 })
 const file='dist/Forgotten.html'
 const executablePath=process.env.BROWSER_PATH||['/usr/bin/google-chrome','/usr/lib/chromium/chromium'].find(existsSync)
-test('C09 · boot offline, choose all ten, save, reload, fire, fight, retry, return to city',{skip:!executablePath||!existsSync(file),timeout:120000},async()=>{
+test('C09 · boot offline, choose all 22, save, reload, fire, fight, retry, return to city',{skip:!executablePath||!existsSync(file),timeout:120000},async()=>{
  const b=await chromium.launch({executablePath,headless:true,args:['--disable-gpu','--no-sandbox']})
  const errors=[]
  try{
@@ -82,10 +83,22 @@ test('C09 · boot offline, choose all ten, save, reload, fire, fight, retry, ret
   const open=()=>p.click('#choose-hero')
   mkdirSync('dist/c09',{recursive:true})
   const snap=async name=>p.screenshot({path:'dist/c09/'+name+'.png'})
-  for(let i=0;i<10;i++){
-   await open();await p.click('[data-model="'+i+'"]')
+  for(let i=0;i<22;i++){
+   await open();if(i===10)await p.click('#hero-new');await p.click('[data-model="'+i+'"]')
    await p.selectOption('#hero-class',String(i%8))
    if(i===4)await snap('lineup')
+   if(i===14){
+    await snap('kindred')
+    await p.click('#hero-studio summary')
+    await p.selectOption('#hero-clip','fly')
+    await p.click('#hero-prev')
+    await p.click('#hero-next')
+    await p.click('#hero-left')
+    assert.match(await p.textContent('#hero-name'),/СЗ|ЮЗ/)
+    await p.selectOption('#hero-outfit',{index:1})
+    await snap('wing')
+    await p.click('#hero-studio summary')
+   }
    await p.click('#hero-apply')
    assert.equal((await state()).model,i)
   }

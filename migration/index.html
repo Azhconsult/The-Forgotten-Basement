@@ -42,6 +42,17 @@ body.world{background:radial-gradient(ellipse at 50% 35%,#263630,#0d1516 76%);di
 #heroes hr{border:0;border-bottom:1px solid #856e486e;margin:16px 0}
 #heroes p{font-size:13px;margin:9px 0 1px;color:#c9c6af}
 @media(max-width:620px){#heroes{padding:12px}#heroes .choices{grid-template-columns:1fr 1fr}#heroes .choices button{grid-column:1/-1}#heroes .lineup{gap:3px}#heroes .lineup button{font-size:10px}}
+#heroes .lineup.new{grid-template-columns:repeat(6,1fr)}
+#heroes .lineup button[hidden]{display:none}
+#heroes .lineup.new button{font-size:12px}
+#heroes .bands{display:flex;align-items:center;gap:8px;margin:9px 0}
+#heroes .bands button[aria-pressed=true]{color:#2c2313;background:#e6c183}
+#heroes summary{cursor:pointer;color:#e6c183;margin-bottom:12px}
+#heroes .kin-preview{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:16px;margin-bottom:14px}
+#heroes .kin-preview canvas{height:auto;max-height:300px;background:radial-gradient(#666249,#262c28);border-radius:8px}
+#heroes .kin-preview label{margin:8px 0}
+#heroes .kin-preview .bands>*{flex:1;text-align:center;white-space:nowrap}
+@media(max-width:620px){#heroes .lineup.new{grid-template-columns:repeat(3,1fr)}#heroes .lineup.new button:nth-child(n){grid-row:auto}#heroes .kin-preview{grid-template-columns:1fr}#heroes .kin-preview canvas{max-height:210px}}
 </style></head>
 <body class="world"><main><header><small>THE FORGOTTEN BASEMENT</small><span id="build"></span></header>
 <h1>Оплот Странников</h1>

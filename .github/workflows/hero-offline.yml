@@ -4,6 +4,8 @@ on:
     branches: [dev/phaser-migration]
     paths:
       - 'migration/src/c09/**'
+      - 'migration/src/c10/**'
+      - 'migration/tools/c10/offline.mjs'
       - 'migration/tests/c09-game.test.mjs'
       - '.github/workflows/hero-offline.yml'
 permissions:
@@ -32,3 +34,19 @@ jobs:
             dist/c09/*.png
           retention-days: 30
           if-no-files-found: error
+      - name: Identify the incremental offline release
+        id: edition
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Restore the exact previous Phaser shell for the C10 delivery test
+        if: steps.edition.outputs.version == '0.9.8-rc.1'
+        uses: actions/checkout@v4
+        with:
+          ref: ac5db07bb3f3efe8509ed7ef1097e498e9a69bd5
+          path: .c10-base
+          persist-credentials: false
+      - name: Check the downloadable file separately in offline Chrome
+        if: steps.edition.outputs.version == '0.9.8-rc.1'
+        run: |
+          (cd .c10-base && npm ci --no-audit --no-fund && npm run build)
+          node migration/tools/c10/offline.mjs .c10-base/dist/Forgotten.html dist/Forgotten.html
+          node --test --test-name-pattern='boot offline' migration/tests/c09-game.test.mjs

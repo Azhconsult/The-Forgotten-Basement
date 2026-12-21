@@ -1,3 +1,4 @@
+import {count as modelCount} from './c10/roster.js'
 import {recordVictory,type Victory} from './chronicle'
 import {type HubWorld,CITY_SCALE,passable,type Point} from './hub-world'
 import {places,actors,dist,path,type Place} from './town'
@@ -241,7 +242,7 @@ export class Town{
  chooseHero?:()=>void
  get working(){return !!this.job}
  selectHero(model:number,dye:number,style:number){
-  if(this.job||!Number.isInteger(model)||model<0||model>9||!Number.isInteger(dye)||dye<0||dye>3||!Number.isInteger(style)||style<0||style>7)return false
+  if(this.job||!Number.isInteger(model)||model<0||model>=modelCount||!Number.isInteger(dye)||dye<0||dye>3||!Number.isInteger(style)||style<0||style>7)return false
   Object.assign(this.s,{model,dye,style,fit:'human'})
   this.save();this.refresh()
   return true

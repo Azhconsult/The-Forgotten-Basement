@@ -1,3 +1,6 @@
+import {kindred} from '../c10/kin.js'
+import kinMap from '../../art/c10/atlas/kin.json' with {type:'json'}
+export {races} from '../c10/roster.js'
 import {actorKit,defaultLook} from './actor.js'
 import heads from '../../art/c09/atlas/heads.json' with {type:'json'}
 import parts from '../../art/c09/atlas/kit.json' with {type:'json'}
@@ -7,13 +10,13 @@ import {stamp,blade} from '../rogue/paint.js'
 import {selectBoss} from '../boss-pool.js'
 
 export const heroURLs={
+ c10kin:new URL('../../art/c10/atlas/kin.png',import.meta.url).href,
  c09skin:new URL('../../art/c09/atlas/skin.png',import.meta.url).href,
  c09hair:new URL('../../art/c09/atlas/hair.png',import.meta.url).href,
  c09face:new URL('../../art/c09/atlas/face.png',import.meta.url).href,
  c09kit:new URL('../../art/c09/atlas/kit.png',import.meta.url).href,
  rogue096:new URL('../../art/096/rogue/rogue.png?no-inline',import.meta.url).href
 }
-export const races=['Человек','Нежить','Эльф','Орк','Гоблин']
 export const direction=d=>(8-d)%8
 export const sparring=[[109,25,22,18,280,9],[3,120,61,14,135,158],[106,367,227,205,437,35],[8,43,185,157,450,34]]
 export function opponent(id,rank){
@@ -27,7 +30,7 @@ export function equipment(s,slots){
  const o={...defaultLook,id:s.model,dye:s.dye}
  if(slots){
   const has=k=>Object.values(slots).includes(k)
-  return {...o,coat:has('vest')?2:0,metal:+has('boots'),arms:+has('bracers'),helmet:+has('hood'),crown:has('crown'),mask:has('mask'),lens:has('monocle')}
+  return {...o,coat:has('vest')?2:0,metal:+(s.model<20&&has('boots')),arms:+has('bracers'),helmet:+has('hood'),crown:has('crown'),mask:has('mask'),lens:has('monocle')}
  }
  const w=s.wear
  const cut=s.cut==='auto'?w.coat:s.cut
@@ -38,11 +41,11 @@ export function equipment(s,slots){
 // The game's Display converts drawImage into Phaser sprites. Recycle the same
 // canvas sources so an outfit change cannot accumulate new Phaser textures.
 export function gameHeroes(images,town,wardrobe,field){
- const kit=actorKit({skin:images.c09skin,hair:images.c09hair,face:images.c09face,kit:images.c09kit},heads,parts)
+ const kit=actorKit({skin:images.c09skin,hair:images.c09hair,face:images.c09face,kit:images.c09kit},heads,parts,kindred(images.c10kin,kinMap))
  const cache=new Map(),rigs=new WeakMap()
  let active=null
  function draw(c,o,action,dir,frame,x,y,size,options={}){
-  const k=[JSON.stringify(o),action,dir,frame,options.stride,options.gait,options.air,options.shape,options.grip?.join(','),options.released].join('/')
+  const k=[JSON.stringify(o),action,dir,frame,options.walk,options.stride,options.gait,options.air,options.shape,options.grip?.join(','),options.released].join('/')
   let a=cache.get(k)
   if(a)cache.delete(k)
   else{
@@ -160,7 +163,12 @@ export function gameHeroes(images,town,wardrobe,field){
   dungeon(game,fallback){return attach(game,false,fallback)},
   laboratory(game){game.setDoll(attach(game,false,town.s.fit==='troll'?wardrobe.combatTroll:undefined))},
   flight(){if(active?.enabled)active.glide.set(!active.glide.requested)},
-  preview(c,id,dye,x,y,size){draw(c,{...defaultLook,id,dye},'idle',0,0,x,y,size)},
+  preview(c,id,dye,x,y,size,action='idle',dir=0,frame=0,look={}){
+   const o={...defaultLook,...look,id,dye}
+   if(action==='throw'||action==='take'||action==='fly'){
+    kit.paint(c,o,action,dir,frame,x,y,action==='throw'?size*.72:size)
+   }else draw(c,o,action,dir,frame,x,y,size)
+  },
   clear(){cache.clear();kit.clear()},get cacheSize(){return cache.size}
  }
 }

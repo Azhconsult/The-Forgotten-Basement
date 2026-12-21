@@ -1,3 +1,4 @@
+import {count as modelCount} from './c10/roster.js'
 import {blankLedger,validLedger} from './chronicle.ts'
 import catalog from '../../fantasy/data/relics.json' with {type:'json'}
 export type Relic=`IT-${string}`
@@ -33,7 +34,7 @@ export function fresh(){
 export type State=ReturnType<typeof fresh>
 export function valid(s:State){
  const nat=(n:number)=>Number.isSafeInteger(n)&&n>=0
- return s&&(s.model===undefined||nat(s.model)&&s.model<10)&&(s.dye===undefined||nat(s.dye)&&s.dye<4)&&(s.ledger===undefined||validLedger(s.ledger))&&(s.style===undefined||Number.isInteger(s.style)&&s.style>=0&&s.style<8)&&(s.prisonOpen===undefined||typeof s.prisonOpen==='boolean')&&(s.cityBombs===undefined||nat(s.cityBombs)&&s.cityBombs<=3)&&(s.receipts===undefined||Array.isArray(s.receipts)&&s.receipts.every(k=>typeof k==='string'))&&['auto','guard','ranger','sage','base'].includes(s.cut)&&['human','troll'].includes(s.fit)&&['available','active','complete'].includes(s.quest)&&nat(s.coins)
+ return s&&(s.model===undefined||nat(s.model)&&s.model<modelCount)&&(s.dye===undefined||nat(s.dye)&&s.dye<4)&&(s.ledger===undefined||validLedger(s.ledger))&&(s.style===undefined||Number.isInteger(s.style)&&s.style>=0&&s.style<8)&&(s.prisonOpen===undefined||typeof s.prisonOpen==='boolean')&&(s.cityBombs===undefined||nat(s.cityBombs)&&s.cityBombs<=3)&&(s.receipts===undefined||Array.isArray(s.receipts)&&s.receipts.every(k=>typeof k==='string'))&&['auto','guard','ranger','sage','base'].includes(s.cut)&&['human','troll'].includes(s.fit)&&['available','active','complete'].includes(s.quest)&&nat(s.coins)
  &&(['mining','smithing'] as const).every(k=>nat(s.rank[k])&&s.rank[k]<4&&nat(s.skills[k])&&s.skills[k]<=ranks[s.rank[k]])
  &&Array.isArray(s.cells)&&s.cells.length===16&&s.cells.every(i=>i===null||Object.hasOwn(items,i)&&s.bag[i])
  &&Object.keys(s.bag).every(k=>nat(s.bag[k as Item]!)&&s.cells.filter(i=>i===k).length===1)
