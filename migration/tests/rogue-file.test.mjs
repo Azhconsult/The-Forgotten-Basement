@@ -12,7 +12,12 @@ test('C08: offline HTML, wardrobe comparison, action playback, rewind and both d
   page.on('request',req=>{if(!/^(file|data|blob):/.test(req.url()))errors.push(req.url())})
   await page.addInitScript(()=>{window.requestAnimationFrame=f=>{window.frameCallback=f;return 1}})
   await page.goto(pathToFileURL('migration/reports/rogue/Rogue-Workshop.html').href)
-  await page.waitForFunction(()=>!document.getElementById('play').disabled,null,{polling:100})
+  for(let i=0;i<200&&await page.locator('#play').isDisabled();i++){
+   if(errors.length)break
+   await new Promise(resolve=>setTimeout(resolve,75))
+  }
+  assert.deepEqual(errors,[])
+  assert.equal(await page.locator('#play').isDisabled(),false,await page.locator('#state').textContent())
   const result=await page.evaluate(()=>{
    const el=id=>document.getElementById(id),click=id=>el(id).click()
    const key=(code,down)=>dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}))
