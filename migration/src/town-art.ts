@@ -27,6 +27,7 @@ export function phase(ms:number,times:number[]){
  return 0
 }
 export class TownArt{
+ player?: (c:C,s:State,w:HubWorld|undefined,job:Trade|undefined,progress:number)=>void
  private cache
  private assets
  constructor(private images:Record<string,HTMLImageElement>,textures:Phaser.Textures.TextureManager,private display:Display){
@@ -111,6 +112,14 @@ export class TownArt{
   c.restore()
  }
  hero(c:C,s:State,w?:HubWorld,job?:Trade,elapsed=0){
+  if(this.player&&s.fit==='human'){
+   this.player(c,s,w,job,elapsed%cycle/cycle)
+   if(job&&w&&phase(elapsed,clip.frame_ms)===clip.event.phase){
+    const p=places[job==='mining'?'ore':'anvil']
+    this.stamp(c,job==='mining'?5:2,(p.x-w.pos.x)/.72,(p.y-w.pos.y-32)/.72,60)
+   }
+   return
+  }
   const d=w?(8-w.dir)%8:0,fit=s.fit,r=rig[fit],large=fit==='troll',wear=s.wear
   const kit=wear.coat||'linen'
   const page=this.page(fit,[kit,+!!wear.armor,+!!wear.back,kit==='linen'?'base':s.cut!=='auto'?s.cut:kit==='order'?'ranger':'auto'].join(':'),d)

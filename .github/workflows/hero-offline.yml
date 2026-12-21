@@ -1,0 +1,33 @@
+name: Hero offline build
+on:
+  push:
+    branches: [dev/phaser-migration]
+    paths:
+      - 'migration/src/c09/**'
+      - 'migration/tests/c09-game.test.mjs'
+      - '.github/workflows/hero-offline.yml'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: node --test migration/tests/c09*.test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Forgotten-offline
+          path: |
+            dist/Forgotten.html
+            dist/build.json
+            dist/c09/*.png
+          retention-days: 30
+          if-no-files-found: error

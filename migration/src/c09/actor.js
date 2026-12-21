@@ -47,23 +47,23 @@ export function actorKit(images,meta,parts){
   if(heads.size>=32)heads.delete(heads.keys().next().value)
   heads.set(k,canvas);return canvas
  }
- function paint(c,look,action,dir,frame,x=0,y=0,size=340){
+ function paint(c,look,action,dir,frame,x=0,y=0,size=340,live=null){
   const len=clips[action][0],t=((frame%len+len)%len)/len
   const shift=action==='shift',changed=shift&&t>=.25&&t<.75
   const o=changed?{...look,id:(look.id+2)%10}:look
   const [height,width,shoulder,palm,gap,bulk]=rigs[o.id],race=o.id>>1
   const d=dir>4?8-dir:dir,flip=dir>4?-1:1,dx=sin(d*pi/4),dy=cos(d*pi/4),rear=d>2
-  const flight=action==='fly',running=action==='run',moving=action==='walk'||running
+  const flight=action==='fly'||!!live?.air,running=action==='run',moving=action==='walk'||running||!!live?.walk
   const melee=action==='strike'||action==='pick',toss=action==='throw',loot=action==='take',drink=action==='drink'
-  const beat=2*pi*t,swing=moving?sin(beat):0,lift=moving?Math.abs(swing):0,breathe=sin(beat)
+  const beat=2*pi*(live?.stride??t),swing=moving?sin(beat):0,lift=moving?Math.abs(swing):0,breathe=sin(beat)
   const reach=melee||toss?key(t,[[0,0],[.28,-.48],[.48,1],[.6,.89],[.9,0]]):0
   const bend=loot?key(t,[[0,0],[.15,.18],[.4,1],[.5,1],[.73,0],[1,0]]):0
   const sip=drink?key(t,[[0,0],[.3,1],[.65,1],[.94,0]]):0
-  const float=flight?49+8*breathe:0,impact=Math.max(reach,0)
+  const float=live?.air?0:flight?49+8*breathe:0,impact=Math.max(reach,0)
   const sink=bend*48+impact*13+(moving?-lift*(running?11:6):breathe*2)
   const hips=sink*.74,lean=dx*(bend*25+reach*24+(running?16:0))+swing*3
   const neck=-height+sink,torso=neck+7
-  const item=action==='pick'?'pick':toss?'axe':melee&&o.weapon==='none'?'sword':loot||drink?'potion':o.weapon
+  const item=live&&(toss||loot)?'none':action==='pick'?'pick':toss?'axe':melee&&o.weapon==='none'?'sword':loot||drink?'potion':o.weapon
   function stamp(name,x,y,r=0,w=1,h=1){
    const [u,v,a,b,l,m]=parts[name]
    c.save();c.translate(x,y);c.rotate(r);c.scale(w,h);c.drawImage(images.kit,u,v,a,b,l,m,a,b);c.restore()
@@ -76,6 +76,7 @@ export function actorKit(images,meta,parts){
   c.save();c.translate(x,y);c.scale(flip*size/340,size/340);c.translate(0,-float)
   const contacts=[],hands=[]
   function leg(side){
+   const walkAngle=(live?.gait??dir)*pi/4,dx=live?.gait==null?sin(d*pi/4):flip*sin(walkAngle),dy=live?.gait==null?cos(d*pi/4):cos(walkAngle)
    const step=-side*swing,progress=moving?side*cos(beat):0
    const stride=(running?62:42)*bulk
    const sideGap=gap*(1-.82*dx*dx)
@@ -88,7 +89,7 @@ export function actorKit(images,meta,parts){
    const knee=dx*(Math.max(0,step)*18+bend*24+(flight?16:0))
    link('thigh',hx,hy,(hx+kx)/2+knee,(hy+ky)/2-3,bulk*1.04)
    link('thigh',(hx+kx)/2+knee,(hy+ky)/2-5,kx,ky+7,bulk)
-   stamp('boot'+o.metal+(d===4?2:dx>.5?1:0),fx,fy,angle,(dx>.5?1:side)*bulk,bulk)
+   stamp('boot'+o.metal+(dy<-.95?2:Math.abs(dx)>.5?1:0),fx,fy,angle,(Math.abs(dx)>.5?Math.sign(dx):side)*bulk,bulk)
    contacts.push([flip*fx,fy-float])
   }
   leg(1);leg(-1)
@@ -112,9 +113,13 @@ export function actorKit(images,meta,parts){
     if(drink){u+=(lean+dx*45-43-u)*sip;v+=(neck+31-v)*sip}
    }else if(o.shield){u+=dx*33;v-=34}
    else if(melee||toss){u-=dx*reach*48;v-=impact*21}
+   if(main&&toss&&live?.grip){
+    const blend=Math.max(0,1-Math.abs(t-.5)*5)
+    u+=(flip*live.grip[0]-u)*blend;v+=(live.grip[1]-v)*blend
+   }
    const r=link('arm'+race,a,ay,u,v,bulk*.94)
    const coat=o.coat===0&&race===1?3:o.coat
-   stamp('sleeve'+(coat===3?2:coat),a,ay,r,side*bulk,bulk*.92)
+   stamp('sleeve'+(live?.pads?2:coat===3?2:coat),a,ay,r,side*bulk,bulk*.92)
    hands.push([flip*u,v-float])
    if(main&&item!=='none'&&(!loot||t>=.48)&&(!toss||t<.47||t>.94)){
     let angle=dx>.45?.58:-.62
@@ -122,7 +127,8 @@ export function actorKit(images,meta,parts){
     if(drink||loot)angle=drink?sip*1.04:0
     stamp(item,u,v,angle,.95,.95)
    }
-   stamp('hand'+o.metal+(main&&toss&&t>=.47&&t<.88?1:0),u,v,r+tilt,-side*bulk,bulk*.85)
+   if(main&&toss&&live?.held)live.held(c,u,v,dx,dy,t)
+   stamp('hand'+(live?.arms??o.metal)+(main&&toss&&t>=.47&&t<.88?1:0),u,v,r+tilt,-side*bulk,bulk*.85)
    if(!main&&o.shield)stamp('shield',u+dx*17,v-3,.12,.97-dx*.36,1)
   }
   if(dx>.5||rear)arm(1)
@@ -131,21 +137,23 @@ export function actorKit(images,meta,parts){
   const coat=o.coat===0&&race===1?3:o.coat
   if(!o.scarf)stamp('arm'+race,lean,neck-20,0,.91,.58)
   stamp('coat'+coat+d,lean*.71,torso,lean*.004,width*(1-.21*dx*dx),(height-103-sink*.26)/104)
+  live?.belt?.(c,lean*.71,torso+75,d)
   if(o.scarf)stamp('tie'+d,lean,neck+1,lean*.002,width,.98)
   if(dx<.5&&!rear)arm(1)
   if(d!==4||melee||toss)arm(-1)
   c.save();c.translate(lean+dx*(bend*18+5),neck+3+bend*12-sip*6);c.rotate(dx*(bend*.34+impact*.13-sip*.21)+swing*.024)
   const head=portrait(o,d,action==='idle'&&frame>=34&&frame<=35)
   c.drawImage(head,-150,-198)
+  live?.face?.(c,d)
   if(o.helmet)stamp('helm'+d,0,-8,0,1.04,1)
   c.restore()
-  if(toss&&t>=.47&&t<.94){
+  if(!live&&toss&&t>=.47&&t<.94){
    const f=(t-.47)/.47
    const X=hands[1][0]*flip
    c.save();c.globalAlpha=Math.min(1,(1-f)*5)
    stamp('axe',X+dx*(260*f+48*f*f),hands[1][1]+dy*f*226-sin(pi*f)*88,(dx>.45?1:-1)*(2.1+dy*.56+f*10),.94-.3*f,.94-.3*f);c.restore()
   }
-  if(loot&&t<.48)stamp('potion',-palm*(1-.82*dx*dx)+41+dx*86,-7,0,.92,.92)
+  if(!live&&loot&&t<.48)stamp('potion',-palm*(1-.82*dx*dx)+41+dx*86,-7,0,.92,.92)
   if(shift){
    let strength=sin(beat)**8
    for(let j=0;j<14;j++){let a=j*2.4+beat*2,r=4+strength*6

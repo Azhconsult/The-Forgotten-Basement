@@ -1,7 +1,9 @@
+import {gameHeroes,heroURLs} from './c09/game.js'
+import {installChooser} from './c09/chooser.js'
 import {candidate} from './rogue/player.js'
 const rogueReview=new URLSearchParams(location.search).get('rogue')==='1'
 import {startArena} from './arena.js'
-import {applyStyle,styles} from './loadouts'
+import {applyStyle,styles,talents} from './loadouts'
 import {Campaign,Recovery,type Region} from './campaign'
 import {items,type Relic} from './guild'
 import {Town} from './town-controller'
@@ -33,6 +35,7 @@ const qa=prisonDemo||guardianDemo||new URLSearchParams(location.search).has('rep
 const labStart=qa&&!prisonDemo&&!guardianDemo&&!new URLSearchParams(location.search).has('world')
 import {setPrisonAtlas} from './drops'
 const textures={
+ ...heroURLs,
  duelFx:new URL('../art/095/duel-fx/atlas.png?no-inline',import.meta.url).href,
  shellParts:new URL('../art/095/shell/shell.png?no-inline',import.meta.url).href,
  morelParts:new URL('../art/095/morel/morel-atlas.png?no-inline',import.meta.url).href,
@@ -60,7 +63,7 @@ const textures={
  ...urls,...environment,...artURLs}
 const el=(id:string)=>document.getElementById(id)!
 const heading=document.querySelector('h1')!
-el('build').textContent='TECH  '+(morelDemo?'0.9.4-rc.1':__VERSION__)+' / '+__SHA__.slice(0,9)
+el('build').textContent='TECH  '+(__VERSION__)+' / '+__SHA__.slice(0,9)
 el('build').title=__SHA__
 const footer=document.querySelector('footer')!
 const hints=document.createElement('span')
@@ -92,7 +95,8 @@ class HeathScene extends Phaser.Scene{
  private crossing?:{time:number,go:()=>void,label:string,x:number,y:number,up:boolean}
  private campaign?:Campaign
  private enterPrison=()=>{}
- private roguePreview?:ReturnType<typeof candidate>
+ private roguePreview?:{tick:()=>void}
+ private sparring?:{seed:number,name:string}
  private city= new HubWorld()
  private cityView!:View
  private town!:Town
@@ -102,12 +106,12 @@ class HeathScene extends Phaser.Scene{
  preload(){
   this.load.on('loaderror',(f:Phaser.Loader.File)=>{throw Error('PNG '+f.key)})
   for(const [key,url] of Object.entries(textures))this.load.image(key,url)
-  if(rogueReview)this.load.image('rogue096',new URL('../art/096/rogue/rogue.png?no-inline',import.meta.url).href)
+
  }
  create(){
   this.cameras.main.setViewport(0,0,960,540).setRoundPixels(false)
   const images=Object.fromEntries(Object.keys(textures).map(k=>[k,this.textures.get(k).getSourceImage() as HTMLImageElement]))
-  if(rogueReview)images.rogue096=this.textures.get('rogue096').getSourceImage() as HTMLImageElement
+
   setPrisonAtlas(images.mycelium,images.treasury)
   this.display=new Display(this,images)
   this.hubArt=new HubArt(images)
@@ -119,7 +123,9 @@ class HeathScene extends Phaser.Scene{
   this.cityView=makeGame()
   this.town.walkHero=this.cityView.hubHero
   const field=this.frontier=new Frontier(makeGame())
-  const hero=this.roguePreview=rogueReview?candidate(images,this.town,this.city,field.view):undefined
+  const models=rogueReview||labStart?undefined:gameHeroes(images,this.town,wardrobe,field.view)
+  const hero=rogueReview?candidate(images,this.town,this.city,field.view):models
+  this.roguePreview=hero
   let expeditionGame:View|undefined
   let entryHealth:Snapshot['health']|undefined
   let game=this.controller=laboratory
@@ -135,7 +141,8 @@ class HeathScene extends Phaser.Scene{
    region='prison';fromGate=true;restart();sync()
   }
   if(!qa){
-   mode.querySelector('[value=dungeon]')?.remove()
+   const dungeonOption=mode.querySelector<HTMLOptionElement>('[value=dungeon]')
+   if(dungeonOption)dungeonOption.hidden=true
    el('dungeon').hidden=true
   }
   const restart=()=>{
@@ -145,7 +152,9 @@ class HeathScene extends Phaser.Scene{
    this.expedition=undefined
    this.campaign=undefined
    const fromWorld=fromGate
-   const running=fromGate||qa&&mode.value==='dungeon',city=!running&&mode.value==='hub'
+   if(mode.value!=='dungeon'||fromGate)this.sparring=undefined
+   const practice=this.sparring
+   const running=fromGate||!!practice||qa&&mode.value==='dungeon',city=!running&&mode.value==='hub'
    fromGate=false
    if(city)this.hub=this.city
    showControls(city?this.city.area:running?'dungeon':'lab')
@@ -158,9 +167,10 @@ class HeathScene extends Phaser.Scene{
    game=this.controller=running?(expeditionGame??=makeGame()):laboratory
    const doll=this.town.s.fit==='troll'?wardrobe.combatTroll:undefined
    field.view.setDoll(hero?hero.forest(doll):doll)
+   if(!running&&!city)models?.laboratory(game)
    if(running){
     const original=production&&fromWorld?doll:undefined
-    game.setDoll(hero?hero.dungeon(game,original,!fromWorld):original)
+    game.setDoll(hero?hero.dungeon(game,models?doll:original,!fromWorld):original)
    }
    el('guide').hidden=!running
    el('hub-guide').hidden=!city
@@ -172,7 +182,16 @@ class HeathScene extends Phaser.Scene{
    heading.textContent=running?'Забытая тюрьма Оплота':city?'Оплот Странников':'Боевая лаборатория'
    if(running){
     const seed=qa?Number((el('seed') as HTMLInputElement).value):crypto.getRandomValues(new Uint32Array(1))[0]
-    if(production&&fromWorld){
+    if(practice){
+     const training=new Campaign(game,practice.seed,'prison')
+     const r=this.expedition=training.current
+     applyStyle(game,this.town.s.style,this.town.s.fit)
+     r.talent.style=this.town.s.style
+     r.startGuardianDemo()
+     heading.textContent=practice.name+' · Тренировка'
+     el('guide').textContent='Стрелки — атака · Shift — рывок · V — полёт · R — повторить · Esc — вернуться'
+     r.leave=()=>{mode.value='hub';restart();sync()}
+    }else if(production&&fromWorld){
      const campaign=this.campaign=new Campaign(game,seed,region)
      applyStyle(game,this.town.s.style,this.town.s.fit)
      const run=crypto.randomUUID()
@@ -268,13 +287,18 @@ class HeathScene extends Phaser.Scene{
    seedInput.value=String(duelSeed||9979)
   }else if(!labStart)mode.value='hub'
   restart()
+  const picker=models?installChooser(models,this.town,styles,talents,pause,(fight:{seed:number,name:string})=>{
+   this.sparring=fight
+   mode.value='dungeon';restart();sync()
+  }):undefined
+  this.events.once('shutdown',()=>{picker?.destroy();models?.clear()})
   const home=()=>{field.reset();this.city.change('city');mode.value='hub';restart();sync()}
   el('lab-toggle').onclick=()=>{
    if(!this.hub&&!this.expedition){home();return}
    field.reset();mode.value='duel';layout.value='0';restart();sync()
   }
   el('hub-return').onclick=()=>{
-   if(labStart){mode.value='hub';restart();sync()}else home()
+   if(labStart||this.sparring){mode.value='hub';restart();sync()}else home()
   }
   const interact=async()=>{
    const hub=this.hub;if(!hub||this.clock.paused)return
@@ -305,6 +329,7 @@ class HeathScene extends Phaser.Scene{
   el('hub-interact').onclick=()=>{void interact()}
   el('pause').onclick=()=>{if(this.expedition)this.expedition.hud.open=false;pause(!this.clock.paused)}
   const repeat=()=>{
+   if(this.sparring){mode.value='dungeon';restart();sync();return}
    if(this.campaign){
     if(game.snapshot().health.dead){fromGate=true;restart();sync()}
     return
@@ -333,10 +358,12 @@ class HeathScene extends Phaser.Scene{
   // Phaser replays queued events if multiple DOM inputs arrive between frames.
   const seen=new WeakSet<KeyboardEvent>()
   keyboard.on('keydown',(e:KeyboardEvent)=>{
-   if(this.crossing||seen.has(e))return
+   if(this.crossing||picker?.menu.open||e.target instanceof Element&&e.target.closest('#heroes')||seen.has(e))return
    seen.add(e)
    if(e.target instanceof HTMLTextAreaElement||(e.target instanceof HTMLInputElement&&e.target.type==='number'))return
    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+   if(e.code==='KeyH'&&this.hub&&this.hub.area!=='woodland'&&!this.clock.paused){picker?.show();return}
+   if(this.sparring&&e.code==='Escape'&&!this.expedition?.hud.open){mode.value='hub';restart();sync();return}
    if(prisonDemo&&/^Digit[1-6]$/.test(e.code)){
     review=Number(e.code.slice(-1));mode.value='dungeon';restart();sync();return
    }
@@ -369,7 +396,7 @@ class HeathScene extends Phaser.Scene{
    if(this.expedition){
     if(this.clock.paused||this.expedition.ended)return
     if(e.code==='Tab'){e.preventDefault();this.expedition.largeMap=!this.expedition.largeMap}
-    if(e.code==='KeyV'&&!e.repeat)hero?.flight()
+    if(e.code==='KeyV'&&(this.sparring||guardianDemo||rogueReview))hero?.flight()
     if(e.code==='F8'&&qa)this.expedition.diagnostic=!this.expedition.diagnostic
     if(e.code==='Escape')this.expedition.confirming=false
     if(e.code==='KeyX'){
@@ -428,6 +455,7 @@ class HeathScene extends Phaser.Scene{
   c.restore()
  }
  update(_:number,delta:number){
+  el('choose-hero').hidden=rogueReview||labStart||!this.hub||this.hub.area==='woodland'||this.clock.paused||this.town.working
   if(this.crossing)this.curtain(delta)
   const game=this.controller
   if(this.hub){
@@ -473,14 +501,14 @@ class HeathScene extends Phaser.Scene{
   this.expedition?.draw(this.display.commands)
   this.fade()
   for(const id of ['hub-return','lab-toggle'])if(this.campaign&&!this.crossing)(el(id) as HTMLButtonElement).disabled=game.snapshot().health.dead
-  const rehearsal=duelSeed&&this.expedition
+  const rehearsal=(this.sparring||duelSeed)&&this.expedition
   const hint=rehearsal&&game.snapshot().health.dead?'Поражение · R — повтор':
    rehearsal&&this.expedition?.guardian.s.defeated?'Победа · R — повтор · E у портала — выход':
    this.expedition?.caption()??game.caption()
   const text=(this.clock.paused?'Ⅱ · ':'')+hint
   if(el('status').textContent!==text)el('status').textContent=text
   const bag=game.inventory()
-  const info=[bag.profile||'C07',...bag.owned,bag.notice].filter(Boolean).join(' · ')
+  const info=[bag.profile||(rogueReview?'C08':'C09'),...bag.owned,bag.notice].filter(Boolean).join(' · ')
   if(el('bag').textContent!==info){
    el('bag').textContent=info
    for(const b of el('shelf').querySelectorAll('button'))b.classList.toggle('on',bag.owned.some(x=>x===b.dataset.item))

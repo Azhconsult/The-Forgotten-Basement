@@ -70,8 +70,9 @@ export class GuildUI{
   el.classList.toggle('wide',p==='jobs'||p==='log')
   if(p==='hero'){
    const cuts:Record<string,string>={auto:'По комплекту',base:'Короткая туника',guard:'Латные пластины',ranger:'Разрезной подол',sage:'Мантия'}
+   const choice=this.art.player?btn('heroes',['Человек','Нежить','Эльф','Орк','Гоблин'][s.model>>1]+' · '+(s.model%2?'Ж':'М')+' · Выбрать'):''
    const wear=(k:Slot)=>this.slot(k,s.wear[k])+slots[k]
-   html+='<div class="doll"><div>'+wear('armor')+wear('coat')+wear('back')+'</div><canvas id="figure" width="128" height="140"></canvas><div>'+wear('weapon')+wear('tool')+'</div></div><div class="flex">'+btn('fit',s.fit==='human'?'Человек · сменить на тролля':'Тролль · сменить на человека')+btn('bag','Сумка · B')+'</div><div class="flex">'+btn('style','Класс · '+styles[s.style][0])+btn('cut','Крой · '+cuts[s.cut])+'</div><p>'+talents[s.style]+'</p><p class="muted">Перетащите предмет из сумки. ПКМ по надетому предмету — снять.</p>'
+   html+='<div class="doll"><div>'+wear('armor')+wear('coat')+wear('back')+'</div><canvas id="figure" width="128" height="140"></canvas><div>'+wear('weapon')+wear('tool')+'</div></div><div class="flex">'+choice+btn('fit',s.fit==='human'?'Тролль':'Тролль · вернуться')+btn('bag','Сумка · B')+'</div><div class="flex">'+btn('style','Класс · '+styles[s.style][0])+btn('cut','Крой · '+cuts[s.cut])+'</div><p>'+talents[s.style]+'</p><p class="muted">Перетащите предмет из сумки. ПКМ по надетому предмету — снять.</p>'
   }else if(p==='jobs'){
    const r=recipes[this.index],k=this.tab,level=s.skills[k],cap=ranks[s.rank[k]]
    html+='<div class="flex">'+(['smithing','mining'] as const).map(a=>btn('tab '+a,trades[a]+(a===k?' •':''),'tab')).join('')+'</div>'

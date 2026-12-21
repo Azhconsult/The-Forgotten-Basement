@@ -131,6 +131,7 @@ export class Town{
   const u=this.ui,s=this.s,[cmd,id,to]=a.split(' '),p=u.panel
   if(cmd==='escape'){u.toggle(cmd);this.refresh();return}
   if(this.paused||this.job){u.tell(this.job?'Дождитесь окончания работы.':'Игра на паузе.');return}
+  if(cmd==='heroes'&&p==='hero'){this.chooseHero?.();return}
   if(cmd==='use'){this.interact();return}
   if(cmd==='go'||cmd==='goto'){
    const i=cmd==='go'?this.goal():id as Place
@@ -237,9 +238,17 @@ export class Town{
    c.beginPath();c.arc(807+places[g].x*140/2400,16+places[g].y*140/2400,4.2,0,Math.PI*2);c.fill();c.stroke();c.restore()
   }
  }
+ chooseHero?:()=>void
+ get working(){return !!this.job}
+ selectHero(model:number,dye:number,style:number){
+  if(this.job||!Number.isInteger(model)||model<0||model>9||!Number.isInteger(dye)||dye<0||dye>3||!Number.isInteger(style)||style<0||style>7)return false
+  Object.assign(this.s,{model,dye,style,fit:'human'})
+  this.save();this.refresh()
+  return true
+ }
  walkHero?:import('./render').View['hubHero']
  hero=(c:CanvasRenderingContext2D)=>{
-  if(this.s.fit==='human'&&!this.job&&this.walkHero){
+  if(!this.art.player&&this.s.fit==='human'&&!this.job&&this.walkHero){
    this.walkHero(c,0,0,this.w.dir,this.w.frame,this.w.moving)
   }else this.art.hero(c,this.s,this.w,this.job?.kind,this.job?.elapsed)
  }
