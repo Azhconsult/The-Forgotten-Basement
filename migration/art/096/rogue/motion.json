@@ -1,0 +1,198 @@
+{
+  "id": "C08",
+  "sheet": "motion.png",
+  "cell": [
+    120,
+    120
+  ],
+  "pivot": [
+    60,
+    98
+  ],
+  "cols": 12,
+  "tickRate": 60,
+  "clips": [
+    {
+      "action": "walk",
+      "view": "S",
+      "row": 0,
+      "ticks": 26,
+      "loop": true
+    },
+    {
+      "action": "walk",
+      "view": "SW",
+      "row": 1,
+      "ticks": 26,
+      "loop": true
+    },
+    {
+      "action": "walk",
+      "view": "W",
+      "row": 2,
+      "ticks": 26,
+      "loop": true
+    },
+    {
+      "action": "walk",
+      "view": "NW",
+      "row": 3,
+      "ticks": 26,
+      "loop": true
+    },
+    {
+      "action": "walk",
+      "view": "N",
+      "row": 4,
+      "ticks": 26,
+      "loop": true
+    },
+    {
+      "action": "walk",
+      "view": "NE",
+      "row": 5,
+      "ticks": 26,
+      "loop": true
+    },
+    {
+      "action": "walk",
+      "view": "E",
+      "row": 6,
+      "ticks": 26,
+      "loop": true
+    },
+    {
+      "action": "walk",
+      "view": "SE",
+      "row": 7,
+      "ticks": 26,
+      "loop": true
+    },
+    {
+      "action": "throw",
+      "view": "S",
+      "row": 8,
+      "ticks": 14,
+      "loop": false
+    },
+    {
+      "action": "throw",
+      "view": "SW",
+      "row": 9,
+      "ticks": 14,
+      "loop": false
+    },
+    {
+      "action": "throw",
+      "view": "W",
+      "row": 10,
+      "ticks": 14,
+      "loop": false
+    },
+    {
+      "action": "throw",
+      "view": "NW",
+      "row": 11,
+      "ticks": 14,
+      "loop": false
+    },
+    {
+      "action": "throw",
+      "view": "N",
+      "row": 12,
+      "ticks": 14,
+      "loop": false
+    },
+    {
+      "action": "throw",
+      "view": "NE",
+      "row": 13,
+      "ticks": 14,
+      "loop": false
+    },
+    {
+      "action": "throw",
+      "view": "E",
+      "row": 14,
+      "ticks": 14,
+      "loop": false
+    },
+    {
+      "action": "throw",
+      "view": "SE",
+      "row": 15,
+      "ticks": 14,
+      "loop": false
+    },
+    {
+      "action": "gather",
+      "view": "S",
+      "row": 16,
+      "ticks": 40,
+      "loop": false
+    },
+    {
+      "action": "gather",
+      "view": "SW",
+      "row": 17,
+      "ticks": 40,
+      "loop": false
+    },
+    {
+      "action": "gather",
+      "view": "W",
+      "row": 18,
+      "ticks": 40,
+      "loop": false
+    },
+    {
+      "action": "gather",
+      "view": "NW",
+      "row": 19,
+      "ticks": 40,
+      "loop": false
+    },
+    {
+      "action": "gather",
+      "view": "N",
+      "row": 20,
+      "ticks": 40,
+      "loop": false
+    },
+    {
+      "action": "gather",
+      "view": "NE",
+      "row": 21,
+      "ticks": 40,
+      "loop": false
+    },
+    {
+      "action": "gather",
+      "view": "E",
+      "row": 22,
+      "ticks": 40,
+      "loop": false
+    },
+    {
+      "action": "gather",
+      "view": "SE",
+      "row": 23,
+      "ticks": 40,
+      "loop": false
+    },
+    {
+      "action": "sit",
+      "view": "S",
+      "row": 24,
+      "ticks": 24,
+      "loop": false
+    },
+    {
+      "action": "eat",
+      "view": "S",
+      "row": 25,
+      "ticks": 108,
+      "loop": false
+    }
+  ]
+}

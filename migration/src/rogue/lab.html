@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разбойник · The Forgotten Basement</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 42% 42%,#44332b,#191718 72%);color:#e5d6b9;font:14px system-ui;min-height:100vh;display:grid;place-items:center}
+main{width:min(96vw,1280px);padding:16px 0}
+header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{margin-bottom:16px;justify-content:space-between}h1{font:normal 32px Georgia;margin:3px 0;color:#ffe4a8}
+small,h2{font:600 11px system-ui;letter-spacing:1.9px;color:#dcab68;margin:0}h2{margin:16px 0 9px}
+button,select{border:1px solid #70553f;background:linear-gradient(#3c302b,#2a2423);border-radius:6px;color:#fff0d3;padding:9px 13px;font:inherit;cursor:pointer}
+option{background:#282224}button:hover,select:hover{border-color:#f8cc88}button:disabled{opacity:.52;cursor:default}
+button[aria-pressed=true]{background:#24483f;border-color:#82c3a0;color:#ddffed}
+nav button[aria-pressed=true],#play{background:linear-gradient(#f2cc82,#dca14f);color:#2c1e19;font-weight:650;border-color:#ffda98}
+article{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px}
+section{position:relative;border:1px solid #a87b49;border-radius:8px;overflow:hidden;box-shadow:0 12px 20px #0003}
+canvas{display:block}#stage{width:100%;aspect-ratio:16/9}
+#state{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 18px;font:18px Georgia;color:#ffe6ad;border:1px solid #a87b49;border-radius:5px;background:#201614ed}
+#state:empty,[hidden]{display:none!important}
+aside{padding:14px;border:1px solid #6d533e;background:#211e1e;border-radius:9px;align-self:start}
+#mirror{width:100%;background:radial-gradient(ellipse at 50% 54%,#685140,#352c27 65%,#282322);border-radius:6px}
+#caption{font:19px Georgia;color:#f5d399}
+#previous,#nextDir{font:21px Georgia;padding:2px 10px}
+#slots,#knives{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+#slots button,#knives button{font-size:13px;padding:7px 3px;display:grid;justify-items:center;gap:4px}
+#knives button{gap:0}#slots button:disabled[aria-pressed=true]{opacity:1}
+#clear{padding:4px 8px;font-size:12px}
+.row{margin-top:12px}.split{justify-content:space-between}
+#actions button{flex:1;background:#322722;color:#ffda98}
+#hint{color:#ebc887;margin:12px 0;line-height:1.55}
+footer{color:#c7b7a3;font-size:13px;gap:14px;margin-top:14px}b{color:#ffe3ab}
+button:focus-visible,select:focus-visible{outline:2px solid #ffd08a;outline-offset:3px}
+@media(max-width:980px){main{width:96vw}article{grid-template-columns:minmax(0,1fr) 205px;gap:10px}aside{padding:8px}button,select{padding:8px}header{margin-bottom:8px}}
+@media(max-width:760px){article{display:flex;flex-direction:column}aside{width:100%;display:grid;grid-template-columns:40% auto;gap:12px}#state{font-size:13px}#caption{font-size:14px}h2{margin-top:5px}#slots button,#knives button{font-size:11px}}
+</style>
+<main><header><div><small>THE FORGOTTEN BASEMENT &nbsp; / &nbsp; 0.9.6 RC1</small><h1>Разбойник</h1></div>
+<nav><button id="yard">Тренировочный двор</button><button id="morel">Сморчок</button><button id="shell">Горящий панцирь</button>
+<select aria-label="Форма босса" id="rank" hidden><option>Обычная</option><option>Лазурь</option><option>Багрянец</option><option>Янтарь</option><option>Малахит</option><option>Аметист</option></select></nav></header>
+<article><div><section><canvas id="stage" width="960" height="540"></canvas><div id="state">Открываем ворота…</div></section>
+<div class="row"><button id="play" disabled>Пауза</button><button id="prev" title="Кадр назад">− Кадр</button><button id="next" title="Кадр вперёд">Кадр +</button>
+<button id="slow">×0,25</button><button id="zoom">Крупный план</button><button id="reset">Заново</button><button id="compare">Прежний герой</button></div>
+<div class="row" id="actions"><button id="sit">К скамье</button><button id="eat">Съесть яблоко</button><button id="take">Собрать добычу</button></div>
+<div id="hint"></div>
+<footer><span><b>WASD</b> ходьба</span><span><b>Стрелки</b> бросок</span><span><b>Shift</b> рывок</span><span id="use"><b>E</b> действие &nbsp; <b>F</b> яблоко</span><span><b>Пробел</b> пауза</span><span><b>R</b> заново</span></footer></div>
+<aside><div><canvas id="mirror" width="460" height="410"></canvas>
+<div class="row split"><button id="previous" aria-label="Повернуть влево">‹</button><span id="caption">Разбойник</span><button id="nextDir" aria-label="Повернуть вправо">›</button></div></div>
+<div><div class="row split"><h2 id="wardrobe">ГАРДЕРОБ</h2><button id="clear">Снять всё</button></div><div id="slots"></div><div id="weapons"><h2>КИНЖАЛЫ</h2><div id="knives"></div></div></div></aside></article></main>
+<script>/* BOOT */</script></html>

@@ -1,0 +1,101 @@
+import {Motion} from './motion.js'
+import {drawRogue,blade} from './paint.js'
+export function outfit(wear){
+ return {torso:wear.coat==='order'||wear.coat==='guard',pads:!!wear.armor,back:!!wear.back,
+  belt:wear.weapon==='knife',mantle:wear.coat==='sage',
+  arms:wear.coat==='guard',head:wear.coat==='ranger'?'hood':null,feet:wear.coat==='order'}
+}
+const tints=['#b8eeff','#8dff84','#ffb43e','#e3a8ff']
+export function knifeIndex(spec){
+ const e=spec?.elements||[]
+ return e.includes('poison')?1:e.includes('fire')?2:e.includes('shadow')||e.includes('storm')?3:0
+}
+// Called in the projectile's own local coordinate system, after the gameplay
+// rotation and damage scale. The tip faces +X on the cropped atlas.
+export function flight(c,img,index,age){
+ c.save()
+ const glow=c.createLinearGradient(-40,0,9,0)
+ glow.addColorStop(0,tints[index]+'00');glow.addColorStop(.85,tints[index]+'c9');glow.addColorStop(1,'#fff4cd00')
+ c.beginPath();c.moveTo(-44,0);c.lineTo(1,-3.3);c.lineTo(8,0);c.lineTo(1,3.3);c.closePath()
+ c.fillStyle=glow;c.fill()
+ blade(c,img,index,0,0,0,36)
+ const u=age*5%1
+ c.beginPath();c.moveTo(-2+13*u,-3);c.lineTo(1+13*u,.5);c.strokeStyle='#fff9df';c.lineWidth=1.3;c.stroke()
+ c.restore()
+}
+// Keep collision, status FX and the existing bolt renderer intact. Only
+// substitute the dagger stamp within this particular instance's effects pass.
+export function equipRogue(game,images,clothes=null){
+ const img=images.rogue096,m=new Motion()
+ const fx=game.effects.bind(game),step=game.step.bind(game)
+ const rig={motion:m,action:{},enabled:true}
+ let hold=null,source,pen,queue=[],i=0
+ game.step=(...args)=>{
+  const result=step(...args)
+  const {p,attack,lastRelease}=game.snapshot()
+  m.advance(p,attack)
+  if(!attack?.released)hold=null
+  else if(!hold&&lastRelease)hold=[lastRelease.handX-p.x,lastRelease.handY-p.y]
+  return result
+ }
+ rig.actor=(c,p,attack,health,time,slots)=>{
+  const {rogue,death}=game.snapshot()
+  const pick=rogue.pick
+  const fall=health.dead?Math.min(1,death.elapsed/.56):0
+  drawRogue(c,img,m,p,attack,clothes?clothes():slots,{anchor:hold,blade:knifeIndex(attack?.spec),
+   reach:pick?.gesture?Math.sin(Math.PI*Math.min(1,pick.age/.38)):0,fall,...rig.action})
+ }
+ game.setDoll(rig.actor)
+ game.effects=c=>{
+  if(!rig.enabled)return fx(c)
+  if(c!==source){
+   source=c
+   const draw=(sprite,...args)=>{
+    if(sprite!==images.dagger||!queue[i])return c.drawImage(sprite,...args)
+    const shot=queue[i++]
+    flight(c,img,knifeIndex(shot.spec),shot.age)
+   }
+   const methods=new Map()
+   pen=new Proxy(c,{set(target,key,value){target[key]=value;return true},get(target,key){
+    if(key==='drawImage')return draw
+    const v=target[key]
+    if(typeof v!=='function')return v
+    if(!methods.has(key))methods.set(key,v.bind(target))
+    return methods.get(key)
+   }})
+  }
+  i=0;queue=game.snapshot().projectiles.filter(q=>q.spec.shape==='knife')
+  fx(pen)
+ }
+ return rig
+}
+
+// Opt-in adapter for the Phaser town, woodland and expedition scenes.
+// The town inventory never leaks into a fresh dungeon run.
+export function candidate(images,town,city,field){
+ const open=()=>outfit(town.s.wear)
+ const cityMotion=new Motion()
+ const roaming=equipRogue(field,images,open)
+ const old=town.walkHero
+ const active=()=>town.s.fit==='human'&&town.s.style===0
+ town.walkHero=(c,x,y,dir,frame,moving)=>{
+  if(!active())return old(c,x,y,dir,frame,moving)
+  drawRogue(c,images.rogue096,cityMotion,{x,y,dir},null,open())
+ }
+ let underground,owner
+ return {
+  tick(){cityMotion.advance({...city.pos,dir:city.dir,moving:city.moving})},
+  forest(fallback){
+   roaming.enabled=active()
+   return roaming.enabled?roaming.actor:fallback
+  },
+  dungeon(game,fallback,preview){
+   if(owner!==game){
+    underground=equipRogue(game,images)
+    owner=game
+   }
+   underground.enabled=preview||active()
+   return underground.enabled?underground.actor:fallback
+  }
+ }
+}

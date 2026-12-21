@@ -1,3 +1,5 @@
+import {candidate} from './rogue/player.js'
+const rogueReview=new URLSearchParams(location.search).get('rogue')==='1'
 import {startArena} from './arena.js'
 import {applyStyle,styles} from './loadouts'
 import {Campaign,Recovery,type Region} from './campaign'
@@ -90,6 +92,7 @@ class HeathScene extends Phaser.Scene{
  private crossing?:{time:number,go:()=>void,label:string,x:number,y:number,up:boolean}
  private campaign?:Campaign
  private enterPrison=()=>{}
+ private roguePreview?:ReturnType<typeof candidate>
  private city= new HubWorld()
  private cityView!:View
  private town!:Town
@@ -99,10 +102,12 @@ class HeathScene extends Phaser.Scene{
  preload(){
   this.load.on('loaderror',(f:Phaser.Loader.File)=>{throw Error('PNG '+f.key)})
   for(const [key,url] of Object.entries(textures))this.load.image(key,url)
+  if(rogueReview)this.load.image('rogue096',new URL('../art/096/rogue/rogue.png?no-inline',import.meta.url).href)
  }
  create(){
   this.cameras.main.setViewport(0,0,960,540).setRoundPixels(false)
   const images=Object.fromEntries(Object.keys(textures).map(k=>[k,this.textures.get(k).getSourceImage() as HTMLImageElement]))
+  if(rogueReview)images.rogue096=this.textures.get('rogue096').getSourceImage() as HTMLImageElement
   setPrisonAtlas(images.mycelium,images.treasury)
   this.display=new Display(this,images)
   this.hubArt=new HubArt(images)
@@ -114,6 +119,7 @@ class HeathScene extends Phaser.Scene{
   this.cityView=makeGame()
   this.town.walkHero=this.cityView.hubHero
   const field=this.frontier=new Frontier(makeGame())
+  const hero=this.roguePreview=rogueReview?candidate(images,this.town,this.city,field.view):undefined
   let expeditionGame:View|undefined
   let entryHealth:Snapshot['health']|undefined
   let game=this.controller=laboratory
@@ -151,8 +157,11 @@ class HeathScene extends Phaser.Scene{
    if(running||city)(el('gallery') as HTMLDetailsElement).open=false
    game=this.controller=running?(expeditionGame??=makeGame()):laboratory
    const doll=this.town.s.fit==='troll'?wardrobe.combatTroll:undefined
-   field.view.setDoll(doll)
-   if(running)game.setDoll(production&&fromWorld?doll:undefined)
+   field.view.setDoll(hero?hero.forest(doll):doll)
+   if(running){
+    const original=production&&fromWorld?doll:undefined
+    game.setDoll(hero?hero.dungeon(game,original,!fromWorld):original)
+   }
    el('guide').hidden=!running
    el('hub-guide').hidden=!city
    el('hub-return').hidden=!(running||city)
@@ -283,7 +292,10 @@ class HeathScene extends Phaser.Scene{
    }
    if(q.kind==='dungeon')entryHealth={...field.view.snapshot().health}
    if(q.kind==='exit'||q.kind==='return'||q.kind==='dungeon')field.reset()
-   if(q.kind==='exit'){field.view.setDoll(this.town.s.fit==='troll'?wardrobe.combatTroll:undefined);field.sync(hub)}
+   if(q.kind==='exit'){
+    const original=this.town.s.fit==='troll'?wardrobe.combatTroll:undefined
+    field.view.setDoll(hero?hero.forest(original):original);field.sync(hub)
+   }
    this.hubNotice=q.id
    el('hub-content').textContent=q.name+' · '+q.description
    if(q.kind==='storage')try{const p=await (await store).read();if(this.hub===hub)el('hub-content').textContent=q.name+' · '+([...new Set([...p.profile.collection,...Object.keys(this.town.s.bag).filter(k=>k.startsWith('IT-'))])].map(k=>items[k as Relic]?.name??k).join(', ')||'Коллекция пока пуста.')}catch(e){if(this.hub===hub)el('hub-content').textContent=String(e)}
@@ -388,7 +400,7 @@ class HeathScene extends Phaser.Scene{
  }
  private tickWorld(hub:HubWorld){
   if(hub.area==='woodland')this.frontier.step(hub)
-  else this.town.tick()
+  else {this.town.tick();this.roguePreview?.tick()}
  }
  private curtain(delta:number){
   const q=this.crossing!
