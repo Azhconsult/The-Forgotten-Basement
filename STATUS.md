@@ -1,6 +1,6 @@
 # Текущее состояние · 21.12.2026
 
-Рабочая ветка dev/phaser-migration. [Разбойник C08](migration/reports/rogue/README.md) **TECH 0.9.6-rc.1** ожидает оценки. [Автономный двор и дуэли](migration/reports/rogue/Rogue-Workshop.html). В Phaser включается через `?rogue=1`. По умолчанию сохранён C07, основной сайт без изменений.
+Рабочая ветка dev/phaser-migration. [Разбойник C08](migration/reports/rogue/README.md) **TECH 0.9.6-rc.2** ожидает оценки. Обновлены лицо и шаг. Во дворе и в дуэлях клавиша V включает пробный полёт. [Автономный двор и дуэли](migration/reports/rogue/Rogue-Workshop.html). В Phaser включается через `?rogue=1`. По умолчанию сохранён C07, основной сайт без изменений.
 
 [Предыдущая игровая база](https://github.com/Azhconsult/The-Forgotten-Basement/commit/d78eb17bf73f7baa588f591e9daa54b554b2a337) **TECH 0.9.5-rc.6**. На приёмке прицеливание волн, окраска снарядов, помощники, рывки и инерция броска.
 
