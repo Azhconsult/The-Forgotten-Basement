@@ -18,7 +18,7 @@ test('C09 · all views, action poses, clothing and cache limit',()=>{
   const c=createCanvas(160,160).getContext('2d')
   let count=0
   for(let id=0;id<rigs.length;id++)for(let d=0;d<8;d++)for(const [action,[n]] of Object.entries(clips)){
-   const state={...defaultLook,id,coat:d%4,metal:id%2,shield:d%2,helmet:d>4,dye:id%4,expression:d%3,weapon:['sword','axe','hammer','none'][d%4]}
+   const state={...defaultLook,id,coat:d%4,metal:id%2,scarf:(id+d)%2,shield:d%2,helmet:d>4,dye:id%4,expression:d%3,weapon:['sword','axe','hammer','none'][d%4]}
    for(const f of [0,Math.floor(n*.49),n-1]){
     c.clearRect(0,0,160,160)
     const result=kit.paint(c,state,action,d,f,80,100,48)

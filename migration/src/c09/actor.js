@@ -32,6 +32,8 @@ export function actorKit(images,meta,parts){
     g.strokeStyle=(o.id>>1)===1?'#e7f529':'#2f1811';g.lineCap='round'
     for(const i of d===2?[.56]:[.25,.78]){
      const cx=a+r*i,cy=b+s*.64
+     const base=["#ffbb78","#ccbe9a","#ffba74","#bca942","#beb341"][o.id>>1]
+     if(!blink){g.fillStyle=base;g.beginPath();g.ellipse(cx,cy-2,d===2?6:7,11,0,0,pi*2);g.fill()}
      g.beginPath()
      if(blink||o.expression===2){g.lineWidth=5;g.moveTo(cx-6,cy);g.quadraticCurveTo(cx,cy+(blink?2:-10),cx+6,cy)}
      else{g.lineWidth=8;g.moveTo(cx,cy-8);g.lineTo(cx,cy+4)}
@@ -127,6 +129,7 @@ export function actorKit(images,meta,parts){
   if(d===4&&!melee&&!toss)arm(-1)
   if(o.scarf&&(dx>.4||moving||flight))stamp('tail',lean,neck+10,-.1+breathe*.08,dx>.4?1:.8,1)
   const coat=o.coat===0&&race===1?3:o.coat
+  if(!o.scarf)stamp('arm'+race,lean,neck-20,0,.91,.58)
   stamp('coat'+coat+d,lean*.71,torso,lean*.004,width*(1-.21*dx*dx),(height-103-sink*.26)/104)
   if(o.scarf)stamp('tie'+d,lean,neck+1,lean*.002,width,.98)
   if(dx<.5&&!rear)arm(1)
