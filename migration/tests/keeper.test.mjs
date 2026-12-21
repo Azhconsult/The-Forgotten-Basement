@@ -18,7 +18,7 @@ function setup(){
  b.configure({region:'prison',depth:1},109,true)
  const w={actors:[{hp:b.s.hp}],arrows:[],p:{x:130,y:290},health:{dead:false}}
  const hits=[]
- const g={snapshot:()=>w,guardHit:n=>hits.push(n),summon:(type,x,y)=>w.actors.push({type,x,y,hp:3})}
+ const g={snapshot:()=>w,guardHit:n=>hits.push(n),summon:(type,x,y)=>w.actors.push({type,x,y,hp:3,id:w.actors.length,angle:0})}
  return {b,g,w,hits}
 }
 test('keeper atlas and isolation in the 50 boss roster',()=>{
@@ -107,7 +107,9 @@ test('keeper: Phaser campaign adapter, one world step, defeat, loot and exit',()
   assert(Math.abs(g.snapshot().time-i/60)<1e-8)
  }
  assert(g.snapshot().arrows.some(q=>q.keeperFire))
- g.actors(ctx,false)
+ // Render both depth passes, as Display.present does for the player at y=285.
+ ctx.clearRect(0,0,960,540)
+ g.actors(ctx,false);g.actors(ctx,true)
  assert(ctx.getImageData(400,150,180,180).data.some(x=>x>200))
  g.snapshot().actors[0].hp=0
  for(let t=0;t<89;t++)e.step()
@@ -152,3 +154,4 @@ test('keeper: actual sector, locked aim, proximity stop, capped summons and reve
  b.advanceCampaign(g)
  assert.equal(w.actors.length,6)
 })
+
