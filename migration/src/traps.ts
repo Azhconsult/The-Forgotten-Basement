@@ -2,13 +2,16 @@ import type {DungeonGeometry,Combat} from './core'
 type Point={x:number,y:number}
 export class FloorTraps{
  clock=0
- tiles:Point[]=[]
+ tiles:(Point&{kind?:string})[]=[]
+ disabled=false
  garden=false
  active=false
  reset(space:DungeonGeometry,blocks:(Point&{radius:number})[],enabled:boolean){
   this.garden=space.region==='garden'
   this.tiles=[];this.clock=0;this.active=false
+  this.disabled=false
   if(!enabled)return
+  if(space.plan){this.tiles=space.plan.tiles;return}
   for(let col=0;col<space.cols;col++)for(let row=0;row<space.rows;row++){
    const spots=[[480,204],[480,357],[345,285],[616,285],[480,285]]
    if(space.seed%2)spots.reverse()
@@ -23,9 +26,14 @@ export class FloorTraps{
   if(!this.tiles.length)return
   this.clock=(this.clock+1)%156
   this.active=this.clock>=128
+  if(this.tiles[0].kind){
+   const {p}=game.snapshot()
+   if(this.tiles.some(q=>q.kind==='plate'&&Math.hypot(p.x-q.x,p.y-q.y)<28))this.disabled=true
+   if(this.disabled){this.active=false;return}
+  }
   if(this.active){
    const {p}=game.snapshot()
-   for(const q of this.tiles)if(Math.hypot(p.x-q.x,p.y-q.y)<this.radius){
+   for(const q of this.tiles)if(q.kind!=='plate'&&Math.hypot(p.x-q.x,p.y-q.y)<this.radius){
     game.guardHit(.5,p.x-q.x,p.y-q.y);break
    }
   }

@@ -1,0 +1,57 @@
+import type {DungeonGeometry} from '../core'
+import {stream} from '../drops.ts'
+
+// Each section has two free crossing lanes and six sockets, mirrored as one composition.
+// The order is significant: damage class, silhouette and remains stay together.
+const library=[
+ 'crate caps - - bones stool','stone amber - - jar stone','- urn crate caps - bones',
+ 'jar - slab pier - jar','caps stool - crate urn -','- stone - - stone -',
+ 'pier - crate - bones pier','bones - urn stone - caps','crate urn crate - - stool',
+ 'stone - - amber jar -','- caps - - - caps','slab - jar - slab -'
+]
+const hazards=['spike','poison','fire','rot'] as const
+const objects={
+ caps:['roots',24,'stems'],crate:['stump',26,'planks'],bones:['roots',23,'ribs'],
+ stool:['stump',22,'splinters'],urn:['roots',19,'shards'],stone:['rock',30,'rubble'],
+ amber:['rock',30,'crystals'],slab:['rock',31,'chunks'],jar:['pot',24,'pottery'],
+ pier:['column',25,''],pit:['column',32,''],barrel:['stump',24,'ash'],sac:['roots',24,'husk']
+} as const
+export type Fixture=keyof typeof objects
+export type Danger={kind:typeof hazards[number]|'plate',x:number,y:number}
+export function arrange(g:DungeonGeometry){
+ const rand=stream(g.seed^0x927c1),blocks:import('../breakables').Block[]=[],tiles:Danger[]=[],layouts:(string|number)[]=[]
+ if(!g.zones||!['fight','trial'].includes(g.type))return {blocks,tiles,layouts}
+ for(const [zone,z] of g.zones.entries()){
+  const challenge=g.type==='trial',trapped=g.hazard||challenge
+  const index=rand(library.length),flip=rand(2),narrow=g.form==='long'
+  const pattern=challenge?'stone - stone stone - stone':library[index]
+  layouts.push(challenge?'trial':trapped?'hazards-'+index:index)
+  const slots=pattern.split(' ')
+  if(trapped&&!challenge){
+   slots[0]='-';slots[2]='-';slots[3]='-';slots[5]=['barrel','sac','pit'][index%3]
+  }
+  for(let i=0;i<6;i++){
+   const col=i%3,row=i<3?-1:1,sign=flip?-1:1
+   const x=z.x+480+sign*(col-1)*(g.insetX?136:challenge?218:266)
+   const y=z.y+285+row*(g.insetY?67:challenge?105:117)+rand(9)-4
+   if(trapped&&!challenge&&[0,2,3].includes(i)){
+    const kind=i===0?'spike':i===3?'plate':hazards[1+Math.floor(index/3)%3]
+    tiles.push({kind,x,y});continue
+   }
+   if(col===1||slots[i]==='-')continue
+   const art=slots[i] as Fixture,[kind,radius,remains]=objects[art]
+   const heavy=['rock','pot'].includes(kind),solid=kind==='column'
+   const hp=solid?0:heavy?1:art==='sac'||art==='barrel'?1:3
+   blocks.push({art,remains,kind,x,y,radius,hp,id:g.id+':'+zone+':'+i,state:'intact',
+    damageMask:solid?'none':heavy?'bomb':'normal/bomb',dropSeed:rand(0x100000000)})
+   if(!trapped&&!narrow&&rand(4)===0){
+    // Companion props form small clusters, away from the straight routes.
+    const extra=rand(2)?'bones':'urn'
+    blocks.push({art:extra,remains:objects[extra][2],kind:'roots',x:x+sign*(1-col)*81,y:y+row*4,radius:19,hp:3,
+     id:g.id+':'+zone+':extra'+i,state:'intact',damageMask:'normal/bomb',dropSeed:rand(0x100000000)})
+   }
+  }
+  if(challenge)for(const x of [165,795])tiles.push({x,y:285,kind:'spike'})
+ }
+ return {blocks,tiles,layouts}
+}

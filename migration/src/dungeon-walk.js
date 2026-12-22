@@ -10,9 +10,21 @@ const dungeonGap=24
 const dungeonClamp=(n,a,b)=>Math.max(Math.min(a,b),Math.min(Math.max(a,b),n))
 const inDungeonGap=(q,g)=>Math.abs(q[g.cross]-g.center)<=dungeonGap
 const walkPorts=(doors,space)=>space?space.ports:dungeonPortals.map((p,i)=>({...p,state:doors[i],id:p.delta}))
+// Ground-anchor projection onto a union of joined walkable rectangles.
+export function projectFloor(p,space){
+ let best=Infinity,point=p
+ for(const z of space.zones){
+  const x=dungeonClamp(p.x,z.left,z.right),y=dungeonClamp(p.y,z.top,z.bottom)
+  const d=(p.x-x)**2+(p.y-y)**2
+  if(!d)return p
+  if(d<best){point={x,y};best=d}
+ }
+ return point
+}
 export function limitDungeonWalk(from,to,doors,space){
  for(const g of walkPorts(doors,space)){
   if(g.state!=='open'||g.sign*(to[g.axis]-g.inner)<=0)continue
+  if(space?.zones&&g.sign*(from[g.axis]-g.plane)>0)continue
   const outside=g.sign*(from[g.axis]-g.inner)>0
   let valid=outside&&inDungeonGap(from,g)
   if(!outside){
@@ -21,6 +33,7 @@ export function limitDungeonWalk(from,to,doors,space){
   }
   if(valid)return {...to,[g.axis]:dungeonClamp(to[g.axis],g.inner,g.plane),[g.cross]:dungeonClamp(to[g.cross],g.center-dungeonGap,g.center+dungeonGap)}
  }
+ if(space?.zones)return projectFloor(to,space)
  return {x:dungeonClamp(to.x,80,(space?.width??960)-80),y:dungeonClamp(to.y,115,(space?.height??540)-65)}
 }
 export function crossedDungeonDoor(from,to,dx,dy,doors,space){

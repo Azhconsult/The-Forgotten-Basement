@@ -124,6 +124,16 @@ items=replace(items,cut(" function init()", " return {reward:",items),"").replac
 door_walk=re.sub(r'^export ', '',Path('migration/src/dungeon-walk.js').read_text(),flags=re.M)
 obstacles='const buildObstacles=(()=>{'+re.sub(r'^export ', '',Path('migration/src/dungeon-obstacles.js').read_text(),flags=re.M)+'\nreturn buildObstacles})()'
 geometry=js('geometry')
+geometry=replace(geometry,'  if(clear(blocks,w,hero,margin))return hero','''  if(dungeonSpace?.form==='bend'){
+   const zones=dungeonSpace.zones
+   const zone=p=>zones.find(z=>p.x>=z.left&&p.x<=z.right&&p.y>=z.top&&p.y<=z.bottom)
+   const a=zone(w),b=zone(hero)
+   if(a&&b&&a.x!==b.x&&a.y!==b.y){
+    const elbow=zones.find(z=>z!==a&&z!==b)
+    hero={x:elbow.x+480,y:elbow.y+285}
+   }
+  }
+  if(clear(blocks,w,hero,margin))return hero''')
 # Optional hero-only traversal. Other actors and shot/door checks retain the
 # original obstacle registry. Only the C08 preview installs a clearance hook.
 geometry=replace(geometry,'   if(d<gap){w.x=', '''   if(w===p&&w.clearLow?.(b,d,gap))continue

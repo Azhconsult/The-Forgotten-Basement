@@ -3,7 +3,7 @@ import {inBlast} from './bombs.ts'
 import {buildObstacles} from './dungeon-obstacles.js'
 import type {DungeonGeometry} from './core'
 type Point={x:number,y:number}
-export type Block=Point&{id:string,kind:string,hp:number,radius:number,damageMask:string,state:string,dropSeed:number,age?:number}
+export type Block=Point&{art?:string,remains?:string,id:string,kind:string,hp:number,radius:number,damageMask:string,state:string,dropSeed:number,age?:number}
 export class Debris{
  rooms=new Map<number,Block[]>()
  blocks(g:DungeonGeometry){
@@ -15,6 +15,7 @@ export class Debris{
   b.hp=bomb?0:b.hp-1
   if(b.hp){b.state='damaged';return}
   b.state='destroyed';b.age=0
+  if(b.art==="barrel"||b.art==="sac")return
   const roll=stream(b.dropSeed),t=roll(100)
   const kind=b.kind==='pot'?(t<55?null:t<85?'coin':t<95?'key':'trinket'):
    b.kind==='rock'?(t<90?null:'coin'):(t<70?null:t<95?'coin':'heart')

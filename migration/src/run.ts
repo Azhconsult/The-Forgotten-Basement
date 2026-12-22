@@ -8,6 +8,9 @@ import {Special} from './special.ts'
 import {Debris} from './breakables.ts'
 import {Bombs,inBlast} from './bombs.ts'
 import {Drops,stream,drawDrops,drawDrop,lock,icon} from './drops.ts'
+import {projectFloor} from './dungeon-walk.js'
+import {arrange} from './casemates/layouts.ts'
+import {themeFor,centerOf} from './casemates/theme.ts'
 import {cameraOffset} from './dungeon-footprints.js'
 import {dungeon,passages,type DungeonRoom as Room,type DungeonMap as MapData} from './dungeon-core.ts'
 import type {Combat,Arrival,DungeonGeometry,EncounterFormation,Snapshot} from './core'
@@ -45,7 +48,7 @@ export class Expedition{
  plant(){
   const {p,health}=this.game.snapshot(),g=this.space
   if(health.dead||this.ended||!this.game.canTravel())return false
-  return this.bombs.place(p,this.game.aimDir(),q=>q.x>=80&&q.x<=g.width-80&&q.y>=115&&q.y<=g.height-65,()=>this.drops.bombs>0&&!!this.drops.bombs--)
+  return this.bombs.place(p,this.game.aimDir(),q=>(!g.zones||projectFloor(q,g)===q)&&q.x>=80&&q.x<=g.width-80&&q.y>=115&&q.y<=g.height-65,()=>this.drops.bombs>0&&!!this.drops.bombs--)
  }
  private explode(q:{x:number,y:number}){
   this.game.blast(q.x,q.y)
@@ -70,12 +73,12 @@ export class Expedition{
   this.map=dungeon(this.seed,1,0)
   // Decide before secret breaches can add new links. Never gate a through route.
   if(route)this.pedestal=Object.values(this.map.rooms).find(r=>r.type==='treasure'&&r.doors.length>1)?.id
-  this.layout=buildFootprints(this.map,this.seed,{singleCell})
+  this.layout=buildFootprints(this.map,this.seed,{singleCell,composite:!!themeFor(route)})
   this.room=this.map.rooms[84]
   if(route){
    const rooms=Object.values(this.layout.rooms).filter(q=>this.map.rooms[q.anchor].type==='fight')
    rooms.sort((a,b)=>this.map.rooms[a.anchor].seed-this.map.rooms[b.anchor].seed)
-   for(const q of rooms.slice(0,1+Math.floor(route.depth/3)))this.hazardRooms.add(q.id)
+   for(const q of rooms.slice(0,themeFor(route)?.dangerRooms??(1+Math.floor(route.depth/3))))this.hazardRooms.add(q.id)
   }
   this.distances.set(this.layout.cellOwner[84],0)
   for(const [id,d] of this.distances){
@@ -101,6 +104,7 @@ export class Expedition{
   const g=this.space,{x,y,dir}=this.game.snapshot().p,bs=this.debris.blocks(g)
   const avoid=[...bs.filter(b=>b.state!=='destroyed'),{x,y,radius:145}]
   const formation=encounterFor({...g,seed:g.seed^n},1,avoid,n===1?4:6).formation as EncounterFormation
+  if(n===1&&g.theme)this.traps.reset(g,bs,true)
   this.trial=n
   this.room.cleared=false;this.refreshGeometry()
   this.game.enter('pack',0,false,{x,y,dir},false,this.space,formation)
@@ -173,6 +177,11 @@ export class Expedition{
   this.portCache.clear()
   this.space=geometryFor(this.layout,this.map,this.room.id,(from:number,to:number)=>this.lockId(from,to)===undefined&&!this.ended&&passages({map:this.map,room:this.map.rooms[from]}).canLeave(to))
   if(this.route)Object.assign(this.space,this.route)
+  const theme=themeFor(this.route)
+  if(theme){
+   Object.assign(this.space,{theme:theme.key,hazard:this.hazardRooms.has(this.space.id)})
+   this.space.plan=arrange(this.space)
+  }
  }
  step=()=>{
   if(this.ended)return
@@ -182,6 +191,13 @@ export class Expedition{
   if(this.travelLock>0)this.travelLock--
   const travel=this.game.step(this.doorStates(),this.space)
   if(!this.space.legacyFixture)this.debris.tick(this.space)
+  for(const b of this.debris.blocks(this.space)){
+   if(b.age===12&&b.art==='barrel')this.explode(b)
+   if(b.art==='sac'&&b.age!==undefined&&b.age>=8&&b.age<20){
+    const p=this.game.snapshot().p
+    if(Math.hypot(p.x-b.x,p.y-b.y)<60)this.game.guardHit(.5,p.x-b.x,p.y-b.y)
+   }
+  }
   this.bombs.tick(q=>this.explode(q))
   if(!this.room.cleared)this.traps.tick(this.game)
   const s=this.game.snapshot()
@@ -216,7 +232,7 @@ export class Expedition{
    for(const id of this.space.members)this.map.rooms[id].cleared=true
    if(!this.space.legacyFixture&&this.room.type==='fight'){
     const {id,seed,width,height}=this.space
-    this.drops.clear(id,seed,{x:width/2,y:height/2},!!this.route&&this.hazardRooms.has(id))
+    this.drops.clear(id,seed,centerOf(this.space),!!this.route&&this.hazardRooms.has(id))
     this.talent.onWin(this.game,this.hazardRooms.has(id),(kind,n)=>{
      if(kind==='bomb')this.drops.bombs+=n
      else this.drops.receive(this.drops.receipt(id,'talent'),n)
@@ -385,7 +401,7 @@ export class Expedition{
   c.fillStyle='#ffe2a8';c.font=this.largeMap?'bold 18px Georgia':'bold 13px Georgia';c.textAlign='center'
   c.fillText((this.route?.region==='garden'?'САД':'ТЮРЬМА')+'  ·  '+['I','II','III','IV','V'][(this.route?.depth??1)-1],box/2,23)
   c.fillStyle='#89603d';c.fillRect(12,30,box-24,1)
-  const cells=known.flatMap(q=>q.members),xs=cells.map(i=>i%13),ys=cells.map(i=>Math.floor(i/13))
+  const cells=known.flatMap(q=>q.cells),xs=cells.map(i=>i%13),ys=cells.map(i=>Math.floor(i/13))
   const left=Math.min(...xs),top=Math.min(...ys),cols=Math.max(...xs)-left+1,rows=Math.max(...ys)-top+1
   const scale=Math.min(this.largeMap?4.4:2.55,(box-22)/(9*cols),(box-30)/(9*rows))
   c.translate(box/2-scale*9*(left+(cols-1)/2),box/2+22-scale*9*(top+(rows-1)/2));c.scale(scale,scale)
@@ -402,6 +418,18 @@ export class Expedition{
   for(const a of known){
    const r=m.rooms[a.anchor],visited=a.members.some((id:number)=>m.rooms[id].visited)
    c.fillStyle=a.id===this.space.id?'#895628':r.type==='boss'?'#913838':r.type==='treasure'?'#72512d':r.type==='red'?'#d34465':visited?'#72675e':'#43404d'
+   if(a.cells.length===3){
+    for(const i of a.cells){
+     c.fillRect(xx(i)-3,yy(i)-3,7,7)
+     if(a.cells.includes(i+1))c.fillRect(xx(i)+4,yy(i)-2,2,5)
+     if(a.cells.includes(i+13))c.fillRect(xx(i)-2,yy(i)+4,5,2)
+    }
+    if(a.id===this.space.id){
+     const p=this.game.snapshot().p
+     c.fillStyle='#ffdc78';c.fillRect(9*a.x-3+p.x/120,9*a.y-3+p.y/67.5,2,2)
+    }
+    continue
+   }
    const x=xx(a.id),y=yy(a.id)
    c.fillRect(x-3,y-3,a.cols*9-2,a.rows*9-2)
    const mask=marks[r.type]??(!['fight','red','start'].includes(r.type)?marks.altar:undefined)

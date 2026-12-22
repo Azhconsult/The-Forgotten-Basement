@@ -31,7 +31,7 @@ export function encounterFor(g,d,blocks=[],budgetOverride){
   while(roster.filter(k=>k.id==='bird').length<Math.min(6,3+g.depth)&&roster.length<10)roster.push(flock)
  }
  const ports=g.ports.map(p=>({[p.axis]:p.plane,[p.cross]:p.center})),spawn=[]
- const safe=(p,k)=>p.x>=100&&p.x<=g.width-100&&p.y>=135&&p.y<=g.height-85&&ports.every(q=>distance(p,q)>=180)&&blocks.every(b=>distance(p,b)>=b.radius+k.radius+18)&&spawn.every(q=>distance(p,q)>=75)
+ const safe=(p,k)=>(!g.zones||g.zones.some(z=>p.x>=z.left+14&&p.x<=z.right-14&&p.y>=z.top+14&&p.y<=z.bottom-14))&&p.x>=100&&p.x<=g.width-100&&p.y>=135&&p.y<=g.height-85&&ports.every(q=>distance(p,q)>=180)&&blocks.every(b=>distance(p,b)>=b.radius+k.radius+18)&&spawn.every(q=>distance(p,q)>=75)
  for(const k of roster){
   let p
   for(let n=0;n<200;n++){

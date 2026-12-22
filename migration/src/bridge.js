@@ -38,6 +38,16 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    dungeonSpace=space;dungeonDoors=doors;dungeonCrossing=undefined
    try{
     update(1/60)
+    if(space?.zones){
+     Object.assign(p,limitDungeonWalk(p,p,doors,space))
+     for(const a of WolfLab.room.actors)Object.assign(a,projectFloor(a,space))
+     if(space.form==='bend'){
+      for(const list of [projectiles,WolfLab.room.arrows])for(let i=list.length-1;i>=0;i--){
+       const shot=list[i],q={x:shot.x,y:shot.y+26}
+       if(Number.isFinite(q.x+q.y)&&projectFloor(q,space)!==q)list.splice(i,1)
+      }
+     }
+    }
     return doors&&dungeonCrossing!==undefined&&atDungeonDoor(p,dungeonCrossing,doors,space)?dungeonCrossing:undefined
    }finally{dungeonDoors=undefined;dungeonCrossing=undefined}
   },snapshot,

@@ -12,7 +12,8 @@ const rect=(id,cols,rows)=>{
 }
 function roomShape(cells,members){
  cells=[...cells].sort((a,b)=>a-b);members=[...members].sort((a,b)=>a-b)
- const [x,y]=xy(cells[0]),xs=cells.map(i=>xy(i)[0]),ys=cells.map(i=>xy(i)[1])
+ const xs=cells.map(i=>xy(i)[0]),ys=cells.map(i=>xy(i)[1])
+ const x=Math.min(...xs),y=Math.min(...ys)
  const cols=Math.max(...xs)-x+1,rows=Math.max(...ys)-y+1
  return {id:cells[0],anchor:members[0],cells,members,x,y,cols,rows,width:cols*CELL_W,height:rows*CELL_H}
 }
@@ -23,7 +24,7 @@ function connectedMembers(members,map){
  for(const cell of seen)for(const to of map.rooms[cell].doors)if(set.has(to))seen.add(to)
  return seen.size===set.size
 }
-export function buildFootprints(map,seed,{singleCell=false}={}){
+export function buildFootprints(map,seed,{singleCell=false,composite=false}={}){
  const owner=Array(GRID*GRID).fill(null)
  /** @type {Record<number,ReturnType<typeof roomShape>>} */
  const rooms={}
@@ -36,10 +37,10 @@ export function buildFootprints(map,seed,{singleCell=false}={}){
  // Keep all possible red access cells and all hidden/boss neighbours untouched.
  const protectedCells=new Set([map.boss,...hidden,...map.via].flatMap(i=>[i,...near(i)]))
  let additions=0
- function candidates(cols,rows,emptyAllowed){
+ function candidates(cols,rows,emptyAllowed,omit=-1){
   const list=[]
   for(let id=0;id<GRID*GRID;id++){
-   const cells=rect(id,cols,rows);if(!cells.length)continue
+   const cells=rect(id,cols,rows).filter((_,j)=>j!==omit);if(!cells.length)continue
    const members=cells.filter(i=>map.rooms[i]),missing=cells.filter(i=>!map.rooms[i])
    if(!members.length||members.some(i=>!originalMain.has(i)||map.rooms[i].type!=='fight'||rooms[owner[i]]?.cells.length!==1))continue
    if(missing.length&&(!emptyAllowed||additions+missing.length>4||missing.some(i=>owner[i]!==null||protectedCells.has(i)||i%GRID===0||i%GRID===12||i<13||i>=156)))continue
@@ -61,12 +62,28 @@ export function buildFootprints(map,seed,{singleCell=false}={}){
  }
  if(!singleCell){
   // Prefer 2x2, then long rooms; permit bounded safe expansion when necessary.
-  const big=candidates(2,2,true)[0];if(big)apply(big)
+  const style=mix(seed^0xC09)%5
+  const bends=composite&&style<3?[0,1,2,3].flatMap(k=>candidates(2,2,true,k))
+    .sort((a,b)=>a.missing.length-b.missing.length||a.rank-b.rank):[]
+  const big=bends[0]??(!composite||style!==4?candidates(2,2,true)[0]:undefined)
+  if(big)apply(big)
   for(let n=0;n<2;n++){
    const options=[...candidates(2,1,true),...candidates(1,2,true)].sort((a,b)=>a.missing.length-b.missing.length||a.rank-b.rank)
    if(!options.length)break
    apply(options[0])
   }
+ }
+ if(composite&&!singleCell)for(const r of Object.values(rooms)){
+  const narrow=r.cells.length===2&&(mix(seed^r.id^0x89b)&1)
+  r.form=r.cells.length===3?'bend':r.cells.length===4?'quad':narrow?'long':r.cells.length===2?'double':'single'
+  r.insetX=narrow&&r.rows===2?196:0
+  r.insetY=narrow&&r.cols===2?72:0
+  r.zones=r.cells.map(i=>{
+   const x=(i%GRID-r.x)*CELL_W,y=(Math.floor(i/GRID)-r.y)*CELL_H
+   const inner=d=>near(i).includes(i+d)&&r.cells.includes(i+d)
+   return {x,y,left:x+(inner(-1)?0:80+r.insetX),right:x+960-(inner(1)?0:80+r.insetX),
+    top:y+(inner(-13)?0:115+r.insetY),bottom:y+540-(inner(13)?0:65+r.insetY)}
+  })
  }
  return {version:2,cellOwner:owner,rooms,added:additions,legacyFixture:singleCell}
 }
@@ -85,10 +102,12 @@ export function geometryFor(layout,map,cell,canLeave=(_from,_to)=>true){
  /** @type {DungeonPort[]} */
  const ports=[]
  for(const i of shape.cells){
-  const [x,y]=xy(i),ox=(x-shape.x)*CELL_W,oy=(y-shape.y)*CELL_H
+  const [x,y]=xy(i)
   for(let side=0;side<4;side++){
    const other=i+sides[side],valid=near(i).includes(other)
    if(valid&&layout.cellOwner[other]===shape.id)continue
+   const ox=(x-shape.x)*CELL_W+([0,-1,0,1][side]*(shape.insetX||0))
+   const oy=(y-shape.y)*CELL_H+([1,0,-1,0][side]*(shape.insetY||0))
    const linked=valid&&map.rooms[i]?.doors.includes(other)&&map.rooms[other]?.doors.includes(i)
    const state=linked?(canLeave(i,other)?'open':'shut'):'wall'
    const edge={cell:i,side,ox,oy,state,boss:!!linked&&map.rooms[other].type==="boss"}
@@ -98,7 +117,7 @@ export function geometryFor(layout,map,cell,canLeave=(_from,_to)=>true){
     const inner=vertical?oy+(side===0?115:475):ox+(side===1?880:80)
     const center=vertical?ox+480:oy+285
     const port={id:portId(i,other),from:i,to:other,otherPort:portId(other,i),side,state,axis:vertical?'y':'x',cross:vertical?'x':'y',sign,plane,inner,center}
-    ports.push(port);edge.port=port.id;edge.breach=[i,other].some(id=>map.rooms[id].type.includes('SECRET'))
+    ports.push(port);edge.target=map.rooms[other].type;edge.port=port.id;edge.breach=[i,other].some(id=>map.rooms[id].type.includes('SECRET'))
    }
    segments.push(edge)
   }

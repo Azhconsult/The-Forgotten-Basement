@@ -44,6 +44,7 @@ export function accessible(g,objects){
  return goals.every(i=>visited[i])
 }
 export function buildObstacles(g){
+ if(g.plan)return g.plan.blocks.map(b=>({...b}))
  if(!['fight','trial'].includes(g.type))return []
  for(let attempt=0;attempt<12;attempt++){
   const random=rnd((g.seed^0x9d003^Math.imul(attempt,0x45d9f3b))>>>0),objects=[]
