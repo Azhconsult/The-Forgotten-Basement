@@ -1,5 +1,7 @@
 # Текущее состояние · 22.12.2026
 
+[Бестиарий CEN05-R01 · Пауки](docs/fantasy/BESTIARY-001-CASEMATES.md#cen05-r01--пауки) · REVIEW. CEN04-R01 USER_APPROVED; три новых формы пауков, описание поведения и будущих анимаций/чемпионов, концепт сохранён в Drive/GitHub. Следующий этап CEN06 после приёмки. Не игровая интеграция.
+
 [Грибные казематы I–II · TECH 0.10.0-rc.3](migration/reports/casemates/rc3/README.md) · REVIEW. [Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/3f64de48b2c7c3185f694bc4ef184f165c2435e2). В автономном файле F8 открывает настройки текущего забега, отдельные входы к боссу, яму и зал с двумя обязательными плитами. Контрольный seed 28. Этажи III–V и генерация врагов в этой итерации не менялись. Магазин остаётся на отдельной приёмке.
 
 [Грибные казематы I–II · TECH 0.10.0-rc.2](migration/reports/casemates/rc2/README.md) · REWORK. [Игровой коммит](https://github.com/Azhconsult/The-Forgotten-Basement/commit/82e84c9a2ccef64c239118227fd472cc3bdeed85). RC1 возвращена на доработку. В dist/Casemates.html выберите F8 и seed 28. Проверяются размеры залов и предметов, переходы, проломы, бочка, монеты и отдельные комнаты с шипами. Магазин остаётся на отдельной приёмке.
