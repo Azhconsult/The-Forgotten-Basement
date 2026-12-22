@@ -47,7 +47,7 @@ export class Expedition{
  bombs=new Bombs()
  plant(){
   const {p,health}=this.game.snapshot(),g=this.space
-  if(health.dead||this.ended||!this.game.canTravel())return false
+  if(this.fall||health.dead||this.ended||!this.game.canTravel())return false
   return this.bombs.place(p,this.game.aimDir(),q=>(!g.zones||projectFloor(q,g)===q)&&q.x>=80&&q.x<=g.width-80&&q.y>=115&&q.y<=g.height-65,()=>this.drops.bombs>0&&!!this.drops.bombs--)
  }
  private explode(q:{x:number,y:number}){
@@ -85,6 +85,31 @@ export class Expedition{
    if(queue.length)requestIdleCallback(next)
   }
   if(queue.length)requestIdleCallback(next)
+ }
+ // Test switches are scoped to one preview campaign and never written to the profile.
+ testing?:{pace:number,unlimited:boolean}
+ private safeGround={x:480,y:285}
+ private fall?:{x:number,y:number,ticks:number}
+ private updatePit(){
+  const g=this.space,{p,health}=this.game.snapshot()
+  if(health.dead)return
+  const pit=this.debris.blocks(g).find(b=>b.art==='pit'&&Math.hypot((p.x-b.x)*.91,p.y-b.y)<46)
+  if(!this.fall){
+   if(!pit){
+    if(g.zones&&projectFloor(p,g)===p)this.safeGround={x:p.x,y:p.y}
+    return
+   }
+   if(Math.hypot((p.x-pit.x)*.91,p.y-pit.y)>21)return
+   this.fall={x:pit.x,y:pit.y,ticks:20}
+   this.game.clearInput()
+  }
+  const f=this.fall
+  p.x=f.x;p.y=f.y;g.fallTicks=--f.ticks
+  if(f.ticks===0){
+   Object.assign(p,this.safeGround)
+   this.game.guardHit(.5,p.x-f.x,p.y-f.y)
+   this.fall=undefined
+  }
  }
  private travelLock=0
  private animTime=0
@@ -150,6 +175,16 @@ export class Expedition{
   this.diagnostic=true
   this.drops.bombs=12;this.drops.keys=10;this.drops.receive('inspection',75)
   const m=this.map
+  if(kind.startsWith('gate')){
+   const dest=m.rooms[m.boss],from=dest.doors[0],shape=footprintOf(this.layout,from)
+   // Inspect only the post-clear state in the isolated review route.
+   for(const id of shape.members)m.rooms[id].cleared=true
+   this.unlocked.add(shape.anchor)
+   this.enter(m.rooms[from])
+   const gate=this.space.ports.find(q=>q.to===dest.id)!
+   Object.assign(this.game.snapshot().p,{[gate.axis]:gate.inner-gate.sign*90,[gate.cross]:gate.center,dir:(gate.side*2+4)%8})
+   return
+  }
   const shape=Object.values(this.layout.rooms).find(s=>{
    const type=m.rooms[s.anchor].type
    if(kind.startsWith('prop-')&&type==='fight'){
@@ -170,7 +205,7 @@ export class Expedition{
   this.enter(m.rooms[shape.anchor])
   const plan=this.space.plan
   const obj=plan?.blocks.find(b=>b.art===kind.slice(5))??plan?.tiles.find(t=>t.kind===kind.slice(5))
-  const p=this.game.snapshot().p,z=this.space.zones?.find(q=>obj&&obj.x>=q.x&&obj.x<q.x+960&&obj.y>=q.y&&obj.y<q.y+540)??this.space.zones?.[0]
+  const p=this.game.snapshot().p,z=this.space.zones?.find(q=>obj&&obj.x>=q.left&&obj.x<=q.right&&obj.y>=q.top&&obj.y<=q.bottom)??this.space.zones?.[0]
   Object.assign(p,{x:(z?.x??0)+480,y:(z?.y??0)+285})
   if(this.space.puzzle)Object.assign(p,{x:480,y:296})
   if(kind==='boss')Object.assign(p,{x:110,y:285})
@@ -205,6 +240,9 @@ export class Expedition{
   if(this.space.puzzle&&!battle){
    this.traps.reset(this.space,[],true);this.traps.disabled=true
   }
+  this.fall=undefined
+  const {p}=g.snapshot()
+  this.safeGround={x:p.x,y:p.y}
   this.drops.message=""
   if(!this.space.legacyFixture)this.special.enter(main,this.drops,g)
   this.travelLock=arrival?(this.space.theme?4:15):0
@@ -250,7 +288,12 @@ export class Expedition{
   if(this.route&&this.game.snapshot().health.dead){this.game.step();return}
   if(this.confirming){const p=this.game.snapshot().p;if(Math.hypot(p.x-(this.room.type==='boss'?650:480),p.y-270)>60)this.confirming=false}
   if(this.travelLock>0)this.travelLock--
+  if(this.space.theme){
+   this.space.pace=1.4*(this.testing?.pace??1)
+   if(this.testing?.unlimited)this.game.fillMana()
+  }
   const travel=this.game.step(this.doorStates(),this.space)
+  if(this.space.theme&&this.space.plan?.blocks.some(b=>b.art==='pit'))this.updatePit()
   if(!this.space.legacyFixture)this.debris.tick(this.space)
   if(this.space.theme)for(const b of this.debris.blocks(this.space)){
    if(b.age===12&&b.art==='barrel')this.explode(b)
@@ -312,7 +355,7 @@ export class Expedition{
     if(this.room.type==='treasure'&&Math.hypot(s.p.x-480,s.p.y-270)<30)this.claim()
    }
   }
-  if(travel!==undefined&&!s.health.dead&&this.travelLock===0)this.travelPort(travel,true)
+  if(!this.fall&&travel!==undefined&&!s.health.dead&&this.travelLock===0)this.travelPort(travel,true)
  }
  claim(extract=false){
   if(this.ended||this.game.snapshot().health.dead||this.room.rewardClaimed||this.room.type!=='treasure')return false
@@ -392,11 +435,12 @@ export class Expedition{
   return copyRun({seed:this.seed,room:this.room.id,clears:this.clears,ended:this.ended,genVersion:2,currentLogical:this.space.id,footprints:Object.values(this.layout.rooms).map(r=>({id:r.id,anchor:r.anchor,cells:r.cells,members:r.members,cols:r.cols,rows:r.rows})),rooms:Object.values(this.map.rooms).map(r=>({id:r.id,type:r.type,seed:r.seed,doors:r.doors,visited:!!r.visited,discovered:!!r.discovered,cleared:!!r.cleared,rewardClaimed:!!r.rewardClaimed}))})
  }
  caption(){
+  if(this.fall)return 'Падение в яму'
   if(this.traps.puzzle&&!this.traps.disabled&&!this.game.snapshot().health.dead){
    const t=this.traps
    return 'Плиты '+t.pressed.size+' / '+t.required+' · '+(t.active?'Стойте на камне':t.clock>=94?'Шипы поднимаются!':'Идите по камням к золотым плитам')
   }
-  if(this.traps.disabled&&this.traps.tiles.length&&!this.game.snapshot().health.dead)return 'Кнопка нажата · Ловушки отключены'
+  if(this.traps.disabled&&this.traps.tiles.length&&!this.game.snapshot().health.dead)return 'Обе плиты нажаты · Ловушки отключены'
   if(this.traps.tiles.length&&this.room.type!=='trial'&&!this.game.snapshot().health.dead)return this.traps.garden?(this.traps.clock>=74?'Пыльца · Уйдите из облака!':'Поляна спор'):this.traps.clock>=74?'Ловушки · Отойдите от плит!':this.space.theme?'Ловушки · Следите за вспышками':'Зал ловушек'
   if(this.ended)return 'Тестовый маршрут пройден · Босс ещё не реализован · R — повтор'
   if(this.game.snapshot().health.dead)return this.route?'R · Снова у входа   E · Воскреснуть снаружи (60 с)':'Поражение · R — повтор'
@@ -442,7 +486,7 @@ export class Expedition{
     drawDrop(c,{kind:'chest',id:'trial',locked:false,x:480,y:270,n:1,seed:this.room.seed})
    }
    if(this.sealed)lock(c,480,263)
-   this.special.draw(c,this.room,this.game)
+   this.special.draw(c,this.room,this.game,art)
    
    for(const d of this.drops.list(this.space.id)){
     c.save()
@@ -450,7 +494,7 @@ export class Expedition{
     if(d.item)this.game.itemIcon(c,d.item,d.x,d.y,48)
     else if(art&&d.kind==='coin')art.coin(c,d.x,d.y,this.animTime)
     else if(art&&d.kind==='bomb')art.label(c,'bombFuse0',d.x,d.y-5,22)
-    else if(art&&d.kind==='key')icon(c,'key',d.x,d.y,2.5)
+    else if(art&&d.kind==='key')art.label(c,'silverKey',d.x,d.y-6,26)
     else drawDrop(c,d)
     c.restore()
    }
@@ -473,17 +517,22 @@ export class Expedition{
    c.restore()
   }
   const m=this.map,layout=this.layout
-  const box=this.largeMap?268:144
-  c.translate(950-box,9);panel(c,0,0,box,box+15)
+  const compact=!!this.space.theme&&!this.largeMap
+  const box=this.largeMap?268:compact?91:144
+  if(compact){
+   const p=this.game.snapshot().p,o=cameraOffset(this.space,p)
+   c.globalAlpha=p.x-o.x>820&&p.y-o.y<174?.22:.81
+  }
+  c.translate(950-box,9);panel(c,0,0,box,compact?box:box+15)
 
   const known=Object.values(layout.rooms).filter(q=>this.diagnostic||q.members.some((id:number)=>m.rooms[id].discovered))
   c.fillStyle='#ffe2a8';c.font=this.largeMap?'bold 18px Georgia':'bold 13px Georgia';c.textAlign='center'
-  c.fillText((this.route?.region==='garden'?'САД':'ТЮРЬМА')+'  ·  '+['I','II','III','IV','V'][(this.route?.depth??1)-1],box/2,23)
-  c.fillStyle='#89603d';c.fillRect(12,30,box-24,1)
+  if(!compact)c.fillText((this.route?.region==='garden'?'САД':'ТЮРЬМА')+'  ·  '+['I','II','III','IV','V'][(this.route?.depth??1)-1],box/2,23)
+  if(!compact){c.fillStyle='#89603d';c.fillRect(12,30,box-24,1)}
   const cells=known.flatMap(q=>q.cells),xs=cells.map(i=>i%13),ys=cells.map(i=>Math.floor(i/13))
   const left=Math.min(...xs),top=Math.min(...ys),cols=Math.max(...xs)-left+1,rows=Math.max(...ys)-top+1
-  const scale=Math.min(this.largeMap?4.4:2.55,(box-22)/(9*cols),(box-30)/(9*rows))
-  c.translate(box/2-scale*9*(left+(cols-1)/2),box/2+22-scale*9*(top+(rows-1)/2));c.scale(scale,scale)
+  const scale=compact?Math.min(2.1,(box-15)/(9*Math.max(cols,rows))):Math.min(this.largeMap?4.4:2.55,(box-22)/(9*cols),(box-30)/(9*rows))
+  c.translate(box/2-scale*9*(left+(cols-1)/2),box/2+(compact?0:22)-scale*9*(top+(rows-1)/2));c.scale(scale,scale)
   const xx=(i:number)=>9*(i%13),yy=(i:number)=>9*Math.floor(i/13)
   const visible=new Set(known.map(q=>q.id))
   for(const a of known){
@@ -505,7 +554,7 @@ export class Expedition{
     }
     if(a.id===this.space.id){
      const p=this.game.snapshot().p
-     c.fillStyle='#ffdc78';c.fillRect(9*a.x-3+p.x/120,9*a.y-3+p.y/67.5,2,2)
+     c.fillStyle='#ffdc78';c.fillRect(9*a.x-3+p.x/a.width*16,9*a.y-3+p.y/a.height*16,2,2)
     }
     continue
    }
@@ -520,11 +569,11 @@ export class Expedition{
     if(!mask){c.fillStyle='#ffdc78';c.beginPath();c.moveTo(x,y-2);c.lineTo(x+2,y);c.lineTo(x,y+2);c.lineTo(x-2,y);c.fill()}
     if(a.cols*a.rows>1){
      const p=this.game.snapshot().p
-     c.fillStyle='#aa361e';c.fillRect(x-3+Math.floor(p.x/960*8),y-3+Math.floor(p.y/540*8),2,2)
+     c.fillStyle='#aa361e';c.fillRect(x-3+Math.floor(p.x/a.width*a.cols*8),y-3+Math.floor(p.y/a.height*a.rows*8),2,2)
     }
    }
   }
   c.restore()
-  if(!this.space.legacyFixture&&!this.game.snapshot().health.dead)this.hud.draw(c,this.game,this.drops)
+  if(!this.space.legacyFixture&&!this.game.snapshot().health.dead)this.hud.draw(c,this.game,this.drops,this.space.theme&&this.art?.ready?this.art:undefined)
  }
 }

@@ -27,7 +27,7 @@ export class Debris{
   for(const b of this.blocks(g))if(inBlast(b,q))this.strike(g,drops,b,true)
  }
  tick(g:DungeonGeometry){
-  for(const b of this.blocks(g))if(b.age!==undefined&&b.age<(b.art==='barrel'?34:20))b.age++
+  for(const b of this.blocks(g))if(b.age!==undefined&&b.age<(b.art?48:20))b.age++
  }
  draw(c:CanvasRenderingContext2D,g:DungeonGeometry){
   for(const b of this.blocks(g)){

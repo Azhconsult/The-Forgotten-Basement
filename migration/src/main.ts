@@ -105,7 +105,9 @@ class HeathScene extends Phaser.Scene{
  galleryTime=0
  seek:number|null=null
  playing=true
+ private dungeonArt=new CasematesArt()
  preload(){
+  if(reviewMode&&!qa)void this.dungeonArt.load(()=>{}).catch(()=>{})
   this.load.on('loaderror',(f:Phaser.Loader.File)=>{throw Error('PNG '+f.key)})
   for(const [key,url] of Object.entries(textures))this.load.image(key,url)
 
@@ -115,11 +117,15 @@ class HeathScene extends Phaser.Scene{
   const images=Object.fromEntries(Object.keys(textures).map(k=>[k,this.textures.get(k).getSourceImage() as HTMLImageElement]))
 
   setPrisonAtlas(images.mycelium,images.treasury)
-  const casemates=new CasematesArt()
+  const casemates=this.dungeonArt
   this.display=new Display(this,images,casemates)
-  const loadCells=()=>casemates.load((img,key)=>{
-   this.textures.addImage(key,img)
-   this.display.register(img,key)
+  let loading:Promise<void>|undefined
+  const loadCells=()=>loading??=casemates.load(()=>{}).then(()=>{
+   casemates.pages.forEach((img,i)=>{
+    const key='casemates-'+i
+    if(!this.textures.exists(key))this.textures.addImage(key,img)
+    this.display.register(img,key)
+   })
   })
   Object.assign(images,{casemates})
   this.hubArt=new HubArt(images)
@@ -208,11 +214,12 @@ class HeathScene extends Phaser.Scene{
      const campaign=this.campaign=new Campaign(game,seed,region)
      applyStyle(game,this.town.s.style,this.town.s.fit)
      const preview=previewSeed!==undefined
+     const testing=preview?{pace:1,unlimited:false}:undefined
      if(preview&&debugRoom&&debugDepth===2)campaign.inspectSecondFloor()
      const run=crypto.randomUUID()
      const bind=()=>{
       const active=this.expedition=campaign.current
-      active.art=casemates
+      active.art=casemates;active.testing=testing
       active.talent.style=this.town.s.style
       heading.textContent=campaign.title+' · '+styles[this.town.s.style][0]
       if(preview){
@@ -317,14 +324,15 @@ class HeathScene extends Phaser.Scene{
    this.crossing=undefined
    previewSeed=seed;debugRoom=room;debugDepth=depth
    fromGate=true;region='prison';mode.value='dungeon';restart();sync()
-  })
+   document.documentElement.removeAttribute('data-loading')
+  },()=>this.expedition)
   if(guardianDemo||prisonDemo){
    mode.value='dungeon'
    const seedInput=el('seed') as HTMLInputElement
    seedInput.value=String(duelSeed||9979)
   }else if(!labStart)mode.value='hub'
-  restart()
   if(reviewMode&&!qa)void cellsPanel.start()
+  else{document.documentElement.removeAttribute('data-loading');restart()}
   const picker=models?installChooser(models,this.town,styles,talents,pause,(fight:{seed:number,name:string})=>{
    this.sparring=fight
    mode.value='dungeon';restart();sync()
@@ -497,6 +505,7 @@ class HeathScene extends Phaser.Scene{
  }
  update(_:number,delta:number){
   el('choose-hero').hidden=rogueReview||labStart||!this.hub||this.hub.area==='woodland'||this.clock.paused||this.town.working
+  if(document.documentElement.hasAttribute('data-loading'))return
   if(this.crossing)this.curtain(delta)
   ;(el('cellButton') as HTMLButtonElement).disabled=!!this.crossing
   const game=this.controller
@@ -560,7 +569,7 @@ class HeathScene extends Phaser.Scene{
  }
 }
 const arena=new URLSearchParams(location.search).has('arena')||location.hash==='#arena'
-if(arena)startArena(textures,create,__VERSION__)
+if(arena){document.documentElement.removeAttribute('data-loading');startArena(textures,create,__VERSION__)}
 else {
  const arenaLink=document.createElement('a')
  arenaLink.href=duel==='morel'||duel==='shell'?'?arena&boss='+duel+'&rank='+morelRank:location.protocol==='file:'?'#arena':duel==='keeper'?'?arena&boss=keeper':'?arena'

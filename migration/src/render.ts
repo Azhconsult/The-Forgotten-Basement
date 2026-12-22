@@ -131,10 +131,15 @@ export class Display{
    else debris.draw(c,space)
   }
   if(traps)v.floorHazards(c,traps);v.actors(c,false)
-  if(!health.dead){
+  if(!health.dead&&!space?.fallTicks){
    c.fillStyle='rgba(20,16,12,.48)';c.beginPath();c.ellipse(p.x,p.y-2,20*z,7*z,0,0,Math.PI*2);c.fill()
   }
-  v.hero(c);v.actors(c,true);v.effects(c);if(space)c.restore();v.hud(c)
+  if(space?.fallTicks){
+   const f=space.fallTicks/20
+   c.save();c.translate(p.x,p.y+(1-f)*12);c.scale(f,f);c.translate(-p.x,-p.y);c.globalAlpha=f
+   v.hero(c);c.restore()
+  }else v.hero(c)
+  v.actors(c,true);v.effects(c);if(space)c.restore();v.hud(c)
   if(technical){c.fillStyle='#ded0b5';c.font='12px system-ui';c.fillText('C07 · V5.11.1 / S01',690,69)}
   }
   if(this.stack.length)throw Error('Unbalanced art state')

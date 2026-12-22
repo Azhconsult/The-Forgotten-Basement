@@ -13,7 +13,7 @@ export class FloorTraps{
   this.garden=space.region==='garden'
   this.tiles=[];this.clock=0;this.active=false
   this.puzzle=!!space.puzzle&&enabled
-  this.required=this.puzzle&&space.depth===2?2:1
+  this.required=this.puzzle?space.plan!.tiles.filter(t=>t.kind==='plate').length:1
   this.pressed.clear()
   this.disabled=false
   if(!enabled)return
@@ -41,7 +41,7 @@ export class FloorTraps{
   if(this.active){
    const {p}=game.snapshot()
    for(const q of this.tiles)if(q.kind!=='plate'&&(this.puzzle?
-     Math.abs(Math.max(120,Math.min(840,p.x))-q.x)<=30&&Math.abs(Math.max(140,Math.min(452,p.y))-q.y)<=26:
+     Math.abs(p.x-q.x)<=28&&Math.abs(p.y-q.y)<=24:
      Math.hypot(p.x-q.x,p.y-q.y)<this.radius)){
     game.guardHit(.5,p.x-q.x,p.y-q.y);break
    }

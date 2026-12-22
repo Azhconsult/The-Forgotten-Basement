@@ -21,4 +21,17 @@ for(const [i,name] of ['bossSide','bossClosed','bossSouth','stairs','hatch','cha
  frames[name]={page:4,rect:[l,t,w,h],pivot:[.5,.5]}
  writeFileSync(root+'frames/'+name+'.png',cut.toBuffer('image/png'))
 }
+// Dark-room blank wall comes from C04. Cut before the gate and above the first spikes.
+const source=await loadImage('docs/fantasy/concepts/prison-f01/C04_HAZARD_ROOM_R01.png')
+const scale=source.width/960,sy=source.height/540
+const w=Math.round(278*scale),h=Math.round(124*sy)
+const wall=createCanvas(w,h),c=wall.getContext('2d')
+c.drawImage(source,Math.round(118*scale),0,w,h,0,0,w,h)
+const rgba=c.getImageData(0,0,w,h)
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+ rgba.data[(y*w+x)*4+3]*=Math.min(1,(h-y)/(22*sy),x/(20*scale))
+}
+c.putImageData(rgba,0,0)
+writeFileSync(root+'frames/masonry.png',wall.toBuffer('image/png'))
+frames.masonry={page:5,rect:[0,0,w,h],pivot:[.5,.5]}
 writeFileSync(root+'frames.json',JSON.stringify(frames,null,1)+'\n')

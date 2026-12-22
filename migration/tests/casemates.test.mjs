@@ -43,6 +43,8 @@ test('Casemates · pressure plate disables damage, solid blocks survive, bombs b
  r.inspect('hazard')
  const t=r.traps,p=r.game.snapshot().p
  Object.assign(p,t.tiles.find(q=>q.kind==='plate'));t.tick(r.game)
+ assert(!t.disabled)
+ Object.assign(p,t.tiles.filter(q=>q.kind==='plate')[1]);t.tick(r.game)
  assert(t.disabled)
  Object.assign(p,t.tiles[0]);for(let n=0;n<160;n++)t.tick(r.game)
  assert.equal(r.game.snapshot().health.hp,5)
@@ -63,7 +65,7 @@ test('Casemates · Rogue run with directional movement and real attacks defeats 
  assert.deepEqual(result.bosses.map(b=>[b.depth,b.id]),[[1,0],[2,1]])
  assert(result.log.at(-1)[2]>0)
 })
-test('Spike gates wait for one or two distinct pads and stay open on re-entry',()=>{
+test('Spike gates require both distinct pads on both floors and stay open on re-entry',()=>{
  for(const level of [1,2]){
   const c=make(28)
   if(level===2)c.inspectSecondFloor()
@@ -76,10 +78,8 @@ test('Spike gates wait for one or two distinct pads and stay open on re-entry',(
   assert(!r.room.cleared&&r.space.ports.every(p=>p.state==='shut'))
   assert.equal(r.game.snapshot().health.hp,5)
   Object.assign(p,pads[0]);r.step();r.step()
-  if(level===2){
-   assert(!r.room.cleared&&r.space.ports.every(p=>p.state==='shut'))
-   Object.assign(p,pads[1]);r.step()
-  }
+  assert(!r.room.cleared&&r.space.ports.every(p=>p.state==='shut'))
+  Object.assign(p,pads[1]);r.step()
   assert(r.room.cleared&&r.traps.disabled&&r.space.ports.some(p=>p.state==='open'))
   const prev=r.room,paid=r.drops.fights
   r.enter(r.map.rooms[84]);r.enter(prev);r.step()
@@ -121,4 +121,44 @@ test('All four secret wall orientations open reciprocal rubble breaches only aft
   }
  }
  assert.equal(sides.size,4)
+})
+test('Walking into a pit returns to safe ground with one half-heart lost and never blocks the route',()=>{
+ for(let seed=0;seed<100;seed++){
+  const r=make(seed).current
+  try{r.inspect('prop-pit')}catch(e){if(!/Missing inspection/.test(e.message))throw e;continue}
+  const b=r.debris.blocks(r.space).find(b=>b.art==='pit'),g=r.game,p=g.snapshot().p
+  Object.assign(p,{x:b.x-64,y:b.y})
+  g.key('d',true)
+  for(let n=0;n<40&&!r.space.fallTicks;n++)r.step()
+  assert(r.space.fallTicks>0)
+  g.key('d',false)
+  for(let n=0;n<25;n++)r.step()
+  assert.equal(g.snapshot().health.hp,4.5)
+  assert(Math.hypot(p.x-b.x,p.y-b.y)>42)
+  assert(!r.space.fallTicks)
+  return
+ }
+ assert.fail('No pit found')
+})
+test('Base walk and preview boost affect movement only. Unlimited mana refills an actual dash',()=>{
+ const r=make(28).current,g=r.game,p=g.snapshot().p
+ g.key('d',true)
+ for(let n=0;n<20;n++)r.step()
+ assert(Math.abs(p.x-529)<1)
+ r.testing={pace:2,unlimited:true}
+ for(let n=0;n<20;n++)r.step()
+ assert(Math.abs(p.x-627)<1)
+ g.action('smoke')
+ assert(g.snapshot().rogue.mana<g.snapshot().rogue.cap)
+ r.step()
+ assert.equal(g.snapshot().rogue.mana,g.snapshot().rogue.cap)
+ assert.equal(make(28).current.testing,undefined)
+})
+test('No residual debris after 48 ticks',()=>{
+ const r=make(109).current
+ r.inspect('fight')
+ for(const b of r.debris.blocks(r.space))r.debris.strike(r.space,r.drops,b,true)
+ for(let i=0;i<55;i++)r.debris.tick(r.space)
+ const broken=r.debris.blocks(r.space).filter(b=>b.state==='destroyed')
+ assert(broken.length&&broken.every(b=>b.age===48))
 })

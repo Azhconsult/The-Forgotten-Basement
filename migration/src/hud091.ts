@@ -28,7 +28,7 @@ export class RunHud{
   }else if(this.time)this.time--
   this.owned=inv.owned.length;this.prev=stats
  }
- draw(c:C,g:Combat,d:Drops){
+ draw(c:C,g:Combat,d:Drops,art?:import('./casemates/art').CasematesArt){
   const {health:h,rogue:m}=g.snapshot()
   c.save();c.textAlign='left'
   const width=Math.max(227,26+20*(h.maxHP??5)+17*m.cap)
@@ -49,7 +49,9 @@ export class RunHud{
   c.fillStyle='#855838';c.fillRect(19,38,width-20,1)
   c.font='bold 15px Georgia'
   ;([['coin',d.coins],['key',d.keys],['bomb',d.bombs]] as const).forEach(([k,n],i)=>{
-   icon(c,k,36+i*69,51,2);c.fillStyle='#ffe9b6';c.fillText(String(n),51+i*69,57)
+   if(art)art.label(c,k==='key'?'silverKey':k==='coin'?'mint':'bombFuse0',36+i*69,51,k==='bomb'?16:20)
+   else icon(c,k,36+i*69,51,2)
+   c.fillStyle='#ffe9b6';c.fillText(String(n),51+i*69,57)
   })
   if(h.shield){c.fillStyle='#a2e8ff';c.fillText('Щит +'+h.shield,248,32)}
   if(this.time&&!this.open&&this.last){

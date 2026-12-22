@@ -74,6 +74,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    for(const k of held)keys.add(k)
    if(reward)Spoils.open('treasure')
   },
+  fillMana:()=>RogueActions.changeMana(99),
   canTravel:()=>!HurtRig.state().dead&&!HurtRig.busy()&&!RogueActions.active(),
   collect:Spoils.take,
   summon:(type,x,y)=>sprout(WolfLab.room,type,x,y),
@@ -82,7 +83,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
   bindBlocks(blocks,strike){
    const live=WolfLab.room.blocks
    live.length=0
-   for(const b of blocks)if(b.state!=='destroyed')live.push(b)
+   for(const b of blocks)if(b.state!=='destroyed'&&b.art!=='pit')live.push(b)
    dungeonStrike=strike
   },
   pruneBlocks:pruneBroken,

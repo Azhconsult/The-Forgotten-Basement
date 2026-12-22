@@ -38,18 +38,22 @@ function inspect(seed,depth){
    assert.equal(blocks.length,0)
    assert.equal(tiles.filter(t=>t.kind==='plate').length,2)
    // Crossing in one retraction window, no dash. Include entry from any side.
-   const safe=[]
-   for(let x=120;x<=840;x+=60)for(let y=140;y<=452;y+=52)
+   for(const t of tiles){
+    assert(t.y>=192&&t.y<=400&&t.x>=180&&t.x<=780)
+    if(t.y===192||t.y===400)assert(t.x>=240&&t.x<=720)
+   }
+   const safe=g.ports.map(port=>arrivalAt(g,port))
+   for(let x=120;x<=840;x+=60)for(let y=192;y<=400;y+=52)
     if(!tiles.some(t=>t.kind==='spike'&&t.x===x&&t.y===y))safe.push({x,y})
    const reached=new Set([safe[0]])
    for(const a of reached)for(const b of safe){
     const dx=Math.abs(a.x-b.x),dy=Math.abs(a.y-b.y)
-    if(Math.max(dx,dy)+.415*Math.min(dx,dy)<212)reached.add(b)
+    if(Math.max(dx,dy)+.415*Math.min(dx,dy)<Math.floor(99*.96*1.4*128/60)-35)reached.add(b)
    }
    assert.equal(reached.size,safe.length)
    for(const p of g.ports){
     const a=arrivalAt(g,p)
-    assert(safe.some(q=>Math.hypot(q.x-a.x,q.y-a.y)<26))
+    assert(tiles.every(q=>Math.hypot(q.x-a.x,q.y-a.y)>38))
    }
   }
   const hazards=[...blocks,...tiles.filter(t=>!g.puzzle&&t.kind!=='plate'&&g.type!=='trial').map(t=>({...t,radius:28}))]

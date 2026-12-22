@@ -232,6 +232,7 @@ code=re.sub(r'(?<=\.x)\s*>\s*914\b','>dungeonMaxX()+34',code)
 code=re.sub(r'(?<=\.y)\s*>\s*485\b','>dungeonMaxY()+10',code)
 code=re.sub(r'(?<=\.y)\s*>\s*489\b','>dungeonMaxY()+14',code)
 code=re.sub(r"\+\$\('(\w+)'\)\.value",r'settings.\1',code)
+code=replace(code,"const sp=settings.speed*Relics.stats().speed","const sp=settings.speed*(dungeonSpace?.pace??1)*Relics.stats().speed")
 for token in ['document','window.','requestAnimationFrame','new Image(','Date.now','Math.random','data:image','$(\'','<canvas','function draw(){ctx.']:
  assert token not in code,token
 (out/'combat.js').write_text(code)

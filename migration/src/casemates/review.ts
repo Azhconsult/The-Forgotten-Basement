@@ -1,3 +1,5 @@
+import thresholds from '../../art/casemates/thresholds/frames.json'
+import type {Expedition} from '../run'
 import fx from '../../art/casemates/fx/frames.json'
 import {dungeon} from '../dungeon-core'
 import {arrange} from './layouts'
@@ -9,7 +11,7 @@ import type {DungeonGeometry} from '../core'
 const query=new URLSearchParams(location.search)
 export const reviewMode=query.has('casemates')||document.documentElement.hasAttribute('data-casemates')
 const roll=()=>crypto.getRandomValues(new Uint32Array(1))[0]
-const types:Record<string,string>={start:'Старт',fight:'Обычный зал',long:'Узкий зал',double:'Двойной зал',bend:'Г-образный зал',quad:'Четыре секции',hazard:'Зал шипов и кнопок',treasure:'Сокровищница',shop:'Магазин',trial:'Испытание',boss:'Босс',SECRET:'Тайник',SUPER_SECRET:'Дальний тайник',ULTRA_SECRET:'Алый алтарь',altar:'Алтарь',pact:'Сделка',choice:'Выбор',exchange:'Обмен',curse:'Проклятие'}
+const types:Record<string,string>={start:'Старт',fight:'Обычный зал',long:'Узкий зал',double:'Двойной зал',bend:'Г-образный зал',quad:'Четыре секции',hazard:'Зал шипов и кнопок',treasure:'Сокровищница',shop:'Магазин',trial:'Испытание',boss:'Босс',gate0:'Вход к боссу · сверху',gate1:'Вход к боссу · справа',gate2:'Вход к боссу · снизу',gate3:'Вход к боссу · слева',SECRET:'Тайник',SUPER_SECRET:'Дальний тайник',ULTRA_SECRET:'Алый алтарь',altar:'Алтарь',pact:'Сделка',choice:'Выбор',exchange:'Обмен',curse:'Проклятие'}
 const tests:Record<string,string>={caps:'Грибы',crate:'Ящик',bones:'Кости',urn:'Тонкая урна',stool:'Табурет',stone:'Камень',amber:'Кристалл',slab:'Плита',jar:'Кувшин',pier:'Колонна',pit:'Яма',barrel:'Взрывная бочка',sac:'Споровый мешок',poison:'Ядовитая лужа',rot:'Заражение',fire:'Жаровня',spike:'Шипы',plate:'Кнопка'}
 for(const [id,title] of Object.entries(tests))types['prop-'+id]=title
 function find(seed:number,kind:string,depth:number){
@@ -17,7 +19,10 @@ function find(seed:number,kind:string,depth:number){
  for(let n=0;n<1000;n++){
   const floor=(seed+(depth-1)*0x9e3779b9)>>>0,m=dungeon(floor,1,0)
   const layout=buildFootprints(m,floor,{composite:true})
-  if(kind.startsWith('prop-')){
+  if(kind.startsWith('gate')){
+   const from=m.rooms[m.boss].doors[0]
+   if(m.boss-from===[-13,1,13,-1][Number(kind[4])])return seed
+  }else if(kind.startsWith('prop-')){
    const fights=Object.values(layout.rooms).filter(q=>m.rooms[q.anchor].type==='fight')
    const danger=fights.sort((a,b)=>Number(!!(b as DungeonGeometry).puzzle)-Number(!!(a as DungeonGeometry).puzzle)||m.rooms[a.anchor].seed-m.rooms[b.anchor].seed).slice(0,themeFor({region:'prison',depth})!.dangerRooms)
    for(const q of fights){
@@ -34,7 +39,7 @@ function find(seed:number,kind:string,depth:number){
  }
  throw Error('Нет подходящей комнаты в диапазоне')
 }
-export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:boolean)=>void,launch:(seed:number,kind:string,depth:number)=>void){
+export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:boolean)=>void,launch:(seed:number,kind:string,depth:number)=>void,active:()=>Expedition|undefined){
  const dialog=document.createElement('dialog'),button=document.createElement('button')
  dialog.id='cellMenu';button.id='cellButton';button.textContent='Казематы · F8'
  document.querySelector('nav')!.prepend(button)
@@ -46,6 +51,11 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
  <button id="random">Случайный</button></div>
  <button id="goRun">Новый забег</button>
  <details><summary>Отладка комнат и объектов</summary>
+ <fieldset id="supplies" hidden><legend>Текущий тестовый забег</legend>
+ <button id="grantKeys">+50 ключей</button><button id="grantBombs">+50 бомб</button>
+ <button id="freeMana" aria-pressed="false">∞ Мана</button>
+ <label>Скорость <select id="runSpeed"><option value="1">×1</option><option value="1.5">×1,5</option><option value="2">×2</option><option value="3">×3</option></select></label>
+ <p id="balance"></p><button id="resumeRun">Продолжить забег</button></fieldset>
  <select id="cellDepth"><option value="1">Этаж I</option><option value="2">Этаж II</option></select>
  <select id="cellKind"></select><button id="goRoom">Открыть</button>
  <p>Если нужной формы нет, игра подберёт ближайший seed и покажет его в заголовке. Выдаются ресурсы для проверки. Награды не переносятся в город.</p>
@@ -65,14 +75,37 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
    field.value=String(seed)
    await load()
    finished=false;get("cellClose").hidden=false;dialog.close();launch(seed,room,d)
-  }catch(e){message.textContent=String(e);if(!dialog.open)dialog.showModal()}
+  }catch(e){document.documentElement.removeAttribute('data-loading');message.textContent=String(e);if(!dialog.open)dialog.showModal()}
  }
+ const tools=get('supplies'),speed=dialog.querySelector<HTMLSelectElement>('#runSpeed')!
+ const sync=()=>{
+  const r=active(),testing=r?.testing
+  tools.hidden=finished||!testing||!r||r.game.snapshot().health.dead
+  if(!testing||!r)return
+  get('balance').textContent='Ключи '+r.drops.keys+' · Бомбы '+r.drops.bombs+' · Мана '+(testing.unlimited?'без ограничений':'обычная')
+  get('freeMana').setAttribute('aria-pressed',String(testing.unlimited))
+  speed.value=String(testing.pace)
+ }
+ const change=(fn:(r:Expedition)=>void)=>{
+  const r=active()
+  if(!r?.testing||finished)return
+  fn(r);sync()
+ }
+ get('grantKeys').onclick=()=>change(r=>r.drops.keys+=50)
+ get('grantBombs').onclick=()=>change(r=>r.drops.bombs+=50)
+ get('freeMana').onclick=()=>change(r=>{
+  r.testing!.unlimited=!r.testing!.unlimited
+  if(r.testing!.unlimited)r.game.fillMana()
+ })
+ speed.onchange=()=>change(r=>r.testing!.pace=Number(speed.value))
+ get('resumeRun').onclick=()=>{dialog.close();pause(false)}
  const show=(debug=false)=>{
+  sync()
   pause(true);details.hidden=false;details.open=debug
   if(!finished)message.textContent='Пройдите два этажа и победите обоих боссов. Повторите забег с тем же seed или выберите случайный.'
   if(!dialog.open)dialog.showModal()
  }
- button.onclick=()=>show()
+ button.onclick=()=>show(!!active()?.testing)
  get('random').onclick=()=>{field.value=String(roll())}
  get('goRun').onclick=()=>void start()
  get('goRoom').onclick=()=>void start(true)
@@ -83,7 +116,7 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
   const section=dialog.querySelector('section')!
   section.hidden=!section.hidden
   if(section.childElementCount)return
-  const frames={...atlas.frames,...fx}
+  const frames={...atlas.frames,...fx,...thresholds}
   for(const key of Object.keys(frames)){
    const tile=document.createElement('figure'),cv=document.createElement('canvas'),cap=document.createElement('figcaption')
    cv.width=cv.height=112;cap.textContent=key

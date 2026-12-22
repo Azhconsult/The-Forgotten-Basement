@@ -57,15 +57,16 @@ export function arrange(g:DungeonGeometry){
  return {blocks,tiles,layouts}
 }
 
-// 13 × 7 pressure pads. A central crossing and alternating islands connect
-// every arrival to both corners. Ordinary walking covers 224 px per cycle.
+// Keep the full plate footprint inside the visible stone floor. The corners
+// belong to the wall mushrooms and the four centre lanes are safe on entry.
 export function spikeFloor(g:DungeonGeometry){
  const tiles:Danger[]=[]
  const flip=g.seed%2===0
- for(let col=0;col<13;col++)for(let row=0;row<7;row++){
+ for(let col=1;col<12;col++)for(let row=1;row<=5;row++){
   const x=120+60*col,y=140+52*row
-  const pad=col===1&&row===(flip?1:5)||col===11&&row===(flip?5:1)
-  const island=col===6&&[0,3,6].includes(row)||[0,12].includes(col)&&row===3||
+  if((col<2||col>10)&&(row===1||row===5))continue
+  const pad=col===2&&row===(flip?1:5)||col===10&&row===(flip?5:1)
+  const island=col===6&&[1,3,5].includes(row)||[1,11].includes(col)&&row===3||
    (col===3||col===9)&&row===(flip===(col===3)?2:4)
   if(!island)tiles.push({x,y,kind:pad?'plate':'spike'})
  }

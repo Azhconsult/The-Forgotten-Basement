@@ -1,3 +1,4 @@
+import thresholds from '../../art/casemates/thresholds/frames.json'
 import fx from '../../art/casemates/fx/frames.json'
 import manifest from '../../art/casemates/manifest.json'
 import type {DungeonGeometry} from '../core'
@@ -6,11 +7,13 @@ import type {FloorTraps} from '../traps'
 import {themeFor} from './theme'
 import {stream} from '../drops'
 type C=CanvasRenderingContext2D
-const frames:Record<string,{rect:number[],page:number}>={...manifest.frames,...fx}
+const frames:Record<string,{rect:number[],page:number}>={...manifest.frames,...fx,...thresholds}
 const pages=[new URL('../../art/casemates/atlas0.png?no-inline',import.meta.url).href,
  new URL('../../art/casemates/atlas1.png?no-inline',import.meta.url).href,
  new URL('../../art/casemates/fx/effects.png?no-inline',import.meta.url).href,
- new URL('../../art/casemates/fx/props.png?no-inline',import.meta.url).href]
+ new URL('../../art/casemates/fx/props.png?no-inline',import.meta.url).href,
+ new URL('../../art/casemates/thresholds/atlas.png?no-inline',import.meta.url).href,
+ new URL('../../art/casemates/thresholds/frames/masonry.png?no-inline',import.meta.url).href]
 const phases:Record<string,string>={jar:'clay',bones:'skullPile',crate:'box',barrel:'powder'}
 const widths:Record<string,number>={jar:48,bones:46,crate:56,barrel:50,stone:69,amber:69,slab:71,pier:58,urn:48,stool:53,cap:55,sac:55,pit:74}
 export class CasematesArt{
@@ -92,11 +95,22 @@ export class CasematesArt{
   // Sides are independent of the north/south art. Interior seams get no wall.
   for(const e of g.segments)if(e.side%2){
    const paintSide=()=>{
-    for(const y of [-20,146,312,478])stamp('side',0,e.oy+y,116,218)
+    // One uninterrupted strip. An actual opening takes the place of its centre.
+    if(e.state==='wall'){
+     stamp('side',0,e.oy+77,116,179)
+     stamp('side',0,e.oy+222,116,192)
+     stamp('side',0,e.oy+383,116,156)
+    }
+    else{
+     stamp('side',0,e.oy+86,116,145)
+     stamp('side',0,e.oy+341,116,132)
+    }
     if(e.breach){
      c.save();c.translate(0,e.oy+285);c.rotate(-Math.PI/2)
      stamp('breach',-106,-9,212,143);c.restore()
      label('rubble',98,e.oy+334,68)
+    }else if(e.target==='boss'){
+     stamp(e.state==='open'?'bossSide':'bossClosed',-6,e.oy+181,119,204)
     }else if(e.state!=='wall')stamp(e.state==='open'?'sideOpen':'sideShut',0,e.oy+193,120,185)
    }
    c.save();c.beginPath();c.rect(e.ox,e.oy+padY,960,ch);c.clip()
@@ -109,38 +123,44 @@ export class CasematesArt{
    c.save();c.beginPath();c.rect(e.ox+padX,e.oy,cw,540);c.clip();c.translate(e.ox,e.oy)
    const wall=()=>{
     if(top){
-     stamp('north'+i,0,0,270,164)
-     stamp('north'+i,234,0,270,164)
-     stamp('north'+i,145,0,270,164)
+     const {rect:[u,v,w,h],page}=frames['north'+i]
+     const jamb=e.state==='wall'?480:e.target==='boss'||g.type==='boss'?416:403
+     // Crop the central masonry from the same lit wall, never paste a second stone panel.
+     const edge=ix||padX
+     const start=edge+(edge?8:145)
+     if(i&&e.state==='wall')stamp('masonry',start,0,jamb-start,142)
+     else c.drawImage(this.pages[page],u,v,w-34,h,start,0,jamb-start,164)
+     if(!edge){
+      c.save();c.beginPath();c.rect(0,0,165,164);c.clip();stamp('north'+i,-44,0,220,164);c.restore()
+     }
     }else{
      for(let x=-15;x<480;x+=164)stamp('south'+i,x,420,202,120)
     }
    }
    wall();mirror(960,wall)
-   const target=e.target
+   const target=e.target,boss=target==='boss'||g.type==='boss'
    if(top){
     if(e.breach)stamp('secret',318,0,324,169)
     else if(e.state==='open'){
-     stamp('topOpen',372,0,216,160)
-     if(target==='boss'||g.type==='boss')stamp('skull',402,-4,156,132)
+     if(boss)stamp('skull',392,-7,176,145)
+     else stamp('topOpen',372,0,216,160)
      glow(480,95,'#fda64535',85)
     }else if(e.state==='shut'){
-     if(g.type==='boss')stamp('topShut',317,0,326,163)
+     if(boss)stamp('topShut',317,0,326,163)
      else if(g.type==='trial')stamp('trial',301,0,358,146)
      else stamp(target==='treasure'?'gold':'shut',407,-5,146,132)
-    }else{
-     stamp('solid',376,-3,208,122)
-     label(['cuffs','grate','chain','banner'][random(4)],480,62,54)
     }
-    for(const x of i?[286,674]:[338,622])glow(x,83,'#ffa03148',120)
-    if(g.type==='shop')stamp('store',232,24,202,153)
    }else if(e.breach){
     c.save();c.translate(480,540);c.rotate(Math.PI)
     stamp('breach',-117,-14,234,141);c.restore()
     label('rubble',405,456,63);label('rubble',550,456,59)
    }else if(e.state!=='wall'){
-    stamp('bottom',381,423,198,117)
-    if(e.state==='shut')stamp('grate',432,442,96,76)
+    if(target==='boss')stamp('bossSouth',391,425,178,116)
+    else stamp('bottom',381,423,198,117)
+    if(e.state==='shut'){
+     c.save();c.beginPath();c.rect(440,455,80,40);c.clip()
+     stamp('grate',428,439,104,75);c.restore()
+    }
    }
    c.restore()
   }
@@ -151,28 +171,13 @@ export class CasematesArt{
    if(has(0)&&has(1))stamp('east'+i,x+w-220,y,220,204)
    if(has(2)&&has(3))stamp('sw'+i,x,y+h-190,215,190)
    if(has(2)&&has(1))stamp('se'+i,x+w-215,y+h-190,215,190)
-   if(has(0)&&!g.insetX&&g.type!=='boss'){
-    const prop=g.type==='shop'?'books':g.type.includes('SECRET')?'crate':['cage','bed','cot','desk','shelf','roots','moss',theme.bloom][random(8)]
-    if(g.type!=='start'&&g.type!=='treasure')label(prop,x+w-220,y+105,prop==='bed'||prop==='cot'?101:71)
-   }
    if(has(2)&&has(1))glow(x+w-120,y+h-101,theme.light+'26',93)
   }
-  // Destination markers stay readable even when the approach is lateral.
-  for(const e of g.segments){
-   const marker:Record<string,string>={boss:'skull',shop:'shop',treasure:'gold',trial:'banner'}
-   if(!e.target||!marker[e.target]||(!e.side&&e.target==='boss'))continue
-   const x=e.ox+[480,923,480,37][e.side],y=e.oy+[22,191,506,191][e.side]
-   if(e.target==='trial')label('banner',x,y,31)
-   else{
-    const key=marker[e.target],{rect:[u,v,w,h],page}=frames[key]
-    const mw=key==='skull'?51:43,mh=key==='shop'?39:32
-    c.drawImage(this.pages[page],u+w*.295,v+h*.025,w*.41,h*(key==='shop'?.32:.27),x-mw/2,y-mh/2,mw,mh)
-   }
-  }
+  // The minimap carries destination symbols. Keep painted thresholds unobstructed.
   if(g.type==='treasure'||g.type==='trial'||g.type==='shop'){
    glow(480,260,g.type==='trial'?'#ad52f049':'#ffc34566',231)
    for(const x of g.type==='shop'?[330,480,630]:[480])label('pressed',x,g.type==='shop'?245:276,g.type==='shop'?80:111)
-   if(g.type==='trial')for(const x of [106,854])label('banner',x,102,62)
+
   }
   if(g.type.includes('SECRET'))for(const x of [190,770])label('violet',x,428,71)
   c.restore()
@@ -180,20 +185,24 @@ export class CasematesArt{
  animate(c:C,g:DungeonGeometry,t:number){
   if(g.gateTicks){
    const f=g.gateTicks/16
-   for(const e of g.segments)if(e.state==='open'&&!e.breach){
+   for(const e of g.segments)if(e.state==='open'&&!e.breach&&e.target!=='boss'&&e.side!==2){
     const x=e.ox+[480,920,480,40][e.side],y=e.oy+[68,285,487,285][e.side]
     c.save();c.globalAlpha=f
     this.label(c,'grate',x,y-(1-f)*42,e.side%2?54:88)
     c.restore()
    }
   }
+  // Keep the subtle flicker centred on the torch baked into each wall section.
   const dark=g.type==='boss'||g.depth===2
-  for(const e of g.segments)if(e.side===0){
-   if(g.type==='trial'||e.breach||g.insetX)continue
-   for(const x of dark?[286,674]:[338,622]){
-    const f=1+.09*Math.sin(t*9+x)+.04*Math.sin(t*15+x)
-    c.save();c.globalAlpha=.48+.16*Math.sin(t*7+x)
-    this.stamp(c,'flame',e.ox+x-14,e.oy+51-34*f,28,34*f);c.restore()
+  for(const e of g.segments)if(e.side===0&&!e.breach){
+   const edge=g.insetX||(960-g.width/g.cols)/2,start=edge?edge+8:145
+   const jamb=e.state==='wall'?480:e.target==='boss'||g.type==='boss'?416:403
+   const centre=start+(jamb-start)*(dark?(e.state==='wall'?.81:.56):.78)
+   for(const x of [centre,960-centre]){
+    const a=24+3*Math.sin(t*7+x)
+    const glow=c.createRadialGradient(e.ox+x,e.oy+47,1,e.ox+x,e.oy+47,a)
+    glow.addColorStop(0,'#ffd26742');glow.addColorStop(1,'#ffb26700')
+    c.save();c.fillStyle=glow;c.fillRect(e.ox+x-30,e.oy+17,60,60);c.restore()
    }
   }
  }
@@ -222,23 +231,34 @@ export class CasematesArt{
   this.stamp(c,key,x-16,y+7-32*h/w-Math.max(0,12-age),32)
  }
  coin(c:C,x:number,y:number,t:number){
-  const key='goldSpin'+Math.floor(t/7)%4,[,,w,h]=frames[key].rect
-  this.label(c,key,x,y-6-Math.sin(t*.09)*1.5,19*w/h)
+  const frame=Math.floor(t/8)%10,key=frame<6?'mint':frame===7?'goldSpin2':'mintTurn'
+  const [,,w,h]=frames[key].rect
+  c.save();c.translate(x,y-7-Math.sin(t*.09)*1.6)
+  if(frame>=8)c.scale(-1,1)
+  this.label(c,key,0,0,22*w/h);c.restore()
  }
  debris(c:C,blocks:Block[]){
   for(const b of blocks){
-   const age=b.age,phase=phases[b.art!]
-   if(age===undefined||!b.remains)continue
+   if(b.art==='pit'){this.label(c,'chasm',b.x,b.y,82);continue}
+   if(b.age===undefined||b.age>=48)continue
+   c.save();c.globalAlpha=Math.min(1,(48-b.age)/18)
+   this.fragments(c,b,b.age)
+   c.restore()
+  }
+ }
+ private fragments(c:C,b:Block,age:number){
+   const phase=phases[b.art!]
+   if(age===undefined||!b.remains)return
    const barrel=b.art==='barrel'
-   if(barrel&&age<12){this.label(c,'powder1',b.x,b.y-22,50);continue}
+   if(barrel&&age<12){this.label(c,'powder1',b.x,b.y-22,50);return}
    const n=barrel?age-12:age
    if(phase){
     this.label(c,phase+(n<9?2:3),b.x,b.y-(n<9?19:3),n<9?70:48)
     if(barrel&&n<21)this.explosion(c,b.x,b.y,n)
-    continue
+    return
    }
    this.label(c,b.remains,b.x,b.y,42)
-   if(age>=20)continue
+   if(age>=20)return
    c.save();c.globalAlpha=Math.min(1,(20-age)/6)
    if(b.art==='sac')this.label(c,age<8?'swollen':'cloud',b.x,b.y-18,age<8?60:120)
    else if(b.kind==='rock')this.label(c,'masonry2',b.x,b.y-18,82)
@@ -248,7 +268,6 @@ export class CasematesArt{
      b.x-10+(j-1.5)*age*1.35,b.y-8-(24+5*j)*Math.sin(Math.PI*age/20),20,17)
    }
    c.restore()
-  }
  }
  hazards(c:C,t:FloorTraps){
   const n=t.disabled?0:t.clock

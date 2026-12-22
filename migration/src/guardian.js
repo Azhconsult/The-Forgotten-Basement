@@ -153,6 +153,10 @@ export class Guardian{
     }
    }
    if(s.defeated&&this.route){
+    if(this.route.region==='prison'&&this.route.depth<=2&&images.casemates?.ready){
+     images.casemates.label(c,'stairs',650,263,112)
+     return
+    }
     const garden=this.route.region==='garden'
     c.fillStyle='#160f1f88';c.beginPath();c.ellipse(650,270,61,24,0,0,Math.PI*2);c.fill()
     for(let i=0;i<15;i++){

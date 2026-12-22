@@ -47,16 +47,19 @@ export class Special{
   if(!o.price)for(const alt of list)alt.sold=true
   return true
  }
- draw(c:CanvasRenderingContext2D,r:DungeonRoom,g:Combat){
+ draw(c:CanvasRenderingContext2D,r:DungeonRoom,g:Combat,art?:import('./casemates/art').CasematesArt){
   c.save();c.textAlign='center';c.font='bold 14px system-ui'
   for(const o of this.stock.get(r.id)??[]){
    if(o.sold)continue
    if(o.price){
-    icon(c,'coin',o.x-11,o.y+27,1.6)
+    if(art)art.label(c,'mint',o.x-11,o.y+27,16)
+    else icon(c,'coin',o.x-11,o.y+27,1.6)
     c.lineWidth=3;c.strokeStyle='#281926';c.strokeText(String(o.price),o.x+10,o.y+32)
     c.fillStyle='#ffdc96';c.fillText(String(o.price),o.x+10,o.y+32)
    }
    if(o.item)g.itemIcon(c,o.item,o.x,o.y-9,46)
+   else if(art&&o.resource==='key')art.label(c,'silverKey',o.x,o.y-8,30)
+   else if(art&&o.resource==='bomb')art.label(c,'bombFuse0',o.x,o.y-8,25)
    else icon(c,o.resource==='scarlet'?'key':o.resource!,o.x,o.y,4)
   }
   c.restore()
