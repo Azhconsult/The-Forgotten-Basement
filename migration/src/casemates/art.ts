@@ -1,3 +1,6 @@
+import {viewOptions} from '../view.ts'
+import {cliffs} from './cliffs'
+import rim from '../../art/casemates/rim/frames.json'
 import thresholds from '../../art/casemates/thresholds/frames.json'
 import fx from '../../art/casemates/fx/frames.json'
 import manifest from '../../art/casemates/manifest.json'
@@ -7,13 +10,14 @@ import type {FloorTraps} from '../traps'
 import {themeFor} from './theme'
 import {stream} from '../drops'
 type C=CanvasRenderingContext2D
-const frames:Record<string,{rect:number[],page:number}>={...manifest.frames,...fx,...thresholds}
+const frames:Record<string,{rect:number[],page:number}>={...manifest.frames,...fx,...thresholds,...rim}
 const pages=[new URL('../../art/casemates/atlas0.png?no-inline',import.meta.url).href,
  new URL('../../art/casemates/atlas1.png?no-inline',import.meta.url).href,
  new URL('../../art/casemates/fx/effects.png?no-inline',import.meta.url).href,
  new URL('../../art/casemates/fx/props.png?no-inline',import.meta.url).href,
  new URL('../../art/casemates/thresholds/atlas.png?no-inline',import.meta.url).href,
- new URL('../../art/casemates/thresholds/frames/masonry.png?no-inline',import.meta.url).href]
+ new URL('../../art/casemates/thresholds/frames/masonry.png?no-inline',import.meta.url).href,
+ new URL('../../art/casemates/rim/atlas.png?no-inline',import.meta.url).href]
 const phases:Record<string,string>={jar:'clay',bones:'skullPile',crate:'box',barrel:'powder'}
 const widths:Record<string,number>={jar:48,bones:46,crate:56,barrel:50,stone:69,amber:69,slab:71,pier:58,urn:48,stool:53,cap:55,sac:55,pit:74}
 export class CasematesArt{
@@ -21,26 +25,54 @@ export class CasematesArt{
  private last?:DungeonGeometry
  private surface?:HTMLCanvasElement
  paints=0
+ private density=1
+ private overview=viewOptions.overview
+ private terrain=new WeakSet<HTMLCanvasElement>()
+ isTerrain(cv:HTMLCanvasElement){return this.terrain.has(cv)}
+ release?:(cv:HTMLCanvasElement)=>void
+ setDensity(n:number){
+  if(this.density===n&&viewOptions.overview===this.overview)return
+  this.overview=viewOptions.overview
+  this.density=n
+  this.surface=undefined;this.last=undefined
+  for(const entry of this.pool)this.release?.(entry.cv)
+  this.pool.length=0
+ }
  background(g:DungeonGeometry,warm=false){
   if(g===this.last&&this.surface)return this.surface
   const key=[g.seed,g.depth,g.id,g.form,g.type,...g.segments.map(e=>[e.cell,e.side,e.state,e.target,e.breach].join('/'))].join(':')
   let i=this.pool.findIndex(v=>v.key===key)
   let entry=i<0?undefined:this.pool.splice(i,1)[0]
   if(!entry){
-   const same=this.pool.filter(v=>v.cv.width===g.width&&v.cv.height===g.height)
+   // Paint at display density once. No per-frame mip chain for the large static layer.
+   const fit=this.overview&&g.cells.length>1?Math.min(960/g.width,540/g.height):1
+   const density=Math.min(2,Math.max(1,this.density*fit))
+   const w=Math.ceil(g.width*density),h=Math.ceil(g.height*density)
+   const same=this.pool.filter(v=>v.cv.width===w&&v.cv.height===h)
    const max=g.cells.length===1?6:2
    entry=same.length>=max?same.find(v=>v.cv!==this.surface):undefined
    if(entry)this.pool.splice(this.pool.indexOf(entry),1)
    else{
     const cv=document.createElement('canvas')
-    cv.width=g.width;cv.height=g.height
+    cv.width=w;cv.height=h;this.terrain.add(cv)
     entry={key,cv}
    }
    entry.key=key;this.paints++
-   this.paint(entry.cv.getContext('2d')!,g)
+   const ctx=entry.cv.getContext('2d')!
+   ctx.setTransform(w/g.width,0,0,h/g.height,0,0)
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'
+   this.paint(ctx,g)
   }
   this.pool.push(entry)
   if(!warm){this.last=g;this.surface=entry.cv}
+  // LRU ceiling across all room sizes. Do not evict the visible or incoming layer.
+  let pixels=this.pool.reduce((n,q)=>n+q.cv.width*q.cv.height,0)
+  while(pixels>16_000_000){
+   const j=this.pool.findIndex(v=>v!==entry&&v.cv!==this.surface)
+   if(j<0)break
+   const [{cv}]=this.pool.splice(j,1)
+   pixels-=cv.width*cv.height;this.release?.(cv)
+  }
   return entry.cv
  }
 
@@ -97,12 +129,12 @@ export class CasematesArt{
    const paintSide=()=>{
     // One uninterrupted strip. An actual opening takes the place of its centre.
     if(e.state==='wall'){
-     stamp('side',0,e.oy+77,116,179)
+     stamp('side',0,e.oy+(padY?padY-22:77),116,padY?210:179)
      stamp('side',0,e.oy+222,116,192)
      stamp('side',0,e.oy+383,116,156)
     }
     else{
-     stamp('side',0,e.oy+86,116,145)
+     stamp('side',0,e.oy+(padY?padY-22:86),116,padY?187:145)
      stamp('side',0,e.oy+341,116,132)
     }
     if(e.breach){
@@ -127,7 +159,7 @@ export class CasematesArt{
      const jamb=e.state==='wall'?480:e.target==='boss'||g.type==='boss'?416:403
      // Crop the central masonry from the same lit wall, never paste a second stone panel.
      const edge=ix||padX
-     const start=edge+(edge?8:145)
+     const start=edge?edge-9:145
      if(i&&e.state==='wall')stamp('masonry',start,0,jamb-start,142)
      else c.drawImage(this.pages[page],u,v,w-34,h,start,0,jamb-start,164)
      if(!edge){
@@ -173,6 +205,7 @@ export class CasematesArt{
    if(has(2)&&has(1))stamp('se'+i,x+w-215,y+h-190,215,190)
    if(has(2)&&has(1))glow(x+w-120,y+h-101,theme.light+'26',93)
   }
+  if(g.plan?.architecture)cliffs(c,this,g.plan.architecture,g.seed)
   // The minimap carries destination symbols. Keep painted thresholds unobstructed.
   if(g.type==='treasure'||g.type==='trial'||g.type==='shop'){
    glow(480,260,g.type==='trial'?'#ad52f049':'#ffc34566',231)
@@ -195,7 +228,7 @@ export class CasematesArt{
   // Keep the subtle flicker centred on the torch baked into each wall section.
   const dark=g.type==='boss'||g.depth===2
   for(const e of g.segments)if(e.side===0&&!e.breach){
-   const edge=g.insetX||(960-g.width/g.cols)/2,start=edge?edge+8:145
+   const edge=g.insetX||(960-g.width/g.cols)/2,start=edge?edge-9:145
    const jamb=e.state==='wall'?480:e.target==='boss'||g.type==='boss'?416:403
    const centre=start+(jamb-start)*(dark?(e.state==='wall'?.81:.56):.78)
    for(const x of [centre,960-centre]){
@@ -230,12 +263,16 @@ export class CasematesArt{
   c.beginPath();c.arc(x,y,88,0,Math.PI*2);c.stroke();c.restore()
   this.stamp(c,key,x-16,y+7-32*h/w-Math.max(0,12-age),32)
  }
+ chest(c:C,d:import('../drops').Drop){
+  const i=d.opened?3:d.opening?d.opening<9?1:2:d.locked?0:1
+  this.stamp(c,'vault'+i,d.x-33,d.y-44,66)
+ }
  coin(c:C,x:number,y:number,t:number){
   const frame=Math.floor(t/8)%10,key=frame<6?'mint':frame===7?'goldSpin2':'mintTurn'
   const [,,w,h]=frames[key].rect
   c.save();c.translate(x,y-7-Math.sin(t*.09)*1.6)
   if(frame>=8)c.scale(-1,1)
-  this.label(c,key,0,0,22*w/h);c.restore()
+  this.label(c,key,0,0,29*w/h);c.restore()
  }
  debris(c:C,blocks:Block[]){
   for(const b of blocks){

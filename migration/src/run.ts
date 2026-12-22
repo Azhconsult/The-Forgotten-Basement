@@ -9,9 +9,10 @@ import {Debris} from './breakables.ts'
 import {Bombs,inBlast} from './bombs.ts'
 import {Drops,stream,drawDrops,drawDrop,lock,icon} from './drops.ts'
 import {projectFloor} from './dungeon-walk.js'
+import {inPit} from './casemates/navigation.ts'
 import {arrange} from './casemates/layouts.ts'
 import {themeFor,centerOf} from './casemates/theme.ts'
-import {cameraOffset} from './dungeon-footprints.js'
+import {framing,viewOptions} from './view.ts'
 import {dungeon,passages,type DungeonRoom as Room,type DungeonMap as MapData} from './dungeon-core.ts'
 import type {Combat,Arrival,DungeonGeometry,EncounterFormation,Snapshot} from './core'
 import {buildFootprints,ensureFootprint,footprintOf,geometryFor,arrivalAt,portId} from './dungeon-footprints.js'
@@ -81,7 +82,9 @@ export class Expedition{
     return (r.type==='fight'||r.type==='boss')&&!r.cleared
    })
    const target=geometryFor(this.layout,this.map,dest,(a:number,b:number)=>!battle&&this.lockId(a,b)===undefined)
-   art.background(Object.assign(target,this.route,{theme:g.theme}) as DungeonGeometry,true)
+   const neighbor=Object.assign(target,this.route,{theme:g.theme,hazard:this.hazardRooms.has(shape.id)}) as DungeonGeometry
+   neighbor.plan=arrange(neighbor)
+   art.background(neighbor,true)
    if(queue.length)requestIdleCallback(next)
   }
   if(queue.length)requestIdleCallback(next)
@@ -90,16 +93,29 @@ export class Expedition{
  testing?:{pace:number,unlimited:boolean}
  private safeGround={x:480,y:285}
  private fall?:{x:number,y:number,ticks:number}
- private updatePit(){
+ private updatePit(from:{x:number,y:number}){
   const g=this.space,{p,health}=this.game.snapshot()
   if(health.dead)return
-  const pit=this.debris.blocks(g).find(b=>b.art==='pit'&&Math.hypot((p.x-b.x)*.91,p.y-b.y)<46)
+  const arch=g.plan?.architecture
+  if(p.clearLow&&!this.fall)return
+  let edge
+  if(arch&&!this.fall){
+   // Test the swept foot point as well as the endpoint to catch boosted dashes.
+   const n=Math.max(1,Math.ceil(Math.hypot(p.x-from.x,p.y-from.y)/6))
+   for(let i=1;i<=n;i++){
+    const q={x:from.x+(p.x-from.x)*i/n,y:from.y+(p.y-from.y)*i/n}
+    if(inPit(q,arch.pits)){edge=q;break}
+   }
+   if(!edge&&!inPit(p,arch.pits,30)&&projectFloor(p,g)===p&&arch.nav.near(p)>=0)this.safeGround={x:p.x,y:p.y}
+   if(!edge)return
+  }
+  const pit=edge??this.debris.blocks(g).find(b=>b.art==='pit'&&Math.hypot((p.x-b.x)*.91,p.y-b.y)<46)
   if(!this.fall){
    if(!pit){
     if(g.zones&&projectFloor(p,g)===p)this.safeGround={x:p.x,y:p.y}
     return
    }
-   if(Math.hypot((p.x-pit.x)*.91,p.y-pit.y)>21)return
+   if(!edge&&Math.hypot((p.x-pit.x)*.91,p.y-pit.y)>21)return
    this.fall={x:pit.x,y:pit.y,ticks:20}
    this.game.clearInput()
   }
@@ -172,6 +188,8 @@ export class Expedition{
  }
  lastChamber=false
  inspect(kind:string){
+  const explore=kind==='explore'
+  if(explore)kind='plan-reliquary'
   this.diagnostic=true
   this.drops.bombs=12;this.drops.keys=10;this.drops.receive('inspection',75)
   const m=this.map
@@ -187,6 +205,9 @@ export class Expedition{
   }
   const shape=Object.values(this.layout.rooms).find(s=>{
    const type=m.rooms[s.anchor].type
+   if(kind.startsWith('plan-')&&type==='fight'){
+    return arrange({...geometryFor(this.layout,m,s.anchor),...this.route,hazard:this.hazardRooms.has(s.id)} as DungeonGeometry).architecture?.name===kind.slice(5)
+   }
    if(kind.startsWith('prop-')&&type==='fight'){
     const plan=arrange({...geometryFor(this.layout,m,s.anchor),hazard:this.hazardRooms.has(s.id)} as DungeonGeometry)
     return plan.blocks.some(b=>b.art===kind.slice(5))||plan.tiles.some(t=>t.kind===kind.slice(5))
@@ -202,12 +223,15 @@ export class Expedition{
    this.reveal(from,shape.anchor-from,'secret',true)
   }
   if(kind==='treasure')this.unlocked.add(shape.anchor)
+  if(explore)for(const id of shape.members)m.rooms[id].cleared=true
   this.enter(m.rooms[shape.anchor])
   const plan=this.space.plan
   const obj=plan?.blocks.find(b=>b.art===kind.slice(5))??plan?.tiles.find(t=>t.kind===kind.slice(5))
   const p=this.game.snapshot().p,z=this.space.zones?.find(q=>obj&&obj.x>=q.left&&obj.x<=q.right&&obj.y>=q.top&&obj.y<=q.bottom)??this.space.zones?.[0]
   Object.assign(p,{x:(z?.x??0)+480,y:(z?.y??0)+285})
+  if(plan?.architecture)Object.assign(p,centerOf(this.space))
   if(this.space.puzzle)Object.assign(p,{x:480,y:296})
+  this.safeGround={x:p.x,y:p.y}
   if(kind==='boss')Object.assign(p,{x:110,y:285})
   if(['trial','treasure','shop'].includes(kind))p.y=385
  }
@@ -242,6 +266,10 @@ export class Expedition{
   }
   this.fall=undefined
   const {p}=g.snapshot()
+  const island=this.space.plan?.architecture?.island
+  if(island&&!this.drops.list(this.space.id).some(d=>d.id==='island')){
+   this.drops.add(this.space.id,'island','chest',1,this.space.seed^0x15a1,island).locked=false
+  }
   this.safeGround={x:p.x,y:p.y}
   this.drops.message=""
   if(!this.space.legacyFixture)this.special.enter(main,this.drops,g)
@@ -292,8 +320,9 @@ export class Expedition{
    this.space.pace=1.4*(this.testing?.pace??1)
    if(this.testing?.unlimited)this.game.fillMana()
   }
+  const start=this.game.snapshot().p,from={x:start.x,y:start.y}
   const travel=this.game.step(this.doorStates(),this.space)
-  if(this.space.theme&&this.space.plan?.blocks.some(b=>b.art==='pit'))this.updatePit()
+  if(this.space.theme&&(this.space.plan?.architecture||this.space.plan?.blocks.some(b=>b.art==='pit')))this.updatePit(from)
   if(!this.space.legacyFixture)this.debris.tick(this.space)
   if(this.space.theme)for(const b of this.debris.blocks(this.space)){
    if(b.age===12&&b.art==='barrel')this.explode(b)
@@ -401,6 +430,7 @@ export class Expedition{
   })
  }
  use(kind:'door'|'red'|'secret'='door'){
+  if(this.fall)return
   if(this.room.type==='boss'&&this.guardian.s.defeated&&this.game.canTravel()){
    const p=this.game.snapshot().p
    if(Math.hypot(p.x-650,p.y-270)<60){
@@ -422,7 +452,7 @@ export class Expedition{
    const [d,x,y]=exits[e.side],p=this.game.snapshot().p
    if(Math.hypot(p.x-x-e.ox,p.y-y-e.oy)<=52&&this.reveal(e.cell,d,'red')){this.special.red--;return}
   }
-  if(kind==='door'){if(this.unlock())return;if(this.route){const p0=this.game.snapshot().p,box=this.drops.list(this.space.id).find(d=>d.kind==='chest'&&!d.opened&&Math.hypot(d.x-p0.x,d.y-p0.y)<54);if(box)this.drops.open(box);return}if(this.special.use(this.room,this.drops,this.game))return;if(!this.drops.collect(this.space.id,this.game,true))this.claim();return}
+  if(kind==='door'){if(this.unlock())return;if(this.route){const p0=this.game.snapshot().p,box=this.drops.list(this.space.id).find(d=>d.kind==='chest'&&!d.opened&&(d.id!=='island'||!!p0.clearLow)&&Math.hypot(d.x-p0.x,d.y-p0.y)<54);if(box)this.drops.open(box);return}if(this.special.use(this.room,this.drops,this.game))return;if(!this.drops.collect(this.space.id,this.game,true))this.claim();return}
   if(!this.room.cleared)return
   const {p}=this.game.snapshot()
   for(const edge of this.space.segments){
@@ -457,6 +487,11 @@ export class Expedition{
    return this.lockId(port.from,port.to)!==undefined&&Math.hypot(p[port.axis]-port.inner,p[port.cross]-port.center)<=54
   }))return this.talent.style===0&&!this.talent.used?'E · Вскрыть замок':this.drops.keys?'E · Открыть за ключ':'Нужен ключ'
   if(this.special.red&&this.room.cleared)return 'Алый ключ · E у алой метки на стене'
+  if(this.space.plan?.architecture?.island&&this.room.cleared&&this.testing&&!this.game.snapshot().health.dead){
+   const open=this.drops.list(this.space.id).some(d=>d.id==='island'&&d.opened)
+   if(this.game.snapshot().p.clearLow)return open?'V · Приземлиться на берегу':'E · Открыть сундук на острове    V · Приземлиться'
+   return open?'V · Полёт':'Сундук на острове   ·   V — пробный полёт'
+  }
   if(this.drops.message)return this.drops.message
   if(this.room.type==='treasure'&&!this.room.rewardClaimed){
    const item=this.game.inventory().spoils.offer
@@ -480,8 +515,8 @@ export class Expedition{
   if(!this.space.legacyFixture){
    this.warmDoors()
    const art=this.space.theme&&this.art?.ready?this.art:undefined
-   const o=cameraOffset(this.space,this.game.snapshot().p)
-   c.save();c.translate(-o.x,-o.y)
+   const o=framing(this.space,this.game.snapshot().p)
+   c.save();c.translate(-o.x,-o.y);c.scale(o.scale,o.scale)
    if(this.room.type==='trial'&&!this.trial){
     drawDrop(c,{kind:'chest',id:'trial',locked:false,x:480,y:270,n:1,seed:this.room.seed})
    }
@@ -491,10 +526,18 @@ export class Expedition{
    for(const d of this.drops.list(this.space.id)){
     c.save()
     if(d.flight)c.translate(-(d.offset??0)*d.flight/22,-(d.dy??0)*d.flight/22-36*Math.sin(Math.PI*d.flight/22))
+    if(art&&viewOptions.highlight&&!d.opened){
+     const glow=c.createRadialGradient(d.x,d.y-5,1,d.x,d.y-5,d.kind==='chest'?44:26)
+     glow.addColorStop(0,d.kind==='heart'?'#ff5257ac':d.kind==='key'?'#fff5b4b0':'#ffb83b9c')
+     glow.addColorStop(1,'#ffb83b00')
+     c.fillStyle=glow;c.fillRect(d.x-44,d.y-49,88,88)
+     c.fillStyle='#180e1c91';c.beginPath();c.ellipse(d.x,d.y+4,15,5,0,0,Math.PI*2);c.fill()
+    }
     if(d.item)this.game.itemIcon(c,d.item,d.x,d.y,48)
+    else if(art&&d.kind==='chest')art.chest(c,d)
     else if(art&&d.kind==='coin')art.coin(c,d.x,d.y,this.animTime)
-    else if(art&&d.kind==='bomb')art.label(c,'bombFuse0',d.x,d.y-5,22)
-    else if(art&&d.kind==='key')art.label(c,'silverKey',d.x,d.y-6,26)
+    else if(art&&d.kind==='bomb')art.label(c,'bombFuse0',d.x,d.y-5,29)
+    else if(art&&d.kind==='key')art.label(c,'silverKey',d.x,d.y-6,36)
     else drawDrop(c,d)
     c.restore()
    }
@@ -520,8 +563,8 @@ export class Expedition{
   const compact=!!this.space.theme&&!this.largeMap
   const box=this.largeMap?268:compact?91:144
   if(compact){
-   const p=this.game.snapshot().p,o=cameraOffset(this.space,p)
-   c.globalAlpha=p.x-o.x>820&&p.y-o.y<174?.22:.81
+   const p=this.game.snapshot().p,o=framing(this.space,p)
+   c.globalAlpha=p.x*o.scale-o.x>820&&p.y*o.scale-o.y<174?.22:.81
   }
   c.translate(950-box,9);panel(c,0,0,box,compact?box:box+15)
 

@@ -7,7 +7,7 @@ import {centerOf,themeFor} from '../src/casemates/theme.ts'
 import {encounterFor} from '../src/dungeon-encounters.js'
 import {buildObstacles} from '../src/dungeon-obstacles.js'
 import {performance} from 'node:perf_hooks'
-const stats={puzzles:0,runs:0,floors:0,rooms:0,ports:0,actors:0,shapes:{},corners:new Set(),plans:new Set()}
+const stats={structured:0,vaults:0,puzzles:0,runs:0,floors:0,rooms:0,ports:0,actors:0,shapes:{},corners:new Set(),plans:new Set()}
 function legal(g,p){return projectFloor(p,g)===p}
 function inspect(seed,depth){
  const m=dungeon(seed,1,0),layout=buildFootprints(m,seed,{composite:true}),region='prison'
@@ -70,16 +70,27 @@ function inspect(seed,depth){
    }
    for(let j=0;j<=8;j++)assert(legal(g,{x:a.x+(b.x-a.x)*j/8,y:a.y+(b.y-a.y)*j/8}))
   }
+  const arch=g.plan.architecture
+  if(arch){
+   stats.structured++
+   // Bent routes replace the old straight-line certificate. Verify all real
+   // arrivals, clear loot and spawns in the same component on the full map.
+   assert(arch.nav.reached(centerOf(g)))
+   if(arch.island){stats.vaults++;assert(!arch.nav.reached(arch.island))}
+   for(const z of g.zones)assert(arch.nav.near({x:z.x+480,y:z.y+285},14)>=0)
+  }
   const center=z=>({x:z.x+480,y:z.y+285})
   const reached=new Set([g.zones[0]])
   for(const z of reached)for(const q of g.zones)if(!reached.has(q)&&(z.x===q.x||z.y===q.y)){
-   path(center(z),center(q));reached.add(q)
+   if(!arch)path(center(z),center(q))
+   reached.add(q)
   }
   assert.equal(reached.size,g.zones.length)
   for(const p of g.ports){
    assert(byCell(p.to).ports.some(q=>q.id===p.otherPort&&q.otherPort===p.id))
    const a=arrivalAt(g,p),z=g.zones[g.cells.indexOf(p.from)]
-   path(a,center(z))
+   if(arch)assert(arch.nav.reached(a))
+   else path(a,center(z))
    const b={...a,[p.axis]:p.plane},v=limitDungeonWalk(a,b,[],g)
    assert.equal(crossedDungeonDoor(a,v,b.x-a.x,b.y-a.y,[],g),p.id)
    stats.ports++
@@ -87,7 +98,7 @@ function inspect(seed,depth){
   if(g.type==='fight'&&!g.puzzle){
    const actors=encounterFor(g,1,buildObstacles(g)).roster
    assert(actors.length>0)
-   for(const a of actors){assert(legal(g,a));stats.actors++}
+   for(const a of actors){assert(legal(g,a));if(arch)assert(arch.nav.reached(a));stats.actors++}
   }
  }
  stats.floors++

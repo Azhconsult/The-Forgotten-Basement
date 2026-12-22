@@ -40,7 +40,18 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
     update(1/60)
     if(space?.zones){
      Object.assign(p,limitDungeonWalk(p,p,doors,space))
-     for(const a of WolfLab.room.actors)Object.assign(a,projectFloor(a,space))
+     const arch=space.plan?.architecture
+     for(const a of WolfLab.room.actors){
+      Object.assign(a,projectFloor(a,space))
+      if(arch&&a.hp>0){
+       // Reject knockback, separation or reinforcements on isolated ground.
+       const nav=arch.nav,k=nav.near(a,1)
+       if(k<0||arch.pits.some(q=>a.x>=q.x-6&&a.x<=q.x+q.w+6&&a.y>=q.y-6&&a.y<=q.y+q.h+6)){
+        const nearest=k<0?nav.near(a,Math.max(nav.cols,nav.rows)):k
+        if(nearest>=0)Object.assign(a,nav.point(nearest))
+       }
+      }
+     }
      if(space.form==='bend'){
       for(const list of [projectiles,WolfLab.room.arrows])for(let i=list.length-1;i>=0;i--){
        const shot=list[i],q={x:shot.x,y:shot.y+26}

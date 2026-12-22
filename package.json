@@ -1,5 +1,5 @@
 {
-  "name":"forgotten-basement","private":true,"version":"0.10.0-rc.3","type":"module",
+  "name":"forgotten-basement","private":true,"version":"0.10.0-rc.4","type":"module",
   "engines":{"node":"24.24.0"},"packageManager":"npm@11.21.3",
   "scripts":{
     "prepare:game":"python3 migration/tools/extract.py",

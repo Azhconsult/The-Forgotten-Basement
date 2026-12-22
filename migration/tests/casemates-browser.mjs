@@ -25,18 +25,18 @@ try{
   await page.selectOption('#cellKind',k)
   await page.click('#goRoom')
   await page.waitForTimeout(240)
-  const info=await page.evaluate(()=>{const r=scene.expedition;return [r.seed,r.space.type,r.space.form,r.space.depth,r.debris.blocks(r.space).length,r.traps.tiles.length,...r.debris.blocks(r.space).map(b=>'prop-'+b.art),...r.traps.tiles.map(t=>'prop-'+t.kind)]})
+  const info=await page.evaluate(()=>{const r=scene.expedition;return [r.seed,r.space.type,r.space.form,r.space.depth,r.debris.blocks(r.space).length,r.traps.tiles.length,...r.debris.blocks(r.space).map(b=>'prop-'+b.art),...r.traps.tiles.map(t=>'prop-'+t.kind),'plan-'+r.space.plan?.architecture?.name]})
   console.log(k,info)
   if(k.startsWith('gate')){
    assert(await page.evaluate(side=>scene.expedition.space.segments.some(e=>e.side===side&&e.target==='boss'&&e.state==='open'),Number(k[4])))
    await shot(k);continue
   }
   assert(info.includes(k)||k==='hazard'&&info[5])
-  if(primary.includes(k)||['prop-bones','prop-barrel','prop-jar'].includes(k))await shot(k)
+  if(primary.includes(k)||k.startsWith('plan-')||['prop-bones','prop-barrel','prop-jar'].includes(k))await shot(k)
  }
  await page.keyboard.press('F8')
  await page.click('#viewSheets')
- assert.equal(await page.locator('#cellMenu figure').count(),147)
+ assert.equal(await page.locator('#cellMenu figure').count(),159)
  await page.keyboard.press('Escape')
  const perf=await page.evaluate(async()=>{
   const start=performance.now(),frames=[]

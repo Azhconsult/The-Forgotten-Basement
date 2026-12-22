@@ -1,7 +1,9 @@
+import rim from '../../art/casemates/rim/frames.json'
 import thresholds from '../../art/casemates/thresholds/frames.json'
 import type {Expedition} from '../run'
 import fx from '../../art/casemates/fx/frames.json'
 import {dungeon} from '../dungeon-core'
+import {templates} from './templates'
 import {arrange} from './layouts'
 import {themeFor} from './theme'
 import {buildFootprints,geometryFor} from '../dungeon-footprints.js'
@@ -13,6 +15,7 @@ export const reviewMode=query.has('casemates')||document.documentElement.hasAttr
 const roll=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const types:Record<string,string>={start:'Старт',fight:'Обычный зал',long:'Узкий зал',double:'Двойной зал',bend:'Г-образный зал',quad:'Четыре секции',hazard:'Зал шипов и кнопок',treasure:'Сокровищница',shop:'Магазин',trial:'Испытание',boss:'Босс',gate0:'Вход к боссу · сверху',gate1:'Вход к боссу · справа',gate2:'Вход к боссу · снизу',gate3:'Вход к боссу · слева',SECRET:'Тайник',SUPER_SECRET:'Дальний тайник',ULTRA_SECRET:'Алый алтарь',altar:'Алтарь',pact:'Сделка',choice:'Выбор',exchange:'Обмен',curse:'Проклятие'}
 const tests:Record<string,string>={caps:'Грибы',crate:'Ящик',bones:'Кости',urn:'Тонкая урна',stool:'Табурет',stone:'Камень',amber:'Кристалл',slab:'Плита',jar:'Кувшин',pier:'Колонна',pit:'Яма',barrel:'Взрывная бочка',sac:'Споровый мешок',poison:'Ядовитая лужа',rot:'Заражение',fire:'Жаровня',spike:'Шипы',plate:'Кнопка'}
+for(const [id,title] of Object.entries(templates))types['plan-'+id]='Схема · '+title
 for(const [id,title] of Object.entries(tests))types['prop-'+id]=title
 function find(seed:number,kind:string,depth:number){
  if(!kind)return seed
@@ -22,12 +25,16 @@ function find(seed:number,kind:string,depth:number){
   if(kind.startsWith('gate')){
    const from=m.rooms[m.boss].doors[0]
    if(m.boss-from===[-13,1,13,-1][Number(kind[4])])return seed
-  }else if(kind.startsWith('prop-')){
+  }else if(kind.startsWith('prop-')||kind.startsWith('plan-')){
    const fights=Object.values(layout.rooms).filter(q=>m.rooms[q.anchor].type==='fight')
    const danger=fights.sort((a,b)=>Number(!!(b as DungeonGeometry).puzzle)-Number(!!(a as DungeonGeometry).puzzle)||m.rooms[a.anchor].seed-m.rooms[b.anchor].seed).slice(0,themeFor({region:'prison',depth})!.dangerRooms)
    for(const q of fights){
     const g={...geometryFor(layout,m,q.anchor),hazard:danger.includes(q)} as DungeonGeometry
     const plan=arrange(g)
+    if(kind.startsWith('plan-')){
+     if(plan.architecture?.name===kind.slice(5))return seed
+     continue
+    }
     if(plan.blocks.some(b=>b.art===kind.slice(5))||plan.tiles.some(t=>t.kind===kind.slice(5)))return seed
    }
   }else if(Object.values(layout.rooms).some(q=>{
@@ -50,6 +57,7 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
  <div><label>Seed <input type="number" min="0" max="4294967295" step="1" required></label>
  <button id="random">Случайный</button></div>
  <button id="goRun">Новый забег</button>
+ <button id="islands">Острова реликвий · бой</button> <button id="explore">Осмотр и полёт</button>
  <details><summary>Отладка комнат и объектов</summary>
  <fieldset id="supplies" hidden><legend>Текущий тестовый забег</legend>
  <button id="grantKeys">+50 ключей</button><button id="grantBombs">+50 бомб</button>
@@ -67,14 +75,14 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
  for(const [k,v] of Object.entries(types))kind.add(new Option(v,k))
  field.value=String(query.has('seed')?Number(query.get('seed'))>>>0:roll())
  let finished=false
- const start=async(inspect=false)=>{
+ const start=async(inspect=false,explore=false)=>{
   if(!field.reportValidity())return
   const room=inspect?kind.value:'',d=inspect?Number(depth.value):1
   try{
    const seed=find(Number(field.value)>>>0,room,d)
    field.value=String(seed)
    await load()
-   finished=false;get("cellClose").hidden=false;dialog.close();launch(seed,room,d)
+   finished=false;get("cellClose").hidden=false;dialog.close();launch(seed,explore?'explore':room,d)
   }catch(e){document.documentElement.removeAttribute('data-loading');message.textContent=String(e);if(!dialog.open)dialog.showModal()}
  }
  const tools=get('supplies'),speed=dialog.querySelector<HTMLSelectElement>('#runSpeed')!
@@ -108,6 +116,10 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
  button.onclick=()=>show(!!active()?.testing)
  get('random').onclick=()=>{field.value=String(roll())}
  get('goRun').onclick=()=>void start()
+ for(const id of ['islands','explore'])get(id).onclick=()=>{
+  kind.value='plan-reliquary'
+  void start(true,id==='explore')
+ }
  get('goRoom').onclick=()=>void start(true)
  dialog.oncancel=e=>{if(finished)e.preventDefault();else pause(false)}
  get('cellClose').onclick=()=>{if(!finished){dialog.close();pause(false)}}
@@ -116,7 +128,7 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
   const section=dialog.querySelector('section')!
   section.hidden=!section.hidden
   if(section.childElementCount)return
-  const frames={...atlas.frames,...fx,...thresholds}
+  const frames={...atlas.frames,...fx,...thresholds,...rim}
   for(const key of Object.keys(frames)){
    const tile=document.createElement('figure'),cv=document.createElement('canvas'),cap=document.createElement('figcaption')
    cv.width=cv.height=112;cap.textContent=key

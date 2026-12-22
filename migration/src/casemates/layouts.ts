@@ -1,4 +1,5 @@
 import type {DungeonGeometry} from '../core'
+import {architect,type Architecture} from './templates.ts'
 import {stream} from '../drops.ts'
 
 // Each section has two free crossing lanes and six sockets, mirrored as one composition.
@@ -18,10 +19,16 @@ const objects={
 } as const
 export type Fixture=keyof typeof objects
 export type Danger={kind:typeof hazards[number]|'plate',x:number,y:number}
-export function arrange(g:DungeonGeometry){
+export function arrange(g:DungeonGeometry):{blocks:import('../breakables').Block[],tiles:Danger[],layouts:(string|number)[],architecture?:Architecture}{
  const rand=stream(g.seed^0x927c1),blocks:import('../breakables').Block[]=[],tiles:Danger[]=[],layouts:(string|number)[]=[]
  if(g.puzzle&&g.hazard)return {blocks,tiles:spikeFloor(g),layouts:['spike-floor']}
  if(!g.zones||!['fight','trial'].includes(g.type))return {blocks,tiles,layouts}
+ const planned=architect(g,(art,x,y,i)=>{
+  const [kind,radius,remains]=objects[art],solid=kind==='column',heavy=['rock','pot'].includes(kind)
+  return {art,x,y,kind,radius,remains,id:g.id+':plan:'+i,hp:solid?0:heavy||art==='sac'?1:art==='barrel'?2:3,
+   state:'intact',damageMask:solid?'none':heavy?'bomb':'normal/bomb',dropSeed:rand(0x100000000)}
+ })
+ if(planned)return planned
  for(const [zone,z] of g.zones.entries()){
   const challenge=g.type==='trial',trapped=g.hazard||challenge||(!g.puzzle&&(g.seed%3===0))
   const index=rand(library.length),flip=rand(2),narrow=g.form==='long'

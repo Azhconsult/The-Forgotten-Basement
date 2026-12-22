@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import type {Combat,DungeonGeometry} from './core'
-import {cameraOffset} from './dungeon-footprints.js'
+import {framing} from './view.ts'
 import type {DoorState} from './run'
 type C=CanvasRenderingContext2D
 type Render=Phaser.Renderer.Canvas.CanvasRenderer
@@ -34,10 +34,13 @@ class Ink extends Phaser.GameObjects.Graphics{
  }
 }
 class Sheet extends Phaser.GameObjects.Sprite{
+ terrain=false
  filter='none'
  renderCanvas(r:Render,src:this,camera:Camera){
   const c=r.currentContext
   c.save(); c.filter=this.filter
+  // The static tile layer was prefiltered at the target scale when cached.
+  if(this.terrain&&c.imageSmoothingQuality!=='high')c.imageSmoothingQuality='low'
   camera.addToRenderList(src)
   r.batchSprite(src,src.frame,camera)
   c.restore()
@@ -59,6 +62,10 @@ export class Display{
  readonly commands:C
  constructor(private scene:Phaser.Scene,images:Record<string,HTMLImageElement>,private casemates?:import("./casemates/art").CasematesArt){
   for(const [name,img] of Object.entries(images))this.names.set(img,name)
+  if(casemates)casemates.release=cv=>{
+   const name=this.names.get(cv)
+   if(name){this.scene.textures.remove(name);this.names.delete(cv)}
+  }
   const gradients=document.createElement('canvas').getContext('2d')!
   const special:Record<string,unknown>={
    drawImage:this.sprite.bind(this),
@@ -112,6 +119,7 @@ export class Display{
   const s=this.sprites[this.si]??=this.scene.add.existing(new Sheet(this.scene,0,0,name))
   this.si++
   const scale=Math.hypot(m.a,m.b)
+  s.terrain=!!this.casemates&&this.casemates.isTerrain(image as HTMLCanvasElement)
   s.filter=String(style.filter??'none')
   s.setVisible(true).setTexture(name,id).setOrigin(0)
    .setPosition(m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f)
@@ -125,7 +133,7 @@ export class Display{
   const c=this.commands,{p,health}=v.snapshot(),z=v.settings.zoom/100
   if(preview)preview(c)
   else {
-  if(space){const offset=cameraOffset(space,p);c.save();c.translate(-offset.x,-offset.y)}
+  if(space){const offset=framing(space,p);c.save();c.translate(-offset.x,-offset.y);c.scale(offset.scale,offset.scale)}
   v.terrain(c,doors,space);if(space&&debris&&!space.legacyFixture){
    if(space.theme&&this.casemates?.ready)this.casemates.debris(c,debris.blocks(space))
    else debris.draw(c,space)

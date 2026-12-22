@@ -1,3 +1,4 @@
+import {graphics} from './graphics'
 import {CasematesArt} from './casemates/art'
 import {installReview,reviewMode} from './casemates/review'
 import {gameHeroes,heroURLs} from './c09/game.js'
@@ -144,6 +145,7 @@ class HeathScene extends Phaser.Scene{
   let entryHealth:Snapshot['health']|undefined
   let game=this.controller=laboratory
   const pause=(value:boolean)=>{this.clock.paused=value;(el('hub-interact') as HTMLButtonElement).disabled=value;this.town.pause(value);if(value){field.clear();game.clearInput();this.hub?.clear()}el('pause').textContent=value?'Продолжить':'Пауза'}
+  if(!labStart)graphics(this,casemates,pause,()=>this.clock.paused)
   const mode=el('mode') as HTMLSelectElement,layout=el('layout') as HTMLSelectElement
   let review=1
   const production=!qa||new URLSearchParams(location.search).has('campaign')
@@ -444,7 +446,11 @@ class HeathScene extends Phaser.Scene{
    if(this.expedition){
     if(this.clock.paused||this.expedition.ended)return
     if(e.code==='Tab'){e.preventDefault();this.expedition.largeMap=!this.expedition.largeMap}
-    if(e.code==='KeyV'&&(this.sparring||guardianDemo||rogueReview))hero?.flight()
+    if(e.code==='KeyV'){
+     const r=this.expedition,island=r.space.plan?.architecture?.island
+     if(this.sparring||guardianDemo||rogueReview)hero?.flight()
+     else if(r.testing&&island&&r.room.cleared)models?.flight(island)
+    }
     if(e.code==='F8'&&qa)this.expedition.diagnostic=!this.expedition.diagnostic
     if(e.code==='Escape')this.expedition.confirming=false
     if(e.code==='KeyX'){
@@ -578,6 +584,6 @@ else {
  if(location.protocol==='file:'&&duel!=='morel'&&duel!=='shell')arenaLink.onclick=()=>setTimeout(()=>location.reload(),0)
  el('build').after(arenaLink)
  new Phaser.Game({type:Phaser.CANVAS,width:960,height:540,parent:'play',scene:HeathScene,
- render:{antialias:false,roundPixels:false},fps:{smoothStep:false},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH}})
+ render:{antialias:!labStart,pixelArt:labStart,roundPixels:false},fps:{smoothStep:false},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH}})
 
 }

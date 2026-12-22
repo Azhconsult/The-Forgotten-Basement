@@ -105,6 +105,9 @@ export function gameHeroes(images,town,wardrobe,field){
   }
   game.step=(...args)=>{
    const before=game.snapshot()
+   if(r.vault&&args[1]?.plan?.architecture?.island!==r.vault){
+    r.vault=null;r.glide.set(false);r.glide.ticks=0
+   }
    r.glide.step(before.p,r.enabled,before.health.dead)
    const result=step(...args)
    if(r.enabled){
@@ -162,7 +165,7 @@ export function gameHeroes(images,town,wardrobe,field){
   forest(fallback){return attach(field,true,fallback)},
   dungeon(game,fallback){return attach(game,false,fallback)},
   laboratory(game){game.setDoll(attach(game,false,town.s.fit==='troll'?wardrobe.combatTroll:undefined))},
-  flight(){if(active?.enabled)active.glide.set(!active.glide.requested)},
+  flight(vault){if(active?.enabled){active.vault=vault;active.glide.set(!active.glide.requested)}},
   preview(c,id,dye,x,y,size,action='idle',dir=0,frame=0,look={}){
    const o={...defaultLook,...look,id,dye}
    if(action==='throw'||action==='take'||action==='fly'){

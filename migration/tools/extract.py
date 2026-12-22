@@ -66,7 +66,7 @@ region=replace(region,'c.drawImage(props,u,v,w,h,','c.drawImage(useBiome?images.
 region=replace(region,' function ground(c,room,doors){',' function ground(c,room,doors,space){')
 region=replace(region,'  if(doors){\n   const nextKey=room.layout', '''  if(space&&!space.legacyFixture){
    if(space.theme&&images.casemates?.ready){
-    c.drawImage(images.casemates.background(space),0,0)
+    c.drawImage(images.casemates.background(space),0,0,space.width,space.height)
     images.casemates.animate(c,space,room.time)
     return
    }
@@ -235,6 +235,15 @@ code=re.sub(r"\+\$\('(\w+)'\)\.value",r'settings.\1',code)
 code=replace(code,"const sp=settings.speed*Relics.stats().speed","const sp=settings.speed*(dungeonSpace?.pace??1)*Relics.stats().speed")
 for token in ['document','window.','requestAnimationFrame','new Image(','Date.now','Math.random','data:image','$(\'','<canvas','function draw(){ctx.']:
  assert token not in code,token
+# Route the chase phase around the void using the validated walk component.
+code=replace(code,"if(blocks.length&&!chargeIntoCover&&w.phase==='chase'&&!Terrain.clear(blocks,w,hero,w.spec.radius-.01)){", """const arch=dungeonSpace?.plan?.architecture
+    const blocked=arch&&arch.pits.some(q=>{
+     const clip=(v,k,l,h)=>k?[(k>0?l-v:h-v)/k,(k>0?h-v:l-v)/k]:v>=l&&v<=h?[0,1]:[2,2]
+     const [a,b]=clip(w.x,dx,q.x-10,q.x+q.w+10),[c,e]=clip(w.y,dy,q.y-10,q.y+q.h+10)
+     return Math.max(a,c,0)<=Math.min(b,e,1)
+    })
+    if(!chargeIntoCover&&w.phase==='chase'&&(blocked||blocks.length&&!Terrain.clear(blocks,w,hero,w.spec.radius-.01))){""")
+code=replace(code,'const waypoint=Terrain.route(w,hero,blocks)','const waypoint=arch?arch.nav.waypoint(w,hero):Terrain.route(w,hero,blocks)')
 (out/'combat.js').write_text(code)
 
 # Reuse the accepted compositing and bounded page cache without changing the demos.
