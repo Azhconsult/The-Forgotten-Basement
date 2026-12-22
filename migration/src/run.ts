@@ -121,6 +121,36 @@ export class Expedition{
    this.unlocked.add(room.id);this.enter(room,{x:480,y:380,dir:4})
   }
  }
+ lastChamber=false
+ inspect(kind:string){
+  this.diagnostic=true
+  this.drops.bombs=12;this.drops.keys=10;this.drops.receive('inspection',75)
+  const m=this.map
+  const shape=Object.values(this.layout.rooms).find(s=>{
+   const type=m.rooms[s.anchor].type
+   if(kind.startsWith('prop-')&&type==='fight'){
+    const plan=arrange({...geometryFor(this.layout,m,s.anchor),hazard:this.hazardRooms.has(s.id)} as DungeonGeometry)
+    return plan.blocks.some(b=>b.art===kind.slice(5))||plan.tiles.some(t=>t.kind===kind.slice(5))
+   }
+   if(kind==='hazard')return this.hazardRooms.has(s.id)
+   if(kind==='fight')return type==='fight'&&s.cells.length===1
+   if(kind==='long'||kind==='double'||kind==='bend'||kind==='quad')return (s as Partial<DungeonGeometry>).form===kind
+   return type===kind
+  })
+  if(!shape)throw Error('Missing inspection room '+kind)
+  if(kind==='SECRET'||kind==='SUPER_SECRET'){
+   const from=m.near(shape.anchor).find(i=>m.main.includes(i))!
+   this.reveal(from,shape.anchor-from,'secret',true)
+  }
+  if(kind==='treasure')this.unlocked.add(shape.anchor)
+  this.enter(m.rooms[shape.anchor])
+  const plan=this.space.plan
+  const obj=plan?.blocks.find(b=>b.art===kind.slice(5))??plan?.tiles.find(t=>t.kind===kind.slice(5))
+  const p=this.game.snapshot().p,z=this.space.zones?.find(q=>obj&&obj.x>=q.x&&obj.x<q.x+960&&obj.y>=q.y&&obj.y<q.y+540)??this.space.zones?.[0]
+  Object.assign(p,{x:(z?.x??0)+480,y:(z?.y??0)+285})
+  if(kind==='boss')Object.assign(p,{x:110,y:285})
+  if(['trial','treasure','shop'].includes(kind))p.y=385
+ }
  startGuardianDemo(){this.enter(this.map.rooms[this.map.boss],{x:110,y:285,dir:6})}
  private enter(r:Room,arrival?:Arrival,keepWalking=false){
   const m=this.map,g=this.game,shape=footprintOf(this.layout,r.id)
@@ -185,13 +215,14 @@ export class Expedition{
  }
  step=()=>{
   if(this.ended)return
+  if(this.space.gateTicks)this.space.gateTicks--
   this.hud.track(this.game)
   if(this.route&&this.game.snapshot().health.dead){this.game.step();return}
   if(this.confirming){const p=this.game.snapshot().p;if(Math.hypot(p.x-(this.room.type==='boss'?650:480),p.y-270)>60)this.confirming=false}
   if(this.travelLock>0)this.travelLock--
   const travel=this.game.step(this.doorStates(),this.space)
   if(!this.space.legacyFixture)this.debris.tick(this.space)
-  for(const b of this.debris.blocks(this.space)){
+  if(this.space.theme)for(const b of this.debris.blocks(this.space)){
    if(b.age===12&&b.art==='barrel')this.explode(b)
    if(b.art==='sac'&&b.age!==undefined&&b.age>=8&&b.age<20){
     const p=this.game.snapshot().p
@@ -240,6 +271,7 @@ export class Expedition{
    }
    this.traps.tiles=[];this.game.complete(this.clears++)
    this.refreshGeometry()
+   if(this.space.theme)this.space.gateTicks=16
   }
   if(!s.health.dead)this.drops.tick(this.space.id)
   if(!this.space.legacyFixture&&!s.health.dead){
@@ -329,11 +361,12 @@ export class Expedition{
   return copyRun({seed:this.seed,room:this.room.id,clears:this.clears,ended:this.ended,genVersion:2,currentLogical:this.space.id,footprints:Object.values(this.layout.rooms).map(r=>({id:r.id,anchor:r.anchor,cells:r.cells,members:r.members,cols:r.cols,rows:r.rows})),rooms:Object.values(this.map.rooms).map(r=>({id:r.id,type:r.type,seed:r.seed,doors:r.doors,visited:!!r.visited,discovered:!!r.discovered,cleared:!!r.cleared,rewardClaimed:!!r.rewardClaimed}))})
  }
  caption(){
-  if(this.traps.tiles.length&&!this.game.snapshot().health.dead)return this.traps.garden?(this.traps.clock>=74?'Пыльца · Уйдите из облака!':'Поляна спор'):this.traps.clock>=74?'Ловушки · Отойдите от плит!':'Зал ловушек'
+  if(this.traps.disabled&&this.traps.tiles.length&&!this.game.snapshot().health.dead)return 'Кнопка нажата · Ловушки отключены'
+  if(this.traps.tiles.length&&this.room.type!=='trial'&&!this.game.snapshot().health.dead)return this.traps.garden?(this.traps.clock>=74?'Пыльца · Уйдите из облака!':'Поляна спор'):this.traps.clock>=74?'Ловушки · Отойдите от плит!':this.space.theme?'Ловушки · Наступите на кнопку, чтобы отключить их':'Зал ловушек'
   if(this.ended)return 'Тестовый маршрут пройден · Босс ещё не реализован · R — повтор'
   if(this.game.snapshot().health.dead)return this.route?'R · Снова у входа   E · Воскреснуть снаружи (60 с)':'Поражение · R — повтор'
   if(this.route&&this.room.type==='boss'&&this.guardian.s.defeated){
-   const next=this.route.depth===5?'Вернуться':this.route.region==='garden'?'Подняться по дереву':'Спуститься ниже'
+   const next=this.lastChamber?'Завершить забег':this.route.depth===5?'Вернуться':this.route.region==='garden'?'Подняться по дереву':'Спуститься ниже'
    const amount='В город · '+this.cashOut()+' мон.'
    return this.confirming?'E · '+next+'   Esc · Остаться'+(this.route.depth===5?'   '+amount:''):'Реликвия слева   E · '+next+' справа   X · '+amount
   }

@@ -13,7 +13,7 @@ test('Duo RC6: offline file, 12 forms, keyboard, fractional clock, rewind', {ski
   page.on('request',req=>{if(!/^(file|data|blob):/.test(req.url()))errors.push(req.url())})
   await page.addInitScript(()=>{window.requestAnimationFrame=f=>{window.frameCallback=f;return 1}})
   await page.goto(pathToFileURL('migration/reports/duo/Boss-Duels.html').href)
-  await page.waitForFunction(()=>!document.getElementById('start').disabled,null,{polling:100})
+  await page.locator('#start:enabled').waitFor({state:'attached'})
   for(let b=0;b<2;b++)for(let r=0;r<6;r++){
    const result=await page.evaluate(([b,r])=>{
     const el=id=>document.getElementById(id)

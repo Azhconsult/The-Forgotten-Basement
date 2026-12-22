@@ -24,3 +24,5 @@ if(process.env.GUARDIAN_DEMO==='1'){
  fs.writeFileSync('dist/Guardian.html',demo)
  fs.writeFileSync('dist/Prison.html',demo.replace('data-guardian-demo','data-prison-demo'))
 }
+// The same Phaser entry point, with the two-floor route selected on first load.
+fs.writeFileSync('dist/Casemates.html',s.replace('<html lang="ru">','<html lang="ru" data-casemates>'))

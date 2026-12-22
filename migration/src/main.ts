@@ -1,3 +1,5 @@
+import {CasematesArt} from './casemates/art'
+import {installReview,reviewMode} from './casemates/review'
 import {gameHeroes,heroURLs} from './c09/game.js'
 import {installChooser} from './c09/chooser.js'
 import {candidate} from './rogue/player.js'
@@ -113,7 +115,13 @@ class HeathScene extends Phaser.Scene{
   const images=Object.fromEntries(Object.keys(textures).map(k=>[k,this.textures.get(k).getSourceImage() as HTMLImageElement]))
 
   setPrisonAtlas(images.mycelium,images.treasury)
-  this.display=new Display(this,images)
+  const casemates=new CasematesArt()
+  this.display=new Display(this,images,casemates)
+  const loadCells=()=>casemates.load((img,key)=>{
+   this.textures.addImage(key,img)
+   this.display.register(img,key)
+  })
+  Object.assign(images,{casemates})
   this.hubArt=new HubArt(images)
   const wardrobe=new TownArt(images,this.textures,this.display)
   this.town=new Town(this.city,wardrobe,()=>void interact(),!qa)
@@ -135,6 +143,9 @@ class HeathScene extends Phaser.Scene{
   const production=!qa||new URLSearchParams(location.search).has('campaign')
   let region:Region='prison'
   let fromGate=false
+  let previewSeed:number|undefined
+  let debugRoom=''
+  let debugDepth=1
   this.enterPrison=()=>{
    this.city.change('city',RETURN_GATE);this.town.save()
    if(this.recovery.remaining())return
@@ -151,6 +162,7 @@ class HeathScene extends Phaser.Scene{
    this.hub=undefined
    this.expedition=undefined
    this.campaign=undefined
+   if(!fromGate){previewSeed=undefined;debugRoom=''}
    const fromWorld=fromGate
    if(mode.value!=='dungeon'||fromGate)this.sparring=undefined
    const practice=this.sparring
@@ -178,10 +190,11 @@ class HeathScene extends Phaser.Scene{
    el('hub-panel').hidden=!city
    el('profile-tools').hidden=running
    layout.disabled=running||city
-   for(const node of document.querySelectorAll<HTMLDetailsElement>('details:not(#gallery)'))node.hidden=running||city
+   for(const node of document.querySelectorAll<HTMLDetailsElement>('main>details:not(#gallery)'))node.hidden=running||city
    heading.textContent=running?'Забытая тюрьма Оплота':city?'Оплот Странников':'Боевая лаборатория'
    if(running){
-    const seed=qa?Number((el('seed') as HTMLInputElement).value):crypto.getRandomValues(new Uint32Array(1))[0]
+    if(region==='prison')void loadCells()
+    const seed=previewSeed??(qa?Number((el('seed') as HTMLInputElement).value):crypto.getRandomValues(new Uint32Array(1))[0])
     if(practice){
      const training=new Campaign(game,practice.seed,'prison')
      const r=this.expedition=training.current
@@ -194,12 +207,23 @@ class HeathScene extends Phaser.Scene{
     }else if(production&&fromWorld){
      const campaign=this.campaign=new Campaign(game,seed,region)
      applyStyle(game,this.town.s.style,this.town.s.fit)
+     const preview=previewSeed!==undefined
+     if(preview&&debugRoom&&debugDepth===2)campaign.inspectSecondFloor()
      const run=crypto.randomUUID()
      const bind=()=>{
       const active=this.expedition=campaign.current
       active.talent.style=this.town.s.style
       heading.textContent=campaign.title+' · '+styles[this.town.s.style][0]
+      if(preview){
+       heading.textContent='Грибные казематы  ·  '+(campaign.floor===1?'I':'II')+' / II   ·   '+seed
+       if(debugRoom){
+        active.inspect(debugRoom)
+        heading.textContent='Проверка  ·  '+campaign.floor+' / 2   ·   '+seed+'   ·   '+active.space.id
+       }
+       if(campaign.floor===2)active.lastChamber=true
+      }
       active.exitEarly=()=>{
+       if(preview){outside();return}
        if(active!==this.expedition||!active.guardian.s.defeated||game.snapshot().health.dead)return
        if(!campaign.purse.settle(n=>this.town.reward(run,'return',n,undefined,undefined,campaign.tally()))){
         active.drops.message='Не удалось сохранить золото';return
@@ -209,9 +233,16 @@ class HeathScene extends Phaser.Scene{
       active.leave=()=>{
        if(this.crossing||active!==this.expedition)return
        const {x,y}=game.snapshot().p
+       if(preview&&campaign.floor===2){
+        if(!active.guardian.s.defeated||game.snapshot().health.dead)return
+        game.clearInput()
+        pause(true)
+        cellsPanel.finish(seed,campaign.tally().length,active.clears,campaign.purse.coins,!!debugRoom)
+        return
+       }
        const up=region==='garden'
        game.clearInput()
-       this.crossing={time:0,x,y,up,label:campaign.floor===5?(up?'Вересковые рубежи':'Оплот Странников'):(up?'Заброшенный сад':'Забытая тюрьма')+'   ·   '+['I','II','III','IV','V'][campaign.floor],go:()=>{if(campaign.advance())bind();else active.exitEarly()}}
+       this.crossing={time:0,x,y,up,label:preview?'Грибные казематы  ·  II':campaign.floor===5?(up?'Вересковые рубежи':'Оплот Странников'):(up?'Заброшенный сад':'Забытая тюрьма')+'   ·   '+['I','II','III','IV','V'][campaign.floor],go:()=>{if(campaign.advance())bind();else active.exitEarly()}}
        for(const id of ['hub-return','lab-toggle','pause','restart'])(el(id) as HTMLButtonElement).disabled=true
       }
      }
@@ -281,12 +312,18 @@ class HeathScene extends Phaser.Scene{
   if(qa)el("dungeon").onclick=()=>{mode.value="dungeon";restart();sync()}
   el("route").onclick=()=>{mode.value="route";restart();sync()}
   el("keep").onclick=()=>{mode.value="route-keep";restart();sync()}
+  const cellsPanel=installReview(casemates,loadCells,pause,(seed,room,depth)=>{
+   this.crossing=undefined
+   previewSeed=seed;debugRoom=room;debugDepth=depth
+   fromGate=true;region='prison';mode.value='dungeon';restart();sync()
+  })
   if(guardianDemo||prisonDemo){
    mode.value='dungeon'
    const seedInput=el('seed') as HTMLInputElement
    seedInput.value=String(duelSeed||9979)
   }else if(!labStart)mode.value='hub'
   restart()
+  if(reviewMode&&!qa)void cellsPanel.start()
   const picker=models?installChooser(models,this.town,styles,talents,pause,(fight:{seed:number,name:string})=>{
    this.sparring=fight
    mode.value='dungeon';restart();sync()
@@ -331,7 +368,7 @@ class HeathScene extends Phaser.Scene{
   const repeat=()=>{
    if(this.sparring){mode.value='dungeon';restart();sync();return}
    if(this.campaign){
-    if(game.snapshot().health.dead){fromGate=true;restart();sync()}
+    if(previewSeed!==undefined||game.snapshot().health.dead){fromGate=true;restart();sync()}
     return
    }
    if(this.hub?.area==='woodland'){home();return}if(this.expedition&&!qa){if(game.snapshot().health.dead)home();return}restart();sync()}
@@ -358,6 +395,8 @@ class HeathScene extends Phaser.Scene{
   // Phaser replays queued events if multiple DOM inputs arrive between frames.
   const seen=new WeakSet<KeyboardEvent>()
   keyboard.on('keydown',(e:KeyboardEvent)=>{
+   if(cellsPanel.open)return
+   if(!qa&&e.code==='F8'&&!e.repeat&&!this.crossing&&!picker?.menu.open){e.preventDefault();cellsPanel.show(true);return}
    if(this.crossing||picker?.menu.open||e.target instanceof Element&&e.target.closest('#heroes')||seen.has(e))return
    seen.add(e)
    if(e.target instanceof HTMLTextAreaElement||(e.target instanceof HTMLInputElement&&e.target.type==='number'))return
@@ -370,7 +409,7 @@ class HeathScene extends Phaser.Scene{
    if(this.hub&&this.hub.area!=='woodland'&&this.town.key(e.code))return
    if(this.campaign&&game.snapshot().health.dead){
     if(e.code==='KeyR')repeat()
-    if(e.code==='KeyE'){this.recovery.outside();outside()}
+    if(e.code==='KeyE'){if(previewSeed===undefined)this.recovery.outside();outside()}
     return
    }
    if(this.expedition&&!game.snapshot().health.dead&&(e.code==='KeyC'||this.expedition.hud.open)){
@@ -420,6 +459,7 @@ class HeathScene extends Phaser.Scene{
   const blur=()=>{this.town.stop();game.clearInput();this.hub?.clear();field.clear();this.clock.remainder=0}
   this.game.events.on('blur',blur)
   this.events.once('shutdown',()=>this.game.events.off('blur',blur))
+  if(reviewMode&&new URLSearchParams(location.search).has('inspect'))Object.assign(window,{scene:this})
   if(qa){
    if(labStart)pause(true)
    Object.defineProperty(window,'lab',{get:()=>this.controller,configurable:true})
@@ -457,6 +497,7 @@ class HeathScene extends Phaser.Scene{
  update(_:number,delta:number){
   el('choose-hero').hidden=rogueReview||labStart||!this.hub||this.hub.area==='woodland'||this.clock.paused||this.town.working
   if(this.crossing)this.curtain(delta)
+  ;(el('cellButton') as HTMLButtonElement).disabled=!!this.crossing
   const game=this.controller
   if(this.hub){
    const hub=this.hub,field=this.frontier,outside=hub.area==='woodland'

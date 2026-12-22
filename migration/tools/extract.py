@@ -65,16 +65,20 @@ region=replace(region,' function prop(c,id,x,y,size,angle=0){\n  const [u,v,w,h]
 region=replace(region,'c.drawImage(props,u,v,w,h,','c.drawImage(useBiome?images.biomeProps:props,u,v,w,h,')
 region=replace(region,' function ground(c,room,doors){',' function ground(c,room,doors,space){')
 region=replace(region,'  if(doors){\n   const nextKey=room.layout', '''  if(space&&!space.legacyFixture){
-   const size=space.width+'x'+space.height,key=space.region+':'+space.depth+':'+space.type+':'+space.seed+':'+space.id+'-'+room.layout+'-'+space.segments.map(e=>e.cell+':'+e.side+':'+e.state+':'+!!e.breach+':'+!!e.boss).join('/')
+   const size=space.width+'x'+space.height,key=String(!!images.casemates?.ready)+space.region+':'+space.depth+':'+space.type+':'+space.seed+':'+space.id+'-'+room.layout+'-'+space.segments.map(e=>e.cell+':'+e.side+':'+e.state+':'+!!e.breach+':'+!!e.boss).join('/')
    let entry=largeLayers.get(size)
    if(!entry){const cv=document.createElement('canvas');cv.width=space.width;cv.height=space.height;entry={cv,key:''};largeLayers.set(size,entry)}
-   if(entry.key!==key){paintDungeonLarge(entry.cv.getContext('2d'),prisonStamp,images.biomeFloor,space);entry.key=key}
+   if(entry.key!==key){
+    if(space.theme&&images.casemates?.ready)images.casemates.paint(entry.cv.getContext('2d'),space)
+    else paintDungeonLarge(entry.cv.getContext('2d'),prisonStamp,images.biomeFloor,space);entry.key=key}
    c.drawImage(entry.cv,0,0)
+   if(space.theme&&images.casemates?.ready)images.casemates.animate(c,space,room.time)
   }else if(doors){
    const nextKey=room.layout''')
+region=replace(region,'b.x,b.y+6,b.radius+9,b.radius*.65','b.x,b.y+6,b.art?b.radius+3:b.radius+9,b.radius*(b.art?.4:.65)')
 region=replace(region,'  for(const [kind,x,y,radius] of plans[index])room.blocks.push({kind,x,y,radius})','''  if(dungeonSpace&&!dungeonSpace.legacyFixture)room.blocks.push(...buildObstacles(dungeonSpace))
   else for(const [kind,x,y,radius] of plans[index])room.blocks.push({kind,x,y,radius})''')
-region=replace(region,"  prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)","  if(dungeonSpace&&!dungeonSpace.legacyFixture){const size=b.kind==='rock'?88:b.kind==='pot'?54:72;prisonStamp(c,({roots:4,stump:4,rock:5,pot:6,column:7})[b.kind],b.x,b.y-size*.31,size)}else prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)")
+region=replace(region,"  prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)","  if(dungeonSpace&&!dungeonSpace.legacyFixture){if(b.art&&images.casemates?.ready){images.casemates.block(c,b);c.restore();return}const size=b.kind==='rock'?88:b.kind==='pot'?54:72;prisonStamp(c,({roots:4,stump:4,rock:5,pot:6,column:7})[b.kind],b.x,b.y-size*.31,size)}else prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)")
 region=replace(region,"else prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)","else if(!dungeonSpace&&images.world091){const k=b.kind==='rock'?3:b.kind==='stump'?5:6;c.drawImage(images.world091,k%4*160,Math.floor(k/4)*160,160,160,b.x-41,b.y-69,82,82)}else prop(c,b.kind,b.x,b.y-(b.kind==='rock'?14:23),b.kind==='rock'?94:82)")
 enc=js('encounters')
 enc=enc.replace('hit(Math.cos(a),Math.sin(a),amount)','hit(Math.cos(a),Math.sin(a),dungeonSpace?.region?.5:amount)')

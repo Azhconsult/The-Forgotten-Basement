@@ -127,6 +127,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    guardianArt?.(c,images,'ground');this.groundEffects(c)
   },
   floorHazards(c,traps){
+   if(traps.tiles[0]?.kind&&images.casemates?.ready)return images.casemates.hazards(c,traps)
    for(const q of traps.tiles){
     const warn=traps.clock>=74
     if(traps.garden){

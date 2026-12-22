@@ -57,7 +57,7 @@ export class Display{
  private pen:Pen={matrix:new DOMMatrix(),style:{}}
  private stack:Pen[]=[]
  readonly commands:C
- constructor(private scene:Phaser.Scene,images:Record<string,HTMLImageElement>){
+ constructor(private scene:Phaser.Scene,images:Record<string,HTMLImageElement>,private casemates?:import("./casemates/art").CasematesArt){
   for(const [name,img] of Object.entries(images))this.names.set(img,name)
   const gradients=document.createElement('canvas').getContext('2d')!
   const special:Record<string,unknown>={
@@ -75,7 +75,7 @@ export class Display{
    set:(_,k:string,v)=>{this.pen.style[k]=v;return true}
   })
  }
- register(image:HTMLCanvasElement,id:string){this.names.set(image,id)}
+ register(image:Source,id:string){this.names.set(image,id)}
  private vector(k:string,args:unknown[]){
   // Leave clip and dash in effect until this Ink pass ends on restore().
   // Beam and half-heart paths share a transform with the following fill.
@@ -126,7 +126,11 @@ export class Display{
   if(preview)preview(c)
   else {
   if(space){const offset=cameraOffset(space,p);c.save();c.translate(-offset.x,-offset.y)}
-  v.terrain(c,doors,space);if(space&&debris&&!space.legacyFixture)debris.draw(c,space);if(traps)v.floorHazards(c,traps);v.actors(c,false)
+  v.terrain(c,doors,space);if(space&&debris&&!space.legacyFixture){
+   if(space.theme&&this.casemates?.ready)this.casemates.debris(c,debris.blocks(space))
+   else debris.draw(c,space)
+  }
+  if(traps)v.floorHazards(c,traps);v.actors(c,false)
   if(!health.dead){
    c.fillStyle='rgba(20,16,12,.48)';c.beginPath();c.ellipse(p.x,p.y-2,20*z,7*z,0,0,Math.PI*2);c.fill()
   }

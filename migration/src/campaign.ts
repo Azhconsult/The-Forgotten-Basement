@@ -51,6 +51,10 @@ export class Campaign{
   r.clears=prev?.clears??0
   return r
  }
+ inspectSecondFloor(){
+  this.floor=2
+  this.current=this.build(this.current)
+ }
  advance(){
   if(!this.current.guardian.s.defeated||this.floor>=5||this.game.snapshot().health.dead)return false
   this.tally()

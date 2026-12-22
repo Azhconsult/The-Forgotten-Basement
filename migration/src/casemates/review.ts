@@ -1,0 +1,99 @@
+import {dungeon} from '../dungeon-core'
+import {arrange} from './layouts'
+import {themeFor} from './theme'
+import {buildFootprints,geometryFor} from '../dungeon-footprints.js'
+import type {CasematesArt} from './art'
+import atlas from '../../art/casemates/manifest.json'
+import type {DungeonGeometry} from '../core'
+const query=new URLSearchParams(location.search)
+export const reviewMode=query.has('casemates')||document.documentElement.hasAttribute('data-casemates')
+const roll=()=>crypto.getRandomValues(new Uint32Array(1))[0]
+const types:Record<string,string>={start:'Старт',fight:'Обычный зал',long:'Узкий зал',double:'Двойной зал',bend:'Г-образный зал',quad:'Четыре секции',hazard:'Ловушки',treasure:'Сокровищница',shop:'Магазин',trial:'Испытание',boss:'Босс',SECRET:'Тайник',SUPER_SECRET:'Дальний тайник',ULTRA_SECRET:'Алый алтарь',altar:'Алтарь',pact:'Сделка',choice:'Выбор',exchange:'Обмен',curse:'Проклятие'}
+const tests:Record<string,string>={caps:'Грибы',crate:'Ящик',bones:'Кости',urn:'Тонкая урна',stool:'Табурет',stone:'Камень',amber:'Кристалл',slab:'Плита',jar:'Кувшин',pier:'Колонна',pit:'Яма',barrel:'Взрывная бочка',sac:'Споровый мешок',poison:'Ядовитая лужа',rot:'Заражение',fire:'Жаровня',spike:'Шипы',plate:'Кнопка'}
+for(const [id,title] of Object.entries(tests))types['prop-'+id]=title
+function find(seed:number,kind:string,depth:number){
+ if(!kind)return seed
+ for(let n=0;n<1000;n++){
+  const floor=(seed+(depth-1)*0x9e3779b9)>>>0,m=dungeon(floor,1,0)
+  const layout=buildFootprints(m,floor,{composite:true})
+  if(kind.startsWith('prop-')){
+   const fights=Object.values(layout.rooms).filter(q=>m.rooms[q.anchor].type==='fight')
+   const danger=fights.sort((a,b)=>m.rooms[a.anchor].seed-m.rooms[b.anchor].seed).slice(0,themeFor({region:'prison',depth})!.dangerRooms)
+   for(const q of fights){
+    const g={...geometryFor(layout,m,q.anchor),hazard:danger.includes(q)} as DungeonGeometry
+    const plan=arrange(g)
+    if(plan.blocks.some(b=>b.art===kind.slice(5))||plan.tiles.some(t=>t.kind===kind.slice(5)))return seed
+   }
+  }else if(Object.values(layout.rooms).some(q=>{
+   const type=m.rooms[q.anchor].type
+   if(kind==='fight')return type==='fight'&&q.cells.length===1
+   return kind==='hazard'&&type==='fight'||(q as Partial<DungeonGeometry>).form===kind||type===kind
+  }))return seed
+  seed=(seed+1)>>>0
+ }
+ throw Error('Нет подходящей комнаты в диапазоне')
+}
+export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:boolean)=>void,launch:(seed:number,kind:string,depth:number)=>void){
+ const dialog=document.createElement('dialog'),button=document.createElement('button')
+ dialog.id='cellMenu';button.id='cellButton';button.textContent='Казематы · F8'
+ document.querySelector('nav')!.prepend(button)
+ document.body.append(dialog)
+ dialog.innerHTML=`<button id="cellClose" aria-label="Закрыть">×</button>
+ <small>THE FORGOTTEN BASEMENT　 /　 I — II</small>
+ <h2>Грибные казематы</h2><p></p>
+ <div><label>Seed <input type="number" min="0" max="4294967295" step="1" required></label>
+ <button id="random">Случайный</button></div>
+ <button id="goRun">Новый забег</button>
+ <details><summary>Отладка комнат и объектов</summary>
+ <select id="cellDepth"><option value="1">Этаж I</option><option value="2">Этаж II</option></select>
+ <select id="cellKind"></select><button id="goRoom">Открыть</button>
+ <p>Если нужной формы нет, игра подберёт ближайший seed и покажет его в заголовке. Выдаются ресурсы для проверки. Награды не переносятся в город.</p>
+ <button id="viewSheets">Все спрайты</button><section hidden></section>
+ </details>`
+ const get=(id:string)=>dialog.querySelector<HTMLButtonElement>('#'+id)!
+ const field=dialog.querySelector('input')!,details=dialog.querySelector('details')!,message=dialog.querySelector('p')!
+ const kind=dialog.querySelector<HTMLSelectElement>('#cellKind')!,depth=dialog.querySelector<HTMLSelectElement>('#cellDepth')!
+ for(const [k,v] of Object.entries(types))kind.add(new Option(v,k))
+ field.value=String(query.has('seed')?Number(query.get('seed'))>>>0:roll())
+ let finished=false
+ const start=async(inspect=false)=>{
+  if(!field.reportValidity())return
+  const room=inspect?kind.value:'',d=inspect?Number(depth.value):1
+  try{
+   const seed=find(Number(field.value)>>>0,room,d)
+   field.value=String(seed)
+   await load()
+   finished=false;get("cellClose").hidden=false;dialog.close();launch(seed,room,d)
+  }catch(e){message.textContent=String(e);if(!dialog.open)dialog.showModal()}
+ }
+ const show=(debug=false)=>{
+  pause(true);details.hidden=false;details.open=debug
+  if(!finished)message.textContent='Пройдите два этажа и победите обоих боссов. Повторите забег с тем же seed или выберите случайный.'
+  if(!dialog.open)dialog.showModal()
+ }
+ button.onclick=()=>show()
+ get('random').onclick=()=>{field.value=String(roll())}
+ get('goRun').onclick=()=>void start()
+ get('goRoom').onclick=()=>void start(true)
+ dialog.oncancel=e=>{if(finished)e.preventDefault();else pause(false)}
+ get('cellClose').onclick=()=>{if(!finished){dialog.close();pause(false)}}
+ get('viewSheets').onclick=async()=>{
+  await load()
+  const section=dialog.querySelector('section')!
+  section.hidden=!section.hidden
+  if(section.childElementCount)return
+  for(const key of Object.keys(atlas.frames)){
+   const tile=document.createElement('figure'),cv=document.createElement('canvas'),cap=document.createElement('figcaption')
+   cv.width=cv.height=112;cap.textContent=key
+   const c=cv.getContext('2d')!,{rect:[,,w,h]}=atlas.frames[key as keyof typeof atlas.frames]
+   art.label(c,key,56,56,106*Math.min(1,w/h))
+   tile.append(cv,cap);section.append(tile)
+  }
+ }
+ return {get open(){return dialog.open},show,start,finish(seed:number,count:number,rooms:number,coins:number,debug:boolean){
+  finished=true;field.value=String(seed)
+  message.textContent=debug?'Проверка боя завершена.':'Оба этажа пройдены! Побеждено боссов — '+count+'. Зачищено залов — '+rooms+'. Монет в кошельке — '+coins+'.'
+  get('cellClose').hidden=true
+  show(debug)
+ }}
+}
