@@ -1,6 +1,8 @@
 # Текущее состояние · 22.12.2026
 
-[Грибные казематы I–II · TECH 0.10.0-rc.1](migration/reports/casemates/README.md) · REVIEW. [Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/4ecfab81cab985c1b5d1a4f94e00428212cba5f5) · [CI](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/50989561869). После сборки откройте `dist/Casemates.html`. F8 открывает выбор seed, этажа, комнаты или объекта. Контрольный seed 28. C01–C09 приняты как прототипы. Ожидается приёмка игрового результата и отдельно магазина. Этажи III–V и опубликованный сайт без изменений.
+[Грибные казематы I–II · TECH 0.10.0-rc.2](migration/reports/casemates/rc2/README.md) · REVIEW. [Игровой коммит](https://github.com/Azhconsult/The-Forgotten-Basement/commit/82e84c9a2ccef64c239118227fd472cc3bdeed85). RC1 возвращена на доработку. В dist/Casemates.html выберите F8 и seed 28. Проверяются размеры залов и предметов, переходы, проломы, бочка, монеты и отдельные комнаты с шипами. Магазин остаётся на отдельной приёмке.
+
+[Грибные казематы I–II · TECH 0.10.0-rc.1](migration/reports/casemates/README.md) · REWORK. [Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/4ecfab81cab985c1b5d1a4f94e00428212cba5f5) · [CI](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/50989561869). После сборки откройте `dist/Casemates.html`. F8 открывает выбор seed, этажа, комнаты или объекта. Контрольный seed 28. C01–C09 приняты как прототипы. Замечания к игровому результату зафиксированы в RC2. Этажи III–V и опубликованный сайт без изменений.
 
 [Герои C10 · TECH 0.9.8-rc.1](migration/reports/c10/README.md) · REVIEW. В игре 22 модели. Выбор по H, вкладка «Новые 12». Проверены 203 теста и автономный HTML. Ожидается оценка шести новых рас в городе и бою.
 
