@@ -27,7 +27,8 @@ try{
    return {id:r.room.id,depth:r.space.depth,name:r.guardian.variant.name,hp:g.snapshot().health.hp,won:r.guardian.s.defeated}
   },commands)
   console.log(info);assert(info.won&&info.hp>0)
-  await page.waitForTimeout(140)
+  await page.waitForTimeout(240)
+  assert.deepEqual(errors,[])
   await page.screenshot({path:dir+'/cleared-'+i+'.jpg',quality:94})
   await page.evaluate(()=>{const r=scene.expedition;r.game.clearInput();r.use();r.use()})
   if(!i)await page.waitForFunction(()=>scene.campaign.floor===2&&!scene.crossing)

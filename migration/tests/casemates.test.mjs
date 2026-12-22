@@ -162,3 +162,18 @@ test('No residual debris after 48 ticks',()=>{
  const broken=r.debris.blocks(r.space).filter(b=>b.state==='destroyed')
  assert(broken.length&&broken.every(b=>b.age===48))
 })
+test('The exit on both prison floors uses the stone stairwell and restores the rendering context',()=>{
+ const campaign=make(28)
+ for(let level=1;level<=2;level++){
+  if(level===2)campaign.inspectSecondFloor()
+  const boss=campaign.current.guardian,c=createCanvas(960,540).getContext('2d')
+  const seen=[]
+  boss.s.defeated=true
+  let depth=0
+  const save=c.save.bind(c),restore=c.restore.bind(c)
+  c.save=()=>{depth++;save()};c.restore=()=>{depth--;restore()}
+  boss.art(c,{world091:{},casemates:{ready:true,label:(_,key)=>seen.push(key)}},'ground')
+  assert.deepEqual(seen,['stairs'])
+  assert.equal(depth,0)
+ }
+})

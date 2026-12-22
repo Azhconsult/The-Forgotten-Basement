@@ -155,6 +155,7 @@ export class Guardian{
    if(s.defeated&&this.route){
     if(this.route.region==='prison'&&this.route.depth<=2&&images.casemates?.ready){
      images.casemates.label(c,'stairs',650,263,112)
+     c.restore()
      return
     }
     const garden=this.route.region==='garden'
