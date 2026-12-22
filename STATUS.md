@@ -1,6 +1,8 @@
 # Текущее состояние · 22.12.2026
 
-[Грибные казематы I–II · TECH 0.10.0-rc.2](migration/reports/casemates/rc2/README.md) · REVIEW. [Игровой коммит](https://github.com/Azhconsult/The-Forgotten-Basement/commit/82e84c9a2ccef64c239118227fd472cc3bdeed85). RC1 возвращена на доработку. В dist/Casemates.html выберите F8 и seed 28. Проверяются размеры залов и предметов, переходы, проломы, бочка, монеты и отдельные комнаты с шипами. Магазин остаётся на отдельной приёмке.
+[Грибные казематы I–II · TECH 0.10.0-rc.3](migration/reports/casemates/rc3/README.md) · REVIEW. [Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/3f64de48b2c7c3185f694bc4ef184f165c2435e2). В автономном файле F8 открывает настройки текущего забега, отдельные входы к боссу, яму и зал с двумя обязательными плитами. Контрольный seed 28. Этажи III–V и генерация врагов в этой итерации не менялись. Магазин остаётся на отдельной приёмке.
+
+[Грибные казематы I–II · TECH 0.10.0-rc.2](migration/reports/casemates/rc2/README.md) · REWORK. [Игровой коммит](https://github.com/Azhconsult/The-Forgotten-Basement/commit/82e84c9a2ccef64c239118227fd472cc3bdeed85). RC1 возвращена на доработку. В dist/Casemates.html выберите F8 и seed 28. Проверяются размеры залов и предметов, переходы, проломы, бочка, монеты и отдельные комнаты с шипами. Магазин остаётся на отдельной приёмке.
 
 [Грибные казематы I–II · TECH 0.10.0-rc.1](migration/reports/casemates/README.md) · REWORK. [Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/4ecfab81cab985c1b5d1a4f94e00428212cba5f5) · [CI](https://github.com/Azhconsult/The-Forgotten-Basement/actions/runs/50989561869). После сборки откройте `dist/Casemates.html`. F8 открывает выбор seed, этажа, комнаты или объекта. Контрольный seed 28. C01–C09 приняты как прототипы. Замечания к игровому результату зафиксированы в RC2. Этажи III–V и опубликованный сайт без изменений.
 
