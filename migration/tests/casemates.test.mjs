@@ -63,3 +63,62 @@ test('Casemates · Rogue run with directional movement and real attacks defeats 
  assert.deepEqual(result.bosses.map(b=>[b.depth,b.id]),[[1,0],[2,1]])
  assert(result.log.at(-1)[2]>0)
 })
+test('Spike gates wait for one or two distinct pads and stay open on re-entry',()=>{
+ for(const level of [1,2]){
+  const c=make(28)
+  if(level===2)c.inspectSecondFloor()
+  const r=c.current
+  r.inspect('hazard')
+  const {p,actors}=r.game.snapshot(),pads=r.traps.tiles.filter(t=>t.kind==='plate')
+  assert.equal(actors.length,0)
+  assert.equal(pads.length,2)
+  for(let n=0;n<392;n++)r.step()
+  assert(!r.room.cleared&&r.space.ports.every(p=>p.state==='shut'))
+  assert.equal(r.game.snapshot().health.hp,5)
+  Object.assign(p,pads[0]);r.step();r.step()
+  if(level===2){
+   assert(!r.room.cleared&&r.space.ports.every(p=>p.state==='shut'))
+   Object.assign(p,pads[1]);r.step()
+  }
+  assert(r.room.cleared&&r.traps.disabled&&r.space.ports.some(p=>p.state==='open'))
+  const prev=r.room,paid=r.drops.fights
+  r.enter(r.map.rooms[84]);r.enter(prev);r.step()
+  assert(r.traps.disabled);assert.equal(r.drops.fights,paid)
+ }
+})
+test('Powder barrel takes two ordinary hits and explodes once after twelve ticks',()=>{
+ const r=make(28).current
+ let b
+ for(let seed=1;seed<150&&!b;seed++)b=arrange({...r.space,type:'fight',hazard:true,seed}).blocks.find(v=>v.art==='barrel')
+ assert(b)
+ r.debris.blocks(r.space).push(b)
+ let explosions=0
+ r.game.blast=()=>explosions++
+ r.debris.strike(r.space,r.drops,b);assert.equal(b.state,'damaged')
+ for(let i=0;i<30;i++)r.step()
+ assert.equal(explosions,0)
+ r.debris.strike(r.space,r.drops,b)
+ for(let i=0;i<11;i++)r.step()
+ assert.equal(explosions,0);r.step();assert.equal(explosions,1)
+ for(let i=0;i<30;i++)r.step()
+ assert.equal(explosions,1)
+})
+test('All four secret wall orientations open reciprocal rubble breaches only after blast',()=>{
+ const sides=new Set()
+ for(let seed=0;seed<120&&sides.size<4;seed++){
+  const r=make(seed).current,m=r.map
+  for(const from of m.near(m.secret).filter(id=>m.main.includes(id))){
+   r.enter(m.rooms[from])
+   const e=r.space.segments.find(e=>e.cell===from&&from+[-13,1,13,-1][e.side]===m.secret)
+   if(!e||sides.has(e.side))continue
+   assert.equal(e.state,'wall')
+   const pos={x:e.ox+[480,880,480,80][e.side],y:e.oy+[115,285,475,285][e.side]}
+   r.bombs.active.push({...pos,age:68});r.step()
+   assert(r.space.segments.some(edge=>edge.cell===from&&edge.side===e.side&&edge.breach))
+   r.enter(m.rooms[m.secret])
+   assert(r.space.segments.some(q=>q.breach&&q.side===(e.side+2)%4))
+   sides.add(e.side)
+  }
+ }
+ assert.equal(sides.size,4)
+})

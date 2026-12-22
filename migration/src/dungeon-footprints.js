@@ -36,6 +36,9 @@ export function buildFootprints(map,seed,{singleCell=false,composite=false}={}){
  const counts=hidden.map(i=>adjacentOwners(i,owner,physicalMain).length)
  // Keep all possible red access cells and all hidden/boss neighbours untouched.
  const protectedCells=new Set([map.boss,...hidden,...map.via].flatMap(i=>[i,...near(i)]))
+ // A timed puzzle needs a full, unmerged cell. Keep a second fight when possible.
+ const fights=map.main.filter(i=>map.rooms[i].type==='fight')
+ let singles=fights.length
  let additions=0
  function candidates(cols,rows,emptyAllowed,omit=-1){
   const list=[]
@@ -43,6 +46,7 @@ export function buildFootprints(map,seed,{singleCell=false,composite=false}={}){
    const cells=rect(id,cols,rows).filter((_,j)=>j!==omit);if(!cells.length)continue
    const members=cells.filter(i=>map.rooms[i]),missing=cells.filter(i=>!map.rooms[i])
    if(!members.length||members.some(i=>!originalMain.has(i)||map.rooms[i].type!=='fight'||rooms[owner[i]]?.cells.length!==1))continue
+   if(composite&&singles-members.length<1)continue
    if(missing.length&&(!emptyAllowed||additions+missing.length>4||missing.some(i=>owner[i]!==null||protectedCells.has(i)||i%GRID===0||i%GRID===12||i<13||i>=156)))continue
    if(!connectedMembers(members,map))continue
    const next=owner.slice(),nextMain=new Set(physicalMain)
@@ -58,6 +62,7 @@ export function buildFootprints(map,seed,{singleCell=false,composite=false}={}){
   const shape=roomShape(c.cells,c.members)
   for(const i of c.members)delete rooms[owner[i]]
   for(const i of c.cells){owner[i]=shape.id;physicalMain.add(i)}
+  singles-=c.members.length
   rooms[shape.id]=shape;additions+=c.missing.length
  }
  if(!singleCell){
@@ -67,7 +72,7 @@ export function buildFootprints(map,seed,{singleCell=false,composite=false}={}){
     .sort((a,b)=>a.missing.length-b.missing.length||a.rank-b.rank):[]
   const big=bends[0]??(!composite||style!==4?candidates(2,2,true)[0]:undefined)
   if(big)apply(big)
-  for(let n=0;n<2;n++){
+  for(let n=0;n<(composite?(big?0:1):2);n++){
    const options=[...candidates(2,1,true),...candidates(1,2,true)].sort((a,b)=>a.missing.length-b.missing.length||a.rank-b.rank)
    if(!options.length)break
    apply(options[0])
@@ -78,12 +83,21 @@ export function buildFootprints(map,seed,{singleCell=false,composite=false}={}){
   r.form=r.cells.length===3?'bend':r.cells.length===4?'quad':narrow?'long':r.cells.length===2?'double':'single'
   r.insetX=narrow&&r.rows===2?196:0
   r.insetY=narrow&&r.cols===2?72:0
+  // z.x / z.y are the origins of the original centred art, cropped to a
+  // smaller section. The camera, physics, spawns and ports use world pixels.
+  const w=r.cols===2?680:CELL_W,h=r.rows===2?408:CELL_H
+  r.width=w*r.cols;r.height=h*r.rows
   r.zones=r.cells.map(i=>{
-   const x=(i%GRID-r.x)*CELL_W,y=(Math.floor(i/GRID)-r.y)*CELL_H
+   const u=(i%GRID-r.x)*w,v=(Math.floor(i/GRID)-r.y)*h
    const inner=d=>near(i).includes(i+d)&&r.cells.includes(i+d)
-   return {x,y,left:x+(inner(-1)?0:80+r.insetX),right:x+960-(inner(1)?0:80+r.insetX),
-    top:y+(inner(-13)?0:115+r.insetY),bottom:y+540-(inner(13)?0:65+r.insetY)}
+   return {x:u+(w-CELL_W)/2,y:v+(h-CELL_H)/2,left:u+(inner(-1)?0:80+r.insetX),right:u+w-(inner(1)?0:80+r.insetX),
+    top:v+(inner(-13)?0:115+r.insetY),bottom:v+h-(inner(13)?0:65+r.insetY)}
   })
+ }
+ if(composite&&!singleCell){
+  const pool=Object.values(rooms).filter(r=>r.cells.length===1&&map.rooms[r.anchor].type==='fight')
+  pool.sort((a,b)=>Number(map.rooms[b.anchor].doors.length>1)-Number(map.rooms[a.anchor].doors.length>1)||map.rooms[a.anchor].seed-map.rooms[b.anchor].seed)
+  if(pool.length)pool[0].puzzle=true
  }
  return {version:2,cellOwner:owner,rooms,added:additions,legacyFixture:singleCell}
 }
@@ -106,8 +120,9 @@ export function geometryFor(layout,map,cell,canLeave=(_from,_to)=>true){
   for(let side=0;side<4;side++){
    const other=i+sides[side],valid=near(i).includes(other)
    if(valid&&layout.cellOwner[other]===shape.id)continue
-   const ox=(x-shape.x)*CELL_W+([0,-1,0,1][side]*(shape.insetX||0))
-   const oy=(y-shape.y)*CELL_H+([1,0,-1,0][side]*(shape.insetY||0))
+   const w=shape.width/shape.cols,h=shape.height/shape.rows
+   const ox=(x-shape.x)*w+(w-CELL_W)/2+[0,-1,0,1][side]*((CELL_W-w)/2+(shape.insetX||0))
+   const oy=(y-shape.y)*h+(h-CELL_H)/2+[1,0,-1,0][side]*((CELL_H-h)/2+(shape.insetY||0))
    const linked=valid&&map.rooms[i]?.doors.includes(other)&&map.rooms[other]?.doors.includes(i)
    const state=linked?(canLeave(i,other)?'open':'shut'):'wall'
    const edge={cell:i,side,ox,oy,state,boss:!!linked&&map.rooms[other].type==="boss"}

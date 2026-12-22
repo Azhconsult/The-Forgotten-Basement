@@ -12,7 +12,7 @@ export type GateState='wall'|'open'|'shut'
 export type DungeonPort={id:number,from:number,to:number,otherPort:number,side:number,state:GateState,axis:'x'|'y',cross:'x'|'y',sign:number,plane:number,inner:number,center:number}
 export type DungeonSegment={cell:number,side:number,ox:number,oy:number,state:GateState,port?:number,target?:string,breach?:boolean}
 export type FloorZone={x:number,y:number,left:number,right:number,top:number,bottom:number}
-export type DungeonGeometry={plan?:ReturnType<typeof import("./casemates/layouts").arrange>,zones?:FloorZone[],form?:string,insetX?:number,insetY?:number,theme?:string,hazard?:boolean,gateTicks?:number,region?:'garden'|'prison',depth?:number,id:number,anchor:number,cells:number[],members:number[],x:number,y:number,cols:number,rows:number,width:number,height:number,seed:number,type:string,legacyFixture:boolean,segments:DungeonSegment[],ports:DungeonPort[]}
+export type DungeonGeometry={puzzle?:boolean,plan?:ReturnType<typeof import("./casemates/layouts").arrange>,zones?:FloorZone[],form?:string,insetX?:number,insetY?:number,theme?:string,hazard?:boolean,gateTicks?:number,region?:'garden'|'prison',depth?:number,id:number,anchor:number,cells:number[],members:number[],x:number,y:number,cols:number,rows:number,width:number,height:number,seed:number,type:string,legacyFixture:boolean,segments:DungeonSegment[],ports:DungeonPort[]}
 export type Arrival={x:number,y:number,dir:number}
 export type EncounterFormation=[string,number,number][]
 export interface Combat {

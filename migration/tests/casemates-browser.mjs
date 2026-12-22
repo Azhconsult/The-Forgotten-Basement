@@ -28,11 +28,11 @@ try{
   const info=await page.evaluate(()=>{const r=scene.expedition;return [r.seed,r.space.type,r.space.form,r.space.depth,r.debris.blocks(r.space).length,r.traps.tiles.length,...r.debris.blocks(r.space).map(b=>'prop-'+b.art),...r.traps.tiles.map(t=>'prop-'+t.kind)]})
   console.log(k,info)
   assert(info.includes(k)||k==='hazard'&&info[5])
-  if(primary.includes(k))await shot(k)
+  if(primary.includes(k)||['prop-bones','prop-barrel','prop-jar'].includes(k))await shot(k)
  }
  await page.keyboard.press('F8')
  await page.click('#viewSheets')
- assert.equal(await page.locator('#cellMenu figure').count(),105)
+ assert.equal(await page.locator('#cellMenu figure').count(),137)
  await page.keyboard.press('Escape')
  const perf=await page.evaluate(async()=>{
   const start=performance.now(),frames=[]

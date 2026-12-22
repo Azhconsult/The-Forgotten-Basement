@@ -19,13 +19,15 @@ export class Debris{
   const roll=stream(b.dropSeed),t=roll(100)
   const kind=b.kind==='pot'?(t<55?null:t<85?'coin':t<95?'key':'trinket'):
    b.kind==='rock'?(t<90?null:'coin'):(t<70?null:t<95?'coin':'heart')
-  if(kind)drops.add(g.id,b.id,kind,kind==='heart'?.5:b.kind==='pot'&&kind==='coin'?1+roll(2):1,b.dropSeed,b)
+  if(kind){const d=drops.add(g.id,b.id,kind,kind==='heart'?.5:b.kind==='pot'&&kind==='coin'?1+roll(2):1,b.dropSeed,b)
+   if(g.theme&&!d.flight)d.flight=22
+  }
  }
  blast(g:DungeonGeometry,drops:Drops,q:Point){
   for(const b of this.blocks(g))if(inBlast(b,q))this.strike(g,drops,b,true)
  }
  tick(g:DungeonGeometry){
-  for(const b of this.blocks(g))if(b.age!==undefined&&b.age<20)b.age++
+  for(const b of this.blocks(g))if(b.age!==undefined&&b.age<(b.art==='barrel'?34:20))b.age++
  }
  draw(c:CanvasRenderingContext2D,g:DungeonGeometry){
   for(const b of this.blocks(g)){

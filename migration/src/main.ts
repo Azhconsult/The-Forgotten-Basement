@@ -212,6 +212,7 @@ class HeathScene extends Phaser.Scene{
      const run=crypto.randomUUID()
      const bind=()=>{
       const active=this.expedition=campaign.current
+      active.art=casemates
       active.talent.style=this.town.s.style
       heading.textContent=campaign.title+' · '+styles[this.town.s.style][0]
       if(preview){

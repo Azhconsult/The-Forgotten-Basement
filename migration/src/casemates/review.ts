@@ -1,3 +1,4 @@
+import fx from '../../art/casemates/fx/frames.json'
 import {dungeon} from '../dungeon-core'
 import {arrange} from './layouts'
 import {themeFor} from './theme'
@@ -8,7 +9,7 @@ import type {DungeonGeometry} from '../core'
 const query=new URLSearchParams(location.search)
 export const reviewMode=query.has('casemates')||document.documentElement.hasAttribute('data-casemates')
 const roll=()=>crypto.getRandomValues(new Uint32Array(1))[0]
-const types:Record<string,string>={start:'Старт',fight:'Обычный зал',long:'Узкий зал',double:'Двойной зал',bend:'Г-образный зал',quad:'Четыре секции',hazard:'Ловушки',treasure:'Сокровищница',shop:'Магазин',trial:'Испытание',boss:'Босс',SECRET:'Тайник',SUPER_SECRET:'Дальний тайник',ULTRA_SECRET:'Алый алтарь',altar:'Алтарь',pact:'Сделка',choice:'Выбор',exchange:'Обмен',curse:'Проклятие'}
+const types:Record<string,string>={start:'Старт',fight:'Обычный зал',long:'Узкий зал',double:'Двойной зал',bend:'Г-образный зал',quad:'Четыре секции',hazard:'Зал шипов и кнопок',treasure:'Сокровищница',shop:'Магазин',trial:'Испытание',boss:'Босс',SECRET:'Тайник',SUPER_SECRET:'Дальний тайник',ULTRA_SECRET:'Алый алтарь',altar:'Алтарь',pact:'Сделка',choice:'Выбор',exchange:'Обмен',curse:'Проклятие'}
 const tests:Record<string,string>={caps:'Грибы',crate:'Ящик',bones:'Кости',urn:'Тонкая урна',stool:'Табурет',stone:'Камень',amber:'Кристалл',slab:'Плита',jar:'Кувшин',pier:'Колонна',pit:'Яма',barrel:'Взрывная бочка',sac:'Споровый мешок',poison:'Ядовитая лужа',rot:'Заражение',fire:'Жаровня',spike:'Шипы',plate:'Кнопка'}
 for(const [id,title] of Object.entries(tests))types['prop-'+id]=title
 function find(seed:number,kind:string,depth:number){
@@ -18,7 +19,7 @@ function find(seed:number,kind:string,depth:number){
   const layout=buildFootprints(m,floor,{composite:true})
   if(kind.startsWith('prop-')){
    const fights=Object.values(layout.rooms).filter(q=>m.rooms[q.anchor].type==='fight')
-   const danger=fights.sort((a,b)=>m.rooms[a.anchor].seed-m.rooms[b.anchor].seed).slice(0,themeFor({region:'prison',depth})!.dangerRooms)
+   const danger=fights.sort((a,b)=>Number(!!(b as DungeonGeometry).puzzle)-Number(!!(a as DungeonGeometry).puzzle)||m.rooms[a.anchor].seed-m.rooms[b.anchor].seed).slice(0,themeFor({region:'prison',depth})!.dangerRooms)
    for(const q of fights){
     const g={...geometryFor(layout,m,q.anchor),hazard:danger.includes(q)} as DungeonGeometry
     const plan=arrange(g)
@@ -26,8 +27,8 @@ function find(seed:number,kind:string,depth:number){
    }
   }else if(Object.values(layout.rooms).some(q=>{
    const type=m.rooms[q.anchor].type
-   if(kind==='fight')return type==='fight'&&q.cells.length===1
-   return kind==='hazard'&&type==='fight'||(q as Partial<DungeonGeometry>).form===kind||type===kind
+   if(kind==='fight')return type==='fight'&&q.cells.length===1&&!(q as DungeonGeometry).puzzle
+   return kind==='hazard'&&(q as DungeonGeometry).puzzle||(q as Partial<DungeonGeometry>).form===kind||type===kind
   }))return seed
   seed=(seed+1)>>>0
  }
@@ -82,10 +83,11 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
   const section=dialog.querySelector('section')!
   section.hidden=!section.hidden
   if(section.childElementCount)return
-  for(const key of Object.keys(atlas.frames)){
+  const frames={...atlas.frames,...fx}
+  for(const key of Object.keys(frames)){
    const tile=document.createElement('figure'),cv=document.createElement('canvas'),cap=document.createElement('figcaption')
    cv.width=cv.height=112;cap.textContent=key
-   const c=cv.getContext('2d')!,{rect:[,,w,h]}=atlas.frames[key as keyof typeof atlas.frames]
+   const c=cv.getContext('2d')!,{rect:[,,w,h]}=frames[key as keyof typeof frames]
    art.label(c,key,56,56,106*Math.min(1,w/h))
    tile.append(cv,cap);section.append(tile)
   }

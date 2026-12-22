@@ -7,12 +7,14 @@ import {centerOf,themeFor} from '../src/casemates/theme.ts'
 import {encounterFor} from '../src/dungeon-encounters.js'
 import {buildObstacles} from '../src/dungeon-obstacles.js'
 import {performance} from 'node:perf_hooks'
-const stats={runs:0,floors:0,rooms:0,ports:0,actors:0,shapes:{},corners:new Set(),plans:new Set()}
+const stats={puzzles:0,runs:0,floors:0,rooms:0,ports:0,actors:0,shapes:{},corners:new Set(),plans:new Set()}
 function legal(g,p){return projectFloor(p,g)===p}
 function inspect(seed,depth){
  const m=dungeon(seed,1,0),layout=buildFootprints(m,seed,{composite:true}),region='prison'
- const all=Object.values(layout.rooms),danger=all.filter(r=>m.rooms[r.anchor].type==='fight').sort((a,b)=>m.rooms[a.anchor].seed-m.rooms[b.anchor].seed).slice(0,themeFor({region,depth}).dangerRooms)
+ const all=Object.values(layout.rooms),danger=all.filter(r=>m.rooms[r.anchor].type==='fight').sort((a,b)=>Number(!!b.puzzle)-Number(!!a.puzzle)||m.rooms[a.anchor].seed-m.rooms[b.anchor].seed).slice(0,themeFor({region,depth}).dangerRooms)
  const spaces=all.map(r=>({...geometryFor(layout,m,r.anchor),region,depth,hazard:danger.includes(r)}))
+ assert.equal(spaces.filter(g=>g.puzzle).length,1)
+ assert(spaces.filter(g=>g.cells.length>1).length<=1)
  const byCell=i=>spaces.find(g=>g.id===layout.cellOwner[i])
  const queue=new Set([byCell(84)])
  for(const g of queue)for(const p of g.ports){
@@ -31,7 +33,26 @@ function inspect(seed,depth){
   if(g.type==='treasure')assert.equal(g.cells.length,1)
   for(const name of layouts)stats.plans.add(name)
   assert(legal(g,centerOf(g)))
-  const hazards=[...blocks,...tiles.filter(t=>t.kind!=='plate'&&g.type!=='trial').map(t=>({...t,radius:28}))]
+  if(g.puzzle){
+   stats.puzzles++
+   assert.equal(blocks.length,0)
+   assert.equal(tiles.filter(t=>t.kind==='plate').length,2)
+   // Crossing in one retraction window, no dash. Include entry from any side.
+   const safe=[]
+   for(let x=120;x<=840;x+=60)for(let y=140;y<=452;y+=52)
+    if(!tiles.some(t=>t.kind==='spike'&&t.x===x&&t.y===y))safe.push({x,y})
+   const reached=new Set([safe[0]])
+   for(const a of reached)for(const b of safe){
+    const dx=Math.abs(a.x-b.x),dy=Math.abs(a.y-b.y)
+    if(Math.max(dx,dy)+.415*Math.min(dx,dy)<212)reached.add(b)
+   }
+   assert.equal(reached.size,safe.length)
+   for(const p of g.ports){
+    const a=arrivalAt(g,p)
+    assert(safe.some(q=>Math.hypot(q.x-a.x,q.y-a.y)<26))
+   }
+  }
+  const hazards=[...blocks,...tiles.filter(t=>!g.puzzle&&t.kind!=='plate'&&g.type!=='trial').map(t=>({...t,radius:28}))]
   for(const b of hazards)assert(legal(g,b))
   for(let i=0;i<blocks.length;i++)for(const q of blocks.slice(i+1))assert(Math.hypot(blocks[i].x-q.x,blocks[i].y-q.y)>blocks[i].radius+q.radius)
   // Construct an explicit collision-free path between each port, cell centre and adjacent cell.
@@ -59,7 +80,7 @@ function inspect(seed,depth){
    assert.equal(crossedDungeonDoor(a,v,b.x-a.x,b.y-a.y,[],g),p.id)
    stats.ports++
   }
-  if(g.type==='fight'){
+  if(g.type==='fight'&&!g.puzzle){
    const actors=encounterFor(g,1,buildObstacles(g)).roster
    assert(actors.length>0)
    for(const a of actors){assert(legal(g,a));stats.actors++}

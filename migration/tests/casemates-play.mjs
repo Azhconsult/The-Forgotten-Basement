@@ -35,6 +35,14 @@ export function drive(seed=28,style=0){
    const dest=path[j+1]
    if(dest&&r.room.type==='treasure'&&r.room.doors.length===1)return
    let events=[]
+   const waypoints=[]
+   if(r.space.puzzle){
+    const c=[480,296],start=game.snapshot().p
+    const pads=r.traps.tiles.filter(t=>t.kind==='plate').slice(0,r.traps.required)
+    const island=pad=>[pad.x<480?300:660,pad.y<296?244:348]
+    if(start.x<200||start.x>760)waypoints.push(island(r.traps.tiles.find(t=>t.kind==='plate'&&(t.x<480)===(start.x<480))))
+    for(const pad of pads)waypoints.push(c,island(pad),[pad.x,pad.y],island(pad))
+   }
    const keys=(x,y,aim=false)=>{
     events.push([x,y,aim])
     for(const [k,on] of [['a',x<0],['d',x>0],['w',y<0],['s',y>0]])game.key(aim?({a:'arrowleft',d:'arrowright',w:'arrowup',s:'arrowdown'})[k]:k,on)
@@ -44,6 +52,14 @@ export function drive(seed=28,style=0){
     if(health.dead)return
     if(health.hp<=2.5&&t%40===0){events.push('drink');game.action('drink')}
     if(!r.room.cleared){
+     if(r.traps.puzzle){
+      let [x,y]=waypoints[0]
+      if(Math.hypot(x-p.x,y-p.y)<5){
+       if(r.traps.clock>5){keys(0,0);tape[depth-1].push(events);events=[];r.step();ticks++;continue}
+       waypoints.shift();[x,y]=waypoints[0]
+      }
+      keys(Math.abs(x-p.x)<1?0:x-p.x,Math.abs(y-p.y)<1?0:y-p.y)
+     }
      const dist=a=>Math.hypot(a.x-p.x,a.y-p.y)
      const a=actors.filter(a=>a.hp>0).sort((a,b)=>dist(a)-dist(b))[0]
      if(!dest&&actors[0].hp>0){
