@@ -117,7 +117,7 @@ export class Drops{
   const candidates=list.filter(d=>!d.flight&&(manual?!!d.item||d.kind==='chest':d.kind!=='chest')&&distance(p,d)<=(manual?54:28))
   if(manual)candidates.sort((a,b)=>distance(a,p)-distance(b,p))
   for(const d of candidates){
-   if(d.kind==='chest'&&this.open(d))return true
+   if(d.kind==='chest'&&d.id!=='island-vault'&&this.open(d))return true
    if(this.take(game,d,room)){list.splice(list.indexOf(d),1);if(manual)return true}
   }
  }

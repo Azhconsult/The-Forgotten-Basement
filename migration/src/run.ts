@@ -10,6 +10,7 @@ import {Bombs,inBlast} from './bombs.ts'
 import {Drops,stream,drawDrops,drawDrop,lock,icon} from './drops.ts'
 import {projectFloor} from './dungeon-walk.js'
 import {arrange} from './casemates/layouts.ts'
+import {pitAt,canTakeIsland,islandContains} from './casemates/architecture.js'
 import {themeFor,centerOf} from './casemates/theme.ts'
 import {cameraOffset} from './dungeon-footprints.js'
 import {dungeon,passages,type DungeonRoom as Room,type DungeonMap as MapData} from './dungeon-core.ts'
@@ -93,13 +94,15 @@ export class Expedition{
  private updatePit(){
   const g=this.space,{p,health}=this.game.snapshot()
   if(health.dead)return
-  const pit=this.debris.blocks(g).find(b=>b.art==='pit'&&Math.hypot((p.x-b.x)*.91,p.y-b.y)<46)
+  const modular=pitAt(g.plan,p)
+  const pit=modular??this.debris.blocks(g).filter(b=>b.art==='pit'&&Math.hypot((p.x-b.x)*.91,p.y-b.y)<46).sort((a,b)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(p.x-b.x,p.y-b.y))[0]
+  if(!this.fall&&this.game.isAirborne?.())return
   if(!this.fall){
    if(!pit){
-    if(g.zones&&projectFloor(p,g)===p)this.safeGround={x:p.x,y:p.y}
+    if(g.zones&&projectFloor(p,g)===p&&!islandContains(g.plan,p))this.safeGround={x:p.x,y:p.y}
     return
    }
-   if(Math.hypot((p.x-pit.x)*.91,p.y-pit.y)>21)return
+   if(!modular&&Math.hypot((p.x-pit.x)*.91,p.y-pit.y)>21)return
    this.fall={x:pit.x,y:pit.y,ticks:20}
    this.game.clearInput()
   }
@@ -243,6 +246,11 @@ export class Expedition{
   this.fall=undefined
   const {p}=g.snapshot()
   this.safeGround={x:p.x,y:p.y}
+  const island=this.space.plan?.island
+  if(island&&!this.drops.list(this.space.id).some(d=>d.id==='island-vault')){
+   const chest=this.drops.add(this.space.id,'island-vault','chest',1,this.room.seed,island)
+   chest.locked=false
+  }
   this.drops.message=""
   if(!this.space.legacyFixture)this.special.enter(main,this.drops,g)
   this.travelLock=arrival?(this.space.theme?4:15):0
@@ -293,7 +301,7 @@ export class Expedition{
    if(this.testing?.unlimited)this.game.fillMana()
   }
   const travel=this.game.step(this.doorStates(),this.space)
-  if(this.space.theme&&this.space.plan?.blocks.some(b=>b.art==='pit'))this.updatePit()
+  if(this.space.theme&&(this.space.plan?.pits?.length||this.space.plan?.blocks.some(b=>b.art==='pit')))this.updatePit()
   if(!this.space.legacyFixture)this.debris.tick(this.space)
   if(this.space.theme)for(const b of this.debris.blocks(this.space)){
    if(b.age===12&&b.art==='barrel')this.explode(b)
@@ -422,7 +430,7 @@ export class Expedition{
    const [d,x,y]=exits[e.side],p=this.game.snapshot().p
    if(Math.hypot(p.x-x-e.ox,p.y-y-e.oy)<=52&&this.reveal(e.cell,d,'red')){this.special.red--;return}
   }
-  if(kind==='door'){if(this.unlock())return;if(this.route){const p0=this.game.snapshot().p,box=this.drops.list(this.space.id).find(d=>d.kind==='chest'&&!d.opened&&Math.hypot(d.x-p0.x,d.y-p0.y)<54);if(box)this.drops.open(box);return}if(this.special.use(this.room,this.drops,this.game))return;if(!this.drops.collect(this.space.id,this.game,true))this.claim();return}
+  if(kind==='door'){if(this.unlock())return;if(this.route){const p0=this.game.snapshot().p,box=this.drops.list(this.space.id).find(d=>d.kind==='chest'&&!d.opened&&Math.hypot(d.x-p0.x,d.y-p0.y)<54&&(d.id!=='island-vault'||canTakeIsland(this.space.plan,p0,this.game.isAirborne?.())));if(box)this.drops.open(box);return}if(this.special.use(this.room,this.drops,this.game))return;if(!this.drops.collect(this.space.id,this.game,true))this.claim();return}
   if(!this.room.cleared)return
   const {p}=this.game.snapshot()
   for(const edge of this.space.segments){
@@ -457,6 +465,7 @@ export class Expedition{
    return this.lockId(port.from,port.to)!==undefined&&Math.hypot(p[port.axis]-port.inner,p[port.cross]-port.center)<=54
   }))return this.talent.style===0&&!this.talent.used?'E · Вскрыть замок':this.drops.keys?'E · Открыть за ключ':'Нужен ключ'
   if(this.special.red&&this.room.cleared)return 'Алый ключ · E у алой метки на стене'
+  if(this.space.plan?.island&&Math.hypot(this.game.snapshot().p.x-this.space.plan.island.x,this.game.snapshot().p.y-this.space.plan.island.y)<125&&!this.game.isAirborne?.())return 'Сокровище за пропастью · нужен полёт'
   if(this.drops.message)return this.drops.message
   if(this.room.type==='treasure'&&!this.room.rewardClaimed){
    const item=this.game.inventory().spoils.offer
@@ -491,6 +500,7 @@ export class Expedition{
    for(const d of this.drops.list(this.space.id)){
     c.save()
     if(d.flight)c.translate(-(d.offset??0)*d.flight/22,-(d.dy??0)*d.flight/22-36*Math.sin(Math.PI*d.flight/22))
+    if(art&&!d.opened){c.save();c.fillStyle=d.kind==='heart'?'#ff8b7b28':'#f9d38d24';c.beginPath();c.ellipse(d.x,d.y+4,d.kind==='chest'?25:15,6,0,0,Math.PI*2);c.fill();c.restore()}
     if(d.item)this.game.itemIcon(c,d.item,d.x,d.y,48)
     else if(art&&d.kind==='coin')art.coin(c,d.x,d.y,this.animTime)
     else if(art&&d.kind==='bomb')art.label(c,'bombFuse0',d.x,d.y-5,22)

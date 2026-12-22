@@ -37,7 +37,7 @@ class Sheet extends Phaser.GameObjects.Sprite{
  filter='none'
  renderCanvas(r:Render,src:this,camera:Camera){
   const c=r.currentContext
-  c.save(); c.filter=this.filter
+  c.save(); c.filter=this.filter; c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high'
   camera.addToRenderList(src)
   r.batchSprite(src,src.frame,camera)
   c.restore()
@@ -126,7 +126,8 @@ export class Display{
   if(preview)preview(c)
   else {
   if(space){const offset=cameraOffset(space,p);c.save();c.translate(-offset.x,-offset.y)}
-  v.terrain(c,doors,space);if(space&&debris&&!space.legacyFixture){
+  v.terrain(c,doors,space);if(space?.plan?.pits?.length&&this.casemates?.ready)this.casemates.pits(c,space.plan.pits)
+  if(space&&debris&&!space.legacyFixture){
    if(space.theme&&this.casemates?.ready)this.casemates.debris(c,debris.blocks(space))
    else debris.draw(c,space)
   }

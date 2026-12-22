@@ -1,5 +1,6 @@
 import type {DungeonGeometry} from '../core'
 import {stream} from '../drops.ts'
+import {generateArchitecture} from './architecture.js'
 
 // Each section has two free crossing lanes and six sockets, mirrored as one composition.
 // The order is significant: damage class, silhouette and remains stay together.
@@ -18,7 +19,15 @@ const objects={
 } as const
 export type Fixture=keyof typeof objects
 export type Danger={kind:typeof hazards[number]|'plate',x:number,y:number}
-export function arrange(g:DungeonGeometry){
+export type RoomPlan={blocks:import('../breakables').Block[],tiles:Danger[],layouts:(string|number)[],pits?:{x:number,y:number,size:number}[],island?:{x:number,y:number,size:number,requires:string},navigation?:{step:number,cols:number,rows:number,reached:Uint8Array}}
+const cache=new Map<string,RoomPlan>()
+export function arrange(g:DungeonGeometry):RoomPlan{
+ if(g.zones&&g.cells.length>1&&g.type==='fight'&&!g.puzzle){
+  const key=[g.id,g.seed,g.form,g.width,g.height,Number(g.hazard),g.depth].join('/')
+  const saved=cache.get(key);if(saved)return saved
+  const architecture=generateArchitecture(g) as RoomPlan|null
+  if(architecture){if(cache.size>=24)cache.delete(cache.keys().next().value!);cache.set(key,architecture);return architecture}
+ }
  const rand=stream(g.seed^0x927c1),blocks:import('../breakables').Block[]=[],tiles:Danger[]=[],layouts:(string|number)[]=[]
  if(g.puzzle&&g.hazard)return {blocks,tiles:spikeFloor(g),layouts:['spike-floor']}
  if(!g.zones||!['fight','trial'].includes(g.type))return {blocks,tiles,layouts}

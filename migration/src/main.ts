@@ -19,6 +19,7 @@ import {openStore,saveHub,saveReward,MemoryStore} from './storage'
 import type {Gear,Snapshot} from './core'
 import {controls,selected} from './lab'
 import Phaser from 'phaser'
+import {readQuality,renderFactor,configureCamera,installGraphics} from './graphics'
 import urls from '../.generated/assets.js'
 import {create} from '../.generated/combat.js'
 import {FixedClock} from './core'
@@ -34,6 +35,8 @@ const duelSeed=duel==='shell'?(shellSeeds[morelRank]??8):duel==='keeper'?109:due
 const guardianDemo=!!duelSeed||document.documentElement.hasAttribute("data-guardian-demo")
 const prisonDemo=document.documentElement.hasAttribute("data-prison-demo")
 const qa=prisonDemo||guardianDemo||new URLSearchParams(location.search).has('replay')
+const quality=readQuality(qa)
+const initialFactor=()=>renderFactor(quality,window.devicePixelRatio||1,document.getElementById('play')?.clientWidth||960)
 const labStart=qa&&!prisonDemo&&!guardianDemo&&!new URLSearchParams(location.search).has('world')
 import {setPrisonAtlas} from './drops'
 const textures={
@@ -113,7 +116,8 @@ class HeathScene extends Phaser.Scene{
 
  }
  create(){
-  this.cameras.main.setViewport(0,0,960,540).setRoundPixels(false)
+  configureCamera(this.cameras.main,this.game.canvas.width/960)
+   installGraphics(this.game,this,quality)
   const images=Object.fromEntries(Object.keys(textures).map(k=>[k,this.textures.get(k).getSourceImage() as HTMLImageElement]))
 
   setPrisonAtlas(images.mycelium,images.treasury)
@@ -444,7 +448,7 @@ class HeathScene extends Phaser.Scene{
    if(this.expedition){
     if(this.clock.paused||this.expedition.ended)return
     if(e.code==='Tab'){e.preventDefault();this.expedition.largeMap=!this.expedition.largeMap}
-    if(e.code==='KeyV'&&(this.sparring||guardianDemo||rogueReview))hero?.flight()
+    if(e.code==='KeyV'&&(this.sparring||guardianDemo||rogueReview||reviewMode&&this.expedition?.diagnostic))hero?.flight()
     if(e.code==='F8'&&qa)this.expedition.diagnostic=!this.expedition.diagnostic
     if(e.code==='Escape')this.expedition.confirming=false
     if(e.code==='KeyX'){
@@ -577,7 +581,8 @@ else {
  arenaLink.style.color='#ffdb92'
  if(location.protocol==='file:'&&duel!=='morel'&&duel!=='shell')arenaLink.onclick=()=>setTimeout(()=>location.reload(),0)
  el('build').after(arenaLink)
- new Phaser.Game({type:Phaser.CANVAS,width:960,height:540,parent:'play',scene:HeathScene,
- render:{antialias:false,roundPixels:false},fps:{smoothStep:false},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH}})
+ const factor=initialFactor()
+ new Phaser.Game({type:Phaser.CANVAS,width:Math.round(960*factor),height:Math.round(540*factor),parent:'play',scene:HeathScene,
+ render:{antialias:true,roundPixels:false},fps:{smoothStep:false},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH}})
 
 }

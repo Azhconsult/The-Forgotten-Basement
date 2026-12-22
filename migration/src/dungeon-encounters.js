@@ -1,4 +1,5 @@
 // DUNGEON-003.10–14: room composition and safe deterministic spawn positions.
+import {architectureSpawnSafe} from './casemates/architecture.js'
 const legacyKinds=[{id:'cap',cost:1,radius:23,weight:38},{id:'EN04',cost:1,radius:21,weight:32},{id:'puff',cost:2,radius:25,weight:17},{id:'EN03',cost:2,radius:19,weight:13}]
 const species={
  cap:[1,23],puff:[2,25],EN04:[1,21],EN02:[1,23],EN01:[2,25],rat:[1,15],bird:[2,17],gnat:[1,11],jailer:[2,23],nest:[2,25],runner:[1,15]
@@ -31,7 +32,7 @@ export function encounterFor(g,d,blocks=[],budgetOverride){
   while(roster.filter(k=>k.id==='bird').length<Math.min(6,3+g.depth)&&roster.length<10)roster.push(flock)
  }
  const ports=g.ports.map(p=>({[p.axis]:p.plane,[p.cross]:p.center})),spawn=[]
- const safe=(p,k)=>(!g.zones||g.zones.some(z=>p.x>=z.left+14&&p.x<=z.right-14&&p.y>=z.top+14&&p.y<=z.bottom-14))&&p.x>=100&&p.x<=g.width-100&&p.y>=135&&p.y<=g.height-85&&ports.every(q=>distance(p,q)>=180)&&blocks.every(b=>distance(p,b)>=b.radius+k.radius+18)&&spawn.every(q=>distance(p,q)>=75)
+ const safe=(p,k)=>architectureSpawnSafe(g,p,k.radius)&&(!g.zones||g.zones.some(z=>p.x>=z.left+14&&p.x<=z.right-14&&p.y>=z.top+14&&p.y<=z.bottom-14))&&p.x>=100&&p.x<=g.width-100&&p.y>=135&&p.y<=g.height-85&&ports.every(q=>distance(p,q)>=180)&&blocks.every(b=>distance(p,b)>=b.radius+k.radius+18)&&spawn.every(q=>distance(p,q)>=75)
  for(const k of roster){
   let p
   for(let n=0;n<200;n++){

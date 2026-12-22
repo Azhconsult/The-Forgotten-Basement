@@ -206,6 +206,22 @@ export class CasematesArt{
    }
   }
  }
+ pits(c:C,cells:NonNullable<NonNullable<DungeonGeometry['plan']>['pits']>){
+  if(!cells.length)return
+  const keys=new Set(cells.map(q=>q.x+':'+q.y))
+  c.save()
+  c.fillStyle='#100b17'
+  for(const q of cells)c.fillRect(q.x-q.size/2,q.y-q.size/2,q.size+.5,q.size+.5)
+  for(const q of cells){
+   const h=q.size/2,x=q.x-h,y=q.y-h
+   for(const [dx,dy,x1,y1,x2,y2] of [[0,-1,x,y,x+q.size,y],[1,0,x+q.size,y,x+q.size,y+q.size],[0,1,x,y+q.size,x+q.size,y+q.size],[-1,0,x,y,x,y+q.size]]){
+    if(keys.has((q.x+dx*q.size)+':'+(q.y+dy*q.size)))continue
+    c.strokeStyle='#72574b';c.lineWidth=5;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()
+    c.strokeStyle='#302232';c.lineWidth=2;c.beginPath();c.moveTo(x1-dx*3,y1-dy*3);c.lineTo(x2-dx*3,y2-dy*3);c.stroke()
+   }
+  }
+  c.restore()
+ }
  block(c:C,b:Block){
   const art=b.art!,phase=phases[art],damaged=b.state==='damaged'
   const key=phase?phase+(damaged?1:0):art

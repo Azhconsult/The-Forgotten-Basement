@@ -97,6 +97,7 @@ export function gameHeroes(images,town,wardrobe,field){
   if(rigs.has(game))return rigs.get(game)
   const step=game.step.bind(game),act=game.action.bind(game)
   const r={glide:new Glide(),drink:0,motion:new Motion(),enabled:false}
+  game.isAirborne=()=>r.enabled&&!!r.glide.air
   game.action=(key,...args)=>{
    const hp=game.snapshot().health.hp
    const result=act(key,...args)

@@ -16,6 +16,7 @@ export type DungeonGeometry={fallTicks?:number,pace?:number,puzzle?:boolean,plan
 export type Arrival={x:number,y:number,dir:number}
 export type EncounterFormation=[string,number,number][]
 export interface Combat {
+ isAirborne?():boolean
  nextFloor(seed:number):void
  newRun(seed:number,health?:Snapshot['health']):void
  enter(mode:'quiet'|'duel'|'boar'|'spider'|'pack'|'trail'|'ambush',layout:number,reward:boolean,arrival?:Arrival,keepWalking?:boolean,space?:DungeonGeometry,formation?:EncounterFormation):void
