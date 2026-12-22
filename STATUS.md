@@ -1,5 +1,7 @@
 # Текущее состояние · 22.12.2026
 
+[Грибные казематы I–II · TECH 0.10.0-rc.4](migration/reports/casemates/rc4/README.md) · REVIEW. [Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/69b41275b6fd5da0bc029f2bde109506960be028). RENDER-001 · адаптивное разрешение, подсветка добычи, F9 и F10. ROOM-GEN-002 · 10 семейств, проверка маршрутов, необязательный остров. F8 → seed 10 → «Осмотр и полёт». Техническая проверка пройдена, ожидается пользовательская приёмка.
+
 [Бестиарий CEN10-R01 · Заражённые узники](docs/fantasy/BESTIARY-001-CASEMATES.md#cen10-r01--заражённые-узники) · REVIEW. CEN09-R01 USER_APPROVED; бродяга, беглец, цепник, проект оружия, рывка, дуги цепи, контригры, анимаций и чемпионов. PNG в Drive, lossless WebP в GitHub. Следующий этап CEN11 после приёмки. Не игровая интеграция.
 
 [Грибные казематы I–II · TECH 0.10.0-rc.3](migration/reports/casemates/rc3/README.md) · REVIEW. [Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/3f64de48b2c7c3185f694bc4ef184f165c2435e2). В автономном файле F8 открывает настройки текущего забега, отдельные входы к боссу, яму и зал с двумя обязательными плитами. Контрольный seed 28. Этажи III–V и генерация врагов в этой итерации не менялись. Магазин остаётся на отдельной приёмке.

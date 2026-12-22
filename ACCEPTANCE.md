@@ -5,6 +5,7 @@
 | Компонент | Статус / границы | Эталон |
 |---|---|---|
 | Грибные казематы C01–C09 | USER_APPROVED для этажей I–II. Сокровищница 960×540. Магазин REVIEW. | [Паспорт](docs/fantasy/PRISON_F01_CONCEPT.md) |
+| Грибные казематы TECH 0.10.0-rc.4 | REVIEW · RENDER-001 и ROOM-GEN-002. Полёт на остров в режиме проверки. Без изменения статуса эталонов. | [Протокол](migration/reports/casemates/rc4/README.md) · [Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/69b41275b6fd5da0bc029f2bde109506960be028) |
 | Грибные казематы TECH 0.10.0-rc.3 | REVIEW · ворота, кладка, ямы, добыча, две плиты, скорость, миникарта и инструменты проверки | [Протокол RC3](migration/reports/casemates/rc3/README.md) |
 | Грибные казематы TECH 0.10.0-rc.2 | REWORK · замечания по десяти кадрам, графику и генерацию врагов рассмотреть позднее | [Изменения и проверка](migration/reports/casemates/rc2/README.md) |
 | Грибные казематы TECH 0.10.0-rc.1 | REWORK · размеры, задержки, двери, анимации объектов, добыча, логика шипов | [Протокол и кадры](migration/reports/casemates/README.md) |
