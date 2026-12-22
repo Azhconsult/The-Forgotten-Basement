@@ -45,6 +45,8 @@ try{
   await wait(()=>!lab.snapshot().health.dead&&scene.expedition.drops.keys===0)
   assert.equal(await p.evaluate(()=>scene.campaign.purse.coins),0)
   await p.evaluate(()=>scene.expedition.drops.receive('found',43))
+  // The chosen seed (3) gives two coins for Morel in prison; no such bonus in the garden.
+  const earned=region==='prison'?45:43
   for(let i=1;i<=5;i++){
    assert.equal(await p.evaluate(()=>scene.campaign.floor),i)
    if(i===1){
@@ -74,6 +76,7 @@ try{
     Object.assign(lab.snapshot().p,{x:650,y:270})
    })
    await wait(()=>scene.expedition.guardian.s.defeated)
+   if(i===1)assert.equal(await p.evaluate(()=>scene.campaign.purse.earned),earned)
    if(i===1||i===5)await snap(region+'-exit-'+i)
    await p.keyboard.press('e');await wait(()=>scene.expedition.confirming)
    await p.keyboard.press('e');await wait(()=>!scene.crossing&&(!scene.expedition||!scene.expedition.confirming))
@@ -81,7 +84,7 @@ try{
   }
   await wait(()=>scene.hub)
   const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('tfb.world.guild.v1')).state)
-  assert.equal(saved.coins,before+10)
+  assert.equal(saved.coins,before+Math.floor(earned/4))
   assert(saved.ledger[region].some(Boolean))
   if(region==='prison'){
    await p.keyboard.press('l');await snap('chronicle');await p.keyboard.press('Escape')
