@@ -4,7 +4,8 @@
 
 | Компонент | Статус / границы | Эталон |
 |---|---|---|
-| ENEMY-ANIM-001 · анимация бестиария | IN_PROGRESS · зафиксированы перспектива, 8 направлений и паспорта движения 12 семейств. Производственные кадры и атласы ещё не созданы; пользовательская приёмка не проводилась. | [Стандарт](docs/development/ENEMY_ANIMATION_STANDARD.md) |
+| Грибные казематы I–II · TECH 0.10.0-rc.8 | REVIEW · сегментное ползание CEN09, касание синей мушки, просмотр по тактам. Полный набор рисованных направлений в работе. | [Протокол](migration/reports/casemates/rc8/README.md) · [Код и графика](https://github.com/Azhconsult/The-Forgotten-Basement/commit/2458ba53f63e75eadb1b7385448a25ec8efd63e0) |
+| ENEMY-ANIM-001 · анимация бестиария | IN_PROGRESS · зафиксированы перспектива, 8 направлений и паспорта движения 12 семейств. Доступен пилот CEN09 в RC8. Художественная приёмка анимации открыта. | [Стандарт](docs/development/ENEMY_ANIMATION_STANDARD.md) |
 | Грибные казематы I–II · TECH 0.10.0-rc.7 | REVIEW · обратная связь к RC6. Следящая камера, группы, движения и атаки, липкость сети Ткача, предупреждение перед призывом Спороноса. Художественная приёмка и баланс открыты. | [Протокол](migration/reports/casemates/rc7/README.md) · [Код и атлас](https://github.com/Azhconsult/The-Forgotten-Basement/commit/014c470bbaf2caa1754a74a564df953f5953faee) |
 | Бестиарий CEN01–12 · TECH 0.10.0-rc.6 | REVIEW · тестовый клиент Казематов I–II. Игровые кадры, поведение, F8 и составы групп. Отдельная приёмка реализации и CEN12. | [Протокол](migration/reports/casemates/rc6/README.md) · [Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/cd45c119f52317ed2d71530dde69dc9ed1c2b8b2) |
 | Грибные казематы C01–C09 | USER_APPROVED для этажей I–II. Сокровищница 960×540. Магазин REVIEW. | [Паспорт](docs/fantasy/PRISON_F01_CONCEPT.md) |
