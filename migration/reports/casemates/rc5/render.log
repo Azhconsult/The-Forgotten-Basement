@@ -1,0 +1,4 @@
+131.0.6778.0
+window {"buffer":[1200,675],"native":false,"fps":58.9,"p95ms":21.3,"heapMiB":326,"live":5,"dead":false}
+fullscreen {"buffer":[1920,1080],"native":true,"fps":55.8,"p95ms":20.9,"heapMiB":326,"live":5,"dead":false}
+Offline video settings, persistence, fullscreen, flight and island reward OK

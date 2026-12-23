@@ -11,7 +11,7 @@ function press(g,x,y,arrow){
  const signs=[x,y,-x,-y]
  keys.forEach((key,i)=>g.key(key,signs[i]>0))
 }
-function decide(g,r){
+export function decide(g,r){
  const {actors,p,arrows}=g.snapshot(),s=r.guardian.s
  const distance=w=>Math.hypot(w.x-p.x,w.y-p.y)
  const danger=actors.filter(w=>w.hp>0).sort((a,b)=>distance(a)-distance(b))
@@ -39,6 +39,7 @@ function decide(g,r){
  }
  press(g,...move,false)
 }
+if(import.meta.main){
 const g=create({},()=>createCanvas(1,1),{})
 console.log('region,id,seed,class,ticks,hp,bossHP,shots,hits,result')
 for(const region of ['prison','garden'])for(let id=0;id<5;id++){
@@ -56,4 +57,5 @@ for(const region of ['prison','garden'])for(let id=0;id<5;id++){
   const {health,shots,hits}=g.snapshot()
   console.log([region,id,seed,styles[i][0],ticks,health.hp,r.guardian.s.hp.toFixed(2),shots,hits,health.dead?'death':r.guardian.s.defeated?'win':'timeout'].join(','))
  }
+}
 }

@@ -1,0 +1,4 @@
+{"seed":4,"region":"prison","boss":"Шипастый споронос","rooms":[84,85,72,59,58],"purchases":0,"entryHP":4,"items":["IT-013"],"keys":1,"bombs":0,"coins":0,"entryTicks":3120,"result":"win","bossTicks":6272,"bossHP":0,"hp":2,"ticks":9392}
+{"seed":111,"region":"prison","boss":"Царь плесени","rooms":[84,85,84,83,82,81,80],"purchases":0,"entryHP":5,"items":["IT-016"],"keys":1,"bombs":1,"coins":0,"entryTicks":3475,"result":"win","bossTicks":6529,"bossHP":0,"hp":4.5,"ticks":10004}
+{"seed":4,"region":"garden","boss":"Терновый секач","rooms":[84,85,72,59,58],"purchases":0,"entryHP":3.5,"items":["IT-013"],"keys":1,"bombs":0,"coins":1,"entryTicks":2524,"result":"win","bossTicks":4252,"bossHP":0,"hp":3,"ticks":6776}
+{"seed":111,"region":"garden","boss":"Вдова сада","rooms":[84,85,84,83,81,80],"purchases":0,"entryHP":3,"items":["IT-016"],"keys":0,"bombs":1,"coins":0,"entryTicks":3353,"result":"win","bossTicks":9105,"bossHP":0,"hp":1,"ticks":12458}
