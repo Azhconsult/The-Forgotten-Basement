@@ -1,6 +1,7 @@
 // Temporary V5.11.1 boundary. One instance per lab, one shared simulation.
+const cen=installBestiary(Encounters,Terrain,images,()=>dungeonSpace,sprout)
 function start(mode='duel'){
-  dungeonSpace=undefined;Challenge.stop();Relics.cancel();Spoils.dismiss()
+  cen.reset();dungeonSpace=undefined;Challenge.stop();Relics.cancel();Spoils.dismiss()
   if(mode==='targets'){settings.layout=-1;WolfLab.enable(false)}else WolfLab.select(mode)
   clearInput()
   reset()
@@ -31,7 +32,7 @@ function snapshot(){
   const r=WolfLab.room
   return {p,slots,health:HurtRig.state(),rogue:RogueActions.state(),idle:IdleRig.state(),
     death:DeathRig.state(),fx:FX.state(),projectiles,attack,chargeState,shots,hits,cd,lastRelease,
-    actors:r.actors,kills:r.kills,time:r.time,zones:r.zones,arrows:r.arrows,pending:r.pending}
+    cenBusy:cen.busy(),actors:r.actors,kills:r.kills,time:r.time,zones:r.zones,arrows:r.arrows,pending:r.pending}
 }
 return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step:(doors,space)=>{
    momentumX=momentumY=0
@@ -42,6 +43,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
      Object.assign(p,limitDungeonWalk(p,p,doors,space))
      const arch=space.plan?.architecture
      for(const a of WolfLab.room.actors){
+      if(a.phase==='active'&&['jump','dig'].includes(a.spec.skill))continue
       Object.assign(a,projectFloor(a,space))
       if(arch&&a.hp>0){
        // Reject knockback, separation or reinforcements on isolated ground.
@@ -64,7 +66,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
   },snapshot,
   nextFloor(seed){Spoils.reset(seed);clearInput()},
   newRun(seed,health){
-   guardianArt=undefined;dungeonSpace=undefined;Challenge.stop();Relics.begin(false);Spoils.reset(seed)
+   guardianArt=undefined;cen.reset();dungeonSpace=undefined;Challenge.stop();Relics.begin(false);Spoils.reset(seed)
    FX.resetConfig();for(const key in slots)slots[key]=null
    // Laboratory tuning is not a permanent stat or a run benefit.
    Object.assign(settings,{hitSource:'N',layout:0,speed:105,stride:84,zoom:100,rate:3.9,chargeRate:1})
@@ -72,6 +74,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
    clearInput();reset();if(health)HurtRig.restoreDungeon(health)
   },
   enter(mode,layout,reward,arrival,keepWalking=false,space,formation){
+   cen.reset()
    momentumX=momentumY=0
    dungeonSpace=space
    if(formation){Encounters.register('dungeon-fight','Подземелье',formation);mode='dungeon-fight'}
@@ -162,7 +165,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
     }
    }
   },
-  groundEffects(c){ctx=c;if(WolfLab.enabled()){SpiderArt.ground(c,WolfLab.room);ArrowArt.guide(c,WolfLab.room);for(const w of WolfLab.room.actors)drawCharge(c,w)}
+  groundEffects(c){ctx=c;if(WolfLab.enabled()){SpiderArt.ground(c,WolfLab.room);cen.ground(c,WolfLab.room);ArrowArt.guide(c,WolfLab.room);for(const w of WolfLab.room.actors)drawCharge(c,w)}
   },
   actors(c,front){if(!front&&!WolfLab.room.actors.some(w=>w.keeperHurtbox&&!w.hidden))guardianArt?.(c,images,"body");if(WolfLab.enabled())WolfLab.draw(c,p.y,front)
    else if(!front&&targetsEnabled)for(const t of targets){drawTarget(t);FX.targetMark(c,t)}},

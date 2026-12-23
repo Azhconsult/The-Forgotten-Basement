@@ -2,6 +2,7 @@ export type Gear='crown'|'hood'|'bracers'|'vest'|'mask'|'boots'|'monocle'
 export type Mode='duel'|'spider'|'brood'|'boar'|'trail'|'archer'|'pack'|'mixed'|'ambush'|'targets'
 export type Settings={hitSource:string,layout:number,speed:number,stride:number,zoom:number,rate:number,chargeRate:number}
 export type Snapshot={
+ cenBusy?:boolean
  rogue:{mana:number,cap:number},p:{x:number,y:number,dir:number,frame:number,pose:string,clearLow?:unknown}, health:{dead:boolean,hp:number,shield?:number,maxHP?:number},
  arrows?:{spore?:boolean}[],actors:{hp:number,x:number,y:number}[],time:number,kills:number,hits:number,shots:number,slots:Record<string,Gear|null>
 }

@@ -1,3 +1,5 @@
+import sheet from '../../art/bestiary/game/frames.json'
+import {families,pool,tips} from '../bestiary/catalog.js'
 import rim from '../../art/casemates/rim/frames.json'
 import thresholds from '../../art/casemates/thresholds/frames.json'
 import type {Expedition} from '../run'
@@ -58,6 +60,10 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
  <button id="random">Случайный</button></div>
  <button id="goRun">Новый забег</button>
  <button id="islands">Острова реликвий · бой</button> <button id="explore">Осмотр и полёт</button>
+ <fieldset id="cenPanel"><legend>Бестиарий · отдельный бой</legend>
+ <div><canvas width="112" height="112" aria-hidden="true"></canvas>
+ <select id="cenPick" aria-label="Противник"></select>
+ <button id="cenFight">В бой</button><span id="cenHint"></span></div></fieldset>
  <details><summary>Отладка комнат и объектов</summary>
  <fieldset id="supplies" hidden><legend>Текущий тестовый забег</legend>
  <button id="grantKeys">+50 ключей</button><button id="grantBombs">+50 бомб</button>
@@ -75,11 +81,30 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
  for(const [k,v] of Object.entries(types))kind.add(new Option(v,k))
  field.value=String(query.has('seed')?Number(query.get('seed'))>>>0:roll())
  let finished=false
- const start=async(inspect=false,explore=false)=>{
+ const pick=dialog.querySelector<HTMLSelectElement>('#cenPick')!
+ families.forEach((family,i)=>{
+  const choices=document.createElement('optgroup')
+  choices.label=family
+  for(const s of pool)if(s.family===i+1)choices.append(new Option(family+' · '+s.name,s.id))
+  pick.append(choices)
+ })
+ const portrait=dialog.querySelector<HTMLCanvasElement>('#cenPanel canvas')!.getContext('2d')!
+ const updatePick=()=>{
+  const s=pool.find(v=>v.id===pick.value)!
+  get('cenHint').textContent=tips[s.skill as keyof typeof tips]
+  const atlas=art.pages.at(-1)
+  if(!atlas)return
+  const [x,y,w,h]=sheet.frames[pick.value as keyof typeof sheet.frames][0]
+  const z=100/Math.max(w,h)
+  portrait.clearRect(0,0,112,112)
+  portrait.drawImage(atlas,x,y,w,h,56-w*z/2,56-h*z/2,w*z,h*z)
+ }
+ pick.onchange=updatePick
+ const start=async(inspect=false,explore=false,enemy='')=>{
   if(!field.reportValidity())return
-  const room=inspect?kind.value:'',d=inspect?Number(depth.value):1
+  const room=enemy||(inspect?kind.value:''),d=enemy?Number(pool.find(s=>s.id===enemy)!.floor):inspect?Number(depth.value):1
   try{
-   const seed=find(Number(field.value)>>>0,room,d)
+   const seed=find(Number(field.value)>>>0,enemy?'fight':room,d)
    field.value=String(seed)
    await load()
    finished=false;get("cellClose").hidden=false;dialog.close();launch(seed,explore?'explore':room,d)
@@ -108,7 +133,7 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
  speed.onchange=()=>change(r=>r.testing!.pace=Number(speed.value))
  get('resumeRun').onclick=()=>{dialog.close();pause(false)}
  const show=(debug=false)=>{
-  sync()
+  sync();updatePick()
   pause(true);details.hidden=false;details.open=debug
   if(!finished)message.textContent='Пройдите два этажа и победите обоих боссов. Повторите забег с тем же seed или выберите случайный.'
   if(!dialog.open)dialog.showModal()
@@ -120,6 +145,7 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
   kind.value='plan-reliquary'
   void start(true,id==='explore')
  }
+ get('cenFight').onclick=()=>void start(true,false,pick.value)
  get('goRoom').onclick=()=>void start(true)
  dialog.oncancel=e=>{if(finished)e.preventDefault();else pause(false)}
  get('cellClose').onclick=()=>{if(!finished){dialog.close();pause(false)}}

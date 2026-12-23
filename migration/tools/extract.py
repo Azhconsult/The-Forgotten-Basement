@@ -244,6 +244,14 @@ code=replace(code,"if(blocks.length&&!chargeIntoCover&&w.phase==='chase'&&!Terra
     })
     if(!chargeIntoCover&&w.phase==='chase'&&(blocked||blocks.length&&!Terrain.clear(blocks,w,hero,w.spec.radius-.01))){""")
 code=replace(code,'const waypoint=Terrain.route(w,hero,blocks)','const waypoint=arch?arch.nav.waypoint(w,hero):Terrain.route(w,hero,blocks)')
+# Connect the preview bestiary without editing the archived simulation.
+code="import {installBestiary} from '../src/bestiary/ai.js'\n"+code
+code=replace(code,'w.hp=Math.max(0,w.hp-n);w.flash=.15', 'if(w.spec?.cen)n=cen.damage(w,n,p,api);w.hp=Math.max(0,w.hp-n);w.flash=.15')
+code=replace(code,'const k=pinned(a)&&!pinned(b)?0:', 'const k=a.spec.family===6?0:b.spec.family===6?1:pinned(a)&&!pinned(b)?0:')
+code=replace(code,"w.mark=null;kills++","w.mark=null;kills++;if(w.spec?.cen)cen.die(w,api)")
+code=replace(code,"ArrowArt.advance(api,dt,hero,hit,dead)","ArrowArt.advance(api,dt,hero,hit,dead);cen.tick(api,hero,hit,dead)")
+code=replace(code,"if(!chargeIntoCover&&w.phase==='chase'","if(!chargeIntoCover&&(!w.spec.cen||w.spec.speed>0&&!(w.spec.skill==='sleep'&&!w.awake&&d>220&&time<4.2))&&w.phase==='chase'")
+code=replace(code,'if(w.hp>0)slots[w.id]=w',"if(w.hp>0&&!(w.spec.skill==='dig'&&w.phase==='active'))slots[w.id]=w")
 (out/'combat.js').write_text(code)
 
 # Reuse the accepted compositing and bounded page cache without changing the demos.

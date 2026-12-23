@@ -17,7 +17,7 @@ function route(r){
   }
  }
 }
-export function drive(seed=28,style=0){
+export function drive(seed=28,style=0,bestiary=false){
  const tape=[[],[]]
  for(const k of [seed,(seed+0x9e3779b9)>>>0]){const map=dungeon(k,1,0);if(!route({map,layout:buildFootprints(map,k,{composite:true})}))return}
  const game=create({},()=>createCanvas(1,1),{speed:105,stride:84,zoom:100,layout:0,rate:3.9,chargeRate:1})
@@ -28,6 +28,7 @@ export function drive(seed=28,style=0){
   const r=c.current,path=route(r)
   if(!path)return
   if(r.guardian.variant.rank||depth===1&&r.guardian.variant.id!==0)return
+  if(bestiary)r.testing={pace:1,unlimited:false}
   r.talent.style=style
   r.leave=()=>{if(depth===1)assert(c.advance());else c.tally()}
   for(const [j,id] of path.entries()){

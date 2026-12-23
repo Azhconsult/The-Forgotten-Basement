@@ -17,7 +17,8 @@ const pages=[new URL('../../art/casemates/atlas0.png?no-inline',import.meta.url)
  new URL('../../art/casemates/fx/props.png?no-inline',import.meta.url).href,
  new URL('../../art/casemates/thresholds/atlas.png?no-inline',import.meta.url).href,
  new URL('../../art/casemates/thresholds/frames/masonry.png?no-inline',import.meta.url).href,
- new URL('../../art/casemates/rim/atlas.png?no-inline',import.meta.url).href]
+ new URL('../../art/casemates/rim/atlas.png?no-inline',import.meta.url).href,
+ new URL('../../art/bestiary/game/atlas.png?no-inline',import.meta.url).href]
 const phases:Record<string,string>={jar:'clay',bones:'skullPile',crate:'box',barrel:'powder'}
 const widths:Record<string,number>={jar:48,bones:46,crate:56,barrel:50,stone:69,amber:69,slab:71,pier:58,urn:48,stool:53,cap:55,sac:55,pit:74}
 export class CasematesArt{

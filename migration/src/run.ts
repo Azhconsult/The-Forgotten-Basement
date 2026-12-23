@@ -168,7 +168,7 @@ export class Expedition{
  private wave(n:number){
   const g=this.space,{x,y,dir}=this.game.snapshot().p,bs=this.debris.blocks(g)
   const avoid=[...bs.filter(b=>b.state!=='destroyed'),{x,y,radius:145}]
-  const formation=encounterFor({...g,seed:g.seed^n},1,avoid,n===1?4:6).formation as EncounterFormation
+  const formation=encounterFor({...g,seed:g.seed^n},1,avoid,n===1?4:6,this.testing?'mixed':'').formation as EncounterFormation
   if(n===1&&g.theme)this.traps.reset(g,bs,true)
   this.trial=n
   this.room.cleared=false;this.refreshGeometry()
@@ -213,7 +213,7 @@ export class Expedition{
     return plan.blocks.some(b=>b.art===kind.slice(5))||plan.tiles.some(t=>t.kind===kind.slice(5))
    }
    if(kind==='hazard')return !!(s as DungeonGeometry).puzzle
-   if(kind==='fight')return type==='fight'&&s.cells.length===1&&!(s as DungeonGeometry).puzzle
+   if(kind==='fight'||kind.startsWith('cen'))return type==='fight'&&s.cells.length===1&&!(s as DungeonGeometry).puzzle
    if(kind==='long'||kind==='double'||kind==='bend'||kind==='quad')return (s as Partial<DungeonGeometry>).form===kind
    return type===kind
   })
@@ -263,7 +263,7 @@ export class Expedition{
     // leaving the actual collision map and regular campaign untouched.
     const blocks=buildObstacles(this.space)
     const avoid=spawn?[...blocks,{...spawn,radius:66}]:blocks
-    formation=encounterFor(this.space,this.distances.get(this.space.id)??1,avoid).formation as EncounterFormation
+    formation=encounterFor(this.space,this.distances.get(this.space.id)??1,avoid,undefined,this.testing?(inspection?.startsWith('cen')?inspection:'mixed'):'').formation as EncounterFormation
    }
   }
   g.enter(battle&&!this.space.puzzle?fights[main.seed%3]:'quiet',Math.floor(main.seed/3)%3,main.type==='treasure'&&!main.rewardClaimed,arrival,keepWalking,this.space,formation)
@@ -364,7 +364,7 @@ export class Expedition{
     else{delete reward.item;reward.kind='coin';reward.n=4}
    }
   }
-  if(!this.room.cleared&&(!this.space.puzzle||this.traps.disabled)&&!s.health.dead&&s.actors.every(a=>a.hp<=0)&&!s.arrows?.some(a=>a.spore)){
+  if(!this.room.cleared&&(!this.space.puzzle||this.traps.disabled)&&!s.health.dead&&!s.cenBusy&&s.actors.every(a=>a.hp<=0)&&!s.arrows?.some(a=>a.spore)){
    if(this.room.type==='trial'&&!this.space.legacyFixture){
     if(this.trial===1){
      if(!this.waitWave)this.waitWave=90

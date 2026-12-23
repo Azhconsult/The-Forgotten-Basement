@@ -3,7 +3,7 @@ import {pathToFileURL} from 'node:url'
 import {drive} from './casemates-play.mjs'
 import assert from 'node:assert/strict'
 import {mkdirSync} from 'node:fs'
-const {seed,tape,bosses}=drive()
+const {seed,tape,bosses}=drive(28,0,true)
 const browser=await chromium.launch({executablePath:process.env.BROWSER_PATH,headless:true,args:['--disable-gpu','--no-sandbox']})
 try{
  const page=await browser.newPage({offline:true,viewport:{width:1300,height:840}}),errors=[]

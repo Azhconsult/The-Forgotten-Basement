@@ -9,7 +9,7 @@ import {buildObstacles} from '../src/dungeon-obstacles.js'
 import {performance} from 'node:perf_hooks'
 import {spreadRewards} from '../src/casemates/rewards.ts'
 import {inPit} from '../src/casemates/navigation.ts'
-const stats={rewardGroups:0,previewActors:0,structured:0,vaults:0,puzzles:0,runs:0,floors:0,rooms:0,ports:0,actors:0,shapes:{},corners:new Set(),plans:new Set()}
+const stats={cenActors:0,rewardGroups:0,previewActors:0,structured:0,vaults:0,puzzles:0,runs:0,floors:0,rooms:0,ports:0,actors:0,shapes:{},corners:new Set(),plans:new Set()}
 function legal(g,p){return projectFloor(p,g)===p}
 function inspect(seed,depth){
  const m=dungeon(seed,1,0),layout=buildFootprints(m,seed,{composite:true}),region='prison'
@@ -123,6 +123,9 @@ function inspect(seed,depth){
    const actors=encounterFor(g,1,buildObstacles(g)).roster
    assert(actors.length>0)
    for(const a of actors){assert(legal(g,a));if(arch)assert(arch.nav.reached(a));stats.actors++}
+   const enemies=encounterFor(g,1,buildObstacles(g),undefined,'mixed').roster
+   assert(enemies.length>0)
+   for(const a of enemies){assert(legal(g,a));if(arch)assert(arch.nav.reached(a));stats.cenActors++}
   }
  }
  stats.floors++

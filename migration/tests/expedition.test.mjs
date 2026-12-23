@@ -1,3 +1,4 @@
+import {installBestiary} from '../src/bestiary/ai.js'
 import {test} from 'node:test'
 import fs from 'node:fs'
 import {createCanvas} from '@napi-rs/canvas'
@@ -7,7 +8,7 @@ import {arrivalFor} from '../src/dungeon-walk.js'
 const src=fs.readFileSync('migration/.generated/combat.js','utf8')
 const agent=fs.readFileSync('fantasy/tests/agent.cjs','utf8').split('tick++){')[1].split('update(1/60)')[0]
 // Inject only the original agent's steering into a private simulation. No direct damage.
-const create=Function('return '+src.slice(src.indexOf('function create')).replace('return {start,key,clearInput','return {steer(){'+agent+'},start,key,clearInput'))()
+const create=Function('installBestiary','return '+src.slice(src.indexOf('function create')).replace('return {start,key,clearInput','return {steer(){'+agent+'},start,key,clearInput'))(installBestiary)
 function init(singleCell=true){
  const game=create({},()=>createCanvas(1,1),{speed:105,stride:84,zoom:100,layout:0,rate:3.9,chargeRate:1})
  game.start('duel')

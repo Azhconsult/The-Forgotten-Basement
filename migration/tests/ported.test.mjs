@@ -1,3 +1,4 @@
+import {installBestiary} from '../src/bestiary/ai.js'
 import {test} from 'node:test'
 import fs from 'node:fs'
 import {createCanvas} from '@napi-rs/canvas'
@@ -8,9 +9,9 @@ const source=fs.readFileSync('migration/.generated/combat.js','utf8')
 function run(suite){
  let expr=fs.readFileSync('fantasy/tests/'+suite+'.cjs','utf8').split('ev(`')[1].split('`')[0]
  expr=expr.replaceAll("document.getElementById('landscape').value",'settings.layout').replaceAll("$('landscape').value",'settings.layout').replaceAll('chooseRoom(','start(')
- const body=source.slice(source.indexOf('{')+1,source.indexOf('return {start,key,clearInput'))
- const execute=new Function('images','surface','settings',body+'\nstart("duel");return ('+expr+')()')
- return execute({},()=>createCanvas(1,1),{speed:105,stride:84,zoom:100,layout:0,rate:3.9,chargeRate:1})
+ const body=source.slice(source.indexOf('{',source.indexOf('function create'))+1,source.indexOf('return {start,key,clearInput'))
+ const execute=new Function('installBestiary','images','surface','settings',body+'\nstart("duel");return ('+expr+')()')
+ return execute(installBestiary,{},()=>createCanvas(1,1),{speed:105,stride:84,zoom:100,layout:0,rate:3.9,chargeRate:1})
 }
 test('en02.cjs checked block: 180 combinations',()=>assert.equal(run('en02'),180))
 test('heath.cjs result block: 27 layouts, visibility, navigation, dash',()=>{

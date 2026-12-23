@@ -1,3 +1,4 @@
+import {group} from './bestiary/catalog.js'
 // DUNGEON-003.10–14: room composition and safe deterministic spawn positions.
 const legacyKinds=[{id:'cap',cost:1,radius:23,weight:38},{id:'EN04',cost:1,radius:21,weight:32},{id:'puff',cost:2,radius:25,weight:17},{id:'EN03',cost:2,radius:19,weight:13}]
 const species={
@@ -15,11 +16,12 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export function threatBudget(g,d){return clamp(3+Math.floor(d/2)+g.cells.length-1,3,8)}
 function weighted(list,r){let t=r*list.reduce((s,k)=>s+k.weight,0);for(const k of list)if((t-=k.weight)<0)return k;return list.at(-1)}
-export function encounterFor(g,d,blocks=[],budgetOverride){
+export function encounterFor(g,d,blocks=[],budgetOverride,cen=''){
+ const preview=cen&&g.region==='prison'&&g.depth<=2
  const kinds=g.region?rosterFor(g.region,g.depth):legacyKinds
  const random=rng((g.seed^0x10d003)>>>0),size=g.cells.length,min=size===1?2:size===2?3:4,max=size===1?5:size===2?7:9
  const base=budgetOverride??threatBudget(g,d)+(g.depth?Math.floor(g.depth/2):0),v=random(),budget=budgetOverride??clamp(base+(v<.2?-1:v>.8?1:0),min,8)
- let left=budget;const roster=[],counts={}
+ let left=preview?0:budget;const roster=preview?group(g.depth,budget,random,cen):[],counts={}
  while(left>0&&roster.length<max){
   const reserve=Math.max(0,min-roster.length-1)
   const allowed=kinds.filter(k=>k.cost<=left-reserve&&!(k.cost===2&&(counts[k.id]??0)>=2))
