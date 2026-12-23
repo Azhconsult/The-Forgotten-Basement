@@ -17,6 +17,8 @@ try{
  for(const s of pool){
   await page.keyboard.press('F8')
   await page.selectOption('#cenPick',s.id)
+  assert.equal(await page.locator('canvas').count(),1)
+  await page.waitForFunction(()=>document.querySelector('#cenPanel img').naturalWidth===112)
   if(s.id==='cen020')await shot('menu')
   await page.click('#cenFight')
   await page.waitForFunction(id=>scene.expedition.game.snapshot().actors[0]?.type===id,s.id,{timeout:3500})

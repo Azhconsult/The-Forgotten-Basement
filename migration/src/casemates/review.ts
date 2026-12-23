@@ -1,4 +1,4 @@
-import sheet from '../../art/bestiary/game/frames.json'
+import sheet from '../../art/bestiary/game/frames.json' with {type:'json'}
 import {families,pool,tips} from '../bestiary/catalog.js'
 import rim from '../../art/casemates/rim/frames.json'
 import thresholds from '../../art/casemates/thresholds/frames.json'
@@ -61,7 +61,7 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
  <button id="goRun">Новый забег</button>
  <button id="islands">Острова реликвий · бой</button> <button id="explore">Осмотр и полёт</button>
  <fieldset id="cenPanel"><legend>Бестиарий · отдельный бой</legend>
- <div><canvas width="112" height="112" aria-hidden="true"></canvas>
+ <div><img alt="">
  <select id="cenPick" aria-label="Противник"></select>
  <button id="cenFight">В бой</button><span id="cenHint"></span></div></fieldset>
  <details><summary>Отладка комнат и объектов</summary>
@@ -88,16 +88,19 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
   for(const s of pool)if(s.family===i+1)choices.append(new Option(family+' · '+s.name,s.id))
   pick.append(choices)
  })
- const portrait=dialog.querySelector<HTMLCanvasElement>('#cenPanel canvas')!.getContext('2d')!
+ const icon=dialog.querySelector<HTMLImageElement>('#cenPanel img')!
+ const portrait=document.createElement('canvas').getContext('2d')!
+ portrait.canvas.width=portrait.canvas.height=112
  const updatePick=()=>{
   const s=pool.find(v=>v.id===pick.value)!
   get('cenHint').textContent=tips[s.skill as keyof typeof tips]
   const atlas=art.pages.at(-1)
-  if(!atlas)return
+  if(!atlas||icon.dataset.id===pick.value)return
   const [x,y,w,h]=sheet.frames[pick.value as keyof typeof sheet.frames][0]
   const z=100/Math.max(w,h)
   portrait.clearRect(0,0,112,112)
   portrait.drawImage(atlas,x,y,w,h,56-w*z/2,56-h*z/2,w*z,h*z)
+  icon.src=portrait.canvas.toDataURL();icon.dataset.id=pick.value
  }
  pick.onchange=updatePick
  const start=async(inspect=false,explore=false,enemy='')=>{

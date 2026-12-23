@@ -32,7 +32,7 @@ function snapshot(){
   const r=WolfLab.room
   return {p,slots,health:HurtRig.state(),rogue:RogueActions.state(),idle:IdleRig.state(),
     death:DeathRig.state(),fx:FX.state(),projectiles,attack,chargeState,shots,hits,cd,lastRelease,
-    cenBusy:cen.busy(),actors:r.actors,kills:r.kills,time:r.time,zones:r.zones,arrows:r.arrows,pending:r.pending}
+    cenBusy:cen.busy()||undefined,actors:r.actors,kills:r.kills,time:r.time,zones:r.zones,arrows:r.arrows,pending:r.pending}
 }
 return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step:(doors,space)=>{
    momentumX=momentumY=0
