@@ -4,7 +4,7 @@
 
 | Компонент | Статус / границы | Эталон |
 |---|---|---|
-| Бестиарий CEN01–12 · TECH 0.10.0-rc.6 | REVIEW · тестовый клиент Казематов I–II. Игровые кадры, поведение, F8 и составы групп. Отдельная приёмка реализации и CEN12. | [Протокол](migration/reports/casemates/rc6/README.md) · [Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/b37640fc0a2294f37ec94d6388befa2d04936b08) |
+| Бестиарий CEN01–12 · TECH 0.10.0-rc.6 | REVIEW · тестовый клиент Казематов I–II. Игровые кадры, поведение, F8 и составы групп. Отдельная приёмка реализации и CEN12. | [Протокол](migration/reports/casemates/rc6/README.md) · [Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/cd45c119f52317ed2d71530dde69dc9ed1c2b8b2) |
 | Грибные казематы C01–C09 | USER_APPROVED для этажей I–II. Сокровищница 960×540. Магазин REVIEW. | [Паспорт](docs/fantasy/PRISON_F01_CONCEPT.md) |
 | Грибные казематы TECH 0.10.0-rc.5 | REVIEW · RENDER-001 и ROOM-GEN-002. Прямой вход F8, раздельная добыча, подсказки F10. Пробный полёт только для проверки. | [Протокол RC5](migration/reports/casemates/rc5/README.md) · [Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/6f894c5b879d1b9d2f448e132b0e12f44bd3791a) |
 | Грибные казематы TECH 0.10.0-rc.4 | REVIEW · RENDER-001 и ROOM-GEN-002. Полёт на остров в режиме проверки. Без изменения статуса эталонов. | [Протокол](migration/reports/casemates/rc4/README.md) · [Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/69b41275b6fd5da0bc029f2bde109506960be028) |
