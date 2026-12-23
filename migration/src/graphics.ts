@@ -98,6 +98,12 @@ export function graphics(scene:Phaser.Scene,art:CasematesArt,pause:(b:boolean)=>
  },true)
  const observer=new ResizeObserver(queue)
  observer.observe(play);window.addEventListener('resize',queue)
+ // Moving between screens can change devicePixelRatio without a CSS resize.
+ function watchDensity(){
+  const mq=window.matchMedia('(resolution: '+window.devicePixelRatio+'dppx)')
+  mq.addEventListener('change',()=>{watchDensity();queue()},{once:true})
+ }
+ watchDensity()
  let count=0,time=performance.now()
  scene.events.on('postupdate',()=>{
   if(meter.hidden)return

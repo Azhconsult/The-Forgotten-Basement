@@ -224,19 +224,20 @@ export class Expedition{
   }
   if(kind==='treasure')this.unlocked.add(shape.anchor)
   if(explore)for(const id of shape.members)m.rooms[id].cleared=true
-  this.enter(m.rooms[shape.anchor])
-  const plan=this.space.plan
+  this.enter(m.rooms[shape.anchor],undefined,false,kind)
+ }
+ private inspectionPoint(kind:string){
+  const g=this.space,plan=g.plan
+  if(plan?.architecture)return centerOf(g)
+  if(g.puzzle)return {x:480,y:296}
+  if(kind==='boss')return {x:110,y:285}
+  if(['trial','treasure','shop'].includes(kind))return {x:480,y:385}
   const obj=plan?.blocks.find(b=>b.art===kind.slice(5))??plan?.tiles.find(t=>t.kind===kind.slice(5))
-  const p=this.game.snapshot().p,z=this.space.zones?.find(q=>obj&&obj.x>=q.left&&obj.x<=q.right&&obj.y>=q.top&&obj.y<=q.bottom)??this.space.zones?.[0]
-  Object.assign(p,{x:(z?.x??0)+480,y:(z?.y??0)+285})
-  if(plan?.architecture)Object.assign(p,centerOf(this.space))
-  if(this.space.puzzle)Object.assign(p,{x:480,y:296})
-  this.safeGround={x:p.x,y:p.y}
-  if(kind==='boss')Object.assign(p,{x:110,y:285})
-  if(['trial','treasure','shop'].includes(kind))p.y=385
+  const z=g.zones?.find(q=>obj&&obj.x>=q.left&&obj.x<=q.right&&obj.y>=q.top&&obj.y<=q.bottom)??g.zones?.[0]
+  return {x:(z?.x??0)+480,y:(z?.y??0)+285}
  }
  startGuardianDemo(){this.enter(this.map.rooms[this.map.boss],{x:110,y:285,dir:6})}
- private enter(r:Room,arrival?:Arrival,keepWalking=false){
+ private enter(r:Room,arrival?:Arrival,keepWalking=false,inspection?:string){
   const m=this.map,g=this.game,shape=footprintOf(this.layout,r.id)
   this.confirming=false
   this.bombs.active.length=0;this.breaches.length=0
@@ -253,7 +254,18 @@ export class Expedition{
   this.refreshGeometry()
   const main=this.room
   g.guardArt(arena?this.guardian.art.bind(this.guardian):undefined)
-  const formation:EncounterFormation|undefined=this.space.puzzle?undefined:arena&&battle?[['keeper',480,295]]:battle&&!this.space.legacyFixture?encounterFor(this.space,this.distances.get(this.space.id)??1,buildObstacles(this.space)).formation as EncounterFormation:undefined
+  const spawn=inspection?this.inspectionPoint(inspection):undefined
+  let formation:EncounterFormation|undefined
+  if(battle&&!this.space.puzzle&&!this.space.legacyFixture){
+   if(arena)formation=[['keeper',480,295]]
+   else{
+    // F8 starts inside the room. Reserve that point only for placement,
+    // leaving the actual collision map and regular campaign untouched.
+    const blocks=buildObstacles(this.space)
+    const avoid=spawn?[...blocks,{...spawn,radius:66}]:blocks
+    formation=encounterFor(this.space,this.distances.get(this.space.id)??1,avoid).formation as EncounterFormation
+   }
+  }
   g.enter(battle&&!this.space.puzzle?fights[main.seed%3]:'quiet',Math.floor(main.seed/3)%3,main.type==='treasure'&&!main.rewardClaimed,arrival,keepWalking,this.space,formation)
   if(arena&&battle&&this.talent.consume(7))g.action('shield')
   if(arena&&battle&&this.guardian.shell)bindShell(this.guardian,g.snapshot().actors[0])
@@ -266,6 +278,7 @@ export class Expedition{
   }
   this.fall=undefined
   const {p}=g.snapshot()
+  if(spawn)Object.assign(p,spawn)
   const island=this.space.plan?.architecture?.island
   if(island&&!this.drops.list(this.space.id).some(d=>d.id==='island')){
    this.drops.add(this.space.id,'island','chest',1,this.space.seed^0x15a1,island).locked=false
@@ -376,7 +389,7 @@ export class Expedition{
    this.refreshGeometry()
    if(this.space.theme)this.space.gateTicks=16
   }
-  if(!s.health.dead)this.drops.tick(this.space.id)
+  if(!s.health.dead)this.drops.tick(this.space.id,this.space)
   if(!this.space.legacyFixture&&!s.health.dead){
    this.drops.collect(this.space.id,this.game)
    if(this.route&&this.game.canTravel()){
@@ -452,7 +465,17 @@ export class Expedition{
    const [d,x,y]=exits[e.side],p=this.game.snapshot().p
    if(Math.hypot(p.x-x-e.ox,p.y-y-e.oy)<=52&&this.reveal(e.cell,d,'red')){this.special.red--;return}
   }
-  if(kind==='door'){if(this.unlock())return;if(this.route){const p0=this.game.snapshot().p,box=this.drops.list(this.space.id).find(d=>d.kind==='chest'&&!d.opened&&(d.id!=='island'||!!p0.clearLow)&&Math.hypot(d.x-p0.x,d.y-p0.y)<54);if(box)this.drops.open(box);return}if(this.special.use(this.room,this.drops,this.game))return;if(!this.drops.collect(this.space.id,this.game,true))this.claim();return}
+  if(kind==='door'){
+   if(this.unlock())return
+   if(this.route){
+    const box=this.nearbyChest()
+    if(box)this.drops.open(box)
+    return
+   }
+   if(this.special.use(this.room,this.drops,this.game))return
+   if(!this.drops.collect(this.space.id,this.game,true))this.claim()
+   return
+  }
   if(!this.room.cleared)return
   const {p}=this.game.snapshot()
   for(const edge of this.space.segments){
@@ -464,14 +487,19 @@ export class Expedition{
  checkpoint():RunState{
   return copyRun({seed:this.seed,room:this.room.id,clears:this.clears,ended:this.ended,genVersion:2,currentLogical:this.space.id,footprints:Object.values(this.layout.rooms).map(r=>({id:r.id,anchor:r.anchor,cells:r.cells,members:r.members,cols:r.cols,rows:r.rows})),rooms:Object.values(this.map.rooms).map(r=>({id:r.id,type:r.type,seed:r.seed,doors:r.doors,visited:!!r.visited,discovered:!!r.discovered,cleared:!!r.cleared,rewardClaimed:!!r.rewardClaimed}))})
  }
+ private nearbyChest(){
+  const p=this.game.snapshot().p
+  return this.drops.list(this.space.id).find(d=>d.kind==='chest'&&!d.opened&&!d.opening&&
+   (d.id!=='island'||!!p.clearLow)&&Math.hypot(d.x-p.x,d.y-p.y)<54)
+ }
  caption(){
   if(this.fall)return 'Падение в яму'
   if(this.traps.puzzle&&!this.traps.disabled&&!this.game.snapshot().health.dead){
    const t=this.traps
    return 'Плиты '+t.pressed.size+' / '+t.required+' · '+(t.active?'Стойте на камне':t.clock>=94?'Шипы поднимаются!':'Идите по камням к золотым плитам')
   }
-  if(this.traps.disabled&&this.traps.tiles.length&&!this.game.snapshot().health.dead)return 'Обе плиты нажаты · Ловушки отключены'
-  if(this.traps.tiles.length&&this.room.type!=='trial'&&!this.game.snapshot().health.dead)return this.traps.garden?(this.traps.clock>=74?'Пыльца · Уйдите из облака!':'Поляна спор'):this.traps.clock>=74?'Ловушки · Отойдите от плит!':this.space.theme?'Ловушки · Следите за вспышками':'Зал ловушек'
+
+  if(!this.traps.disabled&&this.traps.tiles.length&&this.room.type!=='trial'&&!this.game.snapshot().health.dead)return this.traps.garden?(this.traps.clock>=74?'Пыльца · Уйдите из облака!':'Поляна спор'):this.traps.clock>=74?'Ловушки · Отойдите от плит!':this.space.theme?'Ловушки · Следите за вспышками':'Зал ловушек'
   if(this.ended)return 'Тестовый маршрут пройден · Босс ещё не реализован · R — повтор'
   if(this.game.snapshot().health.dead)return this.route?'R · Снова у входа   E · Воскреснуть снаружи (60 с)':'Поражение · R — повтор'
   if(this.route&&this.room.type==='boss'&&this.guardian.s.defeated){
@@ -486,10 +514,16 @@ export class Expedition{
    const p=this.game.snapshot().p
    return this.lockId(port.from,port.to)!==undefined&&Math.hypot(p[port.axis]-port.inner,p[port.cross]-port.center)<=54
   }))return this.talent.style===0&&!this.talent.used?'E · Вскрыть замок':this.drops.keys?'E · Открыть за ключ':'Нужен ключ'
+  if(this.space.theme&&this.room.cleared){
+   const box=this.nearbyChest()
+   if(box)return box.locked?(this.drops.keys?'E · Открыть сундук за ключ':'Для сундука нужен ключ'):
+    box.id==='island'?'E · Открыть сундук на острове':'E · Открыть сундук'
+  }
+  if(this.traps.disabled&&this.traps.tiles.length)return 'Обе плиты нажаты · Ловушки отключены'
   if(this.special.red&&this.room.cleared)return 'Алый ключ · E у алой метки на стене'
   if(this.space.plan?.architecture?.island&&this.room.cleared&&this.testing&&!this.game.snapshot().health.dead){
    const open=this.drops.list(this.space.id).some(d=>d.id==='island'&&d.opened)
-   if(this.game.snapshot().p.clearLow)return open?'V · Приземлиться на берегу':'E · Открыть сундук на острове    V · Приземлиться'
+   if(this.game.snapshot().p.clearLow)return open?'V · Приземлиться на берегу':'Подлетите к сундуку на острове'
    return open?'V · Полёт':'Сундук на острове   ·   V — пробный полёт'
   }
   if(this.drops.message)return this.drops.message
@@ -526,6 +560,11 @@ export class Expedition{
    for(const d of this.drops.list(this.space.id)){
     c.save()
     if(d.flight)c.translate(-(d.offset??0)*d.flight/22,-(d.dy??0)*d.flight/22-36*Math.sin(Math.PI*d.flight/22))
+    // Keep small pickups legible at overview scale without moving their feet.
+    if(art&&o.scale<1&&d.kind!=='chest'){
+     const size=Math.min(1.2,1/o.scale)
+     c.translate(d.x,d.y);c.scale(size,size);c.translate(-d.x,-d.y)
+    }
     if(art&&viewOptions.highlight&&!d.opened){
      const glow=c.createRadialGradient(d.x,d.y-5,1,d.x,d.y-5,d.kind==='chest'?44:26)
      glow.addColorStop(0,d.kind==='heart'?'#ff5257ac':d.kind==='key'?'#fff5b4b0':'#ffb83b9c')

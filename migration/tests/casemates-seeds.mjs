@@ -7,7 +7,9 @@ import {centerOf,themeFor} from '../src/casemates/theme.ts'
 import {encounterFor} from '../src/dungeon-encounters.js'
 import {buildObstacles} from '../src/dungeon-obstacles.js'
 import {performance} from 'node:perf_hooks'
-const stats={structured:0,vaults:0,puzzles:0,runs:0,floors:0,rooms:0,ports:0,actors:0,shapes:{},corners:new Set(),plans:new Set()}
+import {spreadRewards} from '../src/casemates/rewards.ts'
+import {inPit} from '../src/casemates/navigation.ts'
+const stats={rewardGroups:0,previewActors:0,structured:0,vaults:0,puzzles:0,runs:0,floors:0,rooms:0,ports:0,actors:0,shapes:{},corners:new Set(),plans:new Set()}
 function legal(g,p){return projectFloor(p,g)===p}
 function inspect(seed,depth){
  const m=dungeon(seed,1,0),layout=buildFootprints(m,seed,{composite:true}),region='prison'
@@ -73,6 +75,28 @@ function inspect(seed,depth){
   const arch=g.plan.architecture
   if(arch){
    stats.structured++
+   const entry=centerOf(g)
+   const preview=encounterFor(g,1,[...blocks,{...entry,radius:66}]).roster
+   assert(preview.length>0)
+   for(const a of preview){
+    assert(Math.hypot(entry.x-a.x,entry.y-a.y)>=84+a.radius)
+    assert(arch.nav.reached(a))
+    stats.previewActors++
+   }
+   for(const [id,p] of [['clear',entry],['island',arch.island]]){
+    if(!p)continue
+    for(let n=3;n<=6;n++){
+     const items=Array.from({length:n},()=>({}))
+     spreadRewards(g,{id,...p},items)
+     for(const [i,q] of items.entries()){
+      assert(!inPit(q,arch.pits,16))
+      assert(arch.nav.reached(q)===(id==='clear'))
+      assert(Math.hypot(q.x-p.x,q.y-p.y)>48)
+      for(let j=0;j<i;j++)assert(Math.hypot(q.x-items[j].x,q.y-items[j].y)>42)
+     }
+     stats.rewardGroups++
+    }
+   }
    // Bent routes replace the old straight-line certificate. Verify all real
    // arrivals, clear loot and spawns in the same component on the full map.
    assert(arch.nav.reached(centerOf(g)))

@@ -61,6 +61,9 @@ try{
  await page.waitForSelector('html.cinema');await size(1920)
  await select('islands');await shot('islands-HD');await bench('fullscreen')
  await select('explore')
+ await page.waitForSelector('#status',{state:'visible'})
+ assert.match(await page.innerText('#status'),/пробный полёт/)
+ assert(await page.evaluate(()=>document.querySelector('#status').getBoundingClientRect().top>=0))
  await key('v')
  await page.waitForFunction(()=>scene.expedition.game.snapshot().p.clearLow,null,{timeout:3500})
  await page.evaluate(()=>{
@@ -72,12 +75,18 @@ try{
    g.key(k,false)
   }
  })
+ await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('E · Открыть сундук'))
  await key('e')
  await page.waitForFunction(()=>{const r=scene.expedition;return r.drops.list(r.space.id).some(d=>d.id==='island'&&d.opened)},null,{timeout:3500})
  await page.waitForTimeout(300);await shot('flight')
  await key('F10');await page.waitForSelector('html:not(.cinema)')
  await page.setViewportSize({width:1366,height:768});await page.waitForTimeout(300)
  await shot('laptop')
+ // A denied fullscreen request uses the viewport while keeping prompts and Esc.
+ await page.evaluate(()=>{document.documentElement.requestFullscreen=async()=>{throw Error('denied')}})
+ await key('F10');await page.waitForSelector('html.cinema.expanded')
+ assert(await page.isVisible('#status'))
+ await key('Escape');await page.waitForSelector('html:not(.cinema):not(.expanded)')
  assert.deepEqual(errors,[])
  console.log('Offline video settings, persistence, fullscreen, flight and island reward OK')
 }finally{await browser.close()}

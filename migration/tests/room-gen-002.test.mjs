@@ -1,3 +1,5 @@
+import {centerOf} from '../src/casemates/theme.ts'
+import {Drops} from '../src/drops.ts'
 import {applyStyle} from '../src/loadouts.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
@@ -132,4 +134,39 @@ for(const name in templates)test('ROOM-GEN-002 · rogue vs '+name+' · inputs on
  assert(r.room.cleared&&!g.snapshot().health.dead)
  assert(r.space.ports.some(p=>p.state==='open'))
  assert(!r.drops.list(r.space.id).some(d=>d.id==='island'&&d.opened))
+})
+
+test('ROOM-GEN-002 · F8 reserves the actual starting position before encounter placement',()=>{
+ for(const [seed,name] of [[1,'trench'],[14,'bastion'],[17,'trench'],...Object.entries(seeds).map(([name,seed])=>[seed,name])]){
+  const r=visit(seed,'plan-'+name),{p,actors}=r.game.snapshot()
+  assert(actors.length>0)
+  assert(actors.every(w=>Math.hypot(w.x-p.x,w.y-p.y)>=90),seed+' '+name)
+  assert(r.space.plan.architecture.nav.reached(p))
+ }
+})
+test('RENDER-001 · rewards keep original rolls, separate icons and safe flight endpoints',()=>{
+ const shape=d=>d.map(({id,kind,n,seed,item,flight})=>({id,kind,n,seed,item,flight}))
+ for(const [seed,mode] of [[438,'plan-reliquary'],[10,'explore'],[27,'plan-switchback'],[13,'plan-fork'],[2,'plan-narrows']]){
+  const g=visit(seed,mode).space,arch=g.plan.architecture
+  for(const [id,p] of [['clear',centerOf(g)],['island',arch.island]]){
+   if(!p)continue
+   for(let n=0;n<128;n++){
+    const contents=space=>{
+     const d=new Drops(),box=d.add(g.id,id,'chest',1,n,p)
+     assert(d.open(box))
+     for(let i=0;i<24;i++)d.tick(g.id,space)
+     return d.list(g.id).slice(1)
+    }
+    const items=contents(g)
+    assert.deepEqual(shape(items),shape(contents()))
+    for(const [i,q] of items.entries()){
+     assert(!inPit(q,arch.pits,16))
+     assert.equal(arch.nav.reached(q),id!=='island')
+     assert.equal(q.x-q.offset,p.x);assert.equal(q.y-q.dy,p.y)
+     assert(Math.hypot(q.x-p.x,q.y-p.y)>48)
+     for(const a of items.slice(0,i))assert(Math.hypot(a.x-q.x,a.y-q.y)>42)
+    }
+   }
+  }
+ }
 })

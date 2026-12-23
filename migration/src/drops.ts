@@ -1,4 +1,5 @@
-import type {Combat,ItemID} from './core'
+import {spreadRewards} from './casemates/rewards.ts'
+import type {Combat,ItemID,DungeonGeometry} from './core'
 type Point={x:number,y:number}
 export type Kind='coin'|'bomb'|'key'|'heart'|'chest'|'trinket'
 export type Drop=Point & {id:string,kind:Kind,n:number,seed:number,item?:ItemID,locked?:boolean,flight?:number,offset?:number,dy?:number,opening?:number,opened?:boolean}
@@ -78,12 +79,13 @@ export class Drops{
   this.message="";d.opening=1
   return true
  }
- tick(room:number){
+ tick(room:number,space?:DungeonGeometry){
   for(const d of [...this.list(room)]){
    if(d.flight)d.flight--
    if(!d.opening||++d.opening<25)continue
    d.opening=0;d.opened=true
    const roll=stream(d.seed^0x16d003),t=roll(100)
+   const first=this.list(room).length
    const give=(k:Kind,n:number,dx:number)=>{
     if(n>1){
      for(let i=0;i<n;i++){
@@ -99,6 +101,7 @@ export class Drops{
    }
    give('coin',d.id==='trial'?4+roll(3):2+roll(4),-48)
    give(t<6?'trinket':t<45?'bomb':t<85?'key':'heart',1,48)
+   if(space?.theme)spreadRewards(space,d,this.list(room).slice(first))
   }
  }
  take(game:Combat,d:Drop,room:number){
