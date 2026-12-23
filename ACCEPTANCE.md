@@ -4,6 +4,7 @@
 
 | Компонент | Статус / границы | Эталон |
 |---|---|---|
+| Грибные казематы I–II · TECH 0.10.0-rc.7 | REVIEW · обратная связь к RC6. Следящая камера, группы, движения и атаки, липкость сети Ткача, предупреждение перед призывом Спороноса. Художественная приёмка и баланс открыты. | [Протокол](migration/reports/casemates/rc7/README.md) · [Код и атлас](https://github.com/Azhconsult/The-Forgotten-Basement/commit/014c470bbaf2caa1754a74a564df953f5953faee) |
 | Бестиарий CEN01–12 · TECH 0.10.0-rc.6 | REVIEW · тестовый клиент Казематов I–II. Игровые кадры, поведение, F8 и составы групп. Отдельная приёмка реализации и CEN12. | [Протокол](migration/reports/casemates/rc6/README.md) · [Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/cd45c119f52317ed2d71530dde69dc9ed1c2b8b2) |
 | Грибные казематы C01–C09 | USER_APPROVED для этажей I–II. Сокровищница 960×540. Магазин REVIEW. | [Паспорт](docs/fantasy/PRISON_F01_CONCEPT.md) |
 | Грибные казематы TECH 0.10.0-rc.5 | REVIEW · RENDER-001 и ROOM-GEN-002. Прямой вход F8, раздельная добыча, подсказки F10. Пробный полёт только для проверки. | [Протокол RC5](migration/reports/casemates/rc5/README.md) · [Код](https://github.com/Azhconsult/The-Forgotten-Basement/commit/6f894c5b879d1b9d2f448e132b0e12f44bd3791a) |
