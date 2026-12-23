@@ -1,3 +1,4 @@
+import {advanceMotion} from './motion.js'
 import {species} from './catalog.js'
 import {paintCreature,paintGround} from './paint.js'
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
@@ -8,12 +9,17 @@ const dash={orbit:297,flock:360,venom:331,rush:468,bite:207,lunge:306,trail:332,
 const areas={slam:71,guard:76,burst:53,split:63,scatter:61,jump:55,dig:52,reach:71,bomb:59,lob:49,cloud:65,web:57}
 const melee={club:[82,.86],sweep:[136,1.31]}
 const release=new Set(['lob','bomb','web','cloud'])
-const launch=new Set(['dig','jump'])
+const launch=new Set(['dig','jump','leap'])
 const children={burst:'cen043',brood:'cen053',split:'cen073',chain:'cen093',scatter:'cen123',cocoon:'cen053',hive:'cen010'}
 export function installBestiary(E,T,images,space,sprout){
- let hazards=[],pending=0,reserve=6
+ let hazards=[],pending=0,reserve=6,freeAt=0,nextFlock=0
+ function silk(world,p){
+  if(p.clearLow)return 0
+  if(world.zones.some(z=>z.cen&&world.time<z.until&&dist(z,p)<=z.radius))return world.time<freeAt?1:.65
+  return 0
+ }
  const change=E.transition
- const reset=()=>{hazards=[];pending=0;reserve=6}
+ const reset=()=>{hazards=[];pending=0;reserve=6;freeAt=0;nextFlock=0}
  const clear=(q,world,r)=>{
   const g=space(),nav=g?.plan?.architecture?.nav
   return g?.zones?.some(z=>q.x>=z.left&&q.x<=z.right&&q.y>=z.top&&q.y<=z.bottom)&&
@@ -74,6 +80,10 @@ export function installBestiary(E,T,images,space,sprout){
  }
  function tick(world,hero,hit,dead){
   if(dead)return
+  for(const z of world.zones)if(z.cen&&!z.caught&&!hero.clearLow&&dist(z,hero)<=z.radius){
+   z.caught=true
+   if(world.time>=freeAt+.48)freeAt=world.time+.16
+  }
   for(const w of world.actors)if(w.hp>0&&w.spec.skill==='chain'&&world.time>=(w.sampleAt??0)){
    w.sampleAt=world.time+.06
    w.trail??=[];w.trail.unshift(at(w))
@@ -105,7 +115,7 @@ export function installBestiary(E,T,images,space,sprout){
    change(w,'chase');return
   }
   if(w.phase==='emerge'){
-   if(t>.31){if(d<=52)strike();change(w,'recovery')}
+   if(t>.31){if(d<=52)strike();if(w.type==='cen022')shot(world,w,a);change(w,'recovery')}
    return
   }
   if(w.phase==='chase'){
@@ -125,12 +135,24 @@ export function installBestiary(E,T,images,space,sprout){
    if(swarm){
     const peers=world.actors.filter(v=>v.hp>0&&v.type===w.type)
     const i=peers.indexOf(w),lead=peers[0]
-    const q=point(lead,angle(lead,hero)+Math.PI+(i===1?.85:-.85),64)
-    if(i&&dist(w,q)>32&&t<1.6){w.angle=angle(w,q);E.move(w,s.speed*dt*1.35);return}
+    const rank=Math.ceil(i/2),side=i%2?1:-1
+    const heading=angle(lead,hero)+Math.sin(clock*2.7)*.23
+    const q=point(lead,heading+Math.PI+side*(.83+.18*Math.sin(clock*3)),rank*51)
+    // Keep a moving wedge. Release an individual only on its attack beat.
+    const holding=t<1.04+i*.16||clock<nextFlock||d>185
+    if(i&&holding&&dist(w,q)<340&&t<2.8){
+     w.angle=angle(w,q)
+     E.move(w,Math.min(dist(w,q),dt*(s.speed+Math.min(89,dist(w,q)*1.3))))
+     return
+    }
+    if(!i&&d<160&&holding){
+     w.angle=heading+1.27
+     E.move(w,s.speed*dt);return
+    }
    }
    if(k==='sleep')w.awake=true
-   const warm=k==='orbit'?.96:swarm?1.32+w.id*.12:.37+(w.id%4)*.1
-   const ready=nest||k==='cloud'||k==='link'&&w.ally||d<=s.range
+   const warm=k==='orbit'?.96:swarm?1.04+(w.id%6)*.16:k==='leap'?.55+w.id*.21:.37+(w.id%4)*.14
+   const ready=nest||k==='cloud'||k==='link'&&w.ally||d<=s.range&&(!swarm||clock>=nextFlock)
    if(!ready||t<warm&&!w.counter){
     let speed=s.speed
     if(k==='orbit'&&d<192){w.angle=a+sign*(1.55+(124-d)*.011);speed*=1.24}
@@ -142,7 +164,10 @@ export function installBestiary(E,T,images,space,sprout){
     return
    }
    w.angle=k==='orbit'?a+sign*Math.min(.48,24/Math.max(1,d)):a
-   w.origin=at(w);w.goal=land(at(hero),w,world,s.radius)
+   if(swarm)nextFlock=clock+.24
+   w.origin=at(w)
+   w.goal=land(k==='leap'?point(hero,a+sign*1.28,19):at(hero),w,world,s.radius)
+   if(k==='web')w.goal=at(hero)
    w.reach=0
    if(dash[k])for(let n=1;n<=Math.ceil(60*s.active);n++){
     const length=dash[k]*Math.min(n/60,s.active)
@@ -157,7 +182,10 @@ export function installBestiary(E,T,images,space,sprout){
   if(w.phase==='windup'){
    if(t<w.wind)return
    change(w,'active');w.origin=at(w)
-   if(k==='bolt'||k==='fan')for(const v of k==='fan'?[-.3,0,.3]:[0])shot(world,w,w.angle+v)
+   if(k==='bolt'||k==='fan')for(const v of k==='fan'?[-.32,0,.32]:[0])shot(world,w,w.angle+v)
+   // Secondary attacks are tied to the existing release frame.
+   if(k==='venom'||k==='trail'||k==='reach'||k==='spikes')shot(world,w,w.angle)
+   if(k==='cloud')for(const turn of [-.24,.24])shot(world,w,w.angle+turn)
    if(k==='link'){
     if(w.ally?.hp>0&&!shielded(w.ally,world)&&T.clear(world.blocks,w,w.ally,2))w.link=w.ally
     else if(!w.ally)shot(world,w,w.angle)
@@ -170,7 +198,7 @@ export function installBestiary(E,T,images,space,sprout){
   }
   const progress=Math.min(1,t/s.active)
   if(dash[k]){
-   const step=Math.min(dash[k]*dt,Math.max(0,w.reach-(w.travelled||0)))
+   const step=Math.max(0,w.reach*(progress+Math.sin(Math.PI*progress)*.22)-w.travelled)
    const q=point(w,w.angle,step)
    if(!clear(q,world,s.radius-1)){change(w,'recovery');return}
    E.move(w,step);w.travelled+=step
@@ -179,7 +207,7 @@ export function installBestiary(E,T,images,space,sprout){
     hazard(world,w,24,'acid',1.68,.27);w.emitted++
    }
   }else if(launch.has(k)){
-   const u=progress
+   const u=progress*progress*(3-2*progress)
    w.x=w.origin.x+(w.goal.x-w.origin.x)*u;w.y=w.origin.y+(w.goal.y-w.origin.y)*u
    if(u===1){
     if(k==='dig'){change(w,'emerge');return}
@@ -193,14 +221,14 @@ export function installBestiary(E,T,images,space,sprout){
   if(progress<1)return
   if(release.has(k)){
    if(k==='web'){
-    if(world.zones.length<6)world.zones.push({...w.goal,owner:w.id,radius:areas.web,slow:.28,duration:2.1,until:clock+2.1})
+    if(world.zones.length<6)world.zones.push({...w.goal,owner:w.id,cen:true,radius:areas.web,slow:.65,duration:3.1,until:clock+3.1})
    }else hazard(world,w.goal,areas[k],k,k==='bomb'?.23:2)
   }
   w.link=null
   change(w,'recovery')
  }
  for(const s of Object.values(species))E.define(s.id,{...s,cen:true,damage:.5,contactDamage:0,contactCooldown:.65},attack,{
-  draw:(c,w)=>paintCreature(c,w,images.cen)
+  draw:(c,w)=>paintCreature(c,w,images.cen,images.wings)
  })
- return {reset,tick,die,damage,busy:()=>pending>0||hazards.length>0,ground:(c,world)=>paintGround(c,world,hazards,areas,melee)}
+ return {reset,tick,die,damage,silk,advanceMotion,busy:()=>pending>0||hazards.length>0,ground:(c,world)=>paintGround(c,world,hazards,images.cen)}
 }

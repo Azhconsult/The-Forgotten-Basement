@@ -123,7 +123,7 @@ class HeathScene extends Phaser.Scene{
   this.display=new Display(this,images,casemates)
   let loading:Promise<void>|undefined
   const loadCells=()=>loading??=casemates.load(()=>{}).then(()=>{
-   Object.assign(images,{cen:casemates.pages.at(-1)})
+   Object.assign(images,{cen:casemates.pages.at(-2),wings:casemates.pages.at(-1)})
    casemates.pages.forEach((img,i)=>{
     const key='casemates-'+i
     if(!this.textures.exists(key))this.textures.addImage(key,img)
@@ -230,7 +230,7 @@ class HeathScene extends Phaser.Scene{
        heading.textContent='Грибные казематы  ·  '+(campaign.floor===1?'I':'II')+' / II   ·   '+seed
        if(debugRoom){
         active.inspect(debugRoom)
-        heading.textContent=(pool.find(s=>s.id===debugRoom)?.name??'Проверка')+'  ·  '+campaign.floor+' / 2   ·   '+seed+'   ·   '+active.space.id
+        heading.textContent=(pool.find(s=>s.id===debugRoom)?.name??document.querySelector<HTMLButtonElement>('#packs [data-pack="'+debugRoom.slice(5)+'"]')?.textContent??'Проверка')+'  ·  '+campaign.floor+' / 2   ·   '+seed+'   ·   '+active.space.id
        }
        if(campaign.floor===2)active.lastChamber=true
       }

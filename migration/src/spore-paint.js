@@ -94,3 +94,39 @@ export function paintBud(c,atlas,w,b,tint){
  stamp(c,atlas,0,192,64,64,offset+rock,lift-18+Math.sin(g.pace-.6)*g.blend,scale*(.68+.32*rise),.1*rock,flip)
  c.restore();c.restore()
 }
+
+// Buds and cracks are anchored to the once-sampled damage sites, including
+// the central eruption that produces no runner in the ordinary two-bud cast.
+export function sporeRoots(c,atlas,boss,duration){
+ const {s,age}=boss
+ if(s.attack!=='roots'||!s.hp||!['active','windup'].includes(s.state))return
+ const u=s.state==='active'?1:1-s.ticks/duration
+ const power=.3+.7*u,blink=1+.1*Math.sin(age*.5)
+ c.save()
+ for(const [j,q] of s.targets.entries()){
+  c.save();c.translate(q.x,q.y)
+  shadow(c,0,0,38+power*7,19+power*7,.38)
+  for(let i=0;i<7;i++){
+   const a=i*2.39+j*.88
+   const x=Math.cos(a),y=Math.sin(a),r=(31+(i*5)%14)*(.82+.18*u)
+   c.beginPath();c.moveTo(6*x,6*y)
+   c.lineTo(19*x-5*y,19*y+5*x);c.lineTo(26*x+2*y,26*y-2*x);c.lineTo(r*x,r*y)
+   c.strokeStyle='#32151b';c.lineWidth=5;c.stroke()
+   c.strokeStyle=u>.7?'#fff39a':'#ff9b37';c.lineWidth=1.6*blink+power;c.stroke()
+   const z=((age+i*9)%28)/28
+   c.fillStyle=i%2?'#ff8b38':'#ffe284'
+   c.beginPath();c.arc(x*r+z*4,y*r-z*power*36,1.4+(1-z)*2,0,Math.PI*2);c.fill()
+  }
+  if(atlas){
+   const f=(.28+.57*u*u)*blink
+   for(const side of [-1,1]){
+    c.save();c.translate(side*(24+5*j),7+side*5);c.rotate(side*.27)
+    stamp(c,atlas,608,192,64,64,0,-12*f,f)
+    stamp(c,atlas,544,192,64,64,0,-12*f,f)
+    c.restore()
+   }
+  }
+  c.restore()
+ }
+ c.restore()
+}

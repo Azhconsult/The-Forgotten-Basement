@@ -9,7 +9,7 @@ import {KeeperMotion} from './keeper-motion.js'
 import {orangeBudAtlas} from './arena-orange-palette.js'
 import {paintKeeper,keeperGround} from './keeper-paint.js'
 import {SporeMotion} from './spore-motion.js'
-import {paintSpore,paintBud} from './spore-paint.js'
+import {paintSpore,paintBud,sporeRoots} from './spore-paint.js'
 import {sporeFrame,drawSpore} from './spore.js'
 import {volley} from './volley.js'
 import {selectBoss} from './boss-pool.js'
@@ -97,6 +97,7 @@ export class Guardian{
   if(layer==='ground'&&this.morel&&!this.s.defeated)return morelGround(c,this,images.morelParts)
   if(layer==='body'&&this.keeper&&images.keeperParts)return paintKeeper(c,images.keeperParts,this)
   if(layer==='ground'&&this.keeper)keeperGround(c,this)
+  if(layer==='ground'&&this.variant?.key==='prison-1-2')sporeRoots(c,images.sporeParts,this,ATTACKS.roots.windup)
   if(layer==='runner'){
    const bud=(this.keeperBuds||this.spore)?.buds.get(actor.id)
    if(!bud||!images.sporeParts)return false

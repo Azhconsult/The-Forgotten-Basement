@@ -21,6 +21,7 @@ export function encounterFor(g,d,blocks=[],budgetOverride,cen=''){
  const kinds=g.region?rosterFor(g.region,g.depth):legacyKinds
  const random=rng((g.seed^0x10d003)>>>0),size=g.cells.length,min=size===1?2:size===2?3:4,max=size===1?5:size===2?7:9
  const base=budgetOverride??threatBudget(g,d)+(g.depth?Math.floor(g.depth/2):0),v=random(),budget=budgetOverride??clamp(base+(v<.2?-1:v>.8?1:0),min,8)
+ const allowance=preview&&cen==='pack-swarm'?Math.max(4,budget):budget
  let left=preview?0:budget;const roster=preview?group(g.depth,budget,random,cen):[],counts={}
  while(left>0&&roster.length<max){
   const reserve=Math.max(0,min-roster.length-1)
@@ -37,15 +38,37 @@ export function encounterFor(g,d,blocks=[],budgetOverride,cen=''){
  const allowedCell=(p,k)=>!arch||arch.nav.reached(p)&&
   arch.pits.every(q=>p.x<q.x-k.radius||p.x>q.x+q.w+k.radius||p.y<q.y-k.radius||p.y>q.y+q.h+k.radius)&&
   g.plan.tiles.every(q=>distance(p,q)>k.radius+30)
- const safe=(p,k)=>allowedCell(p,k)&&(!g.zones||g.zones.some(z=>p.x>=z.left+14&&p.x<=z.right-14&&p.y>=z.top+14&&p.y<=z.bottom-14))&&p.x>=100&&p.x<=g.width-100&&p.y>=135&&p.y<=g.height-85&&ports.every(q=>distance(p,q)>=180)&&blocks.every(b=>distance(p,b)>=b.radius+k.radius+18)&&spawn.every(q=>distance(p,q)>=75)
- for(const k of roster){
+ const safe=(p,k)=>allowedCell(p,k)&&(!g.zones||g.zones.some(z=>p.x>=z.left+14&&p.x<=z.right-14&&p.y>=z.top+14&&p.y<=z.bottom-14))&&p.x>=100&&p.x<=g.width-100&&p.y>=135&&p.y<=g.height-85&&ports.every(q=>distance(p,q)>=180)&&blocks.every(b=>distance(p,b)>=b.radius+k.radius+18)&&spawn.every(q=>distance(p,q)>=(k.skill==='flock'?38:75))
+ const place=(p,k)=>spawn.push({...p,type:k.id,cost:k.cost,radius:k.radius})
+ if(roster[0]?.skill==='flock'){
+  // Test the whole flock before committing the leader. A doorway, narrow
+  // ledge or patch of spikes can fit one fly without fitting its companions.
+  const k=roster[0]
+  let best=[]
+  for(let n=0;n<60&&best.length<roster.length;n++){
+   const lead={x:100+Math.floor(random()*(g.width-200)),y:135+Math.floor(random()*(g.height-220))}
+   if(!safe(lead,k))continue
+   place(lead,k)
+   const phase=Math.atan2(g.height/2-lead.y,g.width/2-lead.x)
+   for(let i=0;i<36&&spawn.length<roster.length;i++){
+    const a=phase+Math.PI+(i%2?1:-1)*Math.ceil((i%12)/2)*Math.PI/6
+    const radius=46+Math.floor(i/12)*40
+    const q={x:Math.round(lead.x+radius*Math.cos(a)),y:Math.round(lead.y+radius*Math.sin(a))}
+    if(safe(q,k))place(q,k)
+   }
+   if(spawn.length>best.length)best=spawn.slice()
+   spawn.length=0
+  }
+  spawn.push(...best)
+ }
+ for(const k of roster.slice(spawn.length)){
   let p
-  for(let n=0;n<200;n++){
+  for(let n=0;!p&&n<200;n++){
    const q={x:100+Math.floor(random()*(g.width-200)),y:135+Math.floor(random()*(g.height-220))}
    if(safe(q,k)){p=q;break}
   }
   if(!p)outer:for(let y=135;y<=g.height-85;y+=32)for(let x=100;x<=g.width-100;x+=32){if(safe({x,y},k)){p={x,y};break outer}}
-  if(p)spawn.push({...p,type:k.id,cost:k.cost,radius:k.radius})
+  if(p)place(p,k)
  }
- return {budget,roster:spawn,formation:spawn.map(p=>[p.type,p.x,p.y])}
+ return {budget:preview&&cen!=='mixed'?Math.max(allowance,spawn.reduce((n,q)=>n+q.cost,0)):budget,roster:spawn,formation:spawn.map(p=>[p.type,p.x,p.y])}
 }

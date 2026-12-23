@@ -9,15 +9,20 @@ import {buildObstacles} from '../src/dungeon-obstacles.js'
 import {performance} from 'node:perf_hooks'
 import {spreadRewards} from '../src/casemates/rewards.ts'
 import {inPit} from '../src/casemates/navigation.ts'
-const stats={cenActors:0,rewardGroups:0,previewActors:0,structured:0,vaults:0,puzzles:0,runs:0,floors:0,rooms:0,ports:0,actors:0,shapes:{},corners:new Set(),plans:new Set()}
+const stats={pure:0,pair:0,swarms:0,jumpers:0,shooters:0,cenActors:0,rewardGroups:0,previewActors:0,structured:0,vaults:0,puzzles:0,runs:0,floors:0,rooms:0,ports:0,actors:0,shapes:{},corners:new Set(),plans:new Set()}
 function legal(g,p){return projectFloor(p,g)===p}
 function inspect(seed,depth){
  const m=dungeon(seed,1,0),layout=buildFootprints(m,seed,{composite:true}),region='prison'
- const all=Object.values(layout.rooms),danger=all.filter(r=>m.rooms[r.anchor].type==='fight').sort((a,b)=>Number(!!b.puzzle)-Number(!!a.puzzle)||m.rooms[a.anchor].seed-m.rooms[b.anchor].seed).slice(0,themeFor({region,depth}).dangerRooms)
+ const all=Object.values(layout.rooms),fights=all.filter(r=>m.rooms[r.anchor].type==='fight').sort((a,b)=>Number(!!b.puzzle)-Number(!!a.puzzle)||m.rooms[a.anchor].seed-m.rooms[b.anchor].seed)
+ const danger=fights.slice(0,themeFor({region,depth}).dangerRooms)
+ const candidates=fights.filter(q=>!q.puzzle)
+ const swarm=depth===1&&candidates.length>1?candidates[(seed>>>4)%candidates.length].id:null
  const spaces=all.map(r=>({...geometryFor(layout,m,r.anchor),region,depth,hazard:danger.includes(r)}))
  assert.equal(spaces.filter(g=>g.puzzle).length,1)
  assert(spaces.filter(g=>g.cells.length>1).length<=1)
  const byCell=i=>spaces.find(g=>g.id===layout.cellOwner[i])
+ const distance=new Map([[byCell(84),0]])
+ for(const [g,d] of distance)for(const p of g.ports)if(!distance.has(byCell(p.to)))distance.set(byCell(p.to),d+1)
  const queue=new Set([byCell(84)])
  for(const g of queue)for(const p of g.ports){
   const to=byCell(p.to)
@@ -123,8 +128,15 @@ function inspect(seed,depth){
    const actors=encounterFor(g,1,buildObstacles(g)).roster
    assert(actors.length>0)
    for(const a of actors){assert(legal(g,a));if(arch)assert(arch.nav.reached(a));stats.actors++}
-   const enemies=encounterFor(g,1,buildObstacles(g),undefined,'mixed').roster
+   const enemies=encounterFor(g,distance.get(g)??1,buildObstacles(g),undefined,g.id===swarm?'pack-swarm':'mixed').roster
    assert(enemies.length>0)
+   const roster=new Set(enemies.map(a=>a.type))
+   assert(roster.size<=2)
+   if(g.id===swarm)assert(roster.has('cen011')&&enemies.length>=4)
+   stats[roster.size===1?'pure':'pair']++
+   if(roster.has('cen011'))stats.swarms++
+   if(roster.has('cen094'))stats.jumpers++
+   if(enemies.some(a=>['cen012','cen013','cen022','cen040','cen041','cen050','cen062','cen072','cen082','cen092','cen120'].includes(a.type)))stats.shooters++
    for(const a of enemies){assert(legal(g,a));if(arch)assert(arch.nav.reached(a));stats.cenActors++}
   }
  }

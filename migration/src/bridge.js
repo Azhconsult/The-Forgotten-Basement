@@ -32,7 +32,7 @@ function snapshot(){
   const r=WolfLab.room
   return {p,slots,health:HurtRig.state(),rogue:RogueActions.state(),idle:IdleRig.state(),
     death:DeathRig.state(),fx:FX.state(),projectiles,attack,chargeState,shots,hits,cd,lastRelease,
-    cenBusy:cen.busy()||undefined,actors:r.actors,kills:r.kills,time:r.time,zones:r.zones,arrows:r.arrows,pending:r.pending}
+    silk:cen.silk(r,p)||undefined,cenBusy:cen.busy()||undefined,actors:r.actors,kills:r.kills,time:r.time,zones:r.zones,arrows:r.arrows,pending:r.pending}
 }
 return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step:(doors,space)=>{
    momentumX=momentumY=0
@@ -43,7 +43,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
      Object.assign(p,limitDungeonWalk(p,p,doors,space))
      const arch=space.plan?.architecture
      for(const a of WolfLab.room.actors){
-      if(a.phase==='active'&&['jump','dig'].includes(a.spec.skill))continue
+      if(a.phase==='active'&&['jump','leap','dig'].includes(a.spec.skill))continue
       Object.assign(a,projectFloor(a,space))
       if(arch&&a.hp>0){
        // Reject knockback, separation or reinforcements on isolated ground.
@@ -54,6 +54,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
        }
       }
      }
+     for(const a of WolfLab.room.actors)if(a.spec.cen)cen.advanceMotion(a,WolfLab.room.time)
      if(space.form==='bend'){
       for(const list of [projectiles,WolfLab.room.arrows])for(let i=list.length-1;i>=0;i--){
        const shot=list[i],q={x:shot.x,y:shot.y+26}
@@ -165,7 +166,7 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
     }
    }
   },
-  groundEffects(c){ctx=c;if(WolfLab.enabled()){SpiderArt.ground(c,WolfLab.room);cen.ground(c,WolfLab.room);ArrowArt.guide(c,WolfLab.room);for(const w of WolfLab.room.actors)drawCharge(c,w)}
+  groundEffects(c){ctx=c;if(WolfLab.enabled()){SpiderArt.ground(c,WolfLab.room);cen.ground(c,WolfLab.room);if(!dungeonSpace?.theme){ArrowArt.guide(c,WolfLab.room);for(const w of WolfLab.room.actors)drawCharge(c,w)}}
   },
   actors(c,front){if(!front&&!WolfLab.room.actors.some(w=>w.keeperHurtbox&&!w.hidden))guardianArt?.(c,images,"body");if(WolfLab.enabled())WolfLab.draw(c,p.y,front)
    else if(!front&&targetsEnabled)for(const t of targets){drawTarget(t);FX.targetMark(c,t)}},

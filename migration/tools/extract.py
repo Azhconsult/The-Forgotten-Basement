@@ -244,6 +244,10 @@ code=replace(code,"if(blocks.length&&!chargeIntoCover&&w.phase==='chase'&&!Terra
     })
     if(!chargeIntoCover&&w.phase==='chase'&&(blocked||blocks.length&&!Terrain.clear(blocks,w,hero,w.spec.radius-.01))){""")
 code=replace(code,'const waypoint=Terrain.route(w,hero,blocks)','const waypoint=arch?arch.nav.waypoint(w,hero):Terrain.route(w,hero,blocks)')
+# CEN silk has a one-off catch. Other slows retain the donor's strongest-only rule.
+code=replace(code,'for(const z of zones)if(Math.hypot(z.x-hero.x,z.y-hero.y)<=z.radius)slow=Math.max(slow,z.slow)',"""for(const z of zones)if(!z.cen&&Math.hypot(z.x-hero.x,z.y-hero.y)<=z.radius)slow=Math.max(slow,z.slow)
+   if(zones.length)slow=Math.max(slow,cen.silk(api,hero))""")
+code=replace(code,'if(w.mark)silk(c,w.mark','if(!dungeonSpace?.theme&&w.mark)silk(c,w.mark')
 # Connect the preview bestiary without editing the archived simulation.
 code="import {installBestiary} from '../src/bestiary/ai.js'\n"+code
 code=replace(code,'w.hp=Math.max(0,w.hp-n);w.flash=.15', 'if(w.spec?.cen)n=cen.damage(w,n,p,api);w.hp=Math.max(0,w.hp-n);w.flash=.15')

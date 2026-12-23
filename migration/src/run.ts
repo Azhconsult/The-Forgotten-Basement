@@ -90,6 +90,7 @@ export class Expedition{
   if(queue.length)requestIdleCallback(next)
  }
  // Test switches are scoped to one preview campaign and never written to the profile.
+ private swarmRoom?:number
  testing?:{pace:number,unlimited:boolean}
  private safeGround={x:480,y:285}
  private fall?:{x:number,y:number,ticks:number}
@@ -143,6 +144,9 @@ export class Expedition{
   if(route){
    const rooms=Object.values(this.layout.rooms).filter(q=>this.map.rooms[q.anchor].type==='fight')
    rooms.sort((a,b)=>Number(!!(b as DungeonGeometry).puzzle)-Number(!!(a as DungeonGeometry).puzzle)||this.map.rooms[a.anchor].seed-this.map.rooms[b.anchor].seed)
+   const candidates=rooms.filter(q=>!(q as DungeonGeometry).puzzle)
+   if(route.region==='prison'&&route.depth===1&&candidates.length>1)
+    this.swarmRoom=candidates[(this.seed>>>4)%candidates.length].id
    for(const q of rooms.slice(0,themeFor(route)?.dangerRooms??(1+Math.floor(route.depth/3))))this.hazardRooms.add(q.id)
   }
   this.distances.set(this.layout.cellOwner[84],0)
@@ -213,7 +217,7 @@ export class Expedition{
     return plan.blocks.some(b=>b.art===kind.slice(5))||plan.tiles.some(t=>t.kind===kind.slice(5))
    }
    if(kind==='hazard')return !!(s as DungeonGeometry).puzzle
-   if(kind==='fight'||kind.startsWith('cen'))return type==='fight'&&s.cells.length===1&&!(s as DungeonGeometry).puzzle
+   if(kind==='fight'||kind.startsWith('cen')||kind.startsWith('pack-'))return type==='fight'&&s.cells.length===1&&!(s as DungeonGeometry).puzzle
    if(kind==='long'||kind==='double'||kind==='bend'||kind==='quad')return (s as Partial<DungeonGeometry>).form===kind
    return type===kind
   })
@@ -263,7 +267,9 @@ export class Expedition{
     // leaving the actual collision map and regular campaign untouched.
     const blocks=buildObstacles(this.space)
     const avoid=spawn?[...blocks,{...spawn,radius:66}]:blocks
-    formation=encounterFor(this.space,this.distances.get(this.space.id)??1,avoid,undefined,this.testing?(inspection?.startsWith('cen')?inspection:'mixed'):'').formation as EncounterFormation
+    const mode=inspection?.startsWith('cen')||inspection?.startsWith('pack-')?inspection:
+     this.space.id===this.swarmRoom?'pack-swarm':'mixed'
+    formation=encounterFor(this.space,this.distances.get(this.space.id)??1,avoid,undefined,this.testing?mode:'').formation as EncounterFormation
    }
   }
   g.enter(battle&&!this.space.puzzle?fights[main.seed%3]:'quiet',Math.floor(main.seed/3)%3,main.type==='treasure'&&!main.rewardClaimed,arrival,keepWalking,this.space,formation)
@@ -494,6 +500,8 @@ export class Expedition{
  }
  caption(){
   if(this.fall)return 'Падение в яму'
+  const snap=this.game.snapshot()
+  if(!snap.health.dead&&snap.silk)return snap.silk===1?'Паутина · Вы запутались':'Паутина · Скорость −65%'
   if(this.traps.puzzle&&!this.traps.disabled&&!this.game.snapshot().health.dead){
    const t=this.traps
    return 'Плиты '+t.pressed.size+' / '+t.required+' · '+(t.active?'Стойте на камне':t.clock>=94?'Шипы поднимаются!':'Идите по камням к золотым плитам')

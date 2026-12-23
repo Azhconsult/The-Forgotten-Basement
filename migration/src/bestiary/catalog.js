@@ -4,7 +4,7 @@ const rows=[
  [
  ['Красная',1,'orbit',1,86,12,175,.45,.37,.87,49],
  ['Жёлтая',1,'flock',1,75,12,204,.5,.5,1.1,47],
- ['Синяя',2,'bolt',1.5,75,12,290,.62,.18,1.3,49],
+ ['Синяя',1,'bolt',1.5,75,12,290,.62,.18,1.3,49],
  ['Зелёная',2,'venom',1.5,81,12,151,.55,.42,1.2,49]
  ],[
  ['Серая крыса',1,'bite',1.5,94,15,68,.27,.21,.76,63],
@@ -37,7 +37,8 @@ const rows=[
  ],[
  ['Землерой',1,'dig',2,47,17,199,.58,.67,1.21,60],
  ['Цепочник',2,'chain',2.5,66,16,120,.58,.36,1.14,72],
- ['Шипастый червь',2,'spikes',2.5,53,19,210,.74,.59,1.23,74]
+ ['Шипастый червь',2,'spikes',2.5,53,19,210,.74,.59,1.23,74],
+ ['Червь-прыгун',1,'leap',1.5,74,16,184,.46,.56,1.12,59]
  ],[
  ['Бродяга',1,'club',2.5,55,18,77,.61,.23,1.01,73],
  ['Беглец',2,'rush',2,94,17,229,.48,.49,1.2,70],
@@ -54,68 +55,88 @@ const rows=[
 export const species={},pool=[]
 for(const [i,row] of rows.entries())for(const [j,data] of row.entries()){
  const [name,floor,skill,hp,speed,radius,range,wind,active,rest,size]=data
- const id='cen'+String(i+1).padStart(2,'0')+j
+ const id=i===8&&j===3?'cen094':'cen'+String(i+1).padStart(2,'0')+j
  const spawn=({burst:2,brood:2,hive:4,cocoon:4,split:2,chain:2,scatter:3})[skill]||0
  const cost=spawn||i===5||['echo','bomb','link','sweep','spikes','guard','lob'].includes(skill)?2:1
- pool.push(species[id]={id,family:i+1,name,floor,skill,hp,speed,radius,range,wind,active,rest,size,cost,spawn})
+ pool.push(species[id]={id,art:id==='cen094'?'cen090':id,family:i+1,name,floor,skill,hp,speed,radius,range,wind,active,rest,size,cost,spawn})
 }
 for(const f of [4,5,7,9,12]){
  const id='cen'+String(f).padStart(2,'0')+'3'
  species[id]={id,family:f,name:'Выводок',skill:'bite',hp:.75,speed:82,radius:10,range:49,wind:.37,active:.19,rest:.92,size:34,spawn:0,child:true}
 }
-// Keep each encounter finite, reserving room for descendants at selection time.
+// Each row describes a repeatable encounter, not independent actor rolls.
+// The first two weights tune the first and second floor respectively.
+const rooms=[
+ [7,3,'020 020 020 020 020'],[5,4,'021 020 020 021 020'],
+ [5,4,'020 010 020 010 020'],[0,4,'022 020 020 022'],
+ [6,4,'011 011 011 011 011 011'],[4,2,'010 010 010 010'],
+ [5,6,'012 010 012 010 012'],[0,4,'013 012 013 012'],
+ [5,3,'030 030 030 030'],[5,4,'040 030 040 030'],
+ [0,4,'031 040 040 031'],[0,4,'032 032 032'],
+ [7,4,'040 040 040'],[0,5,'041 040 041'],[0,3,'042 041 041'],
+ [4,3,'050 051 051 051'],[3,2,'051 051 051'],[0,3,'052 051 051'],
+ [0,3,'060 012 012'],[0,3,'061 051 051'],[0,4,'062 030 030'],
+ [4,2,'070 070 070 070'],[3,2,'071 070 070'],[0,4,'072 070 072'],
+ [4,2,'080 080 080'],[0,4,'082 081 081 082'],
+ [4,3,'090 090 090'],[7,4,'094 094 094 094'],[0,3,'091 090 091'],[0,4,'092 094 094'],
+ [3,2,'100 100 100'],[0,3,'102 101 101'],[0,3,'101 100 101'],
+ [4,3,'110 110 110 110'],[0,3,'111 110 111'],[0,3,'112 110 110'],
+ [4,2,'120 120 120'],[0,3,'121 120 120'],[0,4,'122 040 040']
+].map(([a,b,ids])=>({weights:[a,b],list:ids.split(' ').map(id=>species['cen'+id])}))
 export function group(depth,budget,random,solo){
+ const repeat=(id,n)=>Array(n).fill(species[id])
+ switch(solo){
+  case 'pack-swarm':return repeat('cen011',Math.min(6,Math.max(4,budget)))
+  case 'pack-rats':return [species.cen020,species.cen010,species.cen020,species.cen010]
+  case 'pack-worms':return repeat('cen094',4)
+  case 'pack-shots':return [species.cen012,species.cen040,species.cen012,species.cen040]
+ }
  if(species[solo]){
   const spec=species[solo]
-  return spec.skill==='flock'?[spec,spec,spec]:spec.skill==='link'?[spec,species.cen030]:[spec]
+  return spec.skill==='flock'?repeat(solo,5):spec.skill==='link'?[spec,species.cen030]:[spec]
  }
- let reserve=6,support=0
+ const available=rooms.filter(({list:[a,b],weights})=>weights[depth-1]&&
+  a.cost+b.cost<=budget&&a.floor<=depth&&b.floor<=depth&&
+  (a.skill!=='flock'||budget>=3)&&(a.skill!=='leap'||budget>=4))
+ let roll=random()*available.reduce((total,row)=>total+row.weights[depth-1],0)
+ const choice=available.find(row=>(roll-=row.weights[depth-1])<0)
  const result=[]
- while(budget>0&&result.length<6){
-  const valid=pool.filter(k=>k.floor<=depth&&k.cost<=budget&&k.spawn<=reserve&&
-   (k.skill!=='flock'||budget>=2&&result.length<5)&&
-   (k.skill!=='link'||budget>=3||result.length)&&
-   (!support||!['link','web','hive','cocoon','cloud'].includes(k.skill))&&
-   !result.some(v=>v.family===k.family))
-  if(!valid.length)break
-  const k=valid[Math.floor(random()*valid.length)]
-  if(['link','web','hive','cocoon','cloud'].includes(k.skill))support++
-  reserve-=k.spawn
-  const n=k.skill==='flock'?Math.min(3,budget,6-result.length):1
-  for(let i=0;i<n;i++)result.push(k)
-  budget-=k.cost*n
+ for(const s of choice?.list??[]){
+  if(s.cost>budget)break
+  result.push(s);budget-=s.cost
  }
- return result
+ return result.length?result:[species.cen020]
 }
 export const tips={
- orbit:'Мушка кружит перед налётом. Шагните в сторону от линии.',
+ leap:'Отойдите от тени прыгуна и атакуйте при приземлении.',
+ orbit:'Мушка кружит перед налётом. При сближении уйдите в сторону.',
  flock:'Стая атакует по очереди. Уходите в просвет между мушками.',
  bolt:'Перед выстрелом мушка замирает. Сместитесь вбок.',
  venom:'После налёта на полу ненадолго остаётся яд.',
  bite:'После укуса крыса отступает. Перехватите её на отходе.',
  rush:'Уйдите с линии рывка и атакуйте, пока враг тормозит.',
- dig:'Следите за вспученной землёй. Покиньте круг до выхода врага.',
+ dig:'Следите за вспученной землёй. Отойдите до выхода врага.',
  slam:'Отойдите от шляпки и ударьте после хлопка.',
  guard:'Обойдите щит сбоку. После удара защита ослабевает.',
- jump:'Выйдите из круга и атакуйте после приземления.',
+ jump:'Пока враг в воздухе, отойдите вбок.',
  fan:'Держитесь на расстоянии, чтобы пройти между спорами.',
- lob:'Место падения отмечено кругом. Лужа опасна ещё две секунды.',
+ lob:'Следите за каплей. Кислота останется на полу на две секунды.',
  burst:'После гибели лопается и выпускает две спорки.',
- web:'Паутина замедляет движение. Выйдите за край круга.',
+ web:'Паутина ненадолго удержит вас, затем замедлит. Рывок поможет выбраться.',
  brood:'После гибели из кокона выбегут два паучка.',
  hive:'Гнездо выпускает до двух стай. Разбейте его до второй.',
  cocoon:'Гнездо выводит паучков парами. Уничтожьте кокон.',
- cloud:'Гнездо накрывает отмеченную область спорами.',
+ cloud:'Двигайтесь, пока летит споровый сгусток.',
  lunge:'Слизень замирает перед коротким выпадом.',
  split:'После гибели останутся два маленьких слизня.',
  trail:'Уйдите в сторону от рывка и не наступайте на кислоту.',
  ram:'Панцирь защищает спереди. Бейте сбоку или после тарана.',
- bomb:'Покиньте круг до падения взрывной капли.',
+ bomb:'Дождитесь броска и смените направление.',
  chain:'После гибели цепочника останутся две личинки.',
  spikes:'Шипы поднимаются по очереди. Сойдите с линии.',
  club:'Уходите за спину, когда узник поднимает дубину.',
  sweep:'Выйдите из сектора замаха или зайдите за спину.',
- dive:'Следите за линией налёта. Ответьте на отходе.',
+ dive:'Уклонитесь от пикирования. Ответьте на отходе.',
  sleep:'Пока мышь дремлет, можно атаковать издалека.',
  echo:'Пройдите через разрыв в расширяющемся кольце.',
  reach:'Отойдите от края колонии до всплеска.',

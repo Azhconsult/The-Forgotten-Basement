@@ -325,7 +325,7 @@ export async function startArena(textures,create,version){
   }else{
    ctx.fillStyle='#17121b';ctx.fillRect(-960,-540,2880,1620);ctx.drawImage(floor,0,0)
   }
-  if(boss?.keeper||boss?.morel||boss?.shell)boss.art(ctx,images,'ground')
+  if(boss?.keeper||boss?.morel||boss?.shell||boss?.variant?.key==='prison-1-2')boss.art(ctx,{...images,sporeParts:parts},'ground')
   if(!mode){
    game.groundEffects(ctx)
    ctx.strokeStyle='#ffce74';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(target.x,target.y,23,10,0,0,7);ctx.stroke()

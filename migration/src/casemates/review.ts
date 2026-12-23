@@ -64,6 +64,9 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
  <div><img alt="">
  <select id="cenPick" aria-label="Противник"></select>
  <button id="cenFight">В бой</button><span id="cenHint"></span></div></fieldset>
+ <div id="packs"><button data-pack="swarm">Рой мушек</button>
+ <button data-pack="rats">Крысы и мушки</button><button data-pack="worms">Четыре прыгуна</button>
+ <button data-pack="shots">Стрелки</button></div>
  <details><summary>Отладка комнат и объектов</summary>
  <fieldset id="supplies" hidden><legend>Текущий тестовый забег</legend>
  <button id="grantKeys">+50 ключей</button><button id="grantBombs">+50 бомб</button>
@@ -94,9 +97,9 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
  const updatePick=()=>{
   const s=pool.find(v=>v.id===pick.value)!
   get('cenHint').textContent=tips[s.skill as keyof typeof tips]
-  const atlas=art.pages.at(-1)
+  const atlas=art.pages.at(-2)
   if(!atlas||icon.dataset.id===pick.value)return
-  const [x,y,w,h]=sheet.frames[pick.value as keyof typeof sheet.frames][0]
+  const [x,y,w,h]=sheet.frames[(s.art??pick.value) as keyof typeof sheet.frames][0]
   const z=100/Math.max(w,h)
   portrait.clearRect(0,0,112,112)
   portrait.drawImage(atlas,x,y,w,h,56-w*z/2,56-h*z/2,w*z,h*z)
@@ -105,7 +108,7 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
  pick.onchange=updatePick
  const start=async(inspect=false,explore=false,enemy='')=>{
   if(!field.reportValidity())return
-  const room=enemy||(inspect?kind.value:''),d=enemy?Number(pool.find(s=>s.id===enemy)!.floor):inspect?Number(depth.value):1
+  const room=enemy||(inspect?kind.value:''),d=enemy==='pack-shots'?2:enemy.startsWith('pack-')?1:enemy?Number(pool.find(s=>s.id===enemy)!.floor):inspect?Number(depth.value):1
   try{
    const seed=find(Number(field.value)>>>0,enemy?'fight':room,d)
    field.value=String(seed)
@@ -148,6 +151,8 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
   kind.value='plan-reliquary'
   void start(true,id==='explore')
  }
+ for(const button of dialog.querySelectorAll<HTMLButtonElement>('[data-pack]'))
+  button.onclick=()=>void start(true,false,'pack-'+button.dataset.pack)
  get('cenFight').onclick=()=>void start(true,false,pick.value)
  get('goRoom').onclick=()=>void start(true)
  dialog.oncancel=e=>{if(finished)e.preventDefault();else pause(false)}
