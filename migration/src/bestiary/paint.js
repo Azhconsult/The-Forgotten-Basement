@@ -1,3 +1,4 @@
+import {drawCrawl} from './crawl.js'
 import sheet from '../../art/bestiary/game/frames.json' with {type:'json'}
 import layers from '../../art/bestiary/game/wings.json' with {type:'json'}
 import {sampleMotion} from './motion.js'
@@ -75,27 +76,38 @@ function flight(c,w,bits,m,scale){
  }
  c.drawImage(bits,242,y,width,height,0,0,width,height)
 }
-export function paintCreature(c,w,img,bits){
+export function paintCreature(c,w,img,bits,larva){
  if(!img||!w.hp&&w.age>.63)return
  const s=w.spec,k=s.skill,m=sampleMotion(w)
  const frames=sheet.frames[s.art??w.type]
  if(k==='dig'&&w.phase==='active'){
   c.save()
-  for(let i=0;i<5;i++)disc(c,w.x+Math.sin(i*2+w.age*9)*10,w.y+i*2,4+i,'#906039','#502e24')
+  const earth=w.motion?.crawl?.earth??[]
+  for(let i=earth.length-1;i>=0;i--){
+   const q=earth[i]
+   stamp(c,img,frames[7],q.x,q.y-3,35-i*4)
+  }
+  for(let i=0;i<5;i++){
+   const a=i*2+w.age*9
+   disc(c,w.x+Math.sin(a)*13,w.y-5-14*Math.abs(Math.cos(a)),1+i*.55,'#af8050','#502e24')
+  }
   c.restore();return
  }
  const [u,v,width,height]=frames[m.pose]
  const z=m.size/Math.max(width,height),h=z*height,b=z*width
  c.save()
- if(w.hp){
+ const segmented=larva&&w.motion?.crawl&&w.hp&&w.phase!=='emerge'
+ if(w.hp&&!segmented){
   c.fillStyle='#170e1b74';c.beginPath()
   c.ellipse(w.x,w.y,(s.radius+5)*(1-.24*m.arc),6,0,0,tau);c.fill()
  }
- if(k==='chain'&&w.hp&&w.trail){
-  for(let i=w.trail.length-1;i>=8;i-=5){
-   const q=w.trail[i]
-   if(Math.hypot(w.x-q.x,w.y-q.y)>21)stamp(c,img,sheet.frames.cen093[0],q.x,q.y-9,24)
+ if(segmented){
+  drawCrawl(c,w,larva)
+  if(k==='dig'&&w.phase==='windup'){
+   const t=Math.min(1,w.age/w.wind)
+   stamp(c,img,frames[7],w.x,w.y+1,60*t)
   }
+  c.restore();return
  }
  c.translate(w.x+m.ax,w.y+6-m.lift+m.ay-m.breath)
  c.rotate(m.pitch)

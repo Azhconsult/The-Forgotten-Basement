@@ -1,3 +1,4 @@
+import {advanceCrawl} from './crawl.js'
 // Fixed-step tracks: stride length, vertical travel, roll, ready/contact/settle/fall,
 // pose-specific silhouette compensation and horizontal body anchor.
 const profiles={
@@ -55,6 +56,7 @@ export function advanceMotion(w,clock){
  m.step+=Math.min(6,d)/profile(w)[0]*tau
  m.intensity+=(Math.min(1,d*1.35)-m.intensity)*.32
  m.x=w.x;m.y=w.y;m.clock=clock
+ if(w.spec.family===9&&w.hp)advanceCrawl(w,m,d)
 }
 // One sample per frame, no mutation in draw. Landing happens on the damage tick.
 export function sampleMotion(w){
@@ -93,8 +95,6 @@ export function sampleMotion(w){
   pitch+=arc*(2*v-1)*.49
  }else if(f===7||f===12){
   pitch+=.04*Math.sin(time*6)
- }else if(f===9){
-  pitch+=Math.sin(time*7)*.055
  }else if(f===6){
   pitch=.013*Math.sin(time*5)
  }

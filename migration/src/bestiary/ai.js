@@ -84,11 +84,6 @@ export function installBestiary(E,T,images,space,sprout){
    z.caught=true
    if(world.time>=freeAt+.48)freeAt=world.time+.16
   }
-  for(const w of world.actors)if(w.hp>0&&w.spec.skill==='chain'&&world.time>=(w.sampleAt??0)){
-   w.sampleAt=world.time+.06
-   w.trail??=[];w.trail.unshift(at(w))
-   if(w.trail.length>24)w.trail.pop()
-  }
   for(let i=hazards.length-1;i>=0;i--){
    const z=hazards[i]
    if(world.time>=z.until){hazards.splice(i,1);continue}
@@ -227,8 +222,11 @@ export function installBestiary(E,T,images,space,sprout){
   w.link=null
   change(w,'recovery')
  }
- for(const s of Object.values(species))E.define(s.id,{...s,cen:true,damage:.5,contactDamage:0,contactCooldown:.65},attack,{
-  draw:(c,w)=>paintCreature(c,w,images.cen,images.wings)
+ for(const s of Object.values(species))E.define(s.id,{
+  ...s,cen:true,damage:.5,contactCooldown:.65,
+  contactDamage:s.id==='cen012' ? .5 : 0,contactRadius:s.radius+9
+ },attack,{
+  draw:(c,w)=>paintCreature(c,w,images.cen,images.wings,images.larva)
  })
  return {reset,tick,die,damage,silk,advanceMotion,busy:()=>pending>0||hazards.length>0,ground:(c,world)=>paintGround(c,world,hazards,images.cen)}
 }

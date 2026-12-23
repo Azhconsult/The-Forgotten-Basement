@@ -18,6 +18,7 @@ const pages=[new URL('../../art/casemates/atlas0.png?no-inline',import.meta.url)
  new URL('../../art/casemates/thresholds/atlas.png?no-inline',import.meta.url).href,
  new URL('../../art/casemates/thresholds/frames/masonry.png?no-inline',import.meta.url).href,
  new URL('../../art/casemates/rim/atlas.png?no-inline',import.meta.url).href,
+ new URL('../../art/bestiary/game/larva.png?no-inline',import.meta.url).href,
  new URL('../../art/bestiary/game/atlas.png?no-inline',import.meta.url).href,
  new URL('../../art/bestiary/game/wings.png?no-inline',import.meta.url).href]
 const phases:Record<string,string>={jar:'clay',bones:'skullPile',crate:'box',barrel:'powder'}

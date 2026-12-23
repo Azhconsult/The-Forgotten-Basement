@@ -123,7 +123,7 @@ class HeathScene extends Phaser.Scene{
   this.display=new Display(this,images,casemates)
   let loading:Promise<void>|undefined
   const loadCells=()=>loading??=casemates.load(()=>{}).then(()=>{
-   Object.assign(images,{cen:casemates.pages.at(-2),wings:casemates.pages.at(-1)})
+   Object.assign(images,{larva:casemates.pages.at(-3),cen:casemates.pages.at(-2),wings:casemates.pages.at(-1)})
    casemates.pages.forEach((img,i)=>{
     const key='casemates-'+i
     if(!this.textures.exists(key))this.textures.addImage(key,img)
@@ -432,6 +432,11 @@ class HeathScene extends Phaser.Scene{
     }
     return
    }
+   if(e.code==='Period'&&this.clock.paused&&this.expedition?.testing&&!this.expedition.ended&&!document.querySelector('dialog[open]')){
+    e.preventDefault()
+    this.expedition.step()
+    return
+   }
    if(e.code==='KeyP')pause(!this.clock.paused)
    if(e.code==='KeyR'){repeat();return}
    if(this.hub){
@@ -564,7 +569,7 @@ class HeathScene extends Phaser.Scene{
   const hint=rehearsal&&game.snapshot().health.dead?'Поражение · R — повтор':
    rehearsal&&this.expedition?.guardian.s.defeated?'Победа · R — повтор · E у портала — выход':
    this.expedition?.caption()??game.caption()
-  const text=(this.clock.paused?'Ⅱ · ':'')+hint
+  const text=(this.clock.paused?(this.expedition?.testing?'Ⅱ · Клавиша > / Ю — один кадр · ':'Ⅱ · '):'')+hint
   if(el('status').textContent!==text)el('status').textContent=text
   const bag=game.inventory()
   const info=[bag.profile||(rogueReview?'C08':'C09'),...bag.owned,bag.notice].filter(Boolean).join(' · ')

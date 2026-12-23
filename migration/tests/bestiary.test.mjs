@@ -235,3 +235,60 @@ test('No targeting guides during windup. New ranged forms fire real shots',async
   assert(fired,s.id)
  }
 })
+
+test('Blue fly contact costs half a heart without a shot. No stacking or damage from a corpse',()=>{
+ const {g,r,w}=gameFor(species.cen012,34)
+ for(let i=0;i<45;i++)r.step()
+ const {p,health}=g.snapshot(),initial=health.hp
+ Object.assign(w,{x:p.x+22,y:p.y,phase:'windup',age:0,wind:.62})
+ r.step()
+ assert.equal(g.snapshot().health.hp,initial)
+ w.x=p.x+21
+ r.step()
+ assert.equal(w.contacts,1)
+ assert.equal(g.snapshot().health.hp,initial-.5)
+ for(let i=0;i<20;i++){
+  w.x=p.x;w.y=p.y
+  r.step()
+  assert.equal(g.snapshot().arrows.length,0)
+  assert.equal(g.snapshot().health.hp,initial-.5)
+ }
+ w.hp=0
+ for(let i=0;i<110;i++){w.x=p.x;w.y=p.y;r.step()}
+ assert.equal(w.contacts,1)
+ assert.equal(g.snapshot().health.hp,initial-.5)
+})
+test('CEN09 head plants, tail pushes, the wave stops at rest and bends follow a bounded path',async()=>{
+ const {advanceMotion}=await import('../src/bestiary/motion.js')
+ for(const spec of Object.values(species).filter(s=>s.family===9)){
+  const w={spec,type:spec.id,id:0,angle:0,x:0,y:0,phase:'chase',hp:1,age:0}
+  const step=i=>advanceMotion(w,i/60)
+  let plant=false,push=false,head,tail
+  for(let i=0;i<180;i++){
+   w.x=i;step(i)
+   const {joints,path}=w.motion.crawl
+   assert(path.length<=88&&joints.length>=4)
+   const a=joints[0].x,b=joints.at(-1).x
+   if(i>30){
+    if(a-head<.12&&b-tail>1.1)plant=true
+    if(b-tail<.12&&a-head>1.1)push=true
+   }
+   head=a;tail=b
+  }
+  assert(plant&&push,spec.id)
+  for(let i=180;i<189;i++){w.angle=Math.PI/2;w.y++;step(i)}
+  const {joints,length}=w.motion.crawl
+  assert(joints.at(-1).y<w.y-3,spec.id)
+  for(let i=189;i<260;i++)step(i)
+  assert.equal(w.motion.crawl.length,length)
+  assert(joints.every(q=>q.drive<1e-5))
+  for(let i=260;i<360;i++){
+   w.angle=i<310?Math.PI/2:-Math.PI/2
+   w.y+=Math.sign(Math.sin(w.angle));step(i)
+   for(let j=1;j<joints.length;j++){
+    const a=joints[j-1],b=joints[j]
+    assert(Math.hypot(a.x-b.x,a.y-a.lift-b.y+b.lift)<.4*(a.width+b.width))
+   }
+  }
+ }
+})
