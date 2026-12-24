@@ -14,6 +14,7 @@
 | Баланс, математические симуляции | [R-011](research/R-011-mathematical-balance.md), [R-011A](research/R-011A-expanded-balance.md), [R-014](research/R-014-regression-vertical-slice.md) |
 | Художественное направление | [R-012](research/R-012-art-bible.md), [ART-002](ART-002_ENVIRONMENT.md), [стандарт](../development/ART_STANDARD.md) |
 | Технические исследования и исторические выводы о стеке | [TECH-REVIEW-001/001A](TECH_REVIEW_001.md) — не обязательное чтение |
+| AI-assisted 3D, анимация и производство ассетов | [TECH-3D-001](../development/TECH_3D_001_RESEARCH.md) — RESEARCHED, пилот не утверждён |
 | Дорожная карта и идеи расширения | [META](META_001_004.md), [ROADMAP](../development/RELEASE_ROADMAP.md), [перспективы](PROTOTYPE_DESIGN_NOTES.md) |
 | Поэтажная графика и интерактивы | [DUNGEON-ART-001](DUNGEON_FLOOR_ART_STANDARD.md), [PRISON-F01](PRISON_F01_CONCEPT.md), [прогрессия рас и достижения](DUNGEON_RACE_PROGRESSION_001.md) |
 
