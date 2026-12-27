@@ -30,11 +30,19 @@ void main(){
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
 }`
-export function createBatch(){
+export function createBatch(auto=false){
  const canvas=document.createElement('canvas')
  const options={alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'}
  const context=canvas.getContext('webgl2',options)
  if(!context)return
+ if(auto){
+  const info=context.getExtension('WEBGL_debug_renderer_info')
+  const name=context.getParameter(info?.UNMASKED_RENDERER_WEBGL??context.RENDERER)
+  if(/swiftshader|llvmpipe|software rasterizer|softpipe/i.test(name)){
+   context.getExtension('WEBGL_lose_context')?.loseContext()
+   return
+  }
+ }
  const renderer=new T.WebGLRenderer({...options,context,canvas})
  const uniforms={time:{value:0},lamp:{value:new T.Vector3()}}
  const material=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms})

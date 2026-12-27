@@ -21,7 +21,7 @@ try{
  await page.uncheck('#volume');await page.keyboard.press('Escape')
  await page.waitForFunction(()=>!scene.expedition.art.volume)
  await page.keyboard.press('F9')
- await page.check('#volume');await page.selectOption('#quality','economy');await page.keyboard.press('Escape')
+ await page.check('#volume');await page.selectOption('#volumeMode',process.env.BACKEND||'auto');await page.selectOption('#quality','economy');await page.keyboard.press('Escape')
  await page.waitForFunction(()=>scene.expedition.art.volume&&scene.game.canvas.width===960)
  for(const kind of ['volume','boss']){
   await page.keyboard.press('F8')
@@ -49,7 +49,7 @@ try{
    g.key('d',false)
    ms.sort((a,b)=>a-b)
    return {median:ms[14],p95:ms[27],fps:1000*ms.length/ms.reduce((a,b)=>a+b),heap:performance.memory?.usedJSHeapSize,
-    stats:scene.game.canvas.dataset.volume,dx:g.snapshot().p.x-first,boss:r.art.volumeBoss}
+    backend:scene.game.canvas.dataset.backend,stats:scene.game.canvas.dataset.volume,dx:g.snapshot().p.x-first,boss:r.art.volumeBoss}
   })
   console.log(JSON.stringify(perf))
   assert.equal(perf.boss,kind==='boss')

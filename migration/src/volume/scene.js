@@ -1,3 +1,4 @@
+import {createRaster} from './raster.js'
 import {bossBody} from './boss.js'
 import {createBatch} from './batch.js'
 import {hero} from './hero.js'
@@ -21,15 +22,19 @@ export function track(key,p,time){
 export class Volume{
  batch
  boss=false
- failed=false
  constructor(canvas){this.canvas=canvas}
  get active(){
-  if(this.failed||globalThis.document?.getElementById('volume')?.checked===false)return false
-  if(!this.batch){
-   try{this.batch=createBatch()}catch(e){console.warn(e)}
-   if(!this.batch){this.failed=true;this.canvas.dataset.volume='unavailable';return false}
+  if(globalThis.document?.getElementById('volume')?.checked===false)return false
+  const mode=globalThis.document?.getElementById('volumeMode')?.value||'auto'
+  if(mode!==this.mode){
+   this.dispose();this.mode=mode;this.batch=null
+   if(mode!=='cpu'){
+    try{this.batch=createBatch(mode==='auto')}catch(e){console.warn(e)}
+   }
+   this.batch??=createRaster()
+   this.canvas.dataset.backend=this.batch.software?'cpu':'webgl'
   }
-  return !this.batch.canvas.getContext('webgl2').isContextLost()
+  return this.batch.software||!this.batch.canvas.getContext('webgl2').isContextLost()
  }
  dispose(){this.batch?.dispose()}
  /** @param {{kind:string, phase:number}|null} [work] @param {object} [boss] @param {object[]} [items] */
