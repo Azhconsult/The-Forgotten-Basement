@@ -69,13 +69,14 @@ test('C09 · 22 actors in the world and while firing. Cache stays bounded',async
  }finally{delete globalThis.document}
 })
 const file='dist/Forgotten.html'
+const timeScale=Math.max(1,Number(process.env.TFB_BROWSER_TIMEOUT_SCALE)||1)
 const executablePath=process.env.BROWSER_PATH||['/usr/bin/google-chrome','/usr/lib/chromium/chromium'].find(existsSync)
-test('C09 · boot offline, choose all 22, save, reload, fire, fight, retry, return to city',{skip:!executablePath||!existsSync(file),timeout:120000},async()=>{
+test('C09 · boot offline, choose all 22, save, reload, fire, fight, retry, return to city',{skip:!executablePath||!existsSync(file),timeout:120000*timeScale},async()=>{
  const b=await chromium.launch({executablePath,headless:true,args:['--disable-gpu','--no-sandbox']})
  const errors=[]
  try{
   const p=await b.newPage({offline:true,viewport:{width:1360,height:910}})
-  p.setDefaultTimeout(15000)
+  p.setDefaultTimeout(15000*timeScale)
   p.on('pageerror',err=>{errors.push(err.message);console.log(String(err).slice(0,200))})
   p.on('request',req=>{if(!/^(file|data|blob):/.test(req.url()))errors.push(req.url())})
   await p.goto(pathToFileURL(file).href)

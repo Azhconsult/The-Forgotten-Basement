@@ -73,3 +73,23 @@ test('Volume · packed GLB contains skinned triangles and a time-varying bone cl
   assert.ok(d.animations[0].samplers.some(s=>d.accessors[s.input].count>=20))
  }
 })
+
+test('Volume · CPU renderer resolves depth independently of submission order and clears on resize',async()=>{
+ const {createCanvas}=await import('@napi-rs/canvas')
+ const {createRaster}=await import('../src/volume/raster.js')
+ const original=globalThis.document
+ globalThis.document={createElement:()=>Object.assign(createCanvas(1,1),{dataset:{}})}
+ try{
+  const b=createRaster(),o={x:0,y:0,scale:1},p={x:480,y:285}
+  const top=rig(b.write,480,22,285).part,bottom=rig(b.write,480,0,285).part
+  const near=()=>top('bead',0xff2211,0,0,0,15)
+  const far=()=>bottom('bead',0x1144ee,0,0,0,22)
+  const pixel=()=>b.draw(960,o,0,p,false).getContext('2d').getImageData(480,274,1,1).data
+  near();far();const a=pixel()
+  assert.ok(a[0]>a[2]&&a[3]===255)
+  b.clear();far();near();assert.deepEqual(pixel(),a)
+  b.clear();assert.equal(pixel()[3],0)
+  assert.equal(b.draw(960,o,0,p,true).width,192)
+  b.dispose()
+ }finally{if(original)globalThis.document=original;else delete globalThis.document}
+})
