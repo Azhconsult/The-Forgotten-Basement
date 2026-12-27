@@ -66,28 +66,35 @@ export class Expedition{
  clears=0
  ended=false
  art?:import('./casemates/art').CasematesArt
- private prepared?:DungeonGeometry
- // Queue one adjacent backdrop per idle slot. Never speculate about rewards,
- // combat or persistent state. Moving to a different room cancels obsolete work.
+ private prepared=new WeakSet<DungeonGeometry['ports'][number]>()
+ // Build the next backdrop only when approaching its open doorway. Generating
+ // all neighbours in idle slots can stall the first steps in an unrelated room.
  private warmDoors(){
   const g=this.space,art=this.art
-  if(!art?.ready||!g.theme||this.prepared===g||!this.room.cleared||typeof requestIdleCallback==='undefined')return
-  this.prepared=g
-  const queue=g.ports.filter(p=>p.state==='open')
-  const next=()=>{
-   if(this.space!==g||!queue.length)return
-   const dest=queue.shift()!.to,shape=footprintOf(this.layout,dest)
-   const battle=shape.members.some((id:number)=>{
-    const r=this.map.rooms[id]
-    return (r.type==='fight'||r.type==='boss')&&!r.cleared
-   })
-   const target=geometryFor(this.layout,this.map,dest,(a:number,b:number)=>!battle&&this.lockId(a,b)===undefined)
-   const neighbor=Object.assign(target,this.route,{theme:g.theme,hazard:this.hazardRooms.has(shape.id)}) as DungeonGeometry
-   neighbor.plan=arrange(neighbor)
-   art.background(neighbor,true)
-   if(queue.length)requestIdleCallback(next)
+  if(!art?.ready||!g.theme||!this.room.cleared||typeof requestIdleCallback==='undefined')return
+  const p=this.game.snapshot().p
+  for(const port of g.ports){
+   if(port.state!=='open'||this.prepared.has(port))continue
+   if(Math.hypot(p[port.axis]-port.inner,p[port.cross]-port.center)>175)continue
+   this.prepared.add(port)
+   requestIdleCallback(()=>{
+    if(this.space!==g||port.state!=='open')return
+    const here=this.game.snapshot().p
+    if(Math.hypot(here[port.axis]-port.inner,here[port.cross]-port.center)>195){
+     this.prepared.delete(port)
+     return
+    }
+    const dest=port.to,shape=footprintOf(this.layout,dest)
+    const battle=shape.members.some((id:number)=>{
+     const r=this.map.rooms[id]
+     return (r.type==='fight'||r.type==='boss')&&!r.cleared
+    })
+    const target=geometryFor(this.layout,this.map,dest,(a:number,b:number)=>!battle&&this.lockId(a,b)===undefined)
+    const neighbor=Object.assign(target,this.route,{theme:g.theme,hazard:this.hazardRooms.has(shape.id)}) as DungeonGeometry
+    neighbor.plan=arrange(neighbor)
+    art.background(neighbor,true)
+   },{timeout:220})
   }
-  if(queue.length)requestIdleCallback(next)
  }
  // Test switches are scoped to one preview campaign and never written to the profile.
  private swarmRoom?:number
