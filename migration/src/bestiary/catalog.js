@@ -86,6 +86,7 @@ const rooms=[
 export function group(depth,budget,random,solo){
  const repeat=(id,n)=>Array(n).fill(species[id])
  switch(solo){
+  case 'pack-volume':return [species.cen050,species.cen090,species.cen012,species.cen094]
   case 'pack-swarm':return repeat('cen011',Math.min(6,Math.max(4,budget)))
   case 'pack-rats':return [species.cen020,species.cen010,species.cen020,species.cen010]
   case 'pack-worms':return repeat('cen094',4)

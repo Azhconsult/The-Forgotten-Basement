@@ -226,7 +226,7 @@ export function installBestiary(E,T,images,space,sprout){
   ...s,cen:true,damage:.5,contactCooldown:.65,
   contactDamage:s.id==='cen012' ? .5 : 0,contactRadius:s.radius+9
  },attack,{
-  draw:(c,w)=>paintCreature(c,w,images.cen,images.wings,images.larva)
+  draw:(c,w)=>!images.casemates?.volume&&paintCreature(c,w,images.cen,images.wings,images.larva)
  })
  return {reset,tick,die,damage,silk,advanceMotion,busy:()=>pending>0||hazards.length>0,ground:(c,world)=>paintGround(c,world,hazards,images.cen)}
 }

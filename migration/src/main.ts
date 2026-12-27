@@ -138,6 +138,10 @@ class HeathScene extends Phaser.Scene{
   // One reusable simulation per context. All consume the same archived combat code and textures.
   const laboratory=makeGame()
   this.cityView=makeGame()
+  this.display.loot=()=>this.expedition?.drops.list(this.expedition.space.id)??[]
+  this.display.guardian=()=>this.expedition?.guardian
+  this.display.look=()=>this.town.s
+  this.town.volume=this.display.volume
   this.town.walkHero=this.cityView.hubHero
   const field=this.frontier=new Frontier(makeGame())
   const models=rogueReview||labStart?undefined:gameHeroes(images,this.town,wardrobe,field.view)

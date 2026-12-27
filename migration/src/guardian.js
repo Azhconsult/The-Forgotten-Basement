@@ -85,6 +85,10 @@ export class Guardian{
   if(target){target.x=s.x;target.y=s.y}
  }
  art(c,images,layer,actor){
+  if(layer==='body'&&images.casemates?.volumeBoss){
+   if(this.morel)return paintMorel(c,this,images.morelParts,true)
+   return
+  }
   // The standalone duel stops on victory and has no world exit atlas.
   if(layer==='ground'&&(this.morel||this.shell)&&this.s.defeated&&!images.world091)return
   if(this.shell){

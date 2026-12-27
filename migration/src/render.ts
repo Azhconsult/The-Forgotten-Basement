@@ -1,3 +1,4 @@
+import {Volume,solid} from './volume/scene.js'
 import Phaser from 'phaser'
 import type {Combat,DungeonGeometry} from './core'
 import {framing} from './view.ts'
@@ -7,6 +8,7 @@ type Render=Phaser.Renderer.Canvas.CanvasRenderer
 type Camera=Phaser.Cameras.Scene2D.Camera
 type Source=HTMLCanvasElement|HTMLImageElement
 export interface View extends Combat {
+ volumePose?():object
  setDoll(fn?:import('./town-art').TownArt['combatTroll']):void
  gallery(c:C,species:string,mode:string,time:number,seek:number|null):{caption:string,elapsed:number,cycle:number}
  hubHero(c:C,x:number,y:number,dir:number,frame:number,moving:boolean):void
@@ -14,7 +16,7 @@ export interface View extends Combat {
  floorHazards(c:C,traps:import('./traps').FloorTraps):void
  groundEffects(c:C):void
  actors(c:C,front:boolean):void
- hero(c:C):void
+ hero(c:C,skipBody?:boolean):void
  effects(c:C):void
  hud(c:C):void
 }
@@ -49,6 +51,10 @@ class Sheet extends Phaser.GameObjects.Sprite{
 type Style=Record<string,unknown>
 type Pen={matrix:DOMMatrix,style:Style}
 export class Display{
+ readonly volume:Volume
+ loot:()=>object[]=()=>[]
+ guardian:()=>object|undefined=()=>undefined
+ look:()=>object=()=>({})
  private names=new WeakMap<Source,string>()
  private sprites:Sheet[]=[]
  private paths:Ink[]=[]
@@ -61,6 +67,8 @@ export class Display{
  private stack:Pen[]=[]
  readonly commands:C
  constructor(private scene:Phaser.Scene,images:Record<string,HTMLImageElement>,private casemates?:import("./casemates/art").CasematesArt){
+  this.volume=new Volume(scene.game.canvas)
+  scene.events.once('shutdown',()=>this.volume.dispose())
   for(const [name,img] of Object.entries(images))this.names.set(img,name)
   if(casemates)casemates.release=cv=>{
    const name=this.names.get(cv)
@@ -103,6 +111,7 @@ export class Display{
   })
  }
  private sprite(image:Source,...args:number[]){
+  if(image===this.volume.batch?.canvas){this.vector("drawImage",[image,...args]);return}
   this.ink=undefined
   let name=this.names.get(image)
   if(!name){
@@ -131,22 +140,27 @@ export class Display{
   this.si=this.pi=this.z=0;this.ink=undefined
   this.pen={matrix:new DOMMatrix(),style:{}}
   const c=this.commands,{p,health}=v.snapshot(),z=v.settings.zoom/100
+  if(this.casemates){this.casemates.volume=undefined;this.casemates.volumeBoss=false}
   if(preview)preview(c)
   else {
   if(space){const offset=framing(space,p);c.save();c.translate(-offset.x,-offset.y);c.scale(offset.scale,offset.scale)}
+  const o=space&&framing(space,p)
+  const cv=space?.theme&&o&&this.casemates?.ready?this.volume.draw({...v.snapshot(),pose:v.volumePose?.()},o,this.look(),space,debris?.blocks(space)??[],traps,z,null,this.guardian(),this.loot()):undefined
+  if(this.casemates){this.casemates.volumeBoss=!!cv&&this.volume.boss;if(cv)this.casemates.volume=solid}
   v.terrain(c,doors,space);if(space&&debris&&!space.legacyFixture){
    if(space.theme&&this.casemates?.ready)this.casemates.debris(c,debris.blocks(space))
    else debris.draw(c,space)
   }
   if(traps)v.floorHazards(c,traps);v.actors(c,false)
-  if(!health.dead&&!space?.fallTicks){
+  if(!cv&&!health.dead&&!space?.fallTicks){
    c.fillStyle='rgba(20,16,12,.48)';c.beginPath();c.ellipse(p.x,p.y-2,20*z,7*z,0,0,Math.PI*2);c.fill()
   }
   if(space?.fallTicks){
    const f=space.fallTicks/20
    c.save();c.translate(p.x,p.y+(1-f)*12);c.scale(f,f);c.translate(-p.x,-p.y);c.globalAlpha=f
    v.hero(c);c.restore()
-  }else v.hero(c)
+  }else v.hero(c,!!cv&&!health.dead)
+  if(cv&&o)c.drawImage(cv,0,0,cv.width,cv.height,o.x/o.scale,o.y/o.scale,960/o.scale,540/o.scale)
   v.actors(c,true);v.effects(c);if(space)c.restore();v.hud(c)
   if(technical){c.fillStyle='#ded0b5';c.font='12px system-ui';c.fillText('C07 · V5.11.1 / S01',690,69)}
   }

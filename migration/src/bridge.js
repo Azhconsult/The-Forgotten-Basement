@@ -171,8 +171,9 @@ return {start,key,clearInput,gallery:WolfArt.gallery,settings,gearDefs,wear,step
   actors(c,front){if(!front&&!WolfLab.room.actors.some(w=>w.keeperHurtbox&&!w.hidden))guardianArt?.(c,images,"body");if(WolfLab.enabled())WolfLab.draw(c,p.y,front)
    else if(!front&&targetsEnabled)for(const t of targets){drawTarget(t);FX.targetMark(c,t)}},
   setDoll(fn){campaignDoll=fn},
-  hero(c){
+  hero(c,skipBody=false){
    ctx=c;RogueActions.drawTrail(c);Spoils.draw(c);Relics.draw(c)
+   if(skipBody)return
    if(campaignDoll)campaignDoll(c,p,attack,HurtRig.state(),WolfLab.room.time,slots)
    else drawHero(.56*settings.zoom/100)
   },

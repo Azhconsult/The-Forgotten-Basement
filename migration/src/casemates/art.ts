@@ -242,7 +242,10 @@ export class CasematesArt{
    }
   }
  }
+ volumeBoss=false
+ volume?:Set<string>
  block(c:C,b:Block){
+  if(this.volume?.has(b.art!))return
   const art=b.art!,phase=phases[art],damaged=b.state==='damaged'
   const key=phase?phase+(damaged?1:0):art
   const w=widths[art]??Math.round(b.radius*2.35)

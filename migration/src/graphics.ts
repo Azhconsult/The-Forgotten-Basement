@@ -27,6 +27,7 @@ export function graphics(scene:Phaser.Scene,art:CasematesArt,pause:(b:boolean)=>
   <option value="auto">Авто · по экрану</option><option value="economy">Экономное · 960 × 540</option>
   <option value="fine">Высокое · до 2400 × 1350</option><option value="ultra">Максимум · до 2880 × 1620</option></select></label>
   <label>Большие залы<select id="framing"><option value="follow">Следовать за героем</option><option value="overview">Показать целиком</option></select></label>
+  <label><input id="volume" type="checkbox" checked> Объёмные модели · WebGL 2</label>
   <label><input id="highlight" type="checkbox" checked> Подсвечивать добычу</label>
   <label><input id="counter" type="checkbox"> Показывать FPS</label>
   <output id="buffer"></output>
@@ -39,6 +40,7 @@ export function graphics(scene:Phaser.Scene,art:CasematesArt,pause:(b:boolean)=>
   const prefs=JSON.parse(localStorage.getItem(storage)??'{}')
   if(['auto','economy','fine','ultra'].includes(prefs.quality))quality.value=prefs.quality
   if(prefs.frameVersion===2&&['follow','overview'].includes(prefs.frame))frame.value=prefs.frame
+  find<HTMLInputElement>("volume").checked=prefs.volume!==false
   fps.checked=prefs.fps===true;highlight.checked=prefs.highlight!==false
  }catch{/* Standalone files may have no storage. */}
  let token=0,previous=false
@@ -63,7 +65,7 @@ export function graphics(scene:Phaser.Scene,art:CasematesArt,pause:(b:boolean)=>
  }
  menu.onchange=()=>{
   apply()
-  try{localStorage.setItem(storage,JSON.stringify({quality:quality.value,frame:frame.value,frameVersion:2,fps:fps.checked,highlight:highlight.checked}))}catch{}
+  try{localStorage.setItem(storage,JSON.stringify({volume:find<HTMLInputElement>("volume").checked,quality:quality.value,frame:frame.value,frameVersion:2,fps:fps.checked,highlight:highlight.checked}))}catch{}
  }
  const isFull=()=>!!document.fullscreenElement||root.classList.contains('expanded')
  function sync(){

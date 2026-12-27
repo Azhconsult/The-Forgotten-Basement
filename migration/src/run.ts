@@ -580,6 +580,9 @@ export class Expedition{
      c.fillStyle=glow;c.fillRect(d.x-44,d.y-49,88,88)
      c.fillStyle='#180e1c91';c.beginPath();c.ellipse(d.x,d.y+4,15,5,0,0,Math.PI*2);c.fill()
     }
+    if(art?.volume&&!d.item&&!d.flight&&(d.kind==='coin'||d.kind==='chest')){
+     c.restore();continue
+    }
     if(d.item)this.game.itemIcon(c,d.item,d.x,d.y,48)
     else if(art&&d.kind==='chest')art.chest(c,d)
     else if(art&&d.kind==='coin')art.coin(c,d.x,d.y,this.animTime)

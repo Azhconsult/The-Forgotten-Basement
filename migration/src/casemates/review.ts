@@ -64,7 +64,7 @@ export function installReview(art:CasematesArt,load:()=>Promise<void>,pause:(v:b
  <div><img alt="">
  <select id="cenPick" aria-label="Противник"></select>
  <button id="cenFight">В бой</button><span id="cenHint"></span></div></fieldset>
- <div id="packs"><button data-pack="swarm">Рой мушек</button>
+ <div id="packs"><button data-pack="volume">Паук, муха и черви</button><button data-pack="swarm">Рой мушек</button>
  <button data-pack="rats">Крысы и мушки</button><button data-pack="worms">Четыре прыгуна</button>
  <button data-pack="shots">Стрелки</button></div>
  <details><summary>Отладка комнат и объектов</summary>

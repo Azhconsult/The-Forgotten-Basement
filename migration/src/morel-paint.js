@@ -144,7 +144,7 @@ export function paintMorelBody(c,boss,atlas){
  }
  for(const h of heads)cap(c,boss,h,a,view,flip,vent)
 }
-export function paintMorel(c,boss,atlas){
+export function paintMorel(c,boss,atlas,onlyBud=false){
  if(boss.s.defeated)return
  const {s,morel:m}=boss,{bx,by,death}=m.body
  c.save();c.translate(s.x,s.y)
@@ -153,7 +153,7 @@ export function paintMorel(c,boss,atlas){
  oval(c,0,0,59,11,'#1c10217a')
  c.globalAlpha=1-clamp((death-.72)/.28)
  for(const f of m.legs.feet)oval(c,f.x-s.x+f.side*11,f.y-s.y,18-f.z*.45,3,'#21162470')
- paintMorelBody(c,boss,atlas)
+ if(!onlyBud)paintMorelBody(c,boss,atlas)
  if(boss.flash&&s.hp){
   const g=c.createRadialGradient(bx,by-39,0,bx,by-39,32)
   g.addColorStop(0,'rgba(255,230,141,'+boss.flash/10+')');g.addColorStop(1,'#ffe68d00')

@@ -247,8 +247,16 @@ export class Town{
   this.save();this.refresh()
   return true
  }
+ volume?:import('./volume/scene.js').Volume
  walkHero?:import('./render').View['hubHero']
  hero=(c:CanvasRenderingContext2D)=>{
+  if(this.volume?.active){
+   const w=this.w,p={...w.pos,dir:w.dir},time=w.elapsed
+   const frame={x:p.x-480,y:p.y-285,scale:1}
+   const work=this.job?{kind:this.job.kind,phase:this.job.elapsed%860/860}:null
+   const cv=this.volume.draw({p,time,health:{dead:false}},frame,this.s,null,[],null,1.35,work)
+   if(cv){c.drawImage(cv,0,0,cv.width,cv.height,-96,-148,192,192);return}
+  }
   if(!this.art.player&&this.s.fit==='human'&&!this.job&&this.walkHero){
    this.walkHero(c,0,0,this.w.dir,this.w.frame,this.w.moving)
   }else this.art.hero(c,this.s,this.w,this.job?.kind,this.job?.elapsed)
