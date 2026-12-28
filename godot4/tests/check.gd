@@ -1,0 +1,69 @@
+extends RefCounted
+
+var failures := 0
+
+func check(ok, description):
+	if not ok:
+		push_error(description)
+		failures += 1
+	else:
+		print("OK ",description)
+
+func run(scene):
+	scene.set_physics_process(false)
+	var tree = scene.get_tree()
+	var hero = scene.hero
+	var fight = scene.fight
+	var step := 1.0/60
+	await tree.physics_frame
+	await tree.physics_frame
+	check(fight.foes.size()==4 and hero.rig.skeleton.get_bone_count()==49,"encounter and hero")
+	for f in fight.foes:
+		var joints = {"Grub":40,"Weaver":58,"BlueFly":38}[f.kind]
+		check(f.rig.skeleton.get_bone_count()==joints and f.rig.player.current_animation_length>0.9,f.kind+" rig")
+		for i in 25:
+			f.rig.pose(0.13,step)
+			var k = f.rig.skeleton.get_bone_global_pose(f.rig.anchor)
+			check_anchor(k.origin.z + f.rig.model.position.z)
+	var origin = hero.position
+	hero.position = scene.world(Vector2(801,263))
+	for i in 40:
+		hero.walk(step,Vector3.RIGHT*6,Vector3.RIGHT)
+		await tree.physics_frame
+	check(scene.screen(hero.position).x < 882 and scene.screen(hero.position).x>835,"east collision")
+	hero.position = origin
+	fight.web(origin)
+	fight.tick(step,Vector3.RIGHT,Vector3.ZERO,false)
+	check(hero.slow>0,"web slows")
+	fight.tick(step,Vector3.RIGHT,Vector3.ZERO,true)
+	check(hero.slow<=0 and hero.dash>0 and not hero.hit(1,Vector3.ZERO),"dash and immunity")
+	for i in 24:
+		fight.tick(step,Vector3.LEFT,Vector3.ZERO,false)
+		await tree.physics_frame
+	check(hero.dash<=0 and hero.dash_cd>0,"dash cooldown")
+	for i in 1800:
+		if fight.outcome != "":
+			break
+		var aim := Vector3.ZERO
+		var move := Vector3.ZERO
+		if fight.foes.is_empty():
+			move = hero.position.direction_to(scene.world(Vector2(111,282)))
+		else:
+			var best := INF
+			for foe in fight.foes:
+				var dist: float = hero.position.distance_to(foe.position)
+				if dist < best:
+					best = dist
+					aim = hero.position.direction_to(foe.position+foe.velocity*dist/15.5)
+		fight.tick(step,move,aim,false)
+		await tree.physics_frame
+	print("simulation ",fight.time," hp ",hero.hp," kills ",fight.kills)
+	check(fight.kills==4 and scene.backdrop.cleared,"combat and unlock")
+	check(fight.outcome=="won","exit")
+	print("ENGINE002_TESTS ",failures)
+	tree.quit(1 if failures>0 else 0)
+
+func check_anchor(offset):
+	if not is_finite(offset) or abs(offset)>0.015:
+		failures += 1
+		push_error("root displacement")

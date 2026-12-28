@@ -10,6 +10,9 @@ var backdrop := Masonry.new()
 var lights := []
 var props := []
 var elapsed := 0.0
+var fight := preload("res://src/fight.gd").new()
+var paused := false
+var dash_requested := false
 
 func world(point: Vector2) -> Vector3:
 	var d := (point-CENTER)/UNIT
@@ -100,6 +103,15 @@ func _ready():
 	add_prop("jar",578,398,49)
 	add_prop("stone",745,399,62)
 	hero = spawn("Rogue",Vector2(550,278),7,5.6,0.36)
+	fight.setup(self)
+	var hud := preload("res://src/hud.gd").new()
+	hud.scene = self
+	hud.scale = backdrop.scale
+	add_child(hud)
+	if "--check" in OS.get_cmdline_user_args():
+		var suite = preload("res://tests/check.gd").new()
+		await suite.run(self)
+		return
 	if "--shot" in OS.get_cmdline_user_args():
 		capture()
 
@@ -113,13 +125,29 @@ func keyboard(left,right,up,down) -> Vector3:
 	return Vector3(int(Input.is_physical_key_pressed(right))-int(Input.is_physical_key_pressed(left)),0,int(Input.is_physical_key_pressed(down))-int(Input.is_physical_key_pressed(up))).normalized()
 
 func _physics_process(dt):
+	if paused:
+		return
 	elapsed += dt
 	var move := keyboard(KEY_A,KEY_D,KEY_W,KEY_S)
-	hero.walk(dt,move*hero.speed,move)
+	var aim := keyboard(KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN)
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		var mouse := get_viewport().get_mouse_position()/backdrop.scale
+		aim = hero.position.direction_to(world(mouse+Vector2(0,16)))
+	fight.tick(dt,move,aim,dash_requested)
+	dash_requested = false
 	lights[2].position = hero.position + Vector3(-1,1.9,0.5)
 	for i in range(3):
 		lights[i].light_energy = (0.85 if i == 2 else 3.0) + 0.13*sin(elapsed*11+i)
 
 func _unhandled_key_input(event):
-	if event.pressed and not event.echo and event.keycode in [KEY_F10,KEY_F11]:
-		get_window().mode = Window.MODE_FULLSCREEN if get_window().mode != Window.MODE_FULLSCREEN else Window.MODE_WINDOWED
+	if not event.pressed or event.echo:
+		return
+	match event.physical_keycode:
+		KEY_F10,KEY_F11:
+			get_window().mode = Window.MODE_FULLSCREEN if get_window().mode != Window.MODE_FULLSCREEN else Window.MODE_WINDOWED
+		KEY_R:
+			get_tree().reload_current_scene()
+		KEY_P,KEY_ESCAPE:
+			paused = not paused
+		KEY_SHIFT,KEY_SPACE:
+			dash_requested = not paused

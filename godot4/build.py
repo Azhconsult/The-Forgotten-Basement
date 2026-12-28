@@ -7,7 +7,7 @@ os.chdir(root)
 art = root.parent / 'migration/art'
 godot = os.getenv('GODOT', 'godot')
 def run(*args):
-    subprocess.run([godot, '--headless', '--path', str(root), *args], check=True)
+    subprocess.run([godot, '--headless', '--path', str(root), *args], check=True, timeout=180)
 
 def stage(src):
     target = root / 'assets' / src.name
@@ -24,7 +24,7 @@ for gate in ('bossClosed', 'bossSide'):
 run('--import')
 if '--prepare' in sys.argv:
     sys.exit(0)
-run('--quit-after', '6')
+run('--fixed-fps','60','--','--check')
 out = root/'out'
 out.mkdir(exist_ok=True)
 exe = out/'Casemates.exe'

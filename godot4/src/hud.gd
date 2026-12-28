@@ -1,0 +1,76 @@
+extends Node2D
+var scene
+const IVORY := Color("fff0cb")
+const GOLD := Color("ecb35a")
+const INK := Color("211824f4")
+const BLUE := Color("72dced")
+
+func _process(_dt):
+	queue_redraw()
+
+func panel(x,y,w,h):
+	draw_rect(Rect2(x+2,y+3,w,h),Color(0,0,0,0.45))
+	draw_rect(Rect2(x,y,w,h),INK)
+	draw_rect(Rect2(x,y,w,h),Color("af7947"),1.4)
+	draw_rect(Rect2(x+3,y+3,w-6,h-6),Color("634338"),1.0)
+
+func label_at(txt, x,y,size=14,color=IVORY):
+	var f := ThemeDB.fallback_font
+	var start := Vector2(x-f.get_string_size(txt,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x/2,y)
+	draw_string_outline(f,start,txt,HORIZONTAL_ALIGNMENT_LEFT,-1,size,3,Color("20141c"))
+	draw_string(f,start,txt,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
+
+func _draw():
+	var fight = scene.fight
+	var hero = scene.hero
+	for enemy in fight.foes:
+		if enemy.hp < enemy.max_hp:
+			var at := Vector2(scene.screen(enemy.position))-Vector2(17,48 if enemy.kind=="BlueFly" else 38)
+			draw_rect(Rect2(at,Vector2(34,5)),INK)
+			draw_rect(Rect2(at+Vector2.ONE,Vector2(32.0*enemy.hp/enemy.max_hp,3)),Color("ff8456"))
+	for p in fight.shots:
+		var xy := Vector2(scene.screen(p.pos))-Vector2(0,16)
+		var d := Vector2(p.vel.x,p.vel.z*0.755).normalized()
+		var tint := GOLD if p.kind=="Rogue" else (BLUE if p.kind=="Weaver" else Color("fe6072"))
+		draw_line(xy-d*18,xy,Color(tint,0.37),5,true)
+		draw_circle(xy,9,Color(tint,0.24))
+		if p.kind=="Rogue":
+			draw_colored_polygon(PackedVector2Array([xy+d*10,xy+d.orthogonal()*3-d*4,xy-d.orthogonal()*3-d*4]),IVORY)
+			draw_line(xy-d*4,xy-d*10,GOLD,3,true)
+		else:
+			draw_circle(xy,6,INK)
+			draw_circle(xy,5,tint)
+			draw_circle(xy-Vector2(1,2),2,Color.WHITE)
+	for s in fight.sparks:
+		draw_circle(s.pos,minf(2.6,s.ttl*14),s.color)
+	if hero.invulnerable>0:
+		draw_arc(scene.screen(hero.position),22,0,TAU,32,Color(1,0.87,0.54,0.6),2,true)
+	panel(12,10,175,48)
+	for i in hero.max_hp:
+		var pos := Vector2(32+i*22,29)
+		var c := Color("ef5050") if i<hero.hp else Color("57404a")
+		draw_circle(pos+Vector2(-3.5,-2),4.6,c)
+		draw_circle(pos+Vector2(3.5,-2),4.6,c)
+		draw_colored_polygon(PackedVector2Array([pos+Vector2(-8,-1),pos+Vector2(8,-1),pos+Vector2(0,8)]),c)
+		if i<hero.hp:
+			draw_circle(pos-Vector2(4,3),1.6,IVORY)
+	draw_rect(Rect2(24,43,151,5),Color("53405b"))
+	draw_rect(Rect2(24,43,151*clampf(1-hero.dash_cd/1.15,0,1),5),BLUE)
+	panel(746,10,202,36)
+	label_at("ГРИБНЫЕ КАЗЕМАТЫ   ·   %d/4" % fight.kills,847,33,12,GOLD)
+	if hero.slow>0:
+		label_at("Паутина",480,453,15,BLUE)
+	if not fight.started:
+		panel(130,487,700,37)
+		label_at("WASD   Ходьба      Стрелки или ЛКМ   Атака      Shift   Рывок      P   Пауза      F10   Полный экран",480,511,14)
+	elif scene.backdrop.cleared:
+		label_at("Выйдите через ворота слева",480,510,17,GOLD)
+		draw_line(Vector2(141,283),Vector2(104,283),GOLD,4)
+		draw_colored_polygon(PackedVector2Array([Vector2(92,283),Vector2(109,274),Vector2(109,292)]),GOLD)
+	if scene.paused or fight.outcome != "":
+		draw_rect(Rect2(0,0,960,540),Color(0.06,0.04,0.09,0.53))
+		panel(285,204,390,132)
+		var title := "Пауза" if scene.paused else ("Комната пройдена" if fight.outcome=="won" else "Герой пал")
+		label_at(title,480,248,26,GOLD)
+		label_at("P   Продолжить     ·     R   Заново" if scene.paused else "R   Повторить бой",480,285,16)
+		label_at("F10   Полный экран     ·     Alt + F4   Выход",480,312,13)

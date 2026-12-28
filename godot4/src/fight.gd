@@ -1,0 +1,158 @@
+extends RefCounted
+const Body = preload("res://src/body.gd")
+var room
+var hero: Body
+var foes: Array[Body] = []
+var shots := []
+var patches := []
+var sparks := []
+var dash_dir := Vector3.ZERO
+var started := false
+var outcome := ""
+var time := 0.0
+var kills := 0
+var rng := RandomNumberGenerator.new()
+
+func setup(scene):
+	room = scene
+	hero = scene.hero
+	rng.seed = 29
+	foes.append(room.spawn("Weaver",Vector2(152,175),7,2.1,0.51))
+	foes.append(room.spawn("BlueFly",Vector2(610,181),4,3.8,0.35))
+	foes.append(room.spawn("Grub",Vector2(245,382),4,2.2,0.47))
+	foes.append(room.spawn("Grub",Vector2(805,270),4,2.5,0.47))
+	for index in foes.size():
+		var foe := foes[index]
+		foe.age = index * 1.74
+		foe.cooldown = 1.0 + index*0.46
+		foe.facing = foe.position.direction_to(hero.position)
+		foe.rig.rotation.y = atan2(foe.facing.x,foe.facing.z)
+
+func shoot(owner: Body, dir: Vector3):
+	var kind := owner.kind
+	var speed := 15.5 if kind == "Rogue" else (5.4 if kind=="Weaver" else 6.4)
+	shots.append({"pos":owner.position,"vel":dir*speed,"kind":kind,"life":2.5})
+	owner.cooldown = 0.21 if kind == "Rogue" else (3.3 if kind=="Weaver" else 2.15)
+
+func control(dt: float, move: Vector3, aim: Vector3, dash: bool):
+	if not move.is_zero_approx() or not aim.is_zero_approx() or dash:
+		started = true
+	if dash and hero.dash_cd <= 0:
+		dash_dir = hero.facing if move.is_zero_approx() else move
+		hero.dash = 0.16
+		hero.dash_cd = 1.15
+		hero.invulnerable = maxf(hero.invulnerable,0.26)
+		hero.slow = 0
+		hero.recoil = Vector3.ZERO
+	if hero.dash > 0:
+		hero.walk(dt,dash_dir*16,dash_dir)
+		burst(hero.position,Color("65d9ea"),1)
+	else:
+		hero.walk(dt,move*hero.speed,move if aim.is_zero_approx() else aim)
+		if not aim.is_zero_approx() and hero.cooldown <= 0:
+			shoot(hero,aim.normalized())
+		hero.rig.rotation.x = maxf(0,hero.cooldown-0.09)*1.45
+
+func burst(at: Vector3, color: Color, count: int):
+	for i in count:
+		var v := Vector2.RIGHT.rotated(rng.randf()*TAU)*rng.randf_range(24,105)
+		sparks.append({"pos":room.screen(at)+Vector2(0,-12),"vel":v,"color":color,"ttl":rng.randf_range(0.13,0.38)})
+
+func enemy_step(foe: Body,dt: float):
+	var delta := hero.position-foe.position
+	var dist := delta.length()
+	var dir := delta.normalized()
+	var side := Vector3(-dir.z,0,dir.x)
+	var move := dir
+	match foe.kind:
+		"BlueFly":
+			move = dir*clampf((dist-3.7)*0.85,-0.75,1.0) + side*sin(foe.age*2.15)*0.9
+			if foe.cooldown <= 0:
+				shoot(foe,dir)
+		"Weaver":
+			move = dir*(1.0 if dist>5.0 else -0.22) + side*sin(foe.age*2)*0.65
+			if foe.cooldown <= 0:
+				shoot(foe,dir)
+		"Grub":
+			var turn := wrapf(atan2(dir.x,dir.z)-atan2(foe.facing.x,foe.facing.z),-PI,PI)
+			dir = foe.facing.rotated(Vector3.UP,clampf(turn,-3.6*dt,3.6*dt))
+			move = dir*(0.78+0.32*sin(foe.age*9))
+	if foe.kind != "BlueFly":
+		for prop in room.props:
+			var to_prop: Vector3 = prop[0]-foe.position
+			var reach: float = prop[1]+foe.radius
+			if to_prop.dot(move)>0 and to_prop.length() < reach+0.8:
+				var tangent := side * (-1 if to_prop.dot(side)>0 else 1)
+				move = move*0.35+tangent*1.1-to_prop.normalized()*0.32
+		for other in foes:
+			if other != foe and other.kind != "BlueFly":
+				var repel := foe.position-other.position
+				move += repel.normalized()*maxf(0,1.3-repel.length())*1.8
+	foe.walk(dt,move.limit_length(1.0)*foe.speed,move if foe.kind=="Grub" else dir)
+	if dist < hero.radius + foe.radius + 0.08 and hero.hit(1,dir*4.0):
+		burst(hero.position,Color("ff6c48"),9)
+
+func web(pos: Vector3):
+	patches.append({"pos":pos,"life":4.3})
+
+func advance_shots(dt: float):
+	var space := hero.get_world_3d().direct_space_state
+	for shot in shots.duplicate():
+		var friendly: bool = shot.kind == "Rogue"
+		var dest: Vector3 = shot.pos+shot.vel*dt
+		var mask := 13 if friendly else 11
+		var query := PhysicsRayQueryParameters3D.create(shot.pos,dest,mask)
+		query.hit_from_inside = true
+		var impact := space.intersect_ray(query)
+		shot.life -= dt
+		if not impact.is_empty():
+			var target = impact.collider
+			if shot.kind=="Weaver":
+				web(impact.position)
+			if target is Body and target.hit(1,shot.vel.normalized()*2.2):
+				burst(target.position,Color("ffe99a") if friendly else Color("ff7949"),7)
+				if target != hero and target.hp == 0:
+					foes.erase(target)
+					target.collision_layer = 0
+					burst(target.position,Color("ffb747"),18)
+					target.queue_free()
+					kills += 1
+			shots.erase(shot)
+		elif shot.life <= 0:
+			shots.erase(shot)
+		else:
+			shot.pos = dest
+
+func tick(dt: float,move: Vector3,aim: Vector3,dash: bool):
+	for spark in sparks.duplicate():
+		spark.ttl -= dt
+		spark.pos += spark.vel*dt
+		spark.vel.y += 230*dt
+		if spark.ttl <= 0:
+			sparks.erase(spark)
+	if outcome != "":
+		return
+	control(dt,move,aim,dash)
+	if not started:
+		for foe in foes:
+			foe.walk(dt,Vector3.ZERO,foe.facing)
+		return
+	time += dt
+	for patch in patches.duplicate():
+		patch.life -= dt
+		if patch.life <= 0:
+			patches.erase(patch)
+		elif hero.position.distance_to(patch.pos)<1.02 and hero.dash<=0:
+			hero.slow = 0.18
+	for foe in foes:
+		enemy_step(foe,dt)
+	advance_shots(dt)
+	if hero.hp <= 0:
+		outcome = "lost"
+	elif foes.is_empty() and not room.backdrop.cleared:
+		room.backdrop.cleared = true
+		room.backdrop.queue_redraw()
+		shots.clear()
+		patches.clear()
+	if room.backdrop.cleared and hero.position.distance_to(room.world(Vector2(111,282)))<1.38:
+		outcome = "won"
