@@ -25,9 +25,10 @@ func _draw():
 		var view = scene.preview
 		panel(345,14,270,42)
 		label_at("%02d / %02d    ·    %s" % [view.index+1,view.ACTORS.size(),view.ACTORS[view.index][1]],480,42,18,GOLD)
-		panel(105,485,750,39)
+		panel(47,485,866,39)
 		var action := "Стоп" if view.moving else "Пуск"
-		label_at("←  →   Модель          A  D   Поворот          Пробел   %s          F4 или Esc   К бою" % action,480,510,15)
+		var camera_hint := "W S  Наклон       " if view.index<2 else ""
+		label_at("← →  Модель       F2  Сменить героя       A D  Поворот       %sПробел  %s       Esc  К бою" % [camera_hint,action],480,510,14)
 		return
 	var fight = scene.fight
 	var hero = scene.hero
@@ -71,8 +72,8 @@ func _draw():
 	if hero.slow>0:
 		label_at("Паутина",480,453,15,BLUE)
 	if not fight.started:
-		panel(85,487,790,37)
-		label_at("WASD   Ходьба      Стрелки или ЛКМ   Атака      Shift   Рывок      P   Пауза      F4   Осмотр      F10   Полный экран",480,511,14)
+		panel(46,487,868,37)
+		label_at("WASD   Ходьба      Стрелки или ЛКМ   Атака      Shift   Рывок      P   Пауза      F2   Облик      F4   Осмотр      F10   Полный экран",480,511,14)
 	elif scene.backdrop.cleared:
 		label_at("Выйдите через ворота слева",480,510,17,GOLD)
 		draw_line(Vector2(141,283),Vector2(104,283),GOLD,4)

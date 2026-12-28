@@ -135,11 +135,12 @@ func toggle_preview():
 		add_child(preview)
 		preview.lamp_position = lights[2].position
 		lights[2].position = Vector3(-1,1.9,0.5)
-		preview.select(0)
+		preview.select(int(hero.rig.kind == "Undead"))
 	else:
 		lights[2].position = preview.lamp_position
 		preview.free()
 		preview = null
+		camera.rotation.x = -asin(PITCH)
 		focus_on(Vector3.ZERO,1.0)
 
 func focus_on(focus: Vector3, zoom: float):
@@ -147,7 +148,8 @@ func focus_on(focus: Vector3, zoom: float):
 	camera.position = camera.basis.z*28 + focus
 	var layer := backdrop.get_parent() as CanvasLayer
 	layer.scale = Vector2.ONE*zoom
-	layer.offset = (CENTER - screen(focus)*zoom)*backdrop.scale
+	var projected := CENTER + Vector2(focus.x,camera.basis.z.y*focus.z-camera.basis.z.z*focus.y)*UNIT
+	layer.offset = (CENTER - projected*zoom)*backdrop.scale
 
 func keyboard(left,right,up,down) -> Vector3:
 	return Vector3(int(Input.is_physical_key_pressed(right))-int(Input.is_physical_key_pressed(left)),0,int(Input.is_physical_key_pressed(down))-int(Input.is_physical_key_pressed(up))).normalized()
@@ -174,6 +176,16 @@ func _unhandled_key_input(event):
 	if not event.pressed or event.echo:
 		return
 	var key = event.physical_keycode
+	if key == KEY_F2:
+		var form := "Undead" if hero.rig.kind=="Rogue" else "Rogue"
+		if preview and preview.index<2:
+			form = "Undead" if preview.index==0 else "Rogue"
+		hero.rig.setup(form)
+		if hero.hurt>0:
+			hero.rig.model.find_children("*","MeshInstance3D",true,false)[0].material_overlay = hero.flash
+		if preview:
+			preview.select(int(form=="Undead")-preview.index)
+		return
 	if key == KEY_F4 and not event.alt_pressed:
 		toggle_preview()
 		return

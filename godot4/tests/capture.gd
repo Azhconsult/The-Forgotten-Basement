@@ -7,21 +7,35 @@ func run(scene, movie: bool):
 	if not movie:
 		scene.get_viewport().get_texture().get_image().save_png("user://room.png")
 	scene.toggle_preview()
-	for i in 4:
+	for i in (2 if movie else 5):
 		if i:
 			scene.preview.select(1)
 		var view = scene.preview
-		var frames := 96 if movie else 8
+		var frames := 135 if movie else 18
 		for j in frames:
 			view.advance(1.0/30)
 			if movie:
-				view.rig.rotation.y = -0.45+TAU*(0.5-0.5*cos(PI*j/frames))
+				view.rig.rotation.y = -0.40+TAU*(0.5-0.5*cos(PI*j/frames))
+				view.elevation = 13+35*smoothstep(0.75,1.0,float(j)/frames)
+				view.frame()
 			await RenderingServer.frame_post_draw
 		if not movie:
 			scene.get_viewport().get_texture().get_image().save_png("user://"+view.rig.kind+".png")
+			if i<2:
+				for angle in [0,90,180]:
+					view.rig.rotation.y = deg_to_rad(angle)
+					await RenderingServer.frame_post_draw
+					await RenderingServer.frame_post_draw
+					scene.get_viewport().get_texture().get_image().save_png("user://"+view.rig.kind+str(angle)+".png")
+				view.rig.rotation.y = -0.38
 	scene.toggle_preview()
 	if movie:
-		for i in 105:
+		for i in 165:
+			if i==80:
+				var event := InputEventKey.new()
+				event.pressed = true
+				event.physical_keycode = KEY_F2
+				scene._unhandled_key_input(event)
 			for j in 2:
 				var aim := Vector3.ZERO
 				var best := INF

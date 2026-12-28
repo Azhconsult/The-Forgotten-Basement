@@ -9,6 +9,12 @@ func check(ok, description):
 	else:
 		print("OK ",description)
 
+func press(scene, key):
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = true
+	scene._unhandled_key_input(event)
+
 func run(scene):
 	scene.set_physics_process(false)
 	var tree = scene.get_tree()
@@ -27,11 +33,15 @@ func run(scene):
 			check_anchor(k.origin.z + f.rig.model.position.z)
 	var origin = hero.position
 	var size = scene.camera.size
-	for key in [KEY_F4,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_SPACE,KEY_ESCAPE]:
-		var event := InputEventKey.new()
-		event.physical_keycode = key
-		event.pressed = true
-		scene._unhandled_key_input(event)
+	var pitch = scene.camera.rotation.x
+	press(scene, KEY_F2)
+	check(hero.rig.kind=="Undead" and hero.kind=="Rogue" and hero.rig.skeleton.get_bone_count()==9 and hero.rig.player.current_animation=="Undead_Locomotion","undead render, rogue logic")
+	press(scene, KEY_F4)
+	check(scene.preview.index==1,"inspect current look")
+	press(scene, KEY_F2)
+	check(scene.preview.index==0 and hero.rig.kind=="Rogue","return to human")
+	for key in [KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_SPACE,KEY_ESCAPE]:
+		press(scene,key)
 		if scene.preview:
 			scene._physics_process(step)
 			var view = scene.preview
@@ -41,7 +51,7 @@ func run(scene):
 				var phase = view.rig.phase
 				scene._physics_process(step)
 				check(view.rig.phase==phase,"freeze pose")
-	check(scene.preview==null and not scene.dash_requested and hero.visible and hero.position==origin and scene.camera.size==size and not fight.started,"resume room")
+	check(scene.preview==null and not scene.dash_requested and hero.visible and hero.position==origin and scene.camera.size==size and is_equal_approx(scene.camera.rotation.x,pitch) and not fight.started,"resume room")
 	hero.position = scene.world(Vector2(801,263))
 	for i in 40:
 		hero.walk(step,Vector3.RIGHT*6,Vector3.RIGHT)
@@ -52,6 +62,10 @@ func run(scene):
 	fight.tick(step,Vector3.RIGHT,Vector3.ZERO,false)
 	check(hero.slow>0,"web slows")
 	fight.tick(step,Vector3.RIGHT,Vector3.ZERO,true)
+	var phase_before = hero.rig.phase
+	var dash_before = hero.dash
+	press(scene, KEY_F2)
+	check(hero.rig.kind=="Undead" and is_equal_approx(hero.rig.phase,phase_before) and hero.dash==dash_before,"switch during dash")
 	check(hero.slow<=0 and hero.dash>0 and not hero.hit(1,Vector3.ZERO),"dash and immunity")
 	for i in 24:
 		fight.tick(step,Vector3.LEFT,Vector3.ZERO,false)

@@ -8,14 +8,23 @@ var phase := 0.0
 var kind: String
 
 func setup(actor: String):
+	if model:
+		model.free()
 	kind = actor
 	model = load("res://assets/" + kind + ".glb").instantiate()
 	add_child(model)
 	player = model.find_child("AnimationPlayer", true, false)
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
 	var pigment := ShaderMaterial.new()
-	pigment.shader = preload("res://src/pigment.gdshader")
-	pigment.set_shader_parameter("luminous",actor!="Rogue")
+	if actor in ["Rogue","Undead"]:
+		scale = Vector3.ONE*0.84
+		pigment.shader = preload("res://src/hero.gdshader")
+		var line := ShaderMaterial.new()
+		line.shader = preload("res://src/line.gdshader")
+		pigment.next_pass = line
+	else:
+		pigment.shader = preload("res://src/pigment.gdshader")
+		pigment.set_shader_parameter("luminous",true)
 	model.find_children("*","MeshInstance3D",true,false)[0].material_override = pigment
 	anchor = skeleton.find_bone("Root")
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -23,7 +32,7 @@ func setup(actor: String):
 	pose(0.0, 0.0)
 
 func pose(distance: float, dt: float):
-	phase = fposmod(phase + (dt * 1.65 if kind == "BlueFly" else distance / (2.84 if kind == "Rogue" else 1.9)), 1.0)
+	phase = fposmod(phase + (dt * 1.65 if kind == "BlueFly" else distance / (2.84 if kind in ["Rogue","Undead"] else 1.9)), 1.0)
 	player.seek(phase * player.current_animation_length, true)
 	player.advance(0)
 	model.position.z = -skeleton.get_bone_global_pose(anchor).origin.z

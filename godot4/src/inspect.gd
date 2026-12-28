@@ -2,7 +2,8 @@ extends Node3D
 const Rig = preload("res://src/rig.gd")
 # model, display name, elevation of focus, magnification, shadow radius
 const ACTORS = [
-	["Rogue", "Разбойник", 1.05, 4.1, 19],
+	["Rogue", "Человек", 1.13, 4.0, 20],
+	["Undead", "Нежить", 1.13, 4.0, 20],
 	["Weaver", "Ткач", 0.62, 3.8, 29],
 	["BlueFly", "Синяя мушка", 0.88, 4.6, 15],
 	["Grub", "Землерой", 0.43, 4.5, 20]
@@ -11,21 +12,54 @@ var index := 0
 var moving := true
 var rig: Rig
 var lamp_position: Vector3
+var elevation := 16.0
+var backdrop := MeshInstance3D.new()
+var studio := ShaderMaterial.new()
+
+func _ready():
+	studio.shader = preload("res://src/studio.gdshader")
+	backdrop.mesh = QuadMesh.new()
+	backdrop.material_override = studio
+	backdrop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(backdrop)
 
 func select(step: int):
+	var angle := -0.38
+	var phase := 0.0
 	if rig:
+		angle = rig.rotation.y
+		phase = rig.phase
 		rig.free()
 	index = posmod(index+step,ACTORS.size())
 	var actor: Array = ACTORS[index]
 	rig = Rig.new()
 	add_child(rig)
+	rig.phase = phase
 	rig.setup(actor[0])
-	rig.rotation.y = -0.38
-	get_parent().focus_on(Vector3.UP*actor[2],actor[3])
+	rig.rotation.y = angle
+	frame()
+
+func frame():
+	var actor: Array = ACTORS[index]
+	var room = get_parent()
+	room.camera.rotation.x = -deg_to_rad(elevation) if index<2 else -asin(room.PITCH)
+	room.focus_on(Vector3.UP*actor[2],actor[3])
+	backdrop.visible = index<2
+	if backdrop.visible:
+		var camera: Camera3D = room.camera
+		backdrop.transform = camera.transform.translated(-camera.basis.z*40.0)
+		backdrop.mesh.size = Vector2(16.0/9,1)*camera.size
+		studio.set_shader_parameter("foot_y",0.5+camera.basis.z.z*actor[2]/camera.size)
+		studio.set_shader_parameter("tilt",camera.basis.z.y)
 
 func advance(dt: float):
 	var turn := int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A))
 	rig.rotation.y += turn*dt*2.6
+	if index<2:
+		var change := int(Input.is_physical_key_pressed(KEY_W))-int(Input.is_physical_key_pressed(KEY_S))
+		if change:
+			elevation = clampf(elevation+change*dt*40,6,55)
+			frame()
 	if moving:
-		var speed := 3.2 if index==0 else 1.5
+		var speed := 2.85 if index<2 else 1.5
 		rig.pose(dt*speed,dt)
