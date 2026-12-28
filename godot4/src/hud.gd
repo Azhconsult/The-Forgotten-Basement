@@ -58,6 +58,8 @@ func _draw():
 	draw_rect(Rect2(24,43,151*clampf(1-hero.dash_cd/1.15,0,1),5),BLUE)
 	panel(746,10,202,36)
 	label_at("ГРИБНЫЕ КАЗЕМАТЫ   ·   %d/4" % fight.kills,847,33,12,GOLD)
+	if scene.show_fps:
+		label_at("%d FPS" % Engine.get_frames_per_second(),901,67,15,BLUE)
 	if hero.slow>0:
 		label_at("Паутина",480,453,15,BLUE)
 	if not fight.started:

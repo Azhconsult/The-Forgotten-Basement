@@ -60,6 +60,11 @@ func run(scene):
 	print("simulation ",fight.time," hp ",hero.hp," kills ",fight.kills)
 	check(fight.kills==4 and scene.backdrop.cleared,"combat and unlock")
 	check(fight.outcome=="won","exit")
+	fight.outcome = ""
+	hero.invulnerable = 0
+	hero.hit(99,Vector3.ZERO)
+	fight.tick(step,Vector3.ZERO,Vector3.ZERO,false)
+	check(fight.outcome=="lost","defeat takes precedence")
 	print("ENGINE002_TESTS ",failures)
 	tree.quit(1 if failures>0 else 0)
 

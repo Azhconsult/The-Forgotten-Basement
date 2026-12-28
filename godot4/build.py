@@ -27,9 +27,12 @@ if '--prepare' in sys.argv:
 run('--fixed-fps','60','--','--check')
 out = root/'out'
 out.mkdir(exist_ok=True)
+run("--script", "res://tests/notices.gd")
 exe = out/'Casemates.exe'
 exe.unlink(missing_ok=True)
 run('--export-release', 'Windows Desktop', str(exe))
 assert exe.stat().st_size > 10000000 and exe.read_bytes()[-4:] == b'GDPC'
 with zipfile.ZipFile(out/'Casemates-Godot4-win64.zip','w',zipfile.ZIP_DEFLATED) as z:
     z.write(exe,exe.name)
+    z.write(out/"Godot-Licenses.txt","Godot-Licenses.txt")
+    z.write("Controls.txt","Controls.txt")

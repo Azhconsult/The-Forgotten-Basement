@@ -12,6 +12,7 @@ var props := []
 var elapsed := 0.0
 var fight := preload("res://src/fight.gd").new()
 var paused := false
+var show_fps := false
 var dash_requested := false
 
 func world(point: Vector2) -> Vector3:
@@ -108,6 +109,10 @@ func _ready():
 	hud.scene = self
 	hud.scale = backdrop.scale
 	add_child(hud)
+	if "--bench" in OS.get_cmdline_user_args():
+		var bench = preload("res://tests/bench.gd").new()
+		await bench.run(self)
+		return
 	if "--check" in OS.get_cmdline_user_args():
 		var suite = preload("res://tests/check.gd").new()
 		await suite.run(self)
@@ -116,9 +121,9 @@ func _ready():
 		capture()
 
 func capture():
-	for i in range(8):
+	for i in range(45):
 		await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("/tmp/room.png")
+	get_viewport().get_texture().get_image().save_png("user://room.png")
 	get_tree().quit()
 
 func keyboard(left,right,up,down) -> Vector3:
@@ -143,6 +148,8 @@ func _unhandled_key_input(event):
 	if not event.pressed or event.echo:
 		return
 	match event.physical_keycode:
+		KEY_F3:
+			show_fps = not show_fps
 		KEY_F10,KEY_F11:
 			get_window().mode = Window.MODE_FULLSCREEN if get_window().mode != Window.MODE_FULLSCREEN else Window.MODE_WINDOWED
 		KEY_R:
