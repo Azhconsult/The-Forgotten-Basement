@@ -24,6 +24,8 @@ func setup(actor: String):
 	if actor in HEROES:
 		scale = Vector3.ONE*0.84
 		pigment.shader = preload("res://src/hero.gdshader")
+		pigment.set_shader_parameter("arcane",actor.begins_with("Aether"))
+		pigment.set_shader_parameter("trim_light",actor not in ["Rogue","RogueF"])
 		var line := ShaderMaterial.new()
 		line.shader = preload("res://src/line.gdshader")
 		pigment.next_pass = line
@@ -72,6 +74,13 @@ func pose(distance: float, dt: float):
 			skeleton.set_bone_pose_position(boot,skeleton.get_bone_pose_position(boot).lerp(base,lift))
 	if kind.begins_with("Aether"):
 		model.position.y = 0.086+0.058*sin(clock*3.0)
+		var mist := skeleton.find_bone("Mist")
+		var crown := skeleton.find_bone("Crown")
+		var spin := Quaternion(Vector3.UP,clock*1.65)
+		skeleton.set_bone_pose_rotation(mist,spin*skeleton.get_bone_rest(mist).basis.get_rotation_quaternion())
+		var pivot := skeleton.get_bone_rest(crown).origin
+		skeleton.set_bone_pose_position(crown,pivot+Vector3(0,.045*sin(clock*3.8),0))
+		skeleton.set_bone_pose_rotation(crown,Quaternion(Vector3.UP,-clock*.86)*skeleton.get_bone_rest(crown).basis.get_rotation_quaternion())
 	model.position.z = -skeleton.get_bone_global_pose(anchor).origin.z
 
 func air_pose(index: int, rotation: Quaternion):
