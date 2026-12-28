@@ -38,12 +38,13 @@ func run(scene):
 	press(scene, KEY_F2)
 	check(hero.rig.kind=="Undead" and hero.kind=="Rogue" and hero.rig.skeleton.get_bone_count()==9 and hero.rig.player.current_animation=="Undead_Locomotion","undead render, rogue logic")
 	press(scene, KEY_F4)
-	check(scene.preview.index==2,"inspect current look")
+	check(scene.preview.HERO_COUNT==22 and scene.preview.HERO_COUNT==hero.rig.HEROES.size() and scene.preview.index==2,"inspect current look")
 	press(scene,KEY_G)
 	check(hero.rig.kind=="UndeadF" and scene.preview.index==3,"switch sex")
-	press(scene,KEY_LEFT)
+	press(scene,KEY_RIGHT)
 	press(scene,KEY_ENTER)
-	check(not scene.preview and hero.rig.kind=="Undead","equip inspected hero")
+	check(not scene.preview and hero.rig.kind=="Elf","equip inspected hero")
+	hero.rig.setup("Undead")
 	press(scene,KEY_F4)
 	for index in range(4,scene.preview.HERO_COUNT+1,2):
 		var form = hero.rig.HEROES[index%scene.preview.HERO_COUNT]
@@ -75,6 +76,11 @@ func run(scene):
 		var boot := bones.find_bone("Boot1")
 		hero.rig.phase = 0.0
 		hero.rig.pose(0.605,0.2)
+		if form.begins_with("Aether"):
+			var initial_y = hero.rig.model.position.y
+			hero.rig.pose(0.0,0.2)
+			check(boot==-1 and arm>=0 and bones.find_bone("Mist")>=0 and not is_equal_approx(initial_y,hero.rig.model.position.y),form+" hovering")
+			continue
 		var swing := bones.get_bone_pose_rotation(arm)*Vector3.DOWN
 		var step_dir := bones.get_bone_pose_rotation(boot)*Vector3.DOWN
 		check(swing.z*step_dir.z<0,form+" opposite swing")

@@ -1,11 +1,12 @@
 extends Node3D
 # In-place Blender cycles. CharacterBody3D drives actual travel.
-const HEROES := ["Rogue", "RogueF", "Undead", "UndeadF", "Elf", "ElfF", "Orc", "OrcF", "Goblin", "GoblinF"]
+const HEROES := ["Rogue", "RogueF", "Undead", "UndeadF", "Elf", "ElfF", "Orc", "OrcF", "Goblin", "GoblinF", "Tauren", "TaurenF", "Troll", "TrollF", "Demon", "DemonF", "Stag", "StagF", "Shark", "SharkF", "Aether", "AetherF"]
 var lean := Vector3.ZERO
 var player: AnimationPlayer
 var skeleton: Skeleton3D
 var model: Node3D
 var anchor: int
+var clock := 0.0
 var phase := 0.0
 var stride := 0.0
 var kind: String
@@ -35,6 +36,7 @@ func setup(actor: String):
 	pose(0.0, 0.0)
 
 func pose(distance: float, dt: float):
+	clock += dt
 	if kind in HEROES:
 		stride = move_toward(stride,1.0 if distance>0.0001 else 0.0,dt*9.0)
 		phase = fposmod(phase+distance/2.42,1.0)
@@ -50,6 +52,14 @@ func pose(distance: float, dt: float):
 			var rest := skeleton.get_bone_rest(i)
 			skeleton.set_bone_pose_position(i,rest.origin.lerp(skeleton.get_bone_pose_position(i),stride))
 			skeleton.set_bone_pose_rotation(i,rest.basis.get_rotation_quaternion().slerp(skeleton.get_bone_pose_rotation(i),stride))
+			var bone := skeleton.get_bone_name(i)
+			if bone in ["Wing1","Wing-1","Fin","Mist"]:
+				var sign_x := -1.0 if bone == "Wing-1" else 1.0
+				var wave := sin(clock * (4.6 if bone.begins_with("Wing") else 3.2))
+				var sway := Quaternion(Vector3.UP,sign_x*wave*0.18*(1.0-stride))
+				skeleton.set_bone_pose_rotation(i,sway*skeleton.get_bone_pose_rotation(i))
+	if kind.begins_with("Aether"):
+		model.position.y = 0.086+0.058*sin(clock*3.0)
 	model.position.z = -skeleton.get_bone_global_pose(anchor).origin.z
 
 # Trail sampled at fixed ground distance. Bend each of the five Grub rings

@@ -9,10 +9,14 @@ func run(scene, movie: bool):
 		scene.get_viewport().get_texture().get_image().save_png("user://room.png")
 	scene.toggle_preview()
 	for i in scene.preview.HERO_COUNT:
+		var desired: String = scene.preview.ACTORS[i][0]
+		var options := OS.get_cmdline_user_args()
+		if quick and options.size()>2 and not options.has(desired):
+			continue
 		if i:
-			scene.preview.select(1)
+			scene.preview.select(i-scene.preview.index)
 		var view = scene.preview
-		var frames := 42 if movie else (4 if quick else 14)
+		var frames := 45 if movie else (4 if quick else 14)
 		for j in frames:
 			view.advance(1.0/30)
 			if movie:
@@ -42,8 +46,7 @@ func run(scene, movie: bool):
 		var wave: int = scene.fight.wave
 		if not saved[wave] and scene.fight.wave_kills==0 and scene.fight.started:
 			saved[wave] = true
-			if wave>0:
-				scene.hero.rig.setup("Elf" if wave==1 else "Orc")
+			scene.hero.rig.setup(["Tauren","DemonF","Shark"][wave])
 			for j in 3:
 				await RenderingServer.frame_post_draw
 			if not movie:
