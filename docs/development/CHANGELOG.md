@@ -1,5 +1,9 @@
 # Единый журнал разработки
 
+## 28.12.2026 · TECH-ENGINE-002 · 0.11.0-godot.1 · REVIEW
+
+[Эксперимент Godot 4.8](TECH-ENGINE-002.md). Четыре рига GLB, модульная комната, коллизии, свет, смешанный бой и экспорт Win64. Изменения изолированы в experiment/godot4.
+
 ## 27.12.2026 · Грибные казематы I–II · 0.11.0-alpha.1 · IN_PROGRESS
 
 [Модели, движение и Blender](https://github.com/Azhconsult/The-Forgotten-Basement/commit/932d8951d40b5f20f937336bf020cbc09f3b3512) и [программная отрисовка для слабых GPU](https://github.com/Azhconsult/The-Forgotten-Basement/commit/a365ba515ec619dbe3d595088854cc53e22665ee). Запущена интеграция TECH-3D-001 на существующей симуляции. В F8 появился смешанный бой, F9 позволяет переключать рендер. Добавлены расовые черты и подготовка фона при приближении к открытой двери. [Запуск, протокол и ограничения](../../migration/reports/volume/README.md).
