@@ -121,6 +121,7 @@ func _ready():
 		capture()
 
 func capture():
+	set_physics_process(false)
 	for i in range(25):
 		await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("user://room.png")
@@ -128,6 +129,12 @@ func capture():
 	for i in range(8):
 		await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("user://zoom.png")
+	for foe in fight.foes.slice(0,3):
+		foe.rig.rotation.y = -0.44
+		inspect_actor(foe,5.0)
+		for i in range(5):
+			await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("user://"+foe.kind+".png")
 	get_tree().quit()
 
 func inspect_actor(actor: Body, zoom: float):

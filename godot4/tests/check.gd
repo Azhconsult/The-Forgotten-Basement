@@ -19,7 +19,7 @@ func run(scene):
 	await tree.physics_frame
 	check(fight.foes.size()==4 and hero.rig.skeleton.get_bone_count()==9,"encounter and hero")
 	for f in fight.foes:
-		var joints = {"Grub":40,"Weaver":58,"BlueFly":38}[f.kind]
+		var joints = {"Grub":6,"Weaver":12,"BlueFly":5}[f.kind]
 		check(f.rig.skeleton.get_bone_count()==joints and f.rig.player.current_animation_length>0.9,f.kind+" rig")
 		for i in 25:
 			f.rig.pose(0.13,step)

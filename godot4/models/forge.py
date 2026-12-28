@@ -111,7 +111,25 @@ def write(s,cycle):
     bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces)); bm.to_mesh(mesh); bm.free()
     for f in mesh.polygons: f.use_smooth=True
     attr=mesh.color_attributes.new(name='Tint',type='BYTE_COLOR',domain='POINT')
-    for data,c in zip(attr.data,s.colors): data.color=c
+    # Bake short-range contact shadows into the painted skin in the bind pose.
+    # Golden-angle hemisphere sampling keeps this independent of render hardware.
+    from mathutils.bvhtree import BVHTree
+    tree=BVHTree.FromPolygons(s.v,[list(face.vertices) for face in mesh.polygons])
+    rays=[]
+    for j in range(24):
+        r=sqrt((j+.5)/24); a=2.39996323*j
+        rays.append(V((r*cos(a),r*sin(a),sqrt(1-r*r))))
+    for vert,data,c in zip(mesh.vertices,attr.data,s.colors):
+        nv=vert.normal
+        if nv.length<.05: data.color=c; continue
+        basis=Z.rotation_difference(nv)
+        pt=vert.co+nv*.003
+        occ=0.
+        for ray in rays:
+            d=tree.ray_cast(pt,basis@ray,.17)[3]
+            if d!=None: occ+=(1-d/.17)
+        f=max(.23,1-1.11*occ/len(rays))
+        data.color=(c[0]*f,c[1]*f**1.25,c[2]*f**.84,1)
     mat=bpy.data.materials.new('Pigment'); mat.use_nodes=True
     tree=mat.node_tree; vc=tree.nodes.new('ShaderNodeVertexColor'); vc.layer_name='Tint'
     bs=tree.nodes.get('Principled BSDF')
@@ -141,5 +159,5 @@ def write(s,cycle):
 if __name__=='__main__':
     sys.modules['forge']=sys.modules[__name__]
     for script in ('scout','brood'):
-        if (folder/(script+'.py')).exists():
+        if (folder/(script+'.py')).exists() and ('--' not in sys.argv or script in sys.argv[sys.argv.index('--')+1:]):
             exec(compile((folder/(script+'.py')).read_text(),script+'.py','exec'),globals().copy())
