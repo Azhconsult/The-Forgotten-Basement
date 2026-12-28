@@ -11,6 +11,12 @@ var camera := Camera3D.new()
 var backdrop := Masonry.new()
 var lights := []
 var props := []
+const EXIT := Vector2(480,134)
+var actors := SubViewport.new()
+
+func resize_actors():
+	actors.size = get_viewport().get_texture().get_size()
+
 var elapsed := 0.0
 var fight := preload("res://src/fight.gd").new()
 var paused := false
@@ -37,8 +43,9 @@ func solid(at: Vector3, extent: Vector3, layer: int):
 func add_prop(key: String,x: int,y: int,width: int):
 	var pos := world(Vector2(x,y))
 	var size := width/UNIT
-	solid(pos,Vector3(size*0.8,2,size*0.68),8)
-	props.append([pos,size*0.55])
+	var footprint := 0.41 if key=="urn" else 0.72 if key=="jar" else 0.8
+	solid(pos,Vector3(size*footprint,2,size*footprint*0.78),8)
+	props.append([pos,size*footprint*0.69])
 	var sprite := Sprite3D.new()
 	sprite.texture = load("res://assets/"+key+".png")
 	sprite.pixel_size = size/sprite.texture.get_width()
@@ -68,15 +75,30 @@ func _ready():
 	shadows.scale = backdrop.scale
 	layer.add_child(shadows)
 	get_tree().process_frame.connect(shadows.queue_redraw)
-	add_child(camera)
+	# Keep the arena on its own canvas even if no light-receiving 3D
+	# surfaces remain after the last kill. Share the original physics world.
+	get_viewport().disable_3d = true
+	actors.transparent_bg = true
+	actors.msaa_3d = Viewport.MSAA_2X
+	actors.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(actors)
+	resize_actors()
+	get_viewport().size_changed.connect(resize_actors)
+	actors.add_child(camera)
+	var composite := TextureRect.new()
+	composite.texture = actors.get_texture()
+	composite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	composite.size = Vector2(1280,720)
+	composite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(composite)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = 540.0/UNIT
 	camera.rotation.x = -asin(PITCH)
 	camera.position = camera.basis.z * 28
 	camera.make_current()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_CANVAS
-	env.background_canvas_max_layer = -1
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color.TRANSPARENT
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("dfdaff")
 	env.ambient_light_energy = 0.65
@@ -88,7 +110,7 @@ func _ready():
 	sun.rotation_degrees = Vector3(-48,-35,0)
 	sun.light_color = Color("ffedcf")
 	sun.light_energy = 1.25
-	for x in [404, 556, 480]:
+	for x in [365, 595, 480]:
 		var lamp := OmniLight3D.new()
 		lamp.light_color = Color("ffad54")
 		lamp.position = world(Vector2(x,137))+Vector3.UP*1.9
@@ -99,11 +121,10 @@ func _ready():
 		solid(world(Vector2(x,270)),Vector3(1,3,20),1)
 	for y in [101,489]:
 		solid(world(Vector2(480,y)),Vector3(26,3,1),1)
-	solid(world(Vector2(79,281)),Vector3(1.25,3,4.6),1)
 	add_prop("stone",215,165,61)
-	add_prop("urn",295,157,44)
+	add_prop("urn",301,174,103)
 	add_prop("crystals",382,167,63)
-	add_prop("jar",578,398,49)
+	add_prop("jar",578,402,83)
 	add_prop("stone",745,399,62)
 	hero = spawn("Rogue",Vector2(550,278),7,5.6,0.36)
 	fight.setup(self)

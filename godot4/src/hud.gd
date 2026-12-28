@@ -75,9 +75,9 @@ func _draw():
 		panel(46,487,868,37)
 		label_at("WASD   Ходьба      Стрелки или ЛКМ   Атака      Shift   Рывок      P   Пауза      F2   Облик      F4   Осмотр      F10   Полный экран",480,511,14)
 	elif scene.backdrop.cleared:
-		label_at("Выйдите через ворота слева",480,510,17,GOLD)
-		draw_line(Vector2(141,283),Vector2(104,283),GOLD,4)
-		draw_colored_polygon(PackedVector2Array([Vector2(92,283),Vector2(109,274),Vector2(109,292)]),GOLD)
+		label_at("Выйдите через ворота под черепом",480,510,17,GOLD)
+		draw_line(Vector2(480,155),Vector2(480,128),GOLD,4)
+		draw_colored_polygon(PackedVector2Array([Vector2(480,115),Vector2(471,130),Vector2(489,130)]),GOLD)
 	if scene.paused or fight.outcome != "":
 		draw_rect(Rect2(0,0,960,540),Color(0.06,0.04,0.09,0.53))
 		panel(285,204,390,132)

@@ -154,5 +154,5 @@ func tick(dt: float,move: Vector3,aim: Vector3,dash: bool):
 		room.backdrop.queue_redraw()
 		shots.clear()
 		patches.clear()
-	if hero.hp > 0 and room.backdrop.cleared and hero.position.distance_to(room.world(Vector2(111,282)))<1.38:
+	if hero.hp > 0 and room.backdrop.cleared and hero.position.distance_to(room.world(room.EXIT))<1.38:
 		outcome = "won"

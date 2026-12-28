@@ -48,4 +48,18 @@ func run(scene, movie: bool):
 				scene.fight.tick(1.0/60,move,aim,i==30 and j==0)
 				scene.lights[2].position = scene.hero.position+Vector3(-1,1.9,0.5)
 			await RenderingServer.frame_post_draw
+	else:
+		# Regression: after the last shaded foe disappears the backdrop must remain.
+		for foe in scene.fight.foes:
+			foe.free()
+		scene.fight.foes.clear()
+		scene.fight.tick(1.0/60,Vector3.LEFT,Vector3.ZERO,false)
+		for j in 5:
+			await RenderingServer.frame_post_draw
+		var frame = scene.get_viewport().get_texture().get_image()
+		frame.save_png("user://clear.png")
+		if frame.get_pixel(frame.get_width()/3,frame.get_height()/2).r < 0.18:
+			push_error("Missing floor after clear")
+			scene.get_tree().quit(1)
+			return
 	scene.get_tree().quit()

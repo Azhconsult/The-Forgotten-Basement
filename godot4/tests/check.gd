@@ -91,7 +91,7 @@ func run(scene):
 		var aim := Vector3.ZERO
 		var move := Vector3.ZERO
 		if fight.foes.is_empty():
-			move = hero.position.direction_to(scene.world(Vector2(111,282)))
+			move = hero.position.direction_to(scene.world(scene.EXIT))
 		else:
 			var best := INF
 			for foe in fight.foes:

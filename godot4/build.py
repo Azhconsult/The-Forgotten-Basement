@@ -18,10 +18,8 @@ Path('assets').mkdir(exist_ok=True)
 for actor in ('Rogue','Undead','BlueFly','Weaver','Grub'):
     source = root/'models'/f'{actor}.glb'
     stage(source)
-for sprite in 'floor0 north0 south0 west0 east0 sw0 se0 side sideShut sideOpen bottom stone crystals jar urn'.split():
+for sprite in 'floor0 north0 south0 west0 east0 sw0 se0 topShut ring cuffs caps moss bottom stone crystals jar urn'.split():
     stage(art/'casemates/sprites'/f'{sprite}.png')
-for gate in ('bossClosed', 'bossSide'):
-    stage(art/'casemates/thresholds/frames'/f'{gate}.png')
 run('--import')
 if '--prepare' in sys.argv:
     sys.exit(0)
