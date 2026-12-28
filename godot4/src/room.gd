@@ -136,6 +136,9 @@ func _ready():
 	interface.layer = 2
 	add_child(interface)
 	interface.add_child(hud)
+	if "--flight" in OS.get_cmdline_user_args():
+		await preload("res://tests/flight_demo.gd").run(self)
+		return
 	if "--chase" in OS.get_cmdline_user_args():
 		await preload("res://tests/chase.gd").capture(self)
 		return
@@ -228,6 +231,7 @@ func _unhandled_key_input(event):
 			next = current ^ 1
 		var form: String = Inspection.Rig.HEROES[next]
 		hero.rig.setup(form)
+		fight.flight.select(self)
 		if hero.hurt>0:
 			hero.rig.model.find_children("*","MeshInstance3D",true,false)[0].material_overlay = hero.flash
 		if equip:
@@ -250,6 +254,10 @@ func _unhandled_key_input(event):
 				preview.moving = not preview.moving
 		return
 	match key:
+		KEY_E:
+			if not paused and fight.outcome=="" and fight.flight.activate(self):
+				fight.started = true
+				fight.burst(hero.position,Color("ff9762"),14)
 		KEY_F3:
 			show_fps = not show_fps
 		KEY_F10,KEY_F11:

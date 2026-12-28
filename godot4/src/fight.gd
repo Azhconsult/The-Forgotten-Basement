@@ -2,6 +2,7 @@ extends RefCounted
 const Body = preload("res://src/body.gd")
 const Routes = preload("res://src/routes.gd")
 var routes := {}
+var flight := preload("res://src/flight.gd").new()
 var room
 var hero: Body
 var foes: Array[Body] = []
@@ -24,6 +25,7 @@ var wave_kills := 0
 func setup(scene, selected: int=0):
 	room = scene
 	hero = scene.hero
+	flight.select(room)
 	rng.seed = 29
 	mode = selected
 	wave = maxi(0,selected-1)
@@ -47,10 +49,11 @@ func launch():
 func shoot(owner: Body, dir: Vector3):
 	var kind := owner.kind
 	var speed := 15.5 if kind == "Rogue" else (6.25 if kind=="Weaver" else 7.15)
-	shots.append({"pos":owner.position,"vel":dir*speed,"kind":kind,"life":2.5})
+	shots.append({"pos":owner.position,"vel":dir*speed,"kind":kind,"life":2.5,"air":kind=="Rogue" and flight.airborne})
 	owner.cooldown = 0.21 if kind == "Rogue" else (2.38 if kind=="Weaver" else 1.87)
 
 func control(dt: float, move: Vector3, aim: Vector3, dash: bool):
+	flight.tick(room,dt)
 	if not move.is_zero_approx() or not aim.is_zero_approx() or dash:
 		started = true
 	if dash and hero.dash_cd <= 0:
@@ -128,6 +131,8 @@ func advance_shots(dt: float):
 		var friendly: bool = shot.kind == "Rogue"
 		var dest: Vector3 = shot.pos+shot.vel*dt
 		var mask := 13 if friendly else 11
+		if shot.get("air",false) or (not friendly and flight.airborne):
+			mask &= ~8
 		var query := PhysicsRayQueryParameters3D.create(shot.pos,dest,mask)
 		query.hit_from_inside = true
 		var impact := space.intersect_ray(query)
@@ -177,7 +182,7 @@ func tick(dt: float,move: Vector3,aim: Vector3,dash: bool):
 		patch.life -= dt
 		if patch.life <= 0:
 			patches.erase(patch)
-		elif hero.position.distance_to(patch.pos)<1.02 and hero.dash<=0:
+		elif not flight.airborne and hero.position.distance_to(patch.pos)<1.02 and hero.dash<=0:
 			hero.slow = 0.18
 	for foe in foes:
 		enemy_step(foe,dt)

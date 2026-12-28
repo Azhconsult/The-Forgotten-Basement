@@ -161,6 +161,7 @@ func run(scene):
 	print("marathon ",fight.outcome," hp ",scene.hero.hp," time ",fight.time," kills ",fight.kills)
 	check(fight.kills==21 and fight.outcome=="won","three waves and north exit")
 	await preload("res://tests/chase.gd").run(scene,self)
+	await preload("res://tests/flight_check.gd").run(scene,self)
 	print("ENGINE002_TESTS ",failures)
 	tree.quit(1 if failures>0 else 0)
 

@@ -17,7 +17,15 @@ func _draw():
 		shadow(scene.screen(prop[0]),prop[1]*25)
 	for actor in scene.get_children():
 		if actor is CharacterBody3D:
-			shadow(scene.screen(actor.position),actor.radius*48)
+			var point: Vector2 = scene.screen(actor.position)
+			shadow(point,actor.radius*48*(1.0+.19*actor.rig.lift))
+			if actor==scene.hero and actor.rig.lift>0:
+				draw_set_transform(point,0,Vector2(1,.54))
+				var color := Color("87deff") if scene.fight.flight.mode==2 else Color("ffb260")
+				color.a = .76*actor.rig.lift
+				for i in 3:
+					var t: float = actor.age*1.6+i*TAU/3
+					draw_arc(Vector2.ZERO,20.0,t,t+1.4,14,color,2,true)
 
 func shadow(pos: Vector2, width: float):
 	draw_set_transform(pos,0,Vector2(1,0.5))

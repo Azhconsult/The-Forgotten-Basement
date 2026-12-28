@@ -1,6 +1,7 @@
 extends Node3D
 # In-place Blender cycles. CharacterBody3D drives actual travel.
 const HEROES := ["Rogue", "RogueF", "Undead", "UndeadF", "Elf", "ElfF", "Orc", "OrcF", "Goblin", "GoblinF", "Tauren", "TaurenF", "Troll", "TrollF", "Demon", "DemonF", "Stag", "StagF", "Shark", "SharkF", "Aether", "AetherF"]
+var lift := 0.0
 var lean := Vector3.ZERO
 var player: AnimationPlayer
 var skeleton: Skeleton3D
@@ -58,9 +59,25 @@ func pose(distance: float, dt: float):
 				var wave := sin(clock * (4.6 if bone.begins_with("Wing") else 3.2))
 				var sway := Quaternion(Vector3.UP,sign_x*wave*0.18*(1.0-stride))
 				skeleton.set_bone_pose_rotation(i,sway*skeleton.get_bone_pose_rotation(i))
+	if lift>0 and kind.begins_with("Demon"):
+		for side in [-1,1]:
+			var wing := skeleton.find_bone("Wing"+str(side))
+			var boot := skeleton.find_bone("Boot"+str(side))
+			var beat := clock*9.5
+			var turn := Quaternion(Vector3.UP,side*(.29+.48*sin(beat)))
+			var flap := Quaternion(Vector3.FORWARD,side*(.16+.38*cos(beat)))
+			air_pose(wing,turn*flap)
+			air_pose(boot,Quaternion(Vector3.RIGHT,.65+.12*side+.05*sin(beat)))
+			var base := skeleton.get_bone_rest(boot).origin
+			skeleton.set_bone_pose_position(boot,skeleton.get_bone_pose_position(boot).lerp(base,lift))
 	if kind.begins_with("Aether"):
 		model.position.y = 0.086+0.058*sin(clock*3.0)
 	model.position.z = -skeleton.get_bone_global_pose(anchor).origin.z
+
+func air_pose(index: int, rotation: Quaternion):
+	var current := skeleton.get_bone_pose_rotation(index)
+	var rest := skeleton.get_bone_rest(index).basis.get_rotation_quaternion()
+	skeleton.set_bone_pose_rotation(index,current.slerp(rotation*rest,lift))
 
 # Trail sampled at fixed ground distance. Bend each of the five Grub rings
 # around the path, retaining the longitudinal compression from the GLB.

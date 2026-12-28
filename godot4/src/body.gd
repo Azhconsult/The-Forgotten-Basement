@@ -75,5 +75,6 @@ func walk(dt: float, movement: Vector3, aim: Vector3):
 		rig.tilt((position-from)/(speed*dt) if dash<=0 else Vector3.ZERO,dt)
 	if kind == "Grub":
 		rig.follow_path()
-	rig.position.y = 0.11*sin(age*7.0) if kind == "BlueFly" else 0.0
+	if kind == "BlueFly":
+		rig.position.y = 0.11*sin(age*7.0)
 	rig.rotation.x = 0.35 if dash > 0 else 0.0

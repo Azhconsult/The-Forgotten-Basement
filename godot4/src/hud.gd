@@ -25,6 +25,12 @@ func _draw():
 		var view = scene.preview
 		panel(290,14,380,42)
 		label_at("%02d / %02d    ·    %s" % [view.index+1,view.ACTORS.size(),view.ACTORS[view.index][1]],480,42,18,GOLD)
+		if view.rig.kind.begins_with("Aether") or view.rig.kind.begins_with("Demon"):
+			var innate: bool = view.rig.kind.begins_with("Aether")
+			panel(40,232,218,78)
+			label_at("Эфирный полёт" if innate else "Взмах крыльев",149,258,17,BLUE if innate else GOLD)
+			label_at("Расовая способность" if innate else "Классовая способность",149,280,13)
+			label_at("Действует постоянно" if innate else "E в бою   ·   4 с / 8 с",149,299,13)
 		panel(47,485,866,39)
 		var action := "Стоп" if view.moving else "Пуск"
 		var camera_hint := "W S  Наклон     G  Пол     Enter  Выбрать     " if view.index<view.HERO_COUNT else ""
@@ -39,6 +45,8 @@ func _draw():
 			draw_rect(Rect2(at+Vector2.ONE,Vector2(32.0*enemy.hp/enemy.max_hp,3)),Color("ff8456"))
 	for p in fight.shots:
 		var xy := Vector2(scene.screen(p.pos))-Vector2(0,16)
+		if p.get("air",false):
+			xy.y -= 24.0*clampf((p.life-2.22)/.28,0,1)
 		var d := Vector2(p.vel.x,p.vel.z*0.755).normalized()
 		var tint := GOLD if p.kind=="Rogue" else (BLUE if p.kind=="Weaver" else Color("fe6072"))
 		draw_line(xy-d*18,xy,Color(tint,0.37),5,true)
@@ -65,6 +73,24 @@ func _draw():
 			draw_circle(pos-Vector2(4,3),1.6,IVORY)
 	draw_rect(Rect2(24,43,151,5),Color("53405b"))
 	draw_rect(Rect2(24,43,151*clampf(1-hero.dash_cd/1.15,0,1),5),BLUE)
+	var flight = fight.flight
+	if flight.mode!=flight.GROUND:
+		var passive: bool = flight.mode==flight.AETHER
+		var text := "Эфирный полёт" if passive else "E   Взлететь"
+		var ratio := 1.0
+		var accent := BLUE if passive else GOLD
+		if not passive and flight.airborne:
+			text = "Полёт   %.1f с" % flight.remaining
+			ratio = flight.remaining/flight.DURATION
+			if ratio<.25:
+				accent = Color("ff8356")
+		elif not passive and flight.cooldown>0:
+			text = "Взлёт через %.1f с" % flight.cooldown
+			ratio = 1.0-flight.cooldown/flight.RECOVERY
+		panel(198,10,176,48)
+		label_at(text,286,34,14,accent)
+		draw_rect(Rect2(210,43,152,5),Color("53405b"))
+		draw_rect(Rect2(210,43,152*ratio,5),accent)
 	panel(718,10,230,38)
 	var wave_name: String = fight.Waves.NAMES[fight.wave]
 	var number := "%d/3" % (fight.wave+1) if fight.mode==0 else "№ %d" % fight.mode
