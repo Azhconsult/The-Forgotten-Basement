@@ -1,0 +1,49 @@
+name: Casemates Godot Win64
+on:
+  push:
+    branches: [experiment/godot4]
+    paths: ['godot4/**', '.github/workflows/godot4-windows.yml', 'migration/art/volume/**', 'migration/art/casemates/**']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            godot4
+            migration/art/volume
+            migration/art/casemates/sprites
+            migration/art/casemates/thresholds/frames
+      - name: Install verified Godot 4.8 and matching release template
+        shell: pwsh
+        run: |
+          function Get-GodotArchive($suffix, $hash) {
+            $archive = "$env:RUNNER_TEMP\$suffix"
+            curl.exe -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_$suffix" -o $archive
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash $archive -Algorithm SHA512).Hash -ne $hash) { throw "Invalid $suffix" }
+            return $archive
+          }
+          $editor = Get-GodotArchive 'win64.exe.zip' '77434f7784af1cdec189904028a8ba1fe491c101d95eed480f9fe09d960eb33c06bd1115b03f5ad70a644315973b869296eb1cc9b8be45940b0acce4a0dd9b7a'
+          Expand-Archive $editor "$env:RUNNER_TEMP\editor"
+          "GODOT=$env:RUNNER_TEMP\editor\Godot_v4.8-stable_win64_console.exe" >> $env:GITHUB_ENV
+          $templates = Get-GodotArchive 'export_templates.tpz' '1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307'
+          $dst = "$env:APPDATA\Godot\export_templates\4.8.stable"
+          New-Item -ItemType Directory -Force $dst
+          7z e $templates "-o$dst" templates/windows_release_x86_64.exe templates/windows_release_x86_64_console.exe templates/version.txt
+      - run: python godot4/build.py
+      - name: Play through the exported Windows executable
+        shell: pwsh
+        run: |
+          $log = "$env:RUNNER_TEMP\casemates.log"
+          $p = Start-Process godot4/out/Casemates.exe -ArgumentList "--headless --fixed-fps 60 --log-file $log -- --check" -Wait -PassThru
+          Get-Content $log
+          if ($p.ExitCode -ne 0 -or !(Select-String -Quiet -Path $log -Pattern 'ENGINE002_TESTS 0')) { throw 'Win64 smoke failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Casemates-Godot4-win64
+          path: godot4/out/Casemates-Godot4-win64.zip
+          if-no-files-found: error
