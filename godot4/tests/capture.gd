@@ -2,6 +2,7 @@ extends RefCounted
 
 func run(scene, movie: bool):
 	scene.set_physics_process(false)
+	var quick := "--portraits" in OS.get_cmdline_user_args()
 	for i in 30:
 		await RenderingServer.frame_post_draw
 	if not movie:
@@ -11,7 +12,7 @@ func run(scene, movie: bool):
 		if i:
 			scene.preview.select(1)
 		var view = scene.preview
-		var frames := 68 if movie else 14
+		var frames := 42 if movie else (4 if quick else 14)
 		for j in frames:
 			view.advance(1.0/30)
 			if movie:
@@ -21,13 +22,16 @@ func run(scene, movie: bool):
 			await RenderingServer.frame_post_draw
 		if not movie:
 			scene.get_viewport().get_texture().get_image().save_png("user://"+view.rig.kind+".png")
-			if i<scene.preview.HERO_COUNT:
+			if not quick:
 				for angle in [0,90,180]:
 					view.rig.rotation.y = deg_to_rad(angle)
 					await RenderingServer.frame_post_draw
 					await RenderingServer.frame_post_draw
 					scene.get_viewport().get_texture().get_image().save_png("user://"+view.rig.kind+str(angle)+".png")
 				view.rig.rotation.y = -0.38
+	if quick:
+		scene.get_tree().quit()
+		return
 	scene.toggle_preview()
 	# Repeat the tested playthrough with the actual simulation and render each wave.
 	var saved := [false,false,false]

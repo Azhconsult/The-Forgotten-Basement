@@ -38,17 +38,30 @@ func run(scene):
 	press(scene, KEY_F2)
 	check(hero.rig.kind=="Undead" and hero.kind=="Rogue" and hero.rig.skeleton.get_bone_count()==9 and hero.rig.player.current_animation=="Undead_Locomotion","undead render, rogue logic")
 	press(scene, KEY_F4)
-	check(scene.preview.index==1,"inspect current look")
-	for form in ["Elf","Orc","Goblin","Rogue"]:
+	check(scene.preview.index==2,"inspect current look")
+	press(scene,KEY_G)
+	check(hero.rig.kind=="UndeadF" and scene.preview.index==3,"switch sex")
+	press(scene,KEY_LEFT)
+	press(scene,KEY_ENTER)
+	check(not scene.preview and hero.rig.kind=="Undead","equip inspected hero")
+	press(scene,KEY_F4)
+	for index in range(4,scene.preview.HERO_COUNT+1,2):
+		var form = hero.rig.HEROES[index%scene.preview.HERO_COUNT]
 		press(scene,KEY_F2)
 		check(hero.rig.kind==form and scene.preview.rig.kind==form,"cycle "+form)
 	check(scene.preview.index==0 and hero.rig.kind=="Rogue","return to human")
-	for key in [KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_SPACE,KEY_ESCAPE]:
+	var keys := []
+	keys.resize(scene.preview.ACTORS.size())
+	keys.fill(KEY_LEFT)
+	keys.append_array([KEY_SPACE,KEY_ESCAPE])
+	for key in keys:
 		press(scene,key)
 		if scene.preview:
 			scene._physics_process(step)
 			var view = scene.preview
 			var surfaces = view.rig.model.find_children("*","MeshInstance3D",true,false)
+			if view.index<view.HERO_COUNT:
+				check(view.rig.kind==hero.rig.HEROES[view.index],"roster "+view.rig.kind)
 			check(not hero.visible and surfaces.size()==1 and surfaces[0].mesh.get_surface_count()==1 and view.rig.phase>0,view.rig.kind+" preview")
 			if key==KEY_SPACE:
 				var phase = view.rig.phase

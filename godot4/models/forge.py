@@ -158,6 +158,6 @@ def write(s,cycle):
     print(s.name,len(s.v),'verts',len(s.bones),'joints')
 if __name__=='__main__':
     sys.modules['forge']=sys.modules[__name__]
-    for script in ('scout','brood'):
+    for script in ('scout','brood','kin'):
         if (folder/(script+'.py')).exists() and ('--' not in sys.argv or script in sys.argv[sys.argv.index('--')+1:]):
             exec(compile((folder/(script+'.py')).read_text(),script+'.py','exec'),globals().copy())

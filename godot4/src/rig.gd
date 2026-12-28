@@ -1,6 +1,6 @@
 extends Node3D
 # In-place Blender cycles. CharacterBody3D drives actual travel.
-const HEROES := ["Rogue","Undead","Elf","Orc","Goblin"]
+const HEROES := ["Rogue", "RogueF", "Undead", "UndeadF", "Elf", "ElfF", "Orc", "OrcF", "Goblin", "GoblinF"]
 var lean := Vector3.ZERO
 var player: AnimationPlayer
 var skeleton: Skeleton3D

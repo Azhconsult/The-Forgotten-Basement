@@ -15,8 +15,7 @@ def stage(src):
         shutil.copyfile(src, target)
 
 Path('assets').mkdir(exist_ok=True)
-for actor in ('Rogue','Undead','Elf','Orc','Goblin','BlueFly','Weaver','Grub'):
-    source = root/'models'/f'{actor}.glb'
+for source in sorted((root/'models').glob('*.glb')):
     stage(source)
 for sprite in 'floor0 north0 south0 west0 east0 sw0 se0 topShut ring cuffs caps moss bottom stone crystals jar urn'.split():
     stage(art/'casemates/sprites'/f'{sprite}.png')

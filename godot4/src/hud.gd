@@ -23,12 +23,12 @@ func label_at(txt, x,y,size=14,color=IVORY):
 func _draw():
 	if scene.preview:
 		var view = scene.preview
-		panel(345,14,270,42)
+		panel(290,14,380,42)
 		label_at("%02d / %02d    ·    %s" % [view.index+1,view.ACTORS.size(),view.ACTORS[view.index][1]],480,42,18,GOLD)
 		panel(47,485,866,39)
 		var action := "Стоп" if view.moving else "Пуск"
-		var camera_hint := "W S  Наклон       " if view.index<view.HERO_COUNT else ""
-		label_at("← →  Модель       F2  Сменить героя       A D  Поворот       %sПробел  %s       Esc  К бою" % [camera_hint,action],480,510,14)
+		var camera_hint := "W S  Наклон     G  Пол     Enter  Выбрать     " if view.index<view.HERO_COUNT else ""
+		label_at("← →  Модель     A D  Поворот     %sПробел  %s       Esc  К бою" % [camera_hint,action],480,510,14)
 		return
 	var fight = scene.fight
 	var hero = scene.hero
@@ -85,7 +85,7 @@ func _draw():
 				draw_line(Vector2(x-68,495),Vector2(x+68,495),GOLD,1.3)
 			var title: String = "Три волны" if i==0 else fight.Waves.NAMES[i-1]
 			label_at("%d   %s"%[i,title],x,489,15,GOLD if i==fight.mode else IVORY)
-		label_at("WASD   Ходьба      Стрелки или ЛКМ   Атака      Shift   Рывок      P   Пауза      F2   Облик      F4   Осмотр      F10   Полный экран",480,517,14)
+		label_at("WASD  Ход     Стрелки / ЛКМ  Атака     Shift  Рывок     P  Пауза     F2  Раса     G  Пол     F4  Осмотр     F10  Экран",480,517,14)
 	elif scene.backdrop.cleared:
 		panel(280,483,400,40)
 		label_at("Выйдите через ворота под черепом",480,509,17,GOLD)

@@ -8,9 +8,9 @@ def block(s,c,p,r,curve=.61,R=I,n=14,m=9):
         return V(tuple(math.copysign(abs(q/r[i])**curve*r[i],q) for i,q in enumerate(pt)))
     s.egg(c,p,r,R,n,m,.20,soft)
 
-def build(kind):
+def build(kind,female=False):
     dead=kind=='Undead'
-    s=Skin(kind)
+    s=Skin(kind+("F" if female else ""))
     E,T,B=s.egg,s.tube,s.band
     skin={'Undead':'c5be96','Elf':'ffba71','Orc':'a5aa48','Goblin':'bec954'}.get(kind,'ffbc78')
     coat='8c5336' if dead else 'edc88d'
@@ -77,17 +77,19 @@ def build(kind):
         T('4a2820',[h-.27*a,h+.04*a],.041)
         T('e69a27',[h-.14*edge,h,h+.14*edge],[.031,.048,.031],8)
         T('f4e3c9',[h+.019*a,h+.07*a,h+.32*a,h+.49*a+edge*.025],[.074,.095,.082,.003],4,.31,edge,[.56,1,1.12,1.5])
-    head(s,dead,skin)
+    head(s,dead,skin,female)
     # Allometry in authored Y-up space, including the attachment pivots.
-    if kind in ('Orc','Elf','Goblin','Undead'):
+    if female or kind in ('Orc','Elf','Goblin','Undead'):
         width,height,depth,head_scale={
-            'Orc':(1.19,1.05,1.11,1.12),'Elf':(.90,1.04,.93,.97),
+            'Rogue':(1.,1.,1.,1.),'Orc':(1.19,1.05,1.11,1.12),'Elf':(.90,1.04,.93,.97),
             'Goblin':(.81,.79,.87,.96),'Undead':(.94,1.,.96,.98)}[kind]
+        if female:
+            width*=.87; depth*=.94; height*=.946; head_scale*=.96
         def shape(p,part):
-            if part=='Head':
+            if part in ('Head','Pony'):
                 return V((p.x*head_scale,(p.y-1.712)*head_scale+1.712*height,p.z*head_scale))
             if part.startswith('Arm') and kind=='Orc':
-                return V((p.x*1.25,1.48*height+(p.y-1.48)*1.18,p.z*1.18))
+                return V((p.x*(1.06 if female else 1.25),1.48*height+(p.y-1.48)*(1.02 if female else 1.18),p.z*1.18))
             return V((p.x*width,p.y*height,p.z*depth))
         for key,(pivot,ids) in s.bones.items():
             s.bones[key]=(shape(pivot,key),ids)
@@ -95,13 +97,13 @@ def build(kind):
                 s.v[i]=C@shape(C.inverted()@s.v[i],key)
     write(s,motion)
 
-def head(s,dead,skin):
+def head(s,dead,skin,female=False):
     E,T=s.egg,s.tube
-    kind=s.name
+    kind=s.name.removesuffix("F")
     s.joint('Head',(0,1.712,0))
     s.frame((0,1.992,0),rot(-.31))
     block(s,skin,(0,.009,.05),(.359,.337,.327),.78,n=32,m=20)
-    block(s,'442725',(0,.112,-.096),(.408,.365,.36),.79,n=24,m=16)
+    block(s,'bb8058' if female and dead else '442725',(0,.112,-.096),(.408,.365,.36),.79,n=24,m=16)
     for k in sides:
         if kind in ('Elf','Orc','Goblin'):
             span,tip,inner={'Elf':(.69,.149,'dd7d42'),'Orc':(.527,.163,'737338'),
@@ -135,6 +137,9 @@ def head(s,dead,skin):
             T('614437',[p,p+d],.012,7)
             for u in [.22,.69]:
                 T('614437',[p+u*d-cross*.5,p+u*d+cross*.5],.011,7)
+    if female:
+        pony(s,kind)
+        return
     # Sculpted swept locks. Keep each stroke broad near the part and curl the tip.
     main={'Undead':'513937','Goblin':'633c2c','Orc':'442625','Elf':'643a2b'}.get(kind,'713e2e')
     def lock(pts,widths,c=main,axis=Y,depth=.68):
@@ -176,6 +181,25 @@ def head(s,dead,skin):
         return
     lock([(.028,.387,.221),(-.106,.358,.32),(-.252,.281,.335),(-.372,.237,.274),(-.535,.274,.221),(-.6,.367,.191)],[.084,.126,.135,.105,.06,.004],main)
 
+def pony(s,kind):
+    # C09 plates 2/4/6/8/10. Tie pivots separately from the fringe.
+    hair={'Rogue':'6e3924','Undead':'ffdfa6','Goblin':'512d29','Orc':'512127','Elf':'763e28'}[kind]
+    tie='ffb132' if kind in ('Elf','Rogue','Undead') else 'db4825'
+    T=s.tube
+    T(hair,[(.18,.21,.23),(.07,.328,.307),(-.079,.282,.374),(-.25,.182,.345),(-.4,.175,.256),(-.492,.237,.139)],[.122,.141,.129,.114,.079,.006],12,.89,Y)
+    T(hair,[(.041,.258,.205),(.242,.303,.251),(.347,.165,.191),(.386,.0,.184),(.392,-.142,.214),(.317,-.266,.256)],[.123,.125,.089,.059,.046,.006],12,.83,X)
+    T(hair,[(-.277,.18,.232),(-.354,.08,.189),(-.373,-.053,.183),(-.329,-.185,.173)],[.085,.054,.04,.004],10)
+    for k in sides:
+        T(hair,[(k*.318,.069,.119),(k*.308,.28,-.04),(k*.21,.362,-.199),(0,.373,-.323)],[.093,.138,.14,.121],12)
+        if kind=='Goblin':
+            T('ffc745',[(k*.438+.053*cos(j*tau/14),-.159+.056*sin(j*tau/14),.09) for j in range(15)],.016,6)
+    s.egg(tie,(0,.382,-.329),(.157,.162,.148))
+    s.joint("Pony",(0,2.25,-.43))
+    s.frame((0,1.992,0),rot(-.31))
+    for k in [-1,0,1]:
+        T(hair,[(0,.4,-.342),(k*.129,.505,-.506),(k*.201,.373,-.708),(k*.193,.113,-.785),(k*.238,-.04,-.846),(k*.285,.009,-.933)],[.115,.145,.158,.121,.064,.005],12,.88,X)
+    T(hair,[(0,.437,-.44),(-.052,.608,-.599),(-.167,.531,-.726),(-.241,.449,-.793)],[.143,.106,.081,.002],11)
+
 def motion(key,t):
     b=.028*(1-cos(2*t))
     if key.startswith('Boot'):
@@ -189,10 +213,13 @@ def motion(key,t):
     if key.startswith('Arm'):
         k=-1 if '-' in key else 1
         return (0,b,0),rot(-.59*k*sin(t),.075*sin(t),k*.045*cos(2*t))
+    if key=='Pony':return (0,b,0),rot(.12*sin(t*2+.38),.22*sin(t-.7),0)
     if key=='Tails':return (0,b,0),rot(-.27+.18*cos(2*t),.25*sin(t))
     if key=='Root':return (0,0,0),I
     return (0,b,0),rot(0,.1*sin(t) if key!='Head' else .035*sin(t),.037*sin(t))
-for character in ('Rogue','Undead','Elf','Orc','Goblin'):
-    if character=='Rogue' and 'keep-human' in sys.argv:
-        continue
-    build(character)
+if not globals().get("definitions_only"):
+    for character in ('Rogue','Undead','Elf','Orc','Goblin'):
+        if 'women' in sys.argv:
+            build(character,True)
+        elif not (character=='Rogue' and 'keep-human' in sys.argv):
+            build(character)

@@ -216,16 +216,23 @@ func _unhandled_key_input(event):
 	if not event.pressed or event.echo:
 		return
 	var key = event.physical_keycode
-	if key == KEY_F2:
+	var equip: bool = key == KEY_ENTER and preview != null and preview.index < Inspection.HERO_COUNT
+	if key in [KEY_F2, KEY_G] or equip:
 		var current := Inspection.Rig.HEROES.find(hero.rig.kind)
 		if preview and preview.index<Inspection.HERO_COUNT:
 			current = preview.index
-		var next := (current+1)%Inspection.HERO_COUNT
+		var next := current
+		if key == KEY_F2:
+			next = (current+2)%Inspection.HERO_COUNT
+		elif key == KEY_G:
+			next = current ^ 1
 		var form: String = Inspection.Rig.HEROES[next]
 		hero.rig.setup(form)
 		if hero.hurt>0:
 			hero.rig.model.find_children("*","MeshInstance3D",true,false)[0].material_overlay = hero.flash
-		if preview:
+		if equip:
+			toggle_preview()
+		elif preview:
 			preview.select(next-preview.index)
 		return
 	if key == KEY_F4 and not event.alt_pressed:
