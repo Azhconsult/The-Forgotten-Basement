@@ -18,6 +18,7 @@ func press(scene, key):
 func run(scene):
 	scene.set_physics_process(false)
 	var tree = scene.get_tree()
+	press(scene,KEY_1)
 	var hero = scene.hero
 	var fight = scene.fight
 	var step := 1.0/60
@@ -119,6 +120,27 @@ func run(scene):
 	hero.hit(99,Vector3.ZERO)
 	fight.tick(step,Vector3.ZERO,Vector3.ZERO,false)
 	check(fight.outcome=="lost","defeat takes precedence")
+	press(scene,KEY_2)
+	check(scene.fight.mode==2 and scene.fight.foes.size()==9 and scene.hero.rig.kind=="Undead","select brood and keep form")
+	press(scene,KEY_3)
+	check(scene.fight.mode==3 and scene.fight.foes.size()==8,"select swarm")
+	press(scene,KEY_0)
+	fight = scene.fight
+	var seen := -1
+	for i in 3600:
+		if fight.wave!=seen:
+			seen = fight.wave
+			print("wave ",seen+1," hp ",scene.hero.hp," kills ",fight.kills)
+			check(fight.foes.size()==fight.Waves.COUNTS[seen] and not scene.backdrop.cleared,"wave size and lock")
+			if seen>0:
+				for f in fight.foes:
+					check(f.position.distance_to(scene.hero.position)>=3.49,"spawn safe")
+		if fight.outcome!="":
+			break
+		preload("res://tests/pilot.gd").tick(scene,step)
+		await tree.physics_frame
+	print("marathon ",fight.outcome," hp ",scene.hero.hp," time ",fight.time," kills ",fight.kills)
+	check(fight.kills==21 and fight.outcome=="won","three waves and north exit")
 	print("ENGINE002_TESTS ",failures)
 	tree.quit(1 if failures>0 else 0)
 

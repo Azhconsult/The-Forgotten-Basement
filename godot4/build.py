@@ -20,6 +20,7 @@ for actor in ('Rogue','Undead','Elf','Orc','Goblin','BlueFly','Weaver','Grub'):
     stage(source)
 for sprite in 'floor0 north0 south0 west0 east0 sw0 se0 topShut ring cuffs caps moss bottom stone crystals jar urn'.split():
     stage(art/'casemates/sprites'/f'{sprite}.png')
+stage(art/'casemates/thresholds/frames/stairs.png')
 run('--import')
 if '--prepare' in sys.argv:
     sys.exit(0)

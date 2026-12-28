@@ -43,6 +43,7 @@ func _draw():
 		# Retain the same headstone and banners as the portcullis rises.
 		var opening := PackedVector2Array([Vector2(443,105),Vector2(443,67),Vector2(454,56),Vector2(470,49),Vector2(490,49),Vector2(506,56),Vector2(517,67),Vector2(517,105)])
 		draw_colored_polygon(opening,Color("150d15"))
-		for i in 4:
-			draw_rect(Rect2(444-i*3,84+i*7,72+i*6,7),Color("543328").lightened(i*.08))
-			draw_line(Vector2(444-i*3,84+i*7),Vector2(516+i*3,84+i*7),Color("eda654"),1.5)
+		var stairs := preload("res://assets/stairs.png")
+		var crop := Rect2(Vector2(.25,.283)*stairs.get_size(),Vector2(.5,.53)*stairs.get_size())
+		draw_texture_rect_region(stairs,Rect2(444,65,72,48),crop)
+		draw_line(Vector2(443,113),Vector2(517,113),Color("e59452"),1.4)

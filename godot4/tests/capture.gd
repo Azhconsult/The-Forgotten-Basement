@@ -29,37 +29,37 @@ func run(scene, movie: bool):
 					scene.get_viewport().get_texture().get_image().save_png("user://"+view.rig.kind+str(angle)+".png")
 				view.rig.rotation.y = -0.38
 	scene.toggle_preview()
+	# Repeat the tested playthrough with the actual simulation and render each wave.
+	var saved := [false,false,false]
+	var empty_seen := false
+	for i in 1800:
+		for j in 2:
+			preload("res://tests/pilot.gd").tick(scene,1.0/60)
+		var wave: int = scene.fight.wave
+		if not saved[wave] and scene.fight.wave_kills==0 and scene.fight.started:
+			saved[wave] = true
+			if wave>0:
+				scene.hero.rig.setup("Elf" if wave==1 else "Orc")
+			for j in 3:
+				await RenderingServer.frame_post_draw
+			if not movie:
+				scene.get_viewport().get_texture().get_image().save_png("user://wave%d.png"%(wave+1))
+		if scene.backdrop.cleared and not empty_seen:
+			empty_seen = true
+			for j in 4:
+				await RenderingServer.frame_post_draw
+			var frame = scene.get_viewport().get_texture().get_image()
+			if not movie:
+				frame.save_png("user://clear.png")
+			if frame.get_pixel(frame.get_width()/3,frame.get_height()/2).r < 0.18:
+				push_error("Missing floor after clear")
+				scene.get_tree().quit(1)
+				return
+		if scene.fight.outcome!="":
+			break
+		await RenderingServer.frame_post_draw
+	print("CAPTURE ",scene.fight.outcome," kills ",scene.fight.kills)
 	if movie:
-		for i in 165:
-			if i==80:
-				var event := InputEventKey.new()
-				event.pressed = true
-				event.physical_keycode = KEY_F2
-				scene._unhandled_key_input(event)
-			for j in 2:
-				var aim := Vector3.ZERO
-				var best := INF
-				for foe in scene.fight.foes:
-					var d: float = scene.hero.position.distance_to(foe.position)
-					if d < best:
-						best = d
-						aim = scene.hero.position.direction_to(foe.position+foe.velocity*d/15.5)
-				var move := Vector3(-cos(i*0.055),0,sin(i*0.055))
-				scene.fight.tick(1.0/60,move,aim,i==30 and j==0)
-				scene.lights[2].position = scene.hero.position+Vector3(-1,1.9,0.5)
+		for i in 32:
 			await RenderingServer.frame_post_draw
-	else:
-		# Regression: after the last shaded foe disappears the backdrop must remain.
-		for foe in scene.fight.foes:
-			foe.free()
-		scene.fight.foes.clear()
-		scene.fight.tick(1.0/60,Vector3.LEFT,Vector3.ZERO,false)
-		for j in 5:
-			await RenderingServer.frame_post_draw
-		var frame = scene.get_viewport().get_texture().get_image()
-		frame.save_png("user://clear.png")
-		if frame.get_pixel(frame.get_width()/3,frame.get_height()/2).r < 0.18:
-			push_error("Missing floor after clear")
-			scene.get_tree().quit(1)
-			return
-	scene.get_tree().quit()
+	scene.get_tree().quit(0 if empty_seen and scene.fight.outcome=="won" else 1)

@@ -65,17 +65,30 @@ func _draw():
 			draw_circle(pos-Vector2(4,3),1.6,IVORY)
 	draw_rect(Rect2(24,43,151,5),Color("53405b"))
 	draw_rect(Rect2(24,43,151*clampf(1-hero.dash_cd/1.15,0,1),5),BLUE)
-	panel(746,10,202,36)
-	label_at("ГРИБНЫЕ КАЗЕМАТЫ   ·   %d/4" % fight.kills,847,33,12,GOLD)
+	panel(718,10,230,38)
+	var wave_name: String = fight.Waves.NAMES[fight.wave]
+	var number := "%d/3" % (fight.wave+1) if fight.mode==0 else "№ %d" % fight.mode
+	label_at("%s    ·    %s    ·    %d/%d" % [number,wave_name.to_upper(),fight.wave_kills,fight.Waves.COUNTS[fight.wave]],833,34,14,GOLD)
+	if fight.remaining_delay>0:
+		panel(300,466,360,46)
+		label_at("Далее    ·    %s    ·    %d" % [fight.Waves.NAMES[fight.wave+1],ceili(fight.remaining_delay)],480,495,18,GOLD)
 	if scene.show_fps:
 		label_at("%d FPS" % Engine.get_frames_per_second(),901,67,15,BLUE)
 	if hero.slow>0:
 		label_at("Паутина",480,453,15,BLUE)
 	if not fight.started:
-		panel(46,487,868,37)
-		label_at("WASD   Ходьба      Стрелки или ЛКМ   Атака      Shift   Рывок      P   Пауза      F2   Облик      F4   Осмотр      F10   Полный экран",480,511,14)
+		panel(46,465,868,66)
+		for i in 4:
+			var x := 240+i*160
+			if i==fight.mode:
+				draw_rect(Rect2(x-68,471,136,24),Color("76472d"))
+				draw_line(Vector2(x-68,495),Vector2(x+68,495),GOLD,1.3)
+			var title: String = "Три волны" if i==0 else fight.Waves.NAMES[i-1]
+			label_at("%d   %s"%[i,title],x,489,15,GOLD if i==fight.mode else IVORY)
+		label_at("WASD   Ходьба      Стрелки или ЛКМ   Атака      Shift   Рывок      P   Пауза      F2   Облик      F4   Осмотр      F10   Полный экран",480,517,14)
 	elif scene.backdrop.cleared:
-		label_at("Выйдите через ворота под черепом",480,510,17,GOLD)
+		panel(280,483,400,40)
+		label_at("Выйдите через ворота под черепом",480,509,17,GOLD)
 		draw_line(Vector2(480,155),Vector2(480,128),GOLD,4)
 		draw_colored_polygon(PackedVector2Array([Vector2(480,115),Vector2(471,130),Vector2(489,130)]),GOLD)
 	if scene.paused or fight.outcome != "":
@@ -84,4 +97,4 @@ func _draw():
 		var title := "Пауза" if scene.paused else ("Комната пройдена" if fight.outcome=="won" else "Герой пал")
 		label_at(title,480,248,26,GOLD)
 		label_at("P   Продолжить     ·     R   Заново" if scene.paused else "R   Повторить бой",480,285,16)
-		label_at("F10   Полный экран     ·     Alt + F4   Выход",480,312,13)
+		label_at("0   Три волны    ·    1 / 2 / 3   Отдельный бой",480,312,13)

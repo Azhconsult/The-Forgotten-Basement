@@ -193,6 +193,21 @@ func _physics_process(dt):
 	for i in range(3):
 		lights[i].light_energy = (0.85 if i == 2 else 3.0) + 0.13*sin(elapsed*11+i)
 
+func restart(selected: int):
+	var form := hero.rig.kind
+	for foe in fight.foes:
+		foe.free()
+	hero.free()
+	hero = spawn("Rogue",Vector2(550,278),7,5.6,0.36)
+	if form!="Rogue":
+		hero.rig.setup(form)
+	backdrop.cleared = false
+	backdrop.queue_redraw()
+	dash_requested = false
+	paused = false
+	fight = preload("res://src/fight.gd").new()
+	fight.setup(self,selected)
+
 func _unhandled_key_input(event):
 	if not event.pressed or event.echo:
 		return
@@ -229,7 +244,10 @@ func _unhandled_key_input(event):
 		KEY_F10,KEY_F11:
 			get_window().mode = Window.MODE_FULLSCREEN if get_window().mode != Window.MODE_FULLSCREEN else Window.MODE_WINDOWED
 		KEY_R:
-			get_tree().reload_current_scene()
+			restart(fight.mode)
+		KEY_0,KEY_1,KEY_2,KEY_3:
+			if not fight.started or paused or fight.outcome!="" or backdrop.cleared:
+				restart(key-KEY_0)
 		KEY_P,KEY_ESCAPE:
 			paused = not paused
 		KEY_SHIFT,KEY_SPACE:

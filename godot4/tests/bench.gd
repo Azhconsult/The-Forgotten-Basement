@@ -3,6 +3,11 @@ extends RefCounted
 # One simulation tick per rendered frame, like the short seed 29 reference.
 func run(scene):
 	scene.set_physics_process(false)
+	var args := OS.get_cmdline_user_args()
+	if "--brood" in args:
+		scene.restart(2)
+	elif "--swarm" in args:
+		scene.restart(3)
 	var fight = scene.fight
 	var samples := PackedFloat64Array()
 	var last := 0

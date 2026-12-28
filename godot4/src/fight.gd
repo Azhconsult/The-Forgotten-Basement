@@ -13,26 +13,36 @@ var time := 0.0
 var kills := 0
 var rng := RandomNumberGenerator.new()
 
-func setup(scene):
+const Waves = preload("res://src/waves.gd")
+var mode := 0 # 0 plays the sequence, 1..3 isolate one encounter
+var wave := 0
+var remaining_delay := 0.0
+var wave_kills := 0
+
+func setup(scene, selected: int=0):
 	room = scene
 	hero = scene.hero
 	rng.seed = 29
-	foes.append(room.spawn("Weaver",Vector2(152,175),7,2.1,0.51))
-	foes.append(room.spawn("BlueFly",Vector2(610,181),4,3.8,0.35))
-	foes.append(room.spawn("Grub",Vector2(245,382),4,2.2,0.47))
-	foes.append(room.spawn("Grub",Vector2(805,270),4,2.5,0.47))
+	mode = selected
+	wave = maxi(0,selected-1)
+	launch()
+
+func launch():
+	wave_kills = 0
+	for spec in Waves.lineup(wave,room):
+		foes.append(room.spawn(spec[0],spec[1],spec[2],spec[3],spec[4]))
 	for index in foes.size():
 		var foe := foes[index]
 		foe.age = index * 1.74
-		foe.cooldown = 1.0 + index*0.46
+		foe.cooldown = .66 + index*(.215 if wave==2 else .37)
 		foe.facing = foe.position.direction_to(hero.position)
 		foe.rig.rotation.y = atan2(foe.facing.x,foe.facing.z)
 
 func shoot(owner: Body, dir: Vector3):
 	var kind := owner.kind
-	var speed := 15.5 if kind == "Rogue" else (5.4 if kind=="Weaver" else 6.4)
+	var speed := 15.5 if kind == "Rogue" else (6.25 if kind=="Weaver" else 7.15)
 	shots.append({"pos":owner.position,"vel":dir*speed,"kind":kind,"life":2.5})
-	owner.cooldown = 0.21 if kind == "Rogue" else (3.3 if kind=="Weaver" else 2.15)
+	owner.cooldown = 0.21 if kind == "Rogue" else (2.38 if kind=="Weaver" else 1.87)
 
 func control(dt: float, move: Vector3, aim: Vector3, dash: bool):
 	if not move.is_zero_approx() or not aim.is_zero_approx() or dash:
@@ -66,17 +76,29 @@ func enemy_step(foe: Body,dt: float):
 	var move := dir
 	match foe.kind:
 		"BlueFly":
-			move = dir*clampf((dist-3.7)*0.85,-0.75,1.0) + side*sin(foe.age*2.15)*0.9
+			# Commit to a brief pass after firing, then bank around the player.
+			var sweep := sin(foe.age*2.55)
+			var dive := foe.cooldown>1.46 and dist<5.4
+			move = dir*(1.0 if dive else clampf((dist-3.05)*.89,-.64,1.0))
+			move += side*sweep*(.29 if dive else .91)
+			for other in foes:
+				if other!=foe:
+					var apart := foe.position-other.position
+					move += apart.normalized()*maxf(0,1.48-apart.length())*1.95
 			if foe.cooldown <= 0:
-				shoot(foe,dir)
+				shoot(foe,(delta+hero.velocity.limit_length(5.6)*minf(.20,dist*.046)).normalized())
 		"Weaver":
-			move = dir*(1.0 if dist>5.0 else -0.22) + side*sin(foe.age*2)*0.65
+			move = dir*(1.0 if dist>3.65 else -0.12) + side*sin(foe.age*2.2)*0.72
 			if foe.cooldown <= 0:
 				shoot(foe,dir)
 		"Grub":
+			var surge := sin(foe.age*3.1)
+			dir = (delta + hero.velocity.limit_length(5.6)*minf(.26,dist*.065)).normalized()
 			var turn := wrapf(atan2(dir.x,dir.z)-atan2(foe.facing.x,foe.facing.z),-PI,PI)
-			dir = foe.facing.rotated(Vector3.UP,clampf(turn,-3.6*dt,3.6*dt))
-			move = dir*(0.78+0.32*sin(foe.age*9))
+			dir = foe.facing.rotated(Vector3.UP,clampf(turn,-4.9*dt,4.9*dt))
+			move = dir*(0.87+0.13*sin(foe.age*9))
+			if surge>.6 and dist<5.2:
+				move *= 1.46
 	if foe.kind != "BlueFly":
 		for prop in room.props:
 			var to_prop: Vector3 = prop[0]-foe.position
@@ -88,7 +110,7 @@ func enemy_step(foe: Body,dt: float):
 			if other != foe and other.kind != "BlueFly":
 				var repel := foe.position-other.position
 				move += repel.normalized()*maxf(0,1.3-repel.length())*1.8
-	foe.walk(dt,move.limit_length(1.0)*foe.speed,move if foe.kind=="Grub" else dir)
+	foe.walk(dt,move.limit_length(1.38 if foe.kind=="Grub" else 1.0)*foe.speed,move if foe.kind=="Grub" else dir)
 	if dist < hero.radius + foe.radius + 0.08 and hero.hit(1,dir*4.0):
 		burst(hero.position,Color("ff6c48"),9)
 
@@ -117,6 +139,7 @@ func advance_shots(dt: float):
 					burst(target.position,Color("ffb747"),18)
 					target.queue_free()
 					kills += 1
+					wave_kills += 1
 			shots.erase(shot)
 		elif shot.life <= 0:
 			shots.erase(shot)
@@ -131,6 +154,13 @@ func tick(dt: float,move: Vector3,aim: Vector3,dash: bool):
 		if spark.ttl <= 0:
 			sparks.erase(spark)
 	if outcome != "":
+		return
+	if remaining_delay>0:
+		control(dt,move,Vector3.ZERO,dash)
+		remaining_delay = maxf(0,remaining_delay-dt)
+		if remaining_delay<=0:
+			wave += 1
+			launch()
 		return
 	control(dt,move,aim,dash)
 	if not started:
@@ -150,9 +180,14 @@ func tick(dt: float,move: Vector3,aim: Vector3,dash: bool):
 	if hero.hp <= 0:
 		outcome = "lost"
 	elif foes.is_empty() and not room.backdrop.cleared:
-		room.backdrop.cleared = true
-		room.backdrop.queue_redraw()
 		shots.clear()
 		patches.clear()
+		hero.slow = 0.0
+		if mode==0 and wave+1<Waves.COUNTS.size():
+			remaining_delay = 2.0
+			hero.hp = mini(hero.max_hp,hero.hp+1)
+		else:
+			room.backdrop.cleared = true
+			room.backdrop.queue_redraw()
 	if hero.hp > 0 and room.backdrop.cleared and hero.position.distance_to(room.world(room.EXIT))<1.38:
 		outcome = "won"
