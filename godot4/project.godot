@@ -1,0 +1,20 @@
+config_version=5
+
+[application]
+config/name="The Forgotten Basement — Грибные казематы"
+config/version="0.11.0-godot.1"
+run/main_scene="res://room.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/vsync/vsync_mode=1
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.055,0.038,0.075,1)
+anti_aliasing/quality/msaa_3d=1
