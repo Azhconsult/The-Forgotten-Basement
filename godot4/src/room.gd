@@ -156,7 +156,7 @@ func toggle_preview():
 		add_child(preview)
 		preview.lamp_position = lights[2].position
 		lights[2].position = Vector3(-1,1.9,0.5)
-		preview.select(int(hero.rig.kind == "Undead"))
+		preview.select(Inspection.Rig.HEROES.find(hero.rig.kind))
 	else:
 		lights[2].position = preview.lamp_position
 		preview.free()
@@ -198,14 +198,16 @@ func _unhandled_key_input(event):
 		return
 	var key = event.physical_keycode
 	if key == KEY_F2:
-		var form := "Undead" if hero.rig.kind=="Rogue" else "Rogue"
-		if preview and preview.index<2:
-			form = "Undead" if preview.index==0 else "Rogue"
+		var current := Inspection.Rig.HEROES.find(hero.rig.kind)
+		if preview and preview.index<Inspection.HERO_COUNT:
+			current = preview.index
+		var next := (current+1)%Inspection.HERO_COUNT
+		var form: String = Inspection.Rig.HEROES[next]
 		hero.rig.setup(form)
 		if hero.hurt>0:
 			hero.rig.model.find_children("*","MeshInstance3D",true,false)[0].material_overlay = hero.flash
 		if preview:
-			preview.select(int(form=="Undead")-preview.index)
+			preview.select(next-preview.index)
 		return
 	if key == KEY_F4 and not event.alt_pressed:
 		toggle_preview()

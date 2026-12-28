@@ -1,9 +1,13 @@
 extends Node3D
 const Rig = preload("res://src/rig.gd")
 # model, display name, elevation of focus, magnification, shadow radius
+const HERO_COUNT := 5
 const ACTORS = [
 	["Rogue", "Человек", 1.13, 4.0, 20],
 	["Undead", "Нежить", 1.13, 4.0, 20],
+	["Elf", "Эльф", 1.14, 4.0, 18],
+	["Orc", "Орк", 1.2, 3.8, 24],
+	["Goblin", "Гоблин", 0.96, 4.55, 17],
 	["Weaver", "Ткач", 0.62, 3.8, 29],
 	["BlueFly", "Синяя мушка", 0.88, 4.6, 15],
 	["Grub", "Землерой", 0.43, 4.5, 20]
@@ -45,9 +49,9 @@ func select(step: int):
 func frame():
 	var actor: Array = ACTORS[index]
 	var room = get_parent()
-	room.camera.rotation.x = -deg_to_rad(elevation) if index<2 else -asin(room.PITCH)
+	room.camera.rotation.x = -deg_to_rad(elevation) if index<HERO_COUNT else -asin(room.PITCH)
 	room.focus_on(Vector3.UP*actor[2],actor[3])
-	backdrop.visible = index<2
+	backdrop.visible = index<HERO_COUNT
 	if backdrop.visible:
 		var camera: Camera3D = room.camera
 		backdrop.transform = camera.transform.translated(-camera.basis.z*40.0)
@@ -58,11 +62,13 @@ func frame():
 func advance(dt: float):
 	var turn := int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A))
 	rig.rotation.y += turn*dt*2.6
-	if index<2:
+	if index<HERO_COUNT:
 		var change := int(Input.is_physical_key_pressed(KEY_W))-int(Input.is_physical_key_pressed(KEY_S))
 		if change:
 			elevation = clampf(elevation+change*dt*40,6,55)
 			frame()
 	if moving:
-		var speed := 2.85 if index<2 else 1.5
+		var speed := 2.85 if index<HERO_COUNT else 1.5
 		rig.pose(dt*speed,dt)
+		if index<HERO_COUNT:
+			rig.tilt(rig.global_basis.z.normalized(),dt)

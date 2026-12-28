@@ -7,11 +7,11 @@ func run(scene, movie: bool):
 	if not movie:
 		scene.get_viewport().get_texture().get_image().save_png("user://room.png")
 	scene.toggle_preview()
-	for i in (2 if movie else 5):
+	for i in scene.preview.HERO_COUNT:
 		if i:
 			scene.preview.select(1)
 		var view = scene.preview
-		var frames := 135 if movie else 18
+		var frames := 68 if movie else 14
 		for j in frames:
 			view.advance(1.0/30)
 			if movie:
@@ -21,7 +21,7 @@ func run(scene, movie: bool):
 			await RenderingServer.frame_post_draw
 		if not movie:
 			scene.get_viewport().get_texture().get_image().save_png("user://"+view.rig.kind+".png")
-			if i<2:
+			if i<scene.preview.HERO_COUNT:
 				for angle in [0,90,180]:
 					view.rig.rotation.y = deg_to_rad(angle)
 					await RenderingServer.frame_post_draw

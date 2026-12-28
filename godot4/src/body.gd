@@ -68,6 +68,8 @@ func walk(dt: float, movement: Vector3, aim: Vector3):
 	var from := position
 	move_and_slide()
 	rig.pose(position.distance_to(from),dt)
+	if kind == "Rogue":
+		rig.tilt((position-from)/(speed*dt) if dash<=0 else Vector3.ZERO,dt)
 	if kind == "Grub":
 		rig.follow_path()
 	rig.position.y = 0.11*sin(age*7.0) if kind == "BlueFly" else 0.0

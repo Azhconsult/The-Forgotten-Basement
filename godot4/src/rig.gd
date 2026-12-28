@@ -1,5 +1,7 @@
 extends Node3D
 # In-place Blender cycles. CharacterBody3D drives actual travel.
+const HEROES := ["Rogue","Undead","Elf","Orc","Goblin"]
+var lean := Vector3.ZERO
 var player: AnimationPlayer
 var skeleton: Skeleton3D
 var model: Node3D
@@ -17,7 +19,7 @@ func setup(actor: String):
 	player = model.find_child("AnimationPlayer", true, false)
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
 	var pigment := ShaderMaterial.new()
-	if actor in ["Rogue","Undead"]:
+	if actor in HEROES:
 		scale = Vector3.ONE*0.84
 		pigment.shader = preload("res://src/hero.gdshader")
 		var line := ShaderMaterial.new()
@@ -33,7 +35,7 @@ func setup(actor: String):
 	pose(0.0, 0.0)
 
 func pose(distance: float, dt: float):
-	if kind in ["Rogue","Undead"]:
+	if kind in HEROES:
 		stride = move_toward(stride,1.0 if distance>0.0001 else 0.0,dt*9.0)
 		phase = fposmod(phase+distance/2.42,1.0)
 	else:
@@ -41,7 +43,7 @@ func pose(distance: float, dt: float):
 	player.seek(phase * player.current_animation_length, true)
 	player.advance(0)
 	# Blend into the planted bind stance independently of gait phase.
-	if kind in ["Rogue","Undead"] and stride<1.0:
+	if kind in HEROES and stride<1.0:
 		for i in skeleton.get_bone_count():
 			if i==anchor or skeleton.get_bone_name(i)=="Tails":
 				continue
@@ -78,3 +80,14 @@ func follow_path():
 		var offset := clampf((local_axis*(point-at)).x,-0.25,0.25)
 		var base := skeleton.get_bone_pose_position(bone)
 		skeleton.set_bone_pose_position(bone,base+root_inverse*Vector3.RIGHT*offset)
+
+# Actual displacement drives the lean. Aim and collision stay independent.
+func tilt(travel: Vector3, dt: float):
+	var target := travel.limit_length(1.0)*deg_to_rad(6.5)
+	lean = lean.lerp(target,1.0-exp(-15*dt))
+	if lean.length_squared()<0.000001:
+		lean = Vector3.ZERO
+		model.quaternion = Quaternion.IDENTITY
+	else:
+		var local := global_basis.orthonormalized().inverse()*lean
+		model.quaternion = Quaternion(Vector3.UP.cross(local).normalized(),lean.length())

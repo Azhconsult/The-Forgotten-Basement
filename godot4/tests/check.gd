@@ -38,9 +38,11 @@ func run(scene):
 	check(hero.rig.kind=="Undead" and hero.kind=="Rogue" and hero.rig.skeleton.get_bone_count()==9 and hero.rig.player.current_animation=="Undead_Locomotion","undead render, rogue logic")
 	press(scene, KEY_F4)
 	check(scene.preview.index==1,"inspect current look")
-	press(scene, KEY_F2)
+	for form in ["Elf","Orc","Goblin","Rogue"]:
+		press(scene,KEY_F2)
+		check(hero.rig.kind==form and scene.preview.rig.kind==form,"cycle "+form)
 	check(scene.preview.index==0 and hero.rig.kind=="Rogue","return to human")
-	for key in [KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_SPACE,KEY_ESCAPE]:
+	for key in [KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_SPACE,KEY_ESCAPE]:
 		press(scene,key)
 		if scene.preview:
 			scene._physics_process(step)
@@ -52,7 +54,7 @@ func run(scene):
 				scene._physics_process(step)
 				check(view.rig.phase==phase,"freeze pose")
 	check(scene.preview==null and not scene.dash_requested and hero.visible and hero.position==origin and scene.camera.size==size and is_equal_approx(scene.camera.rotation.x,pitch) and not fight.started,"resume room")
-	for form in ["Rogue","Undead"]:
+	for form in hero.rig.HEROES:
 		hero.rig.setup(form)
 		var bones: Skeleton3D = hero.rig.skeleton
 		var arm := bones.find_bone("Arm1")
@@ -66,6 +68,14 @@ func run(scene):
 			hero.rig.pose(0.0,step)
 		check(hero.rig.stride==0 and bones.get_bone_pose_position(boot).is_equal_approx(bones.get_bone_rest(boot).origin),form+" planted stance")
 	hero.rig.setup("Rogue")
+	for i in 12:
+		hero.walk(step,Vector3.RIGHT*hero.speed,Vector3.LEFT)
+		await tree.physics_frame
+	check(hero.rig.lean.x>0.08 and hero.facing==Vector3.LEFT,"lean follows travel while aiming back")
+	for i in 24:
+		hero.walk(step,Vector3.ZERO,Vector3.LEFT)
+		await tree.physics_frame
+	check(hero.rig.lean.is_zero_approx(),"lean settles")
 	hero.position = scene.world(Vector2(801,263))
 	for i in 40:
 		hero.walk(step,Vector3.RIGHT*6,Vector3.RIGHT)

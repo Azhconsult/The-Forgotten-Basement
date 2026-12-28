@@ -27,7 +27,7 @@ func _draw():
 		label_at("%02d / %02d    ·    %s" % [view.index+1,view.ACTORS.size(),view.ACTORS[view.index][1]],480,42,18,GOLD)
 		panel(47,485,866,39)
 		var action := "Стоп" if view.moving else "Пуск"
-		var camera_hint := "W S  Наклон       " if view.index<2 else ""
+		var camera_hint := "W S  Наклон       " if view.index<view.HERO_COUNT else ""
 		label_at("← →  Модель       F2  Сменить героя       A D  Поворот       %sПробел  %s       Esc  К бою" % [camera_hint,action],480,510,14)
 		return
 	var fight = scene.fight
