@@ -44,8 +44,9 @@ func add_prop(key: String,x: int,y: int,width: int):
 	var pos := world(Vector2(x,y))
 	var size := width/UNIT
 	var footprint := 0.41 if key=="urn" else 0.72 if key=="jar" else 0.8
-	solid(pos,Vector3(size*footprint,2,size*footprint*0.78),8)
-	props.append([pos,size*footprint*0.69])
+	var extent := Vector3(size*footprint,2,size*footprint*0.78)
+	solid(pos,extent,8)
+	props.append([pos,size*footprint*0.69,extent*0.5])
 	var sprite := Sprite3D.new()
 	sprite.texture = load("res://assets/"+key+".png")
 	sprite.pixel_size = size/sprite.texture.get_width()
@@ -135,6 +136,9 @@ func _ready():
 	interface.layer = 2
 	add_child(interface)
 	interface.add_child(hud)
+	if "--chase" in OS.get_cmdline_user_args():
+		await preload("res://tests/chase.gd").capture(self)
+		return
 	if "--bench" in OS.get_cmdline_user_args():
 		var bench = preload("res://tests/bench.gd").new()
 		await bench.run(self)

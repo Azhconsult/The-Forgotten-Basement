@@ -3,6 +3,9 @@ const Rig = preload("res://src/rig.gd")
 var rig := Rig.new()
 var kind: String
 var radius: float
+var route: Array[Vector3] = []
+var repath := 0.0
+var steering := Vector3.ZERO
 var facing := Vector3.BACK
 var speed := 0.0
 var hp := 0

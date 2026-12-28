@@ -1,5 +1,7 @@
 extends RefCounted
 const Body = preload("res://src/body.gd")
+const Routes = preload("res://src/routes.gd")
+var routes := {}
 var room
 var hero: Body
 var foes: Array[Body] = []
@@ -33,6 +35,10 @@ func launch():
 		foes.append(room.spawn(spec[0],spec[1],spec[2],spec[3],spec[4]))
 	for index in foes.size():
 		var foe := foes[index]
+		if foe.kind!="BlueFly" and not routes.has(foe.radius):
+			var graph := Routes.new()
+			graph.setup(room.props,foe.radius)
+			routes[foe.radius] = graph
 		foe.age = index * 1.74
 		foe.cooldown = .66 + index*(.215 if wave==2 else .37)
 		foe.facing = foe.position.direction_to(hero.position)
@@ -88,28 +94,27 @@ func enemy_step(foe: Body,dt: float):
 			if foe.cooldown <= 0:
 				shoot(foe,(delta+hero.velocity.limit_length(5.6)*minf(.20,dist*.046)).normalized())
 		"Weaver":
-			move = dir*(1.0 if dist>3.65 else -0.12) + side*sin(foe.age*2.2)*0.72
+			var lane: Vector3 = routes[foe.radius].steer(foe,hero.position,dt)
+			move = lane if not foe.route.is_empty() else dir*(1.0 if dist>3.65 else -.12)+side*sin(foe.age*2.2)*.72
 			if foe.cooldown <= 0:
 				shoot(foe,dir)
 		"Grub":
-			var surge := sin(foe.age*3.1)
-			dir = (delta + hero.velocity.limit_length(5.6)*minf(.26,dist*.065)).normalized()
-			var turn := wrapf(atan2(dir.x,dir.z)-atan2(foe.facing.x,foe.facing.z),-PI,PI)
-			dir = foe.facing.rotated(Vector3.UP,clampf(turn,-4.9*dt,4.9*dt))
-			move = dir*(0.87+0.13*sin(foe.age*9))
-			if surge>.6 and dist<5.2:
-				move *= 1.46
+			var lead := hero.velocity.limit_length(5.6)*minf(.26,dist*.065)
+			var lane: Vector3 = routes[foe.radius].steer(foe,hero.position+lead,dt)
+			var pace := (.87+.13*sin(foe.age*9))*(1.46 if sin(foe.age*3.1)>.6 and dist<5.2 else 1.)
+			move = lane*pace*clampf((dist-.56)/.52,0.,1.)
 	if foe.kind != "BlueFly":
-		for prop in room.props:
-			var to_prop: Vector3 = prop[0]-foe.position
-			var reach: float = prop[1]+foe.radius
-			if to_prop.dot(move)>0 and to_prop.length() < reach+0.8:
-				var tangent := side * (-1 if to_prop.dot(side)>0 else 1)
-				move = move*0.35+tangent*1.1-to_prop.normalized()*0.32
+		var crowd := Vector3.ZERO
 		for other in foes:
 			if other != foe and other.kind != "BlueFly":
 				var repel := foe.position-other.position
-				move += repel.normalized()*maxf(0,1.3-repel.length())*1.8
+				crowd += repel.normalized()*maxf(0,1.14-repel.length())*1.6
+		# Separation cannot reverse a pursuing animal or pin it to a corner.
+		move += crowd.limit_length(.24 if not foe.route.is_empty() else .72)
+		if foe.kind=="Grub" and dist<.68:
+			move -= dir*maxf(0,move.dot(dir)+(.68-dist)*3.0)
+		foe.steering = foe.steering.lerp(move,1.-exp(-14.*dt))
+		move = foe.steering if foe.steering.length_squared()>.0016 else Vector3.ZERO
 	foe.walk(dt,move.limit_length(1.38 if foe.kind=="Grub" else 1.0)*foe.speed,move if foe.kind=="Grub" else dir)
 	if dist < hero.radius + foe.radius + 0.08 and hero.hit(1,dir*4.0):
 		burst(hero.position,Color("ff6c48"),9)
