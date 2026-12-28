@@ -19,6 +19,8 @@ for actor in ('Rogue','BlueFly','Weaver','Grub'):
     stage(art/'volume'/f'{actor}.glb')
 for sprite in 'floor0 north0 south0 west0 east0 sw0 se0 side sideShut sideOpen bottom stone crystals jar urn'.split():
     stage(art/'casemates/sprites'/f'{sprite}.png')
+for gate in ('bossClosed', 'bossSide'):
+    stage(art/'casemates/thresholds/frames'/f'{gate}.png')
 run('--import')
 if '--prepare' in sys.argv:
     sys.exit(0)

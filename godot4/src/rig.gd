@@ -23,4 +23,4 @@ func pose(distance: float, dt: float):
 	phase = fposmod(phase + (dt * 1.65 if kind == "BlueFly" else distance / (2.84 if kind == "Rogue" else 1.9)), 1.0)
 	player.seek(phase * player.current_animation_length, true)
 	player.advance(0)
-	model.position.z = -skeleton.get_bone_pose_position(anchor).z
+	model.position.z = -skeleton.get_bone_global_pose(anchor).origin.z

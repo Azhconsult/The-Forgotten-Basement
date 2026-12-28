@@ -1,0 +1,72 @@
+extends CharacterBody3D
+const Rig = preload("res://src/rig.gd")
+var rig := Rig.new()
+var kind: String
+var radius: float
+var facing := Vector3.BACK
+var speed := 0.0
+var hp := 0
+var max_hp := 0
+var cooldown := 0.0
+var invulnerable := 0.0
+var recoil := Vector3.ZERO
+var age := 0.0
+var dash := 0.0
+var dash_cd := 0.0
+var slow := 0.0
+var hurt := 0.0
+var flash := StandardMaterial3D.new()
+
+func setup(actor: String, life: int, pace: float, size: float):
+	kind = actor
+	hp = life
+	max_hp = life
+	speed = pace
+	radius = size
+	motion_mode = MOTION_MODE_FLOATING
+	axis_lock_linear_y = true
+	collision_layer = 2 if kind == "Rogue" else 4
+	collision_mask = 1 if kind == "BlueFly" else 9
+	var shape := CollisionShape3D.new()
+	shape.shape = SphereShape3D.new()
+	shape.shape.radius = radius
+	add_child(shape)
+	add_child(rig)
+	rig.setup(kind)
+	flash.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	flash.albedo_color = Color(1,0.68,0.39,0.7)
+
+func hit(amount, impulse):
+	if invulnerable > 0 or hp <= 0:
+		return false
+	hp = maxi(0,hp-amount)
+	recoil = impulse
+	invulnerable = 0.92 if kind == "Rogue" else 0.075
+	hurt = 0.085
+	for mesh in rig.find_children("*","MeshInstance3D",true,false):
+		mesh.material_overlay = flash
+	return true
+
+func walk(dt: float, movement: Vector3, aim: Vector3):
+	age += dt
+	cooldown -= dt
+	invulnerable -= dt
+	slow -= dt
+	dash_cd -= dt
+	dash -= dt
+	if hurt > 0:
+		hurt -= dt
+		if hurt <= 0:
+			for mesh in rig.find_children("*","MeshInstance3D",true,false):
+				mesh.material_overlay = null
+	if aim.length_squared() > 0.001:
+		facing = aim.normalized()
+	rig.rotation.y = lerp_angle(rig.rotation.y,atan2(facing.x,facing.z),minf(1,dt*19))
+	velocity = movement * (0.45 if slow > 0 else 1.0) + recoil
+	recoil = recoil.move_toward(Vector3.ZERO,dt*32)
+	var from := position
+	move_and_slide()
+	rig.pose(position.distance_to(from),dt)
+	rig.position.y = 0.11*sin(age*7.0) if kind == "BlueFly" else 0.0
+	rig.rotation.x = 0.35 if dash > 0 else 0.0

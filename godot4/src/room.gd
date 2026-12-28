@@ -1,28 +1,125 @@
 extends Node3D
-const Rig = preload("res://src/rig.gd")
+const Body = preload("res://src/body.gd")
+const Masonry = preload("res://src/masonry.gd")
 const PITCH := 0.755
-var rigs := []
+const UNIT := 40.0
+const CENTER := Vector2(480,270)
+var hero: Body
+var camera := Camera3D.new()
+var backdrop := Masonry.new()
+var lights := []
+var props := []
+var elapsed := 0.0
+
+func world(point: Vector2) -> Vector3:
+	var d := (point-CENTER)/UNIT
+	return Vector3(d.x,0,d.y/PITCH)
+
+func screen(pos: Vector3) -> Vector2:
+	return CENTER + Vector2(pos.x,pos.z*PITCH-pos.y*sqrt(1.0-PITCH*PITCH))*UNIT
+
+func solid(at: Vector3, extent: Vector3, layer: int):
+	var obstacle := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = extent
+	obstacle.collision_layer = layer
+	obstacle.add_child(shape)
+	add_child(obstacle)
+	obstacle.position = at
+
+func add_prop(key: String,x: int,y: int,width: int):
+	var pos := world(Vector2(x,y))
+	var size := width/UNIT
+	solid(pos,Vector3(size*0.8,2,size*0.68),8)
+	props.append([pos,size*0.55])
+	var sprite := Sprite3D.new()
+	sprite.texture = load("res://assets/"+key+".png")
+	sprite.pixel_size = size/sprite.texture.get_width()
+	sprite.position = pos + Vector3.UP*0.02
+	sprite.offset.y = sprite.texture.get_height()*0.30
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.shaded = false
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.alpha_scissor_threshold = 0.35
+	add_child(sprite)
+
+func spawn(kind, point, life, pace, radius) -> Body:
+	var body := Body.new()
+	add_child(body)
+	body.position = world(point)
+	body.setup(kind,life,pace,radius)
+	return body
 
 func _ready():
-	var camera := Camera3D.new()
+	var layer := CanvasLayer.new()
+	layer.layer = -2
+	add_child(layer)
+	layer.add_child(backdrop)
+	backdrop.scale = Vector2.ONE*1280.0/960.0
+	var shadows = preload("res://src/shadows.gd").new()
+	shadows.scene = self
+	shadows.scale = backdrop.scale
+	layer.add_child(shadows)
+	get_tree().process_frame.connect(shadows.queue_redraw)
 	add_child(camera)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 13.5
+	camera.size = 540.0/UNIT
 	camera.rotation.x = -asin(PITCH)
 	camera.position = camera.basis.z * 28
 	camera.make_current()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CANVAS
+	env.background_canvas_max_layer = -1
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("dfdaff")
+	env.ambient_light_energy = 0.65
+	var atmosphere := WorldEnvironment.new()
+	atmosphere.environment = env
+	add_child(atmosphere)
 	var sun := DirectionalLight3D.new()
 	add_child(sun)
 	sun.rotation_degrees = Vector3(-48,-35,0)
-	sun.light_energy = 1.8
-	for kind in ["Rogue","BlueFly","Weaver","Grub"]:
-		var rig := Rig.new()
-		add_child(rig)
-		rig.setup(kind)
-		rig.position.x = (rigs.size()-1.5)*3
-		rigs.append(rig)
-		print(kind," joints=",rig.skeleton.get_bone_count())
+	sun.light_color = Color("ffedcf")
+	sun.light_energy = 1.25
+	for x in [404, 556, 480]:
+		var lamp := OmniLight3D.new()
+		lamp.light_color = Color("ffad54")
+		lamp.position = world(Vector2(x,137))+Vector3.UP*1.9
+		lamp.omni_range = 5.5
+		add_child(lamp)
+		lights.append(lamp)
+	for x in [46,914]:
+		solid(world(Vector2(x,270)),Vector3(1,3,20),1)
+	for y in [101,489]:
+		solid(world(Vector2(480,y)),Vector3(26,3,1),1)
+	solid(world(Vector2(79,281)),Vector3(1.25,3,4.6),1)
+	add_prop("stone",215,165,61)
+	add_prop("urn",295,157,44)
+	add_prop("crystals",382,167,63)
+	add_prop("jar",578,398,49)
+	add_prop("stone",745,399,62)
+	hero = spawn("Rogue",Vector2(550,278),7,5.6,0.36)
+	if "--shot" in OS.get_cmdline_user_args():
+		capture()
 
-func _process(dt):
-	for rig in rigs:
-		rig.pose(dt*2,dt)
+func capture():
+	for i in range(8):
+		await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("/tmp/room.png")
+	get_tree().quit()
+
+func keyboard(left,right,up,down) -> Vector3:
+	return Vector3(int(Input.is_physical_key_pressed(right))-int(Input.is_physical_key_pressed(left)),0,int(Input.is_physical_key_pressed(down))-int(Input.is_physical_key_pressed(up))).normalized()
+
+func _physics_process(dt):
+	elapsed += dt
+	var move := keyboard(KEY_A,KEY_D,KEY_W,KEY_S)
+	hero.walk(dt,move*hero.speed,move)
+	lights[2].position = hero.position + Vector3(-1,1.9,0.5)
+	for i in range(3):
+		lights[i].light_energy = (0.85 if i == 2 else 3.0) + 0.13*sin(elapsed*11+i)
+
+func _unhandled_key_input(event):
+	if event.pressed and not event.echo and event.keycode in [KEY_F10,KEY_F11]:
+		get_window().mode = Window.MODE_FULLSCREEN if get_window().mode != Window.MODE_FULLSCREEN else Window.MODE_WINDOWED
