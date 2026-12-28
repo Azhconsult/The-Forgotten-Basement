@@ -121,10 +121,22 @@ func _ready():
 		capture()
 
 func capture():
-	for i in range(45):
+	for i in range(25):
 		await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("user://room.png")
+	inspect_actor(hero,5.0)
+	for i in range(8):
+		await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("user://zoom.png")
 	get_tree().quit()
+
+func inspect_actor(actor: Body, zoom: float):
+	var focus := actor.position+Vector3.UP*(1.1 if actor==hero else 0.6)
+	camera.size = (540.0/UNIT)/zoom
+	camera.position = camera.basis.z*28 + focus
+	var layer := backdrop.get_parent() as CanvasLayer
+	layer.scale = Vector2.ONE*zoom
+	layer.offset = (CENTER - screen(focus)*zoom)*backdrop.scale
 
 func keyboard(left,right,up,down) -> Vector3:
 	return Vector3(int(Input.is_physical_key_pressed(right))-int(Input.is_physical_key_pressed(left)),0,int(Input.is_physical_key_pressed(down))-int(Input.is_physical_key_pressed(up))).normalized()

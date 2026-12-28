@@ -14,9 +14,14 @@ func setup(actor: String):
 	add_child(model)
 	player = model.find_child("AnimationPlayer", true, false)
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
-	if not OS.get_cmdline_user_args().has("--unbatched"):
+	if actor=="Rogue":
+		var pigment := ShaderMaterial.new()
+		pigment.shader = preload("res://src/pigment.gdshader")
+		pigment.set_shader_parameter("luminous",actor!="Rogue")
+		model.find_children("*","MeshInstance3D",true,false)[0].material_override= pigment
+	elif not OS.get_cmdline_user_args().has("--unbatched"):
 		preload("res://src/batch.gd").combine(skeleton,kind)
-	anchor = 15 if kind == "Grub" else 1
+	anchor = 0 if kind == "Rogue" else (15 if kind == "Grub" else 1)
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	player.play(kind + "_Locomotion")
 	pose(0.0, 0.0)
