@@ -26,6 +26,22 @@ func run(scene):
 			var k = f.rig.skeleton.get_bone_global_pose(f.rig.anchor)
 			check_anchor(k.origin.z + f.rig.model.position.z)
 	var origin = hero.position
+	var size = scene.camera.size
+	for key in [KEY_F4,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_LEFT,KEY_SPACE,KEY_ESCAPE]:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		event.pressed = true
+		scene._unhandled_key_input(event)
+		if scene.preview:
+			scene._physics_process(step)
+			var view = scene.preview
+			var surfaces = view.rig.model.find_children("*","MeshInstance3D",true,false)
+			check(not hero.visible and surfaces.size()==1 and surfaces[0].mesh.get_surface_count()==1 and view.rig.phase>0,view.rig.kind+" preview")
+			if key==KEY_SPACE:
+				var phase = view.rig.phase
+				scene._physics_process(step)
+				check(view.rig.phase==phase,"freeze pose")
+	check(scene.preview==null and not scene.dash_requested and hero.visible and hero.position==origin and scene.camera.size==size and not fight.started,"resume room")
 	hero.position = scene.world(Vector2(801,263))
 	for i in 40:
 		hero.walk(step,Vector3.RIGHT*6,Vector3.RIGHT)

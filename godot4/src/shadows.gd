@@ -2,6 +2,9 @@ extends Node2D
 var scene
 
 func _draw():
+	if scene.preview:
+		shadow(scene.CENTER,scene.preview.ACTORS[scene.preview.index][4])
+		return
 	for patch in scene.fight.patches:
 		draw_set_transform(scene.screen(patch.pos),0,Vector2(1,0.755))
 		var silk := Color(0.84,0.88,1.0,minf(0.67,patch.life))

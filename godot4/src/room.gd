@@ -4,6 +4,8 @@ const Masonry = preload("res://src/masonry.gd")
 const PITCH := 0.755
 const UNIT := 40.0
 const CENTER := Vector2(480,270)
+const Inspection = preload("res://src/inspect.gd")
+var preview: Inspection
 var hero: Body
 var camera := Camera3D.new()
 var backdrop := Masonry.new()
@@ -108,7 +110,10 @@ func _ready():
 	var hud := preload("res://src/hud.gd").new()
 	hud.scene = self
 	hud.scale = backdrop.scale
-	add_child(hud)
+	var interface := CanvasLayer.new()
+	interface.layer = 2
+	add_child(interface)
+	interface.add_child(hud)
 	if "--bench" in OS.get_cmdline_user_args():
 		var bench = preload("res://tests/bench.gd").new()
 		await bench.run(self)
@@ -117,28 +122,27 @@ func _ready():
 		var suite = preload("res://tests/check.gd").new()
 		await suite.run(self)
 		return
-	if "--shot" in OS.get_cmdline_user_args():
-		capture()
+	if "--shot" in OS.get_cmdline_user_args() or "--film" in OS.get_cmdline_user_args():
+		await preload("res://tests/capture.gd").new().run(self,"--film" in OS.get_cmdline_user_args())
 
-func capture():
-	set_physics_process(false)
-	for i in range(25):
-		await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("user://room.png")
-	inspect_actor(hero,5.0)
-	for i in range(8):
-		await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("user://zoom.png")
-	for foe in fight.foes.slice(0,3):
-		foe.rig.rotation.y = -0.44
-		inspect_actor(foe,5.0)
-		for i in range(5):
-			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("user://"+foe.kind+".png")
-	get_tree().quit()
+func toggle_preview():
+	var entering := preview == null
+	for child in get_children():
+		if child is CharacterBody3D or child is Sprite3D:
+			child.visible = not entering
+	if entering:
+		preview = Inspection.new()
+		add_child(preview)
+		preview.lamp_position = lights[2].position
+		lights[2].position = Vector3(-1,1.9,0.5)
+		preview.select(0)
+	else:
+		lights[2].position = preview.lamp_position
+		preview.free()
+		preview = null
+		focus_on(Vector3.ZERO,1.0)
 
-func inspect_actor(actor: Body, zoom: float):
-	var focus := actor.position+Vector3.UP*(1.1 if actor==hero else 0.6)
+func focus_on(focus: Vector3, zoom: float):
 	camera.size = (540.0/UNIT)/zoom
 	camera.position = camera.basis.z*28 + focus
 	var layer := backdrop.get_parent() as CanvasLayer
@@ -149,6 +153,9 @@ func keyboard(left,right,up,down) -> Vector3:
 	return Vector3(int(Input.is_physical_key_pressed(right))-int(Input.is_physical_key_pressed(left)),0,int(Input.is_physical_key_pressed(down))-int(Input.is_physical_key_pressed(up))).normalized()
 
 func _physics_process(dt):
+	if preview:
+		preview.advance(dt)
+		return
 	if paused:
 		return
 	elapsed += dt
@@ -166,7 +173,22 @@ func _physics_process(dt):
 func _unhandled_key_input(event):
 	if not event.pressed or event.echo:
 		return
-	match event.physical_keycode:
+	var key = event.physical_keycode
+	if key == KEY_F4 and not event.alt_pressed:
+		toggle_preview()
+		return
+	if preview and key not in [KEY_F10, KEY_F11]:
+		match key:
+			KEY_ESCAPE:
+				toggle_preview()
+			KEY_RIGHT,KEY_TAB:
+				preview.select(1)
+			KEY_LEFT:
+				preview.select(-1)
+			KEY_SPACE:
+				preview.moving = not preview.moving
+		return
+	match key:
 		KEY_F3:
 			show_fps = not show_fps
 		KEY_F10,KEY_F11:
