@@ -52,6 +52,20 @@ func run(scene):
 				scene._physics_process(step)
 				check(view.rig.phase==phase,"freeze pose")
 	check(scene.preview==null and not scene.dash_requested and hero.visible and hero.position==origin and scene.camera.size==size and is_equal_approx(scene.camera.rotation.x,pitch) and not fight.started,"resume room")
+	for form in ["Rogue","Undead"]:
+		hero.rig.setup(form)
+		var bones: Skeleton3D = hero.rig.skeleton
+		var arm := bones.find_bone("Arm1")
+		var boot := bones.find_bone("Boot1")
+		hero.rig.phase = 0.0
+		hero.rig.pose(0.605,0.2)
+		var swing := bones.get_bone_pose_rotation(arm)*Vector3.DOWN
+		var step_dir := bones.get_bone_pose_rotation(boot)*Vector3.DOWN
+		check(swing.z*step_dir.z<0,form+" opposite swing")
+		for i in 10:
+			hero.rig.pose(0.0,step)
+		check(hero.rig.stride==0 and bones.get_bone_pose_position(boot).is_equal_approx(bones.get_bone_rest(boot).origin),form+" planted stance")
+	hero.rig.setup("Rogue")
 	hero.position = scene.world(Vector2(801,263))
 	for i in 40:
 		hero.walk(step,Vector3.RIGHT*6,Vector3.RIGHT)

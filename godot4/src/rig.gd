@@ -5,6 +5,7 @@ var skeleton: Skeleton3D
 var model: Node3D
 var anchor: int
 var phase := 0.0
+var stride := 0.0
 var kind: String
 
 func setup(actor: String):
@@ -32,9 +33,21 @@ func setup(actor: String):
 	pose(0.0, 0.0)
 
 func pose(distance: float, dt: float):
-	phase = fposmod(phase + (dt * 1.65 if kind == "BlueFly" else distance / (2.84 if kind in ["Rogue","Undead"] else 1.9)), 1.0)
+	if kind in ["Rogue","Undead"]:
+		stride = move_toward(stride,1.0 if distance>0.0001 else 0.0,dt*9.0)
+		phase = fposmod(phase+distance/2.42,1.0)
+	else:
+		phase = fposmod(phase+(dt*1.65 if kind=="BlueFly" else distance/1.9),1.0)
 	player.seek(phase * player.current_animation_length, true)
 	player.advance(0)
+	# Blend into the planted bind stance independently of gait phase.
+	if kind in ["Rogue","Undead"] and stride<1.0:
+		for i in skeleton.get_bone_count():
+			if i==anchor or skeleton.get_bone_name(i)=="Tails":
+				continue
+			var rest := skeleton.get_bone_rest(i)
+			skeleton.set_bone_pose_position(i,rest.origin.lerp(skeleton.get_bone_pose_position(i),stride))
+			skeleton.set_bone_pose_rotation(i,rest.basis.get_rotation_quaternion().slerp(skeleton.get_bone_pose_rotation(i),stride))
 	model.position.z = -skeleton.get_bone_global_pose(anchor).origin.z
 
 # Trail sampled at fixed ground distance. Bend each of the five Grub rings

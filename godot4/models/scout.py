@@ -21,9 +21,9 @@ def build(dead):
             p.y+=.045*(1-abs(sin(t)))**8
             if dead: p.y-=.12*(1+cos(10*t+.7))*(.22+.78*abs(cos(t)))
         return p
-    s.rings(coat,[(.777,.446,.338),(.89,.39,.286),(1.05,.34,.25),(1.36,.41,.285),(1.57,.376,.219),(1.64,.18,.16)],32,hem)
+    s.rings(coat,[(.86 if dead else .777,.395 if dead else .446,.28 if dead else .338),(.89,.39,.286),(1.05,.34,.25),(1.36,.41,.285),(1.57,.376,.219),(1.64,.18,.16)],32,None if dead else hem)
     if dead:
-        s.rings('e1bb82',[(.78,.458,.348),(.88,.404,.304),(1.02,.36,.25)],32,hem)
+        s.rings('e1bb82',[(.78,.469,.358),(.88,.404,.304),(1.02,.36,.25)],32,hem)
         T('e5c28c',[(-.28,1.05,.145),(-.11,1.15,.269),(.17,1.34,.274),(.32,1.52,.194)],.148,10,.23,Y)
     B('67321e',(0,1.04,0),.398,.31,.173,26)
     block(s,'4a251b',(0,1.035,.311),(.153,.126,.055),.46)
@@ -89,11 +89,11 @@ def head(s,dead,skin):
             block(s,ink,(k*.13,-.03,.36),(.037,.082,.015),.85,rot(0,k*.27,0))
         block(s,ink,(k*.151,.058,.36),(.101,.034,.026),.39,rot(0,k*.31,k*.351))
     if dead:
-        for base,a,b in [((-.235,-.159,.304),(.124,-.054,.051),(.009,.058,.005)),((.125,.251,.298),(-.037,-.102,.067),(.05,-.012,-.01))]:
+        for base,a,b in [((-.235,-.144,.309),(.124,-.047,.042),(.009,.054,.005)),((.125,.251,.298),(-.037,-.102,.067),(.05,-.012,-.01))]:
             p=V(base); d=V(a); cross=V(b)
-            T('614437',[p,p+d],.009,6)
+            T('614437',[p,p+d],.012,7)
             for u in [.22,.69]:
-                T('614437',[p+u*d-cross*.5,p+u*d+cross*.5],.008,6)
+                T('614437',[p+u*d-cross*.5,p+u*d+cross*.5],.011,7)
     # Sculpted swept locks. Keep each stroke broad near the part and curl the tip.
     main='614039' if dead else '713e2e'
     def lock(pts,widths,c=main,axis=Y,depth=.68):
@@ -122,13 +122,18 @@ def head(s,dead,skin):
     lock([(.028,.387,.221),(-.106,.358,.32),(-.252,.281,.335),(-.372,.237,.274),(-.535,.274,.221),(-.6,.367,.191)],[.084,.126,.135,.105,.06,.004],main)
 
 def motion(key,t):
-    b=.035*(1-cos(2*t))
+    b=.028*(1-cos(2*t))
     if key.startswith('Boot'):
         phase=t+(pi if '-' in key else 0)
-        return (0,.145*max(0,sin(phase))**2,.022*sin(phase)),rot(.46*sin(phase))
+        # Plant through the backward swing. The low point moves from
+        # heel to toe, with clearance only on the forward recovery.
+        angle=.535*sin(phase)
+        lift=.148*max(0,-cos(phase))**2
+        sole=max(0,(.31 if angle>0 else .19)*abs(sin(angle))-.84*(1-cos(angle)))
+        return (0,sole+lift,-.026*sin(phase)),rot(angle)
     if key.startswith('Arm'):
         k=-1 if '-' in key else 1
-        return (0,b,0),rot(.56*k*sin(t),0,k*.067*sin(t))
+        return (0,b,0),rot(-.59*k*sin(t),.075*sin(t),k*.045*cos(2*t))
     if key=='Tails':return (0,b,0),rot(-.27+.18*cos(2*t),.25*sin(t))
     if key=='Root':return (0,0,0),I
     return (0,b,0),rot(0,.1*sin(t) if key!='Head' else .035*sin(t),.037*sin(t))

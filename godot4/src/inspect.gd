@@ -26,15 +26,18 @@ func _ready():
 func select(step: int):
 	var angle := -0.38
 	var phase := 0.0
+	var stride := 1.0
 	if rig:
 		angle = rig.rotation.y
 		phase = rig.phase
+		stride = rig.stride
 		rig.free()
 	index = posmod(index+step,ACTORS.size())
 	var actor: Array = ACTORS[index]
 	rig = Rig.new()
 	add_child(rig)
 	rig.phase = phase
+	rig.stride = stride
 	rig.setup(actor[0])
 	rig.rotation.y = angle
 	frame()
