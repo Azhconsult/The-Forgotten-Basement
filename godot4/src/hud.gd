@@ -30,7 +30,7 @@ func _draw():
 			panel(40,232,218,78)
 			label_at("Эфирный полёт" if innate else "Взмах крыльев",149,258,17,BLUE if innate else GOLD)
 			label_at("Расовая способность" if innate else "Классовая способность",149,280,13)
-			label_at("Действует постоянно" if innate else "E в бою   ·   4 с / 8 с",149,299,13)
+			label_at("Действует постоянно" if innate else "E   Полёт   ·   4 с / 8 с",149,299,13)
 		panel(47,485,866,39)
 		var action := "Стоп" if view.moving else "Пуск"
 		var camera_hint := "W S  Наклон     G  Пол     Enter  Выбрать     " if view.index<view.HERO_COUNT else ""

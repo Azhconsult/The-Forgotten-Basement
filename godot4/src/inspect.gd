@@ -31,6 +31,7 @@ const ACTORS = [
 ]
 var index := 0
 var moving := true
+var soaring := false
 var rig: Rig
 var lamp_position: Vector3
 var elevation := 16.0
@@ -60,6 +61,7 @@ func select(step: int):
 	rig.phase = phase
 	rig.stride = stride
 	rig.setup(actor[0])
+	soaring = rig.kind.begins_with("Aether")
 	rig.rotation.y = angle
 	frame()
 
@@ -67,13 +69,16 @@ func frame():
 	var actor: Array = ACTORS[index]
 	var room = get_parent()
 	room.camera.rotation.x = -deg_to_rad(elevation) if index<HERO_COUNT else -asin(room.PITCH)
-	room.focus_on(Vector3.UP*actor[2],actor[3])
+	var lift := rig.lift
+	var zoom: float = actor[3]*(1.0-.12*lift)
+	var focus: float = actor[2]+.32*lift
+	room.focus_on(Vector3.UP*focus,zoom)
 	backdrop.visible = index<HERO_COUNT
 	if backdrop.visible:
 		var camera: Camera3D = room.camera
 		backdrop.transform = camera.transform.translated(-camera.basis.z*40.0)
 		backdrop.mesh.size = Vector2(16.0/9,1)*camera.size
-		studio.set_shader_parameter("foot_y",0.5+camera.basis.z.z*actor[2]/camera.size)
+		studio.set_shader_parameter("foot_y",0.5+camera.basis.z.z*focus/camera.size)
 		studio.set_shader_parameter("tilt",camera.basis.z.y)
 
 func advance(dt: float):
@@ -85,7 +90,12 @@ func advance(dt: float):
 			elevation = clampf(elevation+change*dt*40,6,55)
 			frame()
 	if moving:
+		var old := rig.lift
+		rig.lift = move_toward(old,1.0 if soaring else 0.0,dt*3.4)
+		rig.position.y = rig.lift*(.49+.08*sin(rig.clock*9.5))
+		if rig.lift!=old:
+			frame()
 		var speed := 2.85 if index<HERO_COUNT else 1.5
-		rig.pose(dt*speed,dt)
+		rig.pose(dt*speed*(1.0-rig.lift),dt)
 		if index<HERO_COUNT:
 			rig.tilt(rig.global_basis.z.normalized(),dt)

@@ -250,6 +250,9 @@ func _unhandled_key_input(event):
 				preview.select(1)
 			KEY_LEFT:
 				preview.select(-1)
+			KEY_E:
+				if preview.rig.kind.begins_with("Demon"):
+					preview.soaring = not preview.soaring
 			KEY_SPACE:
 				preview.moving = not preview.moving
 		return

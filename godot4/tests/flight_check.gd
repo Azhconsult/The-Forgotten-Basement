@@ -15,6 +15,12 @@ static func run(scene, suite):
 	for i in 28:
 		fight.control(STEP,Vector3.RIGHT,Vector3.ZERO,false)
 	suite.check(h.position.x<jar.x-.95 and not fly.airborne,"folded wings respect pottery")
+	suite.press(scene,KEY_F4)
+	suite.press(scene,KEY_E)
+	for i in 30:
+		scene._physics_process(STEP)
+	suite.check(scene.preview.rig.lift==1 and not fly.airborne and fly.cooldown==0,"preview flight uses no ability")
+	suite.press(scene,KEY_ESCAPE)
 	suite.press(scene,KEY_E)
 	suite.check(fly.airborne and h.collision_mask==1,"lift off")
 	suite.press(scene,KEY_P)

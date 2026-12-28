@@ -17,7 +17,11 @@ func run(scene, movie: bool):
 			scene.preview.select(i-scene.preview.index)
 		var view = scene.preview
 		var frames := 45 if movie else (4 if quick else 14)
+		if movie and desired.begins_with("Demon"):
+			frames = 85
 		for j in frames:
+			if movie and desired.begins_with("Demon"):
+				view.soaring = j>=10 and j<76
 			view.advance(1.0/30)
 			if movie:
 				view.rig.rotation.y = -0.40+TAU*(0.5-0.5*cos(PI*j/frames))
