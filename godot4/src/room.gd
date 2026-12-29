@@ -20,6 +20,14 @@ func resize_actors():
 var elapsed := 0.0
 var fight := preload("res://src/fight.gd").new()
 var paused := false
+var drawn := true
+
+func toggle_style():
+	drawn = not drawn
+	hero.set_style(drawn)
+	for enemy in fight.foes:
+		enemy.set_style(drawn)
+
 var show_fps := false
 var dash_requested := false
 
@@ -63,6 +71,7 @@ func spawn(kind, point, life, pace, radius) -> Body:
 	add_child(body)
 	body.position = world(point)
 	body.setup(kind,life,pace,radius)
+	body.set_style(drawn)
 	return body
 
 func _ready():
@@ -208,6 +217,7 @@ func restart(selected: int):
 	hero = spawn("Rogue",Vector2(550,278),7,5.6,0.36)
 	if form!="Rogue":
 		hero.rig.setup(form)
+		hero.set_style(drawn)
 	backdrop.cleared = false
 	backdrop.queue_redraw()
 	dash_requested = false
@@ -231,6 +241,7 @@ func _unhandled_key_input(event):
 			next = current ^ 1
 		var form: String = Inspection.Rig.HEROES[next]
 		hero.rig.setup(form)
+		hero.set_style(drawn)
 		fight.flight.select(self)
 		if hero.hurt>0:
 			hero.rig.model.find_children("*","MeshInstance3D",true,false)[0].material_overlay = hero.flash
@@ -261,6 +272,8 @@ func _unhandled_key_input(event):
 			if not paused and fight.outcome=="" and fight.flight.activate(self):
 				fight.started = true
 				fight.burst(hero.position,Color("ff9762"),14)
+		KEY_F6:
+			toggle_style()
 		KEY_F3:
 			show_fps = not show_fps
 		KEY_F10,KEY_F11:

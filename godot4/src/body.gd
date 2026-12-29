@@ -1,6 +1,20 @@
 extends CharacterBody3D
 const Rig = preload("res://src/rig.gd")
 var rig := Rig.new()
+const Paper = preload("res://src/paper.gd")
+var paper: Paper
+
+func set_style(drawn: bool):
+	if not paper and kind=="Rogue":
+		paper = preload("res://src/rogue_paper.gd").new()
+		add_child(paper)
+	var show_paper := drawn and paper!=null and rig.kind in ["Rogue","RogueF"]
+	rig.visible = not show_paper
+	if paper:
+		paper.visible = show_paper
+		if show_paper:
+			paper.paint(self)
+
 var kind: String
 var radius: float
 var route: Array[Vector3] = []
@@ -50,6 +64,10 @@ func hit(amount, impulse):
 	for mesh in rig.find_children("*","MeshInstance3D",true,false):
 		mesh.material_overlay = flash
 	return true
+
+func _process(_dt):
+	if paper and paper.is_visible_in_tree():
+		paper.paint(self)
 
 func walk(dt: float, movement: Vector3, aim: Vector3):
 	age += dt

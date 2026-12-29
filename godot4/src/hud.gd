@@ -91,6 +91,8 @@ func _draw():
 		label_at(text,286,34,14,accent)
 		draw_rect(Rect2(210,43,152,5),Color("53405b"))
 		draw_rect(Rect2(210,43,152*ratio,5),accent)
+	panel(535,10,174,32)
+	label_at("F6    ·    Рисунок" if scene.drawn else "F6    ·    3D",622,32,15,BLUE if scene.drawn else GOLD)
 	panel(718,10,230,38)
 	var wave_name: String = fight.Waves.NAMES[fight.wave]
 	var number := "%d/3" % (fight.wave+1) if fight.mode==0 else "№ %d" % fight.mode

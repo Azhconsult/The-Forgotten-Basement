@@ -20,6 +20,8 @@ for source in sorted((root/'models').glob('*.glb')):
 for sprite in 'floor0 north0 south0 west0 east0 sw0 se0 topShut ring cuffs caps moss bottom stone crystals jar urn'.split():
     stage(art/'casemates/sprites'/f'{sprite}.png')
 stage(art/'casemates/thresholds/frames/stairs.png')
+for name in ("skin.png", "hair.png", "face.png", "kit.png", "kit.json", "heads.json"):
+    stage(art/"c09"/"atlas"/name)
 run('--import')
 if '--prepare' in sys.argv:
     sys.exit(0)
