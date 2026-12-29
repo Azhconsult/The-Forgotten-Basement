@@ -1,8 +1,8 @@
 name: Casemates Godot Win64
 on:
   push:
-    branches: [experiment/godot4]
-    paths: ['godot4/**', '.github/workflows/godot4-windows.yml', 'migration/art/volume/**', 'migration/art/casemates/**']
+    branches: [experiment/godot-hybrid]
+    paths: ['godot4/**', '.github/workflows/godot4-windows.yml', 'migration/art/c09/atlas/**', 'migration/art/bestiary/game/**', 'migration/art/casemates/**']
 permissions:
   contents: read
 jobs:
@@ -15,7 +15,8 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             godot4
-            migration/art/volume
+            migration/art/c09/atlas
+            migration/art/bestiary/game
             migration/art/casemates/sprites
             migration/art/casemates/thresholds/frames
       - name: Install verified Godot 4.8 and matching release template
@@ -41,9 +42,9 @@ jobs:
           $log = "$env:RUNNER_TEMP\casemates.log"
           $p = Start-Process godot4/out/Casemates.exe -ArgumentList "--headless --fixed-fps 60 --log-file $log -- --check" -Wait -PassThru
           Get-Content $log
-          if ($p.ExitCode -ne 0 -or !(Select-String -Quiet -Path $log -Pattern 'ENGINE002_TESTS 0')) { throw 'Win64 smoke failed' }
+          if ($p.ExitCode -ne 0 -or !(Select-String -Quiet -Path $log -Pattern 'ENGINE003_TESTS 0')) { throw 'Win64 smoke failed' }
       - uses: actions/upload-artifact@v4
         with:
-          name: Casemates-Godot4-win64
+          name: Casemates-Hybrid-H1-win64
           path: godot4/out/Casemates-Godot4-win64.zip
           if-no-files-found: error
