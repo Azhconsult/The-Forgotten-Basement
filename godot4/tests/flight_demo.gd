@@ -6,6 +6,7 @@ static func run(scene):
 		scene.restart(1)
 		var hero = scene.hero
 		hero.rig.setup(form)
+		hero.set_style(scene.drawn)
 		scene.fight.flight.select(scene)
 		hero.position = scene.world(Vector2(442,402))
 		var fight = scene.fight

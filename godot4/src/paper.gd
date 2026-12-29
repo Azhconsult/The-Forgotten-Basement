@@ -16,6 +16,9 @@ func paint(actor):
 	for i in range(used,pieces.size()):
 		pieces[i].hide()
 
+func advance(_actor, _distance: float, _dt: float):
+	pass
+
 func pose(_actor):
 	pass
 
@@ -24,7 +27,8 @@ func stamp(atlas: Texture2D, area: Rect2, pivot: Vector2, at: Vector2, angle:=0.
 		var piece := Sprite3D.new()
 		piece.region_enabled = true
 		piece.shaded = false
-		piece.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
+		piece.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		piece.alpha_scissor_threshold = .42
 		piece.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(piece)

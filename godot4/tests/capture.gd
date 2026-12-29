@@ -51,6 +51,7 @@ func run(scene, movie: bool):
 		if not saved[wave] and scene.fight.wave_kills==0 and scene.fight.started:
 			saved[wave] = true
 			scene.hero.rig.setup(["Tauren","DemonF","Shark"][wave])
+			scene.hero.set_style(scene.drawn)
 			for j in 3:
 				await RenderingServer.frame_post_draw
 			if not movie:

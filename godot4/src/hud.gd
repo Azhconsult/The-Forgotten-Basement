@@ -40,7 +40,7 @@ func _draw():
 	var hero = scene.hero
 	for enemy in fight.foes:
 		if enemy.hp < enemy.max_hp:
-			var at := Vector2(scene.screen(enemy.position))-Vector2(17,48 if enemy.kind=="BlueFly" else 38)
+			var at := Vector2(scene.screen(enemy.position))-Vector2(17,62 if scene.drawn and enemy.kind=="BlueFly" else (48 if enemy.kind=="BlueFly" else 43))
 			draw_rect(Rect2(at,Vector2(34,5)),INK)
 			draw_rect(Rect2(at+Vector2.ONE,Vector2(32.0*enemy.hp/enemy.max_hp,3)),Color("ff8456"))
 	for p in fight.shots:

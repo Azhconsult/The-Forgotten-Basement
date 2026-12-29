@@ -4,6 +4,8 @@ extends RefCounted
 func run(scene):
 	scene.set_physics_process(false)
 	var args := OS.get_cmdline_user_args()
+	if "--volume" in args and scene.drawn:
+		scene.toggle_style()
 	if "--brood" in args:
 		scene.restart(2)
 	elif "--swarm" in args:

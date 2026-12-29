@@ -5,10 +5,13 @@ const Paper = preload("res://src/paper.gd")
 var paper: Paper
 
 func set_style(drawn: bool):
-	if not paper and kind=="Rogue":
-		paper = preload("res://src/rogue_paper.gd").new()
+	if not paper:
+		if kind=="Rogue":
+			paper = preload("res://src/rogue_paper.gd").new()
+		else:
+			paper = preload("res://src/bestiary_paper.gd").new()
 		add_child(paper)
-	var show_paper := drawn and paper!=null and rig.kind in ["Rogue","RogueF"]
+	var show_paper := drawn and rig.kind in ["Rogue","RogueF","Weaver","BlueFly","Grub"]
 	rig.visible = not show_paper
 	if paper:
 		paper.visible = show_paper
@@ -93,6 +96,7 @@ func walk(dt: float, movement: Vector3, aim: Vector3):
 		rig.tilt((position-from)/(speed*dt) if dash<=0 else Vector3.ZERO,dt)
 	if kind == "Grub":
 		rig.follow_path()
+		paper.advance(self,position.distance_to(from),dt)
 	if kind == "BlueFly":
 		rig.position.y = 0.11*sin(age*7.0)
 	rig.rotation.x = 0.35 if dash > 0 else 0.0

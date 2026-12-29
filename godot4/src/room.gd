@@ -145,6 +145,9 @@ func _ready():
 	interface.layer = 2
 	add_child(interface)
 	interface.add_child(hud)
+	if "--comparison" in OS.get_cmdline_user_args():
+		await preload("res://tests/comparison.gd").run(self)
+		return
 	if "--flight" in OS.get_cmdline_user_args():
 		await preload("res://tests/flight_demo.gd").run(self)
 		return

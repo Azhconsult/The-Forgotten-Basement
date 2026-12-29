@@ -63,7 +63,7 @@ func arm(side: int, torso: float):
 	part("hand01" if main and release>.24 else "hand00",hand.x,hand.y,rot-side*.12,-side*bulk,bulk*.85)
 
 func pose(actor):
-	unit = 62./340./40.
+	unit = 70./340./40.
 	female = actor.rig.kind=="RogueF"
 	var facing: Vector3 = actor.facing
 	direction = posmod(roundi(atan2(facing.x,facing.z)*4/PI),8)
