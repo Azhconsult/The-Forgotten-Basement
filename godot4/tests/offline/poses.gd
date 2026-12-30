@@ -86,3 +86,6 @@ func draw_texture_rect(_tex,rect,_tile):
 func finish():
 	output.store_32(0)
 	output.close()
+
+func draw_texture_rect_region(_tex,rect,region):
+	stroke(9,rect.position,rect.size,Color.WHITE,region.position.x)

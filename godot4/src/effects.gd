@@ -1,6 +1,7 @@
 extends RefCounted
 # Projected local metres. The room and the gallery share the same effect clocks.
-const DUMMY = preload("res://assets/Decoy.png")
+const DUMMY = preload("res://assets/Straw.png")
+const SEALS = preload("res://assets/Seals.png")
 const Traits = preload("res://src/ancestry.gd")
 const O := Vector2.ZERO
 const U := Vector2.UP
@@ -136,6 +137,9 @@ static func draw(c,rig,target,alive):
 static func change(c,w,body: Vector2):
 	var t: float = w.time/1.12
 	var energy := sin(PI*t)
+	if w.time>=.55 and w.time<.87:
+		var frame := mini(7,int((w.time-.55)*25.))
+		c.draw_texture_rect_region(SEALS,Rect2(body-Vector2.ONE*1.35,Vector2.ONE*2.7),Rect2(128*frame,0,128,128))
 	var hue := Color(Color(w.COLOUR[w.form]),energy)
 	var gold := Color(WHITE,energy*.84)
 	var r := 1.25-.36*energy

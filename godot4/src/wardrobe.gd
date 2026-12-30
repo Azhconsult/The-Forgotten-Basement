@@ -6,7 +6,7 @@ const COLOUR := ["ffffff","ffc255","ff6025","8befff","ae93ff","ffd699","fff375",
 const CUES := [[],[.17,.31,.31,.54,.42],[.26,.39,.39,.32,.54],[.13,.28,.37,.55,.44],
 	[.34,.19,.28,.49,.39],[.33,.36,.38,.23,.54],[.35,.17,.17,.43,.57],
 	[.33,.12,.19,.42,.55],[.45,.32,.26,.14,.53],[.31,.43,.43,.22,.52]]
-const PACK := preload("res://assets/Regalia.glb")
+const PACK := "res://assets/Regalia.glb"
 static var cache := {}
 var pieces: Array[MeshInstance3D] = []
 var bones: Array[int] = []
@@ -20,11 +20,6 @@ func bind(rig):
 	bones.clear()
 	form = 0
 	time = 2.
-	if cache.is_empty():
-		var bank = PACK.instantiate()
-		for part in bank.get_children():
-			cache[String(part.name)] = part.mesh
-		bank.free()
 	var s: Skeleton3D = rig.skeleton
 	var width := s.get_bone_global_rest(s.find_bone("Arm1")).origin.x/.4
 	var height := s.get_bone_global_rest(s.find_bone("Tunic")).origin.y/1.14
@@ -54,6 +49,11 @@ func bind(rig):
 		pieces.append(mesh)
 
 func equip(index: int,animate: bool):
+	if index and cache.is_empty():
+		var bank = load(PACK).instantiate()
+		for part in bank.get_children():
+			cache[String(part.name)] = part.mesh
+		bank.free()
 	form = index
 	time = 0. if animate and form>0 else 2.
 	for j in pieces.size():
@@ -79,8 +79,10 @@ func advance(rig,dt: float):
 		var size := fits[j]*(smoothstep(0.,1.,u)+.14*sin(PI*u))
 		if j==4:
 			shift.z = .205 if rig.race=="Troll" else (.108 if rig.race=="Orc" else 0.)
-			if rig.race=="Shark" and form in [5,8,9]:
-				shift.y += .14
+			if form in [5,8,9]:
+				shift.y += .155 if rig.race in ["Shark","Troll","Tauren","Orc","Stag"] else .081
+			elif form in [1,2,3,4]:
+				shift.y += .079
 			if rig.race in ["Stag","Demon","Tauren"] and form in [1,2,3,7,9]:
 				size.x *= .84
 		if j==3:

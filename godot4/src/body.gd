@@ -7,11 +7,10 @@ var paper: Paper
 func set_style(drawn: bool):
 	if kind=="Rogue":
 		rig.enamel.set_shader_parameter("trim_light",drawn)
+		rig.visible = true
+		return
 	if not paper:
-		if kind=="Rogue":
-			paper = preload("res://src/rogue_paper.gd").new()
-		else:
-			paper = preload("res://src/bestiary_paper.gd").new()
+		paper = preload("res://src/bestiary_paper.gd").new()
 		add_child(paper)
 	var show_paper := drawn and rig.kind in ["Weaver","BlueFly","Grub"]
 	rig.visible = not show_paper

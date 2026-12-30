@@ -173,7 +173,6 @@ func run(scene):
 	await preload("res://tests/ancestry_check.gd").run(scene,self)
 	await preload("res://tests/h3.gd").run(scene,self)
 	print("H3_TESTS ",failures)
-	print("H2_TESTS ",failures)
 	print("ENGINE003_TESTS ",failures)
 	print("ENGINE002_TESTS ",failures)
 	tree.quit(1 if failures>0 else 0)

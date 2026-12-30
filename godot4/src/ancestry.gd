@@ -64,6 +64,7 @@ func tick(hero,dt: float):
 		contact(fight)
 		if source=="Demon":
 			recovery = 12.
+			total = recovery
 	# Duration starts on contact. Flight counts its own landing tick.
 	elif duration>0.:
 		duration = maxf(0.,duration-dt)

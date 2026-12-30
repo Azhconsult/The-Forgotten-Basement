@@ -9,6 +9,7 @@
 #include <cstdint>
 using namespace std;
 extern "C" {
+void cairo_rectangle(void*,double,double,double,double),cairo_clip(void*);
 void *cairo_image_surface_create_for_data(unsigned char*,int,int,int,int);
 void *cairo_image_surface_create_from_png(const char*);
 void *cairo_create(void*);
@@ -106,6 +107,7 @@ int main(int argc,char**argv){
  backdrop();
  auto surface=cairo_image_surface_create_for_data((unsigned char*)image,0,W,H,W*4);
  canvas=cairo_create(surface);dummy=cairo_image_surface_create_from_png("models/Decoy.png");
+ auto seals=cairo_image_surface_create_from_png("models/Seals.png");
  bool ink=false;
  for(;;){
   int type=read1<int>();if(!type)break;
@@ -124,7 +126,7 @@ int main(int argc,char**argv){
     text(subtitle,H-40,31,{1,.95,.83});
     cairo_surface_flush(surface);if(fwrite(image,4,W*H,stdout)!=W*H)break;
    }
-  }else if(type>=6&&type<=8){
+  }else if(type>=6&&type<=9){
    float x=read1<float>(),y=read1<float>(),a=read1<float>(),b=read1<float>();
    auto c=read1<RGBA>();float w=read1<float>();
    cairo_save(canvas);cairo_translate(canvas,ox,oy);cairo_scale(canvas,zoom,zoom);
@@ -132,6 +134,7 @@ int main(int argc,char**argv){
    if(type==6){cairo_set_line_width(canvas,w);cairo_move_to(canvas,x,y);cairo_line_to(canvas,a,b);cairo_stroke(canvas);}
    if(type==7){cairo_arc(canvas,x,y,w,0,6.28319);cairo_fill(canvas);}
    if(type==8){cairo_translate(canvas,x,y);cairo_scale(canvas,a/1280,b/1280);cairo_set_source_surface(canvas,dummy,0,0);cairo_paint(canvas);}
+   if(type==9){cairo_translate(canvas,x,y);cairo_scale(canvas,a/128,b/128);cairo_rectangle(canvas,0,0,128,128);cairo_clip(canvas);cairo_set_source_surface(canvas,seals,-w,0);cairo_paint(canvas);}
    cairo_restore(canvas);
   }else {fprintf(stderr,"Unknown opcode %d\n",type);return 1;}
  }

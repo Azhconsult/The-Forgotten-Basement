@@ -38,7 +38,7 @@ static func run(scene,suite):
 		suite.press(scene,KEY_C)
 		suite.press(scene,KEY_Q)
 		suite.press(scene,KEY_Z)
-		scene._physics_process(.1)
+		scene._physics_process(.1*Engine.time_scale)
 		suite.check(view.rig.wardrobe.form==0 and (view.rig.race=="Aether" or absf(view.age-.035)<.001),"slow preview "+view.rig.race)
 		suite.press(scene,KEY_Z)
 		suite.press(scene,KEY_F6)
@@ -120,3 +120,54 @@ static func run(scene,suite):
 	h.hp = 0
 	f.tick(.016,Vector3.ZERO,Vector3.ZERO,false)
 	suite.check(f.outcome=="lost" and p.source=="" and h.rig.wardrobe.form==0,"death cleanup")
+	# Real controller, active sets, all eight grounded/airborne directions.
+	scene.restart(1)
+	h = scene.hero
+	for form in h.rig.HEROES:
+		h.rig.setup(form)
+		scene.fight.flight.select(scene)
+		h.set_style(scene.drawn)
+		for index in range(1,10):
+			h.rig.dress(index,false)
+			for k in 8:
+				h.position = Vector3.ZERO
+				var direction := Vector3.BACK.rotated(Vector3.UP,k*PI/4.)
+				h.walk(1./60,direction*4.,direction)
+				var intact: bool = h.rig.wardrobe.pieces.all(func(m):return m.visible and m.global_transform.is_finite())
+				suite.check(intact and h.position.dot(direction)>.02 and h.radius==.36 and h.collision_mask==(1 if form.begins_with("Aether") else 9),"direction "+form+" %d/%d"%[index,k])
+		await scene.get_tree().physics_frame
+	h.rig.setup("Rogue")
+	scene.restart(1)
+	f = scene.fight
+	h = scene.hero
+	p = f.power
+	p.use(f)
+	p.tick(h,.25)
+	var ranged = f.foes[1]
+	ranged.position = p.center+Vector3.RIGHT*2.
+	ranged.cooldown = 0.
+	f.enemy_step(ranged,.016)
+	suite.check(f.shots.back().vel.normalized().dot(Vector3.LEFT)>.99,"fly aims at decoy")
+	p.tick(h,4.2)
+	ranged.cooldown = 0.
+	var aim: Vector3 = ranged.position.direction_to(h.position)
+	f.enemy_step(ranged,.016)
+	suite.check(f.shots.back().vel.normalized().dot(aim)>.99,"fly retargets hero")
+	p.tick(h,12.)
+	p.use(f)
+	suite.press(scene,KEY_F2)
+	p.tick(h,.4)
+	suite.check(p.decoy_hp==0 and p.recovery>0,"cancel before placement")
+	h.rig.setup("Demon")
+	scene.restart(1)
+	suite.press(scene,KEY_E)
+	suite.check(not scene.fight.flight.airborne and not scene.fight.power.pending,"E cannot fly")
+	suite.press(scene,KEY_Q)
+	for j in 10:
+		scene.fight.control(1./60,Vector3.ZERO,Vector3.ZERO,false)
+	var left: float = scene.fight.flight.remaining
+	for j in 3:
+		suite.press(scene,KEY_I)
+	suite.check(scene.hero.rig.wardrobe.form==1 and scene.fight.flight.remaining==left and scene.hero.collision_mask==1,"first set in flight")
+	scene.restart(1)
+	suite.check(not scene.sets.enabled and scene.sets.acquired.is_empty() and not scene.hero.rig.wardrobe.form,"restart clears demo")

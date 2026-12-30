@@ -203,8 +203,6 @@ func keyboard(left,right,up,down) -> Vector3:
 	return Vector3(int(Input.is_physical_key_pressed(right))-int(Input.is_physical_key_pressed(left)),0,int(Input.is_physical_key_pressed(down))-int(Input.is_physical_key_pressed(up))).normalized()
 
 func _physics_process(dt):
-	if slow_motion:
-		dt *= .35
 	if preview:
 		preview.advance(dt)
 		return
@@ -271,6 +269,7 @@ func _unhandled_key_input(event):
 		return
 	if key==KEY_Z:
 		slow_motion = not slow_motion
+		Engine.time_scale = .35 if slow_motion else 1.
 		return
 	if key==KEY_F6:
 		toggle_style()

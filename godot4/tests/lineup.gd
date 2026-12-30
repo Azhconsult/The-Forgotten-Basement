@@ -37,5 +37,5 @@ static func run(scene):
 			scene.get_viewport().get_texture().get_image().save_png("user://hunt.png")
 		if scene.fight.outcome!="":
 			break
-	print("H2_DEMO ",scene.fight.outcome," kills ",scene.fight.kills)
+	print("H3_DEMO ",scene.fight.outcome," kills ",scene.fight.kills)
 	scene.get_tree().quit()
