@@ -147,6 +147,9 @@ func _ready():
 	interface.layer = 2
 	add_child(interface)
 	interface.add_child(hud)
+	if "--reel" in OS.get_cmdline_user_args():
+		await preload("res://tests/reel.gd").run(self)
+		return
 	if "--lineup" in OS.get_cmdline_user_args():
 		await preload("res://tests/lineup.gd").run(self)
 		return
