@@ -4,6 +4,7 @@
 
 | Компонент | Статус / границы | Эталон |
 |---|---|---|
+| ART-H3-UNDEAD-R01 | USER_APPROVED · концепт обеих моделей, костяной щит и 9 сетовых форм; реализация H3 ожидается | [Паспорт и оригинал](docs/development/art-h3/UNDEAD-R01.md) |
 | H3 · ART-H3 / ABIL-H3 / QA-H3 | PLANNED / WAITING_FOR_USER_START · ТЗ зафиксировано, реализация не начата. | [ТЗ H3](docs/development/ART-H3.md) |
 | ART-H2 и ABIL-002 · 0.11.0-hybrid.2 | USER_APPROVED_WITH_CHANGES · положительная оценка H2 и принятие гибридного направления; исключения и открытые вопросы в H3. Баланс пробный. | [Сборка, пары и бой](docs/development/ART-H2.md) · [ТЗ H3](docs/development/ART-H3.md) |
 | TECH-ENGINE-003 · 0.11.0-hybrid.1 | Гибридное направление USER_APPROVED по отзыву 30.12.2026; оба человеческих облика подлежат полной переработке H3. Не приёмка всей игры. | [Сборка и кадры](docs/development/TECH-ENGINE-003.md) |
