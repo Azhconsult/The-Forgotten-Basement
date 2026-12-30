@@ -4,6 +4,8 @@
 
 | Компонент | Статус / границы | Эталон |
 |---|---|---|
+| ART-H3-ELF-R01 | USER_APPROVED · обе модели, Лунный круг, 9 форм; реализация H3 ожидается | [Паспорт и оригинал](docs/development/art-h3/ELF-R01.md) |
+| ART-H3-ORC-R01 | USER_APPROVED · различимые мужская и женская модели, Ярость, 9 форм; реализация H3 ожидается | [Паспорт и оригинал](docs/development/art-h3/ORC-R01.md) |
 | ART-H3-HUMAN-R01 | USER_APPROVED · обе модели, приманка-манекен и 9 сетовых форм; реализация H3 ожидается | [Паспорт и оригинал](docs/development/art-h3/HUMAN-R01.md) |
 | ART-H3-UNDEAD-R01 | USER_APPROVED · концепт обеих моделей, костяной щит и 9 сетовых форм; реализация H3 ожидается | [Паспорт и оригинал](docs/development/art-h3/UNDEAD-R01.md) |
 | H3 · ART-H3 / ABIL-H3 / QA-H3 | PLANNED / WAITING_FOR_USER_START · ТЗ зафиксировано, реализация не начата. | [ТЗ H3](docs/development/ART-H3.md) |
