@@ -4,6 +4,7 @@
 
 | Компонент | Статус / границы | Эталон |
 |---|---|---|
+| ART-H3-GOBLIN-R01 | USER_APPROVED · обе модели, Дымовая шашка, 9 форм; реализация H3 ожидается | [Паспорт и оригинал](docs/development/art-h3/GOBLIN-R01.md) |
 | ART-H3-ELF-R01 | USER_APPROVED · обе модели, Лунный круг, 9 форм; реализация H3 ожидается | [Паспорт и оригинал](docs/development/art-h3/ELF-R01.md) |
 | ART-H3-ORC-R01 | USER_APPROVED · различимые мужская и женская модели, Ярость, 9 форм; реализация H3 ожидается | [Паспорт и оригинал](docs/development/art-h3/ORC-R01.md) |
 | ART-H3-HUMAN-R01 | USER_APPROVED · обе модели, приманка-манекен и 9 сетовых форм; реализация H3 ожидается | [Паспорт и оригинал](docs/development/art-h3/HUMAN-R01.md) |
