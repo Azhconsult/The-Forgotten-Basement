@@ -1,0 +1,59 @@
+name: Hybrid visual review
+on:
+  push:
+    branches: [experiment/godot-hybrid]
+    paths: ['godot4/**', '.github/workflows/hybrid-review.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: &paths |
+            godot4
+            migration/art/096/rogue
+            migration/art/c09/atlas
+            migration/art/bestiary/game
+            migration/art/casemates/sprites
+            migration/art/casemates/thresholds/frames
+      - uses: actions/checkout@v4
+        with:
+          ref: 4682fdc8efc0cf45768497b2c1398e4963087cc4
+          path: previous
+          persist-credentials: false
+          sparse-checkout: *paths
+      - name: Prepare renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb ffmpeg libgl1-mesa-dri
+          curl -fsSL --retry 3 https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o godot.zip
+          unzip -q godot.zip
+          mv Godot_v4.8-stable_linux.x86_64 godot
+          echo '6d85ecb672228d38d829077729121e6f353bc1fefba60009524afcb833093b4a1f73ff27de118998f82fc2ae1c5a718fbfce3493f61ff1ac277c3714dcee7ee7  godot' | sha512sum -c -
+          chmod +x godot
+          echo "GODOT=$PWD/godot" >> "$GITHUB_ENV"
+          mkdir review
+      - name: Compare both builds in Mesa
+        env:
+          LIBGL_ALWAYS_SOFTWARE: 1
+        run: |
+          set -eo pipefail
+          for p in previous/godot4 godot4; do
+            python "$p/build.py" --prepare > import.log 2>&1 || { tail -100 import.log; exit 1; }
+            xvfb-run -a "$GODOT" --path "$p" --audio-driver Dummy --disable-vsync -- --bench | tee -a review/bench.txt
+          done
+          if test -f godot4/tests/reel.gd; then
+            bash godot4/tests/render.sh
+          else
+            xvfb-run -a "$GODOT" --path godot4 --audio-driver Dummy --fixed-fps 30 -- --lineup --still
+            find "$HOME/.local/share/godot" -name 'pair-*.png' -exec cp '{}' review/ \;
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: H3-review
+          path: review
