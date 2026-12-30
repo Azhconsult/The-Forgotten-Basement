@@ -17,6 +17,7 @@ def stage(src):
 Path('assets').mkdir(exist_ok=True)
 for source in sorted((root/'models').glob('*.glb')):
     stage(source)
+stage(root/"models"/"Decoy.png")
 for sprite in 'floor0 north0 south0 west0 east0 sw0 se0 topShut ring cuffs caps moss bottom stone crystals jar urn'.split():
     stage(art/'casemates/sprites'/f'{sprite}.png')
 stage(art/'casemates/thresholds/frames/stairs.png')
@@ -38,7 +39,7 @@ Path("assets/bestiary.json").write_text(json.dumps(parts), encoding="utf-8")
 run('--import')
 # The paperdoll layers shrink to about a quarter of source size at 720p.
 changed = False
-for layer in ("rogue","skin","hair","face","kit","wings","larva","atlas"):
+for layer in ("Decoy","rogue","skin","hair","face","kit","wings","larva","atlas"):
     settings = Path("assets")/(layer+".png.import")
     original = settings.read_text()
     if "mipmaps/generate=false" in original:

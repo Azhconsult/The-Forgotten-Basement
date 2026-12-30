@@ -43,9 +43,9 @@ jobs:
           $log = "$env:RUNNER_TEMP\casemates.log"
           $p = Start-Process godot4/out/Casemates.exe -ArgumentList "--headless --fixed-fps 60 --log-file $log -- --check" -Wait -PassThru
           Get-Content $log
-          if ($p.ExitCode -ne 0 -or !(Select-String -Quiet -Path $log -Pattern 'H2_TESTS 0')) { throw 'Win64 smoke failed' }
+          if ($p.ExitCode -ne 0 -or !(Select-String -Quiet -Path $log -Pattern 'H3_TESTS 0')) { throw 'Win64 smoke failed' }
       - uses: actions/upload-artifact@v4
         with:
-          name: Casemates-Hybrid-H2-win64
+          name: Casemates-Hybrid-H3-win64
           path: godot4/out/Casemates-Godot4-win64.zip
           if-no-files-found: error

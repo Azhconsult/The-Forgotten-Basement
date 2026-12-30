@@ -16,12 +16,14 @@ static func run(scene, suite):
 		fight.control(STEP,Vector3.RIGHT,Vector3.ZERO,false)
 	suite.check(h.position.x<jar.x-.95 and not fly.airborne,"folded wings respect pottery")
 	suite.press(scene,KEY_F4)
-	suite.press(scene,KEY_E)
+	suite.press(scene,KEY_Q)
 	for i in 30:
 		scene._physics_process(STEP)
 	suite.check(scene.preview.rig.lift==1 and not fly.airborne and fly.cooldown==0,"preview flight uses no ability")
 	suite.press(scene,KEY_ESCAPE)
-	suite.press(scene,KEY_E)
+	suite.press(scene,KEY_Q)
+	for j in 9:
+		fight.control(STEP,Vector3.ZERO,Vector3.ZERO,false)
 	suite.check(fly.airborne and h.collision_mask==1,"lift off")
 	suite.press(scene,KEY_P)
 	scene._physics_process(.3)
@@ -35,19 +37,21 @@ static func run(scene, suite):
 	suite.check(h.position.x>jar.x+1.05 and h.rig.position.y>.8,"cross pottery on wings")
 	var left = fly.remaining
 	suite.press(scene,KEY_G)
-	suite.press(scene,KEY_E)
-	suite.check(h.rig.kind=="DemonF" and fly.remaining==left,"cannot refresh by toggling or spamming E")
+	suite.press(scene,KEY_Q)
+	suite.check(h.rig.kind=="DemonF" and fly.remaining==left,"cannot refresh by toggling or spamming Q")
 	h.position = jar
 	for i in 207:
 		fight.control(STEP,Vector3.ZERO,Vector3.ZERO,false)
 	suite.check(fly.airborne,"still airborne just before timeout")
 	fight.control(STEP,Vector3.ZERO,Vector3.ZERO,false)
 	suite.check(not fly.airborne and fly.clear_floor(scene,h.position) and h.position.distance_to(jar)<1.2 and h.collision_mask==9,"land beside jar after four seconds")
-	suite.press(scene,KEY_E)
+	suite.press(scene,KEY_Q)
 	suite.check(not fly.airborne and fly.cooldown==8,"recovery lock")
 	for i in 480:
 		fight.control(STEP,Vector3.ZERO,Vector3.ZERO,false)
-	suite.press(scene,KEY_E)
+	suite.press(scene,KEY_Q)
+	for j in 9:
+		fight.control(STEP,Vector3.ZERO,Vector3.ZERO,false)
 	suite.check(fly.airborne,"wings ready after eight seconds")
 	for prop in scene.props:
 		h.position = prop[0]

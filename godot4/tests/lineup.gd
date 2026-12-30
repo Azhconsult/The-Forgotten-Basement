@@ -16,7 +16,7 @@ static func run(scene):
 		for i in count:
 			view.rig.rotation.y = -.51+.85*sin(TAU*i/66.)
 			if index==14 and i==26:
-				keys.press(scene,KEY_E)
+				keys.press(scene,KEY_Q)
 			view.advance(1./30)
 			await RenderingServer.frame_post_draw
 			if i==2:

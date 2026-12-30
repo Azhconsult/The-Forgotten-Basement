@@ -19,6 +19,8 @@ func resize_actors():
 
 var elapsed := 0.0
 var fight := preload("res://src/fight.gd").new()
+var sets := preload("res://src/sets.gd").new()
+var slow_motion := false
 var paused := false
 var drawn := true
 
@@ -198,6 +200,8 @@ func keyboard(left,right,up,down) -> Vector3:
 	return Vector3(int(Input.is_physical_key_pressed(right))-int(Input.is_physical_key_pressed(left)),0,int(Input.is_physical_key_pressed(down))-int(Input.is_physical_key_pressed(up))).normalized()
 
 func _physics_process(dt):
+	if slow_motion:
+		dt *= .35
 	if preview:
 		preview.advance(dt)
 		return
@@ -217,6 +221,7 @@ func _physics_process(dt):
 
 func restart(selected: int):
 	var form := hero.rig.kind
+	sets = preload("res://src/sets.gd").new()
 	for foe in fight.foes:
 		foe.free()
 	hero.free()
@@ -247,6 +252,7 @@ func _unhandled_key_input(event):
 			next = current ^ 1
 		var form: String = Inspection.Rig.HEROES[next]
 		hero.rig.setup(form)
+		hero.rig.dress(sets.active,false)
 		hero.set_style(drawn)
 		fight.flight.select(self)
 		fight.power.switched(hero)
@@ -260,6 +266,16 @@ func _unhandled_key_input(event):
 	if key == KEY_F4 and not event.alt_pressed:
 		toggle_preview()
 		return
+	if key==KEY_Z:
+		slow_motion = not slow_motion
+		return
+	if key==KEY_F6:
+		toggle_style()
+		if preview:
+			for unit in [preview.rig,preview.partner]:
+				if unit and unit.kind in Inspection.Rig.HEROES:
+					unit.enamel.set_shader_parameter("trim_light",drawn)
+		return
 	if preview and key not in [KEY_F10, KEY_F11]:
 		match key:
 			KEY_ESCAPE:
@@ -272,9 +288,12 @@ func _unhandled_key_input(event):
 				preview.select(posmod(preview.index+2,Inspection.HERO_COUNT)-preview.index if preview.partner else 1)
 			KEY_LEFT:
 				preview.select(posmod(preview.index-2,Inspection.HERO_COUNT)-preview.index if preview.partner else -1)
-			KEY_E:
-				if preview.rig.kind.begins_with("Demon"):
-					preview.soaring = not preview.soaring
+			KEY_Q:
+				preview.play()
+			KEY_E,KEY_T,KEY_C:
+				if preview.index<Inspection.HERO_COUNT:
+					preview.moving = true
+					preview.transform_to(preview.form+1 if key==KEY_E else (0 if key==KEY_C else maxi(1,preview.form)))
 			KEY_SPACE:
 				preview.moving = not preview.moving
 		return
@@ -282,12 +301,19 @@ func _unhandled_key_input(event):
 		KEY_Q:
 			if not paused:
 				fight.power.use(fight)
-		KEY_E:
-			if not paused and fight.outcome=="" and fight.flight.activate(self):
-				fight.started = true
-				fight.burst(hero.position,Color("ff9762"),14)
-		KEY_F6:
-			toggle_style()
+		KEY_E,KEY_I,KEY_T:
+			if paused or fight.outcome!="":
+				return
+			var before: int = sets.active
+			if key==KEY_E:
+				sets.cursor = sets.cursor%9+1 if sets.enabled else 1
+				sets.enabled = true
+			elif sets.enabled and key==KEY_I:
+				sets.grant()
+			elif sets.enabled and key==KEY_T:
+				sets.select(sets.cursor,not fight.started or backdrop.cleared)
+			if sets.active!=before:
+				hero.rig.dress(sets.active)
 		KEY_F3:
 			show_fps = not show_fps
 		KEY_F10,KEY_F11:

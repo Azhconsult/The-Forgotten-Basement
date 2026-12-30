@@ -12,7 +12,7 @@ static func run(scene):
 		var fight = scene.fight
 		for i in 181:
 			if i==18 and form=="DemonF":
-				preload("res://tests/check.gd").new().press(scene,KEY_E)
+				preload("res://tests/check.gd").new().press(scene,KEY_Q)
 			for j in 2:
 				var target := Vector2(442,402)
 				if i>=19:

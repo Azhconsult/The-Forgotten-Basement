@@ -19,6 +19,8 @@ func setup(actor: String):
 	if model:
 		model.free()
 	kind = actor
+	action = 100.
+	flinch = 0.
 	wake = 0.
 	race = actor.trim_suffix("F")
 	model = load("res://assets/" + kind + ".glb").instantiate()
@@ -34,6 +36,8 @@ func setup(actor: String):
 		var line := ShaderMaterial.new()
 		line.shader = preload("res://src/line.gdshader")
 		pigment.next_pass = line
+		enamel = pigment
+		wardrobe.bind(self)
 	else:
 		pigment.shader = preload("res://src/pigment.gdshader")
 		pigment.set_shader_parameter("luminous",true)
@@ -94,6 +98,10 @@ func pose(distance: float, dt: float):
 		skeleton.set_bone_pose_position(crown,pivot+Vector3(0,.045*sin(clock*3.8),0))
 		skeleton.set_bone_pose_rotation(crown,Quaternion(Vector3.UP,-clock*.86)*skeleton.get_bone_rest(crown).basis.get_rotation_quaternion())
 	model.position.z = -skeleton.get_bone_global_pose(anchor).origin.z
+	if kind in HEROES:
+		if action<4.6 or race=="Aether":
+			perform()
+		wardrobe.advance(self,dt)
 
 func air_pose(index: int, rotation: Quaternion):
 	var current := skeleton.get_bone_pose_rotation(index)
@@ -151,3 +159,78 @@ func tilt(travel: Vector3, dt: float):
 	else:
 		var local := global_basis.orthonormalized().inverse()*lean
 		model.quaternion = Quaternion(Vector3.UP.cross(local).normalized(),lean.length())
+
+var wardrobe := preload("res://src/wardrobe.gd").new()
+var enamel: ShaderMaterial
+var action := 100.
+var bearing := 0.
+var flinch := 0.
+
+func dress(index: int,animate:=true):
+	if kind in HEROES:
+		wardrobe.equip(index,animate)
+		wardrobe.advance(self,0.)
+
+func perform():
+	var a := action
+	var wind: float = preload("res://src/ancestry.gd").WIND.get(race,0.)
+	var prep := sin(PI*clampf(a/maxf(.001,wind),0.,1.))
+	var pulse := sin(PI*clampf((a-wind)/.37,0.,1.))
+	var lift_arm := 0.
+	var spread := 0.
+	var bow := 0.
+	match race:
+		"Rogue":
+			lift_arm = prep*.81+pulse*1.22
+			bow = .21*pulse
+		"Undead":
+			spread = prep*.58+.32*smoothstep(0.,.2,a)*(1.-smoothstep(2.,2.32,a))
+			bow = -.24*flinch
+		"Elf":
+			spread = prep*.81+pulse*1.27
+			Gait.turn(skeleton,"Tunic",Vector3.BACK,.41*(pulse-prep))
+		"Orc":
+			bow = prep*.3-.32*pulse
+			spread = .38*pulse+.24*(1.-smoothstep(2.98,3.2,a))
+		"Goblin":
+			Gait.turn(skeleton,"Arm1",Vector3.RIGHT,prep*.73-pulse*1.67)
+			bow = .22*pulse
+		"Tauren":
+			var raise := sin(PI*pow(clampf(a/.29,0.,1.),1.8))
+			var hoof := skeleton.find_bone("Boot1")
+			skeleton.set_bone_pose_position(hoof,skeleton.get_bone_pose_position(hoof)+Vector3.BACK*raise*.38)
+			Gait.turn(skeleton,"Boot1",Vector3.RIGHT,-.65*raise)
+			bow = .31*pulse-.2*raise
+		"Troll":
+			var breath := pulse+sin(PI*clampf((a-1.82)/.45,0.,1.))
+			lift_arm = 1.18*breath
+			bow = -.31*breath
+		"Demon":
+			for k in [-1,1]:
+				Gait.turn(skeleton,"Wing"+str(k),Vector3.UP,k*(prep*.76-.46*pulse))
+			bow = .24*prep
+		"Stag":
+			bow = .31*prep+.12*pulse
+			model.position.y += .24*pulse
+		"Shark":
+			var u := clampf((a-wind)/.52,0.,1.)
+			var twist := u*TAU+wrapf(bearing-rotation.y,-PI,PI)*smoothstep(0.,wind,a)*(1.-smoothstep(.68,.88,a))
+			var gape := prep*.52+(.28+.31*absf(sin(u*TAU*2.)))*smoothstep(.08,.16,a)*(1.-smoothstep(.65,.82,a))
+			for part in ["Head","Tunic","Scarf","Arm1","Arm-1","Jaw"]:
+				var id := skeleton.find_bone(part)
+				var q := Quaternion(Vector3.BACK,twist)
+				skeleton.set_bone_pose_position(id,q*skeleton.get_bone_pose_position(id))
+				skeleton.set_bone_pose_rotation(id,q*skeleton.get_bone_pose_rotation(id))
+			Gait.turn(skeleton,"Jaw",Vector3.RIGHT,gape)
+			for j in range(1,8):
+				var i := skeleton.find_bone("Wave"+str(j))
+				var angle := sin(u*PI)*sin(u*TAU-j*.36)*.65
+				skeleton.set_bone_pose_position(i,Quaternion(Vector3.BACK,angle)*skeleton.get_bone_pose_position(i))
+		"Aether":
+			spread = .11+.08*sin(clock*3.)
+	for k in [-1,1]:
+		var arm := "Arm"+str(k)
+		Gait.turn(skeleton,arm,Vector3.RIGHT,-lift_arm)
+		Gait.turn(skeleton,arm,Vector3.UP,-k*spread)
+	for part in ["Tunic","Head","Scarf"]:
+		Gait.turn(skeleton,part,Vector3.RIGHT,bow)

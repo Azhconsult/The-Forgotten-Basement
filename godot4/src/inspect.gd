@@ -56,6 +56,7 @@ func select(step: int):
 		phase = rig.phase
 		stride = rig.stride
 		rig.free()
+	age = 100.
 	index = posmod(index+step,ACTORS.size())
 	var actor: Array = ACTORS[index]
 	rig = Rig.new()
@@ -82,6 +83,10 @@ func setup_pair():
 		partner.setup(ACTORS[index^1][0])
 		partner.rotation.y = rig.rotation.y+(-.85 if rig.race=="Shark" else .85)
 		partner.position.y = rig.position.y
+	transform_to(form,false)
+	for unit in [rig,partner]:
+		if unit and unit.kind in Rig.HEROES:
+			unit.enamel.set_shader_parameter("trim_light",get_parent().drawn)
 	frame()
 
 func frame():
@@ -90,9 +95,9 @@ func frame():
 	room.camera.rotation.x = -deg_to_rad(elevation) if index<HERO_COUNT else -asin(room.PITCH)
 	var lift := rig.lift
 	var zoom: float = actor[3]*(1.0-.12*lift)
-	var focus: float = actor[2]+.32*lift
+	var focus: float = actor[2]+.32*lift+.085
 	if partner:
-		zoom *= .87
+		zoom *= .79
 		var half := 208./(40.*zoom)
 		rig.position.x = -half
 		partner.position.x = half
@@ -118,6 +123,12 @@ func advance(dt: float):
 			elevation = clampf(elevation+change*dt*40,6,55)
 			frame()
 	if moving:
+		age += dt
+		if rig.race=="Demon":
+			soaring = age>=.14 and age<4.14
+		rig.action = age
+		if partner:
+			partner.action = age
 		var old := rig.lift
 		rig.lift = move_toward(old,1.0 if soaring else 0.0,dt*3.4)
 		rig.position.y = rig.lift*(.49+.08*sin(rig.clock*9.5))
@@ -132,3 +143,19 @@ func advance(dt: float):
 			partner.position.y = rig.position.y
 			partner.pose(dt*speed*(1.0-rig.lift),dt)
 			partner.tilt(partner.global_basis.z.normalized(),dt)
+
+var form := 0
+var age := 100.
+func transform_to(value: int,animate:=true):
+	form = posmod(value,10)
+	for unit in [rig,partner]:
+		if unit:
+			unit.dress(form,animate)
+
+func play():
+	if index<HERO_COUNT and rig.race!="Aether":
+		moving = true
+		age = 0.
+		for unit in [rig,partner]:
+			if unit:
+				unit.bearing = unit.rotation.y

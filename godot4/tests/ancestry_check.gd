@@ -41,9 +41,11 @@ static func run(scene, suite):
 			suite.check(p.recovery==0 and fight.flight.airborne,form+" passive")
 			continue
 		suite.check(fight.started and p.recovery>0 and not p.use(fight),form+" cooldown")
+		for i in ceili(p.WIND[h.rig.race]*60.):
+			p.tick(h,step)
 		match h.rig.race:
 			"Rogue":
-				suite.check(fight.shots.size()==5 and fight.shots[0].vel.x*fight.shots[4].vel.x<0,form+" spread")
+				suite.check(fight.shots.is_empty() and p.diverted(target) and p.decoy_hp==4,form+" decoy")
 			"Elf":
 				suite.check(fight.shots.size()==14 and fight.shots[0].vel.dot(fight.shots[7].vel)<0,form+" radial")
 			"Orc":
@@ -60,13 +62,15 @@ static func run(scene, suite):
 				p.tick(h,2.1)
 				suite.check(h.hp==6,form+" second pulse")
 			"Demon":
-				suite.press(scene,KEY_E)
-				suite.check(fight.kills==1 and fly.hp==1 and fight.flight.airborne,form+" fire plus wings")
+				suite.press(scene,KEY_Q)
+				suite.check(fight.kills==0 and fly.hp==4 and fight.flight.airborne,form+" wings only")
 			"Stag":
 				fight.web(h.position)
 				fight.tick(step,Vector3.BACK,Vector3.ZERO,false)
 				suite.check(h.slow<=0 and h.velocity.length()>7,form+" forest path")
 			"Shark":
+				for i in 33:
+					p.tick(h,step)
 				suite.check(h.hp==5 and fight.kills==1 and fly.hp==2,form+" capped drain")
 		var timer: float = p.recovery
 		suite.press(scene,KEY_G)

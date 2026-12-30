@@ -63,7 +63,7 @@ func run(scene):
 			var surfaces = view.rig.model.find_children("*","MeshInstance3D",true,false)
 			if view.index<view.HERO_COUNT:
 				check(view.rig.kind==hero.rig.HEROES[view.index],"roster "+view.rig.kind)
-			check(not hero.visible and surfaces.size()==1 and surfaces[0].mesh.get_surface_count()==1 and view.rig.phase>0,view.rig.kind+" preview")
+			check(not hero.visible and surfaces.filter(func(m):return m.mesh!=null).size()==1 and surfaces[0].mesh.get_surface_count()==1 and view.rig.phase>0,view.rig.kind+" preview")
 			if key==KEY_SPACE:
 				var phase = view.rig.phase
 				scene._physics_process(step)
@@ -171,6 +171,8 @@ func run(scene):
 	await preload("res://tests/flight_check.gd").run(scene,self)
 	await preload("res://tests/hybrid_check.gd").run(scene,self)
 	await preload("res://tests/ancestry_check.gd").run(scene,self)
+	await preload("res://tests/h3.gd").run(scene,self)
+	print("H3_TESTS ",failures)
 	print("H2_TESTS ",failures)
 	print("ENGINE003_TESTS ",failures)
 	print("ENGINE002_TESTS ",failures)

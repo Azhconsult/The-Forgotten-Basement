@@ -23,41 +23,41 @@ func label_at(txt, x,y,size=14,color=IVORY):
 func _draw():
 	if scene.preview:
 		var view = scene.preview
-		if view.partner:
+		if view.index<view.HERO_COUNT:
 			var info: Array = scene.fight.power.TRAITS[view.rig.race]
 			var key := "Пассивно" if info[2]==0. else "Q  ·  %d с"%int(info[2])
-			if view.rig.race=="Demon":
-				key += "     E  ·  Полёт"
-			panel(126,10,708,58)
-			label_at("%s     /     %s    ·    %s" % [view.ACTORS[view.index][1].split("   ·")[0],info[0],key],480,34,17,GOLD)
-			label_at(info[1],480,55,14)
-			panel(50,479,860,44)
-			label_at("← →  Раса     A D  Поворот     W S  Наклон     G  Поменять местами     Enter  Выбрать слева     V  По одному",480,506,14)
-			return
-		panel(290,14,380,42)
-		label_at("%02d / %02d    ·    %s" % [view.index+1,view.ACTORS.size(),view.ACTORS[view.index][1]],480,42,18,GOLD)
-		if view.rig.kind.begins_with("Demon"):
-			panel(40,232,218,78)
-			label_at("Взмах крыльев",149,258,17,GOLD)
-			label_at("Классовая способность",149,280,13)
-			label_at("E   Полёт   ·   4 с / 8 с",149,299,13)
-		if view.index<view.HERO_COUNT:
-			var trait_info: Array = scene.fight.power.TRAITS[view.rig.race]
-			var hint := "Пассивно" if trait_info[2]==0. else "Q    ·    %d с" % int(trait_info[2])
-			panel(698,192,253,144)
-			label_at(trait_info[0],824,222,17,Color(trait_info[4]))
-			label_at(hint,824,249,14,GOLD)
-			var words: PackedStringArray = trait_info[1].split(" ")
-			var split := ceili(words.size()*.5)
-			label_at(" ".join(words.slice(0,split)),824,282,13)
-			label_at(" ".join(words.slice(split)),824,304,13)
-		panel(47,485,866,39)
-		var action := "Стоп" if view.moving else "Пуск"
-		var camera_hint := "W S  Наклон    G  Пол    V  Пара    Enter  Выбрать     " if view.index<view.HERO_COUNT else ""
-		label_at("← →  Модель     A D  Поворот     %sПробел  %s       Esc  К бою" % [camera_hint,action],480,510,14)
+			var title: String = view.ACTORS[view.index][1]
+			if view.partner:
+				title = title.split("   ·")[0]+"    М / Ж" if view.index%2==0 else title.split("   ·")[0]+"    Ж / М"
+			for unit in [view.rig,view.partner]:
+				if unit:
+					effects(unit)
+			panel(90,9,780,57)
+			label_at("%s     /     %s    ·    %s" % [title,info[0],key],480,33,17,GOLD)
+			label_at(info[1],480,54,13)
+			var rate := "×0,35" if scene.slow_motion else "×1"
+			panel(149,440,662,32)
+			label_at("%02d   %s     ·     E  Следующий     T  Повтор     C  Снять     Z  %s"%[view.form,scene.sets.NAMES[view.form],rate],480,461,14,BLUE)
+		else:
+			label_at(view.ACTORS[view.index][1],480,36,19,GOLD)
+		panel(33,482,894,42)
+		label_at("← →  Выбор    A D  Поворот    W S  Наклон    V  Пара    G  Пол    Пробел  Пауза    Enter  В бой    Esc  Назад",480,508,14)
 		return
 	var fight = scene.fight
 	var hero = scene.hero
+	effects(hero.rig)
+	if scene.sets.enabled:
+		var book = scene.sets
+		var n: int = book.count(book.cursor)
+		var stage := ["","  ·  1/3","  ·  Резонанс","  ·  Открыт"][mini(n,3)] as String
+		if book.cursor==book.active:
+			stage = "  ·  Надет"
+		panel(172,61,616,30)
+		label_at("E  %s%s    I  Получить предмет    T  Надеть вне боя"%[book.NAMES[book.cursor],stage],480,81,13,GOLD)
+	elif not fight.started:
+		label_at("E   Примерка комплектов",480,78,14,GOLD)
+	if scene.slow_motion:
+		label_at("Z  ×0,35",61,84,15,BLUE)
 	for enemy in fight.foes:
 		if enemy.hp < enemy.max_hp:
 			var at := Vector2(scene.screen(enemy.position))-Vector2(17,62 if scene.drawn and enemy.kind=="BlueFly" else (48 if enemy.kind=="BlueFly" else 43))
@@ -68,7 +68,7 @@ func _draw():
 		if p.get("air",false):
 			xy.y -= 24.0*clampf((p.life-2.22)/.28,0,1)
 		var d := Vector2(p.vel.x,p.vel.z*0.755).normalized()
-		var tint := GOLD if p.kind=="Rogue" else (BLUE if p.kind=="Weaver" else Color("fe6072"))
+		var tint := (Color("c5eeff") if p.get("moon",false) else (Color("ff5522") if p.damage==2 else GOLD)) if p.kind=="Rogue" else (BLUE if p.kind=="Weaver" else Color("fe6072"))
 		draw_line(xy-d*18,xy,Color(tint,0.37),5,true)
 		draw_circle(xy,9,Color(tint,0.24))
 		if p.kind=="Rogue":
@@ -94,9 +94,9 @@ func _draw():
 	draw_rect(Rect2(24,43,151,5),Color("53405b"))
 	draw_rect(Rect2(24,43,151*clampf(1-hero.dash_cd/1.15,0,1),5),BLUE)
 	var flight = fight.flight
-	if flight.mode!=flight.GROUND:
+	if flight.mode==flight.AETHER:
 		var passive: bool = flight.mode==flight.AETHER
-		var text := "Эфирный полёт" if passive else "E   Взлететь"
+		var text := "Эфирный полёт" if passive else "Q   Взлететь"
 		var ratio := 1.0
 		var accent := BLUE if passive else GOLD
 		if not passive and flight.airborne:
@@ -113,14 +113,8 @@ func _draw():
 		draw_rect(Rect2(210,43,152*ratio,5),accent)
 	var power = fight.power
 	var entry: Array = power.TRAITS[hero.rig.race]
-	if power.ripple>0:
-		var ratio: float = power.ripple/.4
-		var point := Vector2(scene.screen(power.center))
-		draw_set_transform(point,0,Vector2(1.,.755))
-		draw_arc(Vector2.ZERO,maxf(1.,power.radius*40.*(1.-ratio*ratio)),0,TAU,64,Color(Color(power.TRAITS[power.source][4]),ratio),3,true)
-		draw_set_transform(Vector2.ZERO)
 	if entry[2]>0.:
-		var start := 382 if flight.mode!=flight.GROUND else 198
+		var start := 198
 		var timer: float = power.duration if power.duration>0 else power.recovery
 		var color := Color(entry[4]) if power.duration>0 or timer<=.00001 else Color("dcc6b2")
 		panel(start,10,194,44)
@@ -128,8 +122,6 @@ func _draw():
 		var bar: float = power.duration/entry[3] if power.duration>0 else 1.-power.recovery/maxf(power.total,.01)
 		draw_rect(Rect2(start+12,41,170,4),Color("53405b"))
 		draw_rect(Rect2(start+12,41,170*bar,4),color)
-		if power.duration>0.:
-			draw_arc(scene.screen(hero.position),26,hero.age*4.,hero.age*4.+TAU*.82,40,color,2.,true)
 	panel(584,10,125,32)
 	label_at("F6  ·  Гибрид" if scene.drawn else "F6  ·  3D",646,32,14,BLUE if scene.drawn else GOLD)
 	panel(718,10,230,38)
@@ -165,3 +157,14 @@ func _draw():
 		label_at(title,480,248,26,GOLD)
 		label_at("P   Продолжить     ·     R   Заново" if scene.paused else "R   Повторить бой",480,285,16)
 		label_at("0   Три волны    ·    1 / 2 / 3   Отдельный бой",480,312,13)
+
+const FX = preload("res://src/effects.gd")
+func effects(rig):
+	var scale_factor: float = 540./scene.camera.size
+	var origin: Vector2 = scene.camera.unproject_position(rig.global_position)/scene.actors.size.x*960. if scene.preview else scene.screen(rig.global_position)
+	var target := Vector2(1.09,0)
+	if not scene.preview:
+		target = (scene.screen(scene.fight.power.center)-origin)/scale_factor
+	draw_set_transform(origin,0,Vector2.ONE*scale_factor)
+	FX.draw(self,rig,target,scene.preview!=null or scene.fight.power.decoy_hp>0)
+	draw_set_transform(Vector2.ZERO)

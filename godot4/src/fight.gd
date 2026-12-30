@@ -80,7 +80,10 @@ func burst(at: Vector3, color: Color, count: int):
 		sparks.append({"pos":room.screen(at)+Vector2(0,-12),"vel":v,"color":color,"ttl":rng.randf_range(0.13,0.38)})
 
 func enemy_step(foe: Body,dt: float):
-	var delta := hero.position-foe.position
+	var diverted := power.diverted(foe)
+	var target := power.center if diverted else hero.position
+	var pursuit := Vector3.ZERO if diverted else hero.velocity
+	var delta := target-foe.position
 	var dist := delta.length()
 	var dir := delta.normalized()
 	var side := Vector3(-dir.z,0,dir.x)
@@ -97,15 +100,15 @@ func enemy_step(foe: Body,dt: float):
 					var apart := foe.position-other.position
 					move += apart.normalized()*maxf(0,1.48-apart.length())*1.95
 			if foe.cooldown <= 0:
-				shoot(foe,(delta+hero.velocity.limit_length(5.6)*minf(.20,dist*.046)).normalized())
+				shoot(foe,(delta+pursuit.limit_length(5.6)*minf(.20,dist*.046)).normalized())
 		"Weaver":
-			var lane: Vector3 = routes[foe.radius].steer(foe,hero.position,dt)
+			var lane: Vector3 = routes[foe.radius].steer(foe,target,dt)
 			move = lane if not foe.route.is_empty() else dir*(1.0 if dist>3.65 else -.12)+side*sin(foe.age*2.2)*.72
 			if foe.cooldown <= 0:
 				shoot(foe,dir)
 		"Grub":
-			var lead := hero.velocity.limit_length(5.6)*minf(.26,dist*.065)
-			var lane: Vector3 = routes[foe.radius].steer(foe,hero.position+lead,dt)
+			var lead := pursuit.limit_length(5.6)*minf(.26,dist*.065)
+			var lane: Vector3 = routes[foe.radius].steer(foe,target+lead,dt)
 			var pace := (.87+.13*sin(foe.age*9))*(1.46 if sin(foe.age*3.1)>.6 and dist<5.2 else 1.)
 			move = lane*pace*clampf((dist-.56)/.52,0.,1.)
 	if foe.kind != "BlueFly":
@@ -121,7 +124,9 @@ func enemy_step(foe: Body,dt: float):
 		foe.steering = foe.steering.lerp(move,1.-exp(-14.*dt))
 		move = foe.steering if foe.steering.length_squared()>.0016 else Vector3.ZERO
 	foe.walk(dt,move.limit_length(1.38 if foe.kind=="Grub" else 1.0)*foe.speed,move if foe.kind=="Grub" else dir)
-	if dist < hero.radius + foe.radius + 0.08 and strike(hero,1,dir*4.0):
+	if diverted and dist < .45+foe.radius:
+		power.absorb(self)
+	if hero.position.distance_to(foe.position)<hero.radius+foe.radius+.08 and strike(hero,1,foe.position.direction_to(hero.position)*4.):
 		burst(hero.position,Color("ff6c48"),9)
 
 func web(pos: Vector3):
@@ -129,6 +134,7 @@ func web(pos: Vector3):
 
 func strike(target: Body, damage: int, impulse: Vector3) -> bool:
 	if target==hero and power.active("Undead"):
+		power.flinch = .18
 		return false
 	if not target.hit(damage,impulse):
 		return false
@@ -153,6 +159,12 @@ func advance_shots(dt: float):
 		var query := PhysicsRayQueryParameters3D.create(shot.pos,dest,mask)
 		query.hit_from_inside = true
 		var impact := space.intersect_ray(query)
+		if not friendly and power.decoy_hp>0:
+			var end: Vector3 = impact.get("position",dest)
+			if power.center.distance_to(Geometry3D.get_closest_point_to_segment(power.center,shot.pos,end))<.43:
+				power.absorb(self)
+				shots.erase(shot)
+				continue
 		shot.life -= dt
 		if not impact.is_empty():
 			var target = impact.collider
@@ -198,6 +210,14 @@ func tick(dt: float,move: Vector3,aim: Vector3,dash: bool):
 		enemy_step(foe,dt)
 	advance_shots(dt)
 	if hero.hp <= 0:
+		power.cancel()
+		hero.rig.action = 100.
+		hero.rig.dress(0)
+		if flight.mode==flight.WINGS and flight.airborne:
+			flight.land(room)
+			flight.remaining = 0.
+			flight.height = 0.
+			flight.display(hero)
 		outcome = "lost"
 	elif foes.is_empty() and not room.backdrop.cleared:
 		shots.clear()

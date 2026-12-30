@@ -5,7 +5,7 @@ static func run(scene, suite):
 	var hero = scene.hero
 	var fight = scene.fight
 	var step := 1./60.
-	suite.check(scene.drawn and hero.paper.visible and not hero.rig.visible,"hybrid default")
+	suite.check(scene.drawn and hero.rig.visible and not hero.paper.visible,"hybrid default")
 	for actor in fight.foes:
 		var pieces: int = {"BlueFly":3,"Grub":5,"Weaver":1}[actor.kind]
 		suite.check(actor.paper.visible and actor.paper.used==pieces and not actor.rig.visible,"layers "+actor.kind)
@@ -24,13 +24,13 @@ static func run(scene, suite):
 	suite.press(scene,KEY_F6)
 	suite.check(state==[hero.position,hero.hp,hero.cooldown,hero.rig.phase,fight.time,fight.shots],"same runner and shots")
 	suite.press(scene,KEY_G)
-	suite.check(hero.paper.female and hero.paper.visible,"human female layers")
+	suite.check(hero.rig.kind=="RogueF" and hero.rig.visible,"human female rig")
 	suite.press(scene,KEY_F2)
 	suite.check(hero.rig.kind=="UndeadF" and hero.rig.visible and not hero.paper.visible,"GLB fallback")
 	suite.press(scene,KEY_F4)
 	scene.preview.select(-scene.preview.index)
 	suite.press(scene,KEY_ENTER)
-	suite.check(hero.rig.kind=="Rogue" and hero.paper.visible and not hero.rig.visible,"gallery equips human")
+	suite.check(hero.rig.kind=="Rogue" and hero.rig.visible and not hero.paper.visible,"gallery equips human")
 	suite.press(scene,KEY_F6)
 	scene.restart(2)
 	suite.check(scene.fight.foes.all(func(a):return a.rig.visible and not a.paper.visible),"restart remembers GLB")
