@@ -5,7 +5,7 @@
 | Компонент | Статус / границы | Эталон |
 |---|---|---|
 | ART-H3-ETHERID-R01 | USER_APPROVED · обе улучшенные модели, постоянный пассивный полёт, 9 форм; реализация H3 ожидается | [Паспорт и оригинал](docs/development/art-h3/ETHERID-R01.md) |
-| ART-H3-TRANSFORM-001 | USER_REQUESTED · концепты фаз превращения 9 сетов ожидают приёмки | [Задание](docs/development/art-h3/TRANSFORM-001.md) |
+| ART-H3-TRANSFORM-001 / R01 | USER_APPROVED · общий концепт фаз 9 сетовых превращений; реализация H3 ожидается | [Паспорт и оригинал](docs/development/art-h3/TRANSFORM-001.md) |
 | ART-H3-SHARK-R01 | USER_APPROVED · различимые мужская и женская модели без ног, Хищный укус, 9 форм; реализация H3 ожидается | [Паспорт и оригинал](docs/development/art-h3/SHARK-R01.md) |
 | ART-H3-STAG-R01 | USER_APPROVED · различимые мужская и женская модели, Лесная тропа H2, 9 форм; реализация H3 ожидается | [Паспорт и оригинал](docs/development/art-h3/STAG-R01.md) |
 | ART-H3-DEMON-R01 | USER_APPROVED · различимые мужская и женская модели, временный полёт — единственная расовая способность, 9 форм; реализация H3 ожидается | [Паспорт и оригинал](docs/development/art-h3/DEMON-R01.md) |
