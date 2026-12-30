@@ -2,6 +2,7 @@ extends RefCounted
 const Body = preload("res://src/body.gd")
 const Routes = preload("res://src/routes.gd")
 var routes := {}
+var power := preload("res://src/ancestry.gd").new()
 var flight := preload("res://src/flight.gd").new()
 var room
 var hero: Body
@@ -49,11 +50,12 @@ func launch():
 func shoot(owner: Body, dir: Vector3):
 	var kind := owner.kind
 	var speed := 15.5 if kind == "Rogue" else (6.25 if kind=="Weaver" else 7.15)
-	shots.append({"pos":owner.position,"vel":dir*speed,"kind":kind,"life":2.5,"air":kind=="Rogue" and flight.airborne})
+	shots.append({"pos":owner.position,"vel":dir*speed,"kind":kind,"damage":2 if kind=="Rogue" and power.active("Orc") else 1,"life":2.5,"air":kind=="Rogue" and flight.airborne})
 	owner.cooldown = 0.21 if kind == "Rogue" else (2.38 if kind=="Weaver" else 1.87)
 
 func control(dt: float, move: Vector3, aim: Vector3, dash: bool):
 	flight.tick(room,dt)
+	power.tick(hero,dt)
 	if not move.is_zero_approx() or not aim.is_zero_approx() or dash:
 		started = true
 	if dash and hero.dash_cd <= 0:
@@ -67,7 +69,7 @@ func control(dt: float, move: Vector3, aim: Vector3, dash: bool):
 		hero.walk(dt,dash_dir*16,dash_dir)
 		burst(hero.position,Color("65d9ea"),1)
 	else:
-		hero.walk(dt,move*hero.speed,move if aim.is_zero_approx() else aim)
+		hero.walk(dt,move*hero.speed*(1.46 if power.active("Stag") else 1.),move if aim.is_zero_approx() else aim)
 		if not aim.is_zero_approx() and hero.cooldown <= 0:
 			shoot(hero,aim.normalized())
 		hero.rig.rotation.x = maxf(0,hero.cooldown-0.09)*1.45
@@ -119,11 +121,26 @@ func enemy_step(foe: Body,dt: float):
 		foe.steering = foe.steering.lerp(move,1.-exp(-14.*dt))
 		move = foe.steering if foe.steering.length_squared()>.0016 else Vector3.ZERO
 	foe.walk(dt,move.limit_length(1.38 if foe.kind=="Grub" else 1.0)*foe.speed,move if foe.kind=="Grub" else dir)
-	if dist < hero.radius + foe.radius + 0.08 and hero.hit(1,dir*4.0):
+	if dist < hero.radius + foe.radius + 0.08 and strike(hero,1,dir*4.0):
 		burst(hero.position,Color("ff6c48"),9)
 
 func web(pos: Vector3):
 	patches.append({"pos":pos,"life":4.3})
+
+func strike(target: Body, damage: int, impulse: Vector3) -> bool:
+	if target==hero and power.active("Undead"):
+		return false
+	if not target.hit(damage,impulse):
+		return false
+	burst(target.position,Color("ffe99a") if target!=hero else Color("ff7949"),7)
+	if target!=hero and target.hp==0:
+		foes.erase(target)
+		target.collision_layer = 0
+		burst(target.position,Color("ffb747"),18)
+		target.queue_free()
+		kills += 1
+		wave_kills += 1
+	return true
 
 func advance_shots(dt: float):
 	var space := hero.get_world_3d().direct_space_state
@@ -141,15 +158,8 @@ func advance_shots(dt: float):
 			var target = impact.collider
 			if shot.kind=="Weaver":
 				web(impact.position)
-			if target is Body and target.hit(1,shot.vel.normalized()*2.2):
-				burst(target.position,Color("ffe99a") if friendly else Color("ff7949"),7)
-				if target != hero and target.hp == 0:
-					foes.erase(target)
-					target.collision_layer = 0
-					burst(target.position,Color("ffb747"),18)
-					target.queue_free()
-					kills += 1
-					wave_kills += 1
+			if target is Body:
+				strike(target,shot.get("damage",1),shot.vel.normalized()*2.2)
 			shots.erase(shot)
 		elif shot.life <= 0:
 			shots.erase(shot)
@@ -182,7 +192,7 @@ func tick(dt: float,move: Vector3,aim: Vector3,dash: bool):
 		patch.life -= dt
 		if patch.life <= 0:
 			patches.erase(patch)
-		elif not flight.airborne and hero.position.distance_to(patch.pos)<1.02 and hero.dash<=0:
+		elif not flight.airborne and not power.active("Stag") and hero.position.distance_to(patch.pos)<1.02 and hero.dash<=0:
 			hero.slow = 0.18
 	for foe in foes:
 		enemy_step(foe,dt)

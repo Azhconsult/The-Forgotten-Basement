@@ -33,6 +33,8 @@ var index := 0
 var moving := true
 var soaring := false
 var rig: Rig
+var partner: Rig
+var paired := false
 var lamp_position: Vector3
 var elevation := 16.0
 var backdrop := MeshInstance3D.new()
@@ -63,6 +65,23 @@ func select(step: int):
 	rig.setup(actor[0])
 	soaring = rig.kind.begins_with("Aether")
 	rig.rotation.y = angle
+	setup_pair()
+
+func setup_pair():
+	if partner:
+		partner.free()
+		partner = null
+	rig.position.x = 0.
+	if paired and index<HERO_COUNT:
+		partner = Rig.new()
+		add_child(partner)
+		partner.phase = rig.phase
+		partner.stride = rig.stride
+		partner.lift = rig.lift
+		partner.clock = rig.clock
+		partner.setup(ACTORS[index^1][0])
+		partner.rotation.y = rig.rotation.y+(-.85 if rig.race=="Shark" else .85)
+		partner.position.y = rig.position.y
 	frame()
 
 func frame():
@@ -72,6 +91,12 @@ func frame():
 	var lift := rig.lift
 	var zoom: float = actor[3]*(1.0-.12*lift)
 	var focus: float = actor[2]+.32*lift
+	if partner:
+		zoom *= .87
+		var half := 208./(40.*zoom)
+		rig.position.x = -half
+		partner.position.x = half
+		focus += .07
 	room.focus_on(Vector3.UP*focus,zoom)
 	backdrop.visible = index<HERO_COUNT
 	if backdrop.visible:
@@ -80,10 +105,13 @@ func frame():
 		backdrop.mesh.size = Vector2(16.0/9,1)*camera.size
 		studio.set_shader_parameter("foot_y",0.5+camera.basis.z.z*focus/camera.size)
 		studio.set_shader_parameter("tilt",camera.basis.z.y)
+		studio.set_shader_parameter("pair_offset",208./960. if partner else 0.)
 
 func advance(dt: float):
 	var turn := int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A))
 	rig.rotation.y += turn*dt*2.6
+	if partner:
+		partner.rotation.y = rig.rotation.y+(-.85 if rig.race=="Shark" else .85)
 	if index<HERO_COUNT:
 		var change := int(Input.is_physical_key_pressed(KEY_W))-int(Input.is_physical_key_pressed(KEY_S))
 		if change:
@@ -99,3 +127,8 @@ func advance(dt: float):
 		rig.pose(dt*speed*(1.0-rig.lift),dt)
 		if index<HERO_COUNT:
 			rig.tilt(rig.global_basis.z.normalized(),dt)
+		if partner:
+			partner.lift = rig.lift
+			partner.position.y = rig.position.y
+			partner.pose(dt*speed*(1.0-rig.lift),dt)
+			partner.tilt(partner.global_basis.z.normalized(),dt)

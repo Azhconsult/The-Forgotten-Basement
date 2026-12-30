@@ -145,6 +145,9 @@ func _ready():
 	interface.layer = 2
 	add_child(interface)
 	interface.add_child(hud)
+	if "--lineup" in OS.get_cmdline_user_args():
+		await preload("res://tests/lineup.gd").run(self)
+		return
 	if "--comparison" in OS.get_cmdline_user_args():
 		await preload("res://tests/comparison.gd").run(self)
 		return
@@ -246,6 +249,7 @@ func _unhandled_key_input(event):
 		hero.rig.setup(form)
 		hero.set_style(drawn)
 		fight.flight.select(self)
+		fight.power.switched(hero)
 		if hero.hurt>0:
 			hero.rig.model.find_children("*","MeshInstance3D",true,false)[0].material_overlay = hero.flash
 		if equip:
@@ -260,10 +264,14 @@ func _unhandled_key_input(event):
 		match key:
 			KEY_ESCAPE:
 				toggle_preview()
+			KEY_V:
+				if preview.index<Inspection.HERO_COUNT:
+					preview.paired = not preview.paired
+					preview.setup_pair()
 			KEY_RIGHT,KEY_TAB:
-				preview.select(1)
+				preview.select(posmod(preview.index+2,Inspection.HERO_COUNT)-preview.index if preview.partner else 1)
 			KEY_LEFT:
-				preview.select(-1)
+				preview.select(posmod(preview.index-2,Inspection.HERO_COUNT)-preview.index if preview.partner else -1)
 			KEY_E:
 				if preview.rig.kind.begins_with("Demon"):
 					preview.soaring = not preview.soaring
@@ -271,6 +279,9 @@ func _unhandled_key_input(event):
 				preview.moving = not preview.moving
 		return
 	match key:
+		KEY_Q:
+			if not paused:
+				fight.power.use(fight)
 		KEY_E:
 			if not paused and fight.outcome=="" and fight.flight.activate(self):
 				fight.started = true

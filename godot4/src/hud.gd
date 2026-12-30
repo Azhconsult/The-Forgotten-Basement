@@ -23,17 +23,37 @@ func label_at(txt, x,y,size=14,color=IVORY):
 func _draw():
 	if scene.preview:
 		var view = scene.preview
+		if view.partner:
+			var info: Array = scene.fight.power.TRAITS[view.rig.race]
+			var key := "Пассивно" if info[2]==0. else "Q  ·  %d с"%int(info[2])
+			if view.rig.race=="Demon":
+				key += "     E  ·  Полёт"
+			panel(126,10,708,58)
+			label_at("%s     /     %s    ·    %s" % [view.ACTORS[view.index][1].split("   ·")[0],info[0],key],480,34,17,GOLD)
+			label_at(info[1],480,55,14)
+			panel(50,479,860,44)
+			label_at("← →  Раса     A D  Поворот     W S  Наклон     G  Поменять местами     Enter  Выбрать слева     V  По одному",480,506,14)
+			return
 		panel(290,14,380,42)
 		label_at("%02d / %02d    ·    %s" % [view.index+1,view.ACTORS.size(),view.ACTORS[view.index][1]],480,42,18,GOLD)
-		if view.rig.kind.begins_with("Aether") or view.rig.kind.begins_with("Demon"):
-			var innate: bool = view.rig.kind.begins_with("Aether")
+		if view.rig.kind.begins_with("Demon"):
 			panel(40,232,218,78)
-			label_at("Эфирный полёт" if innate else "Взмах крыльев",149,258,17,BLUE if innate else GOLD)
-			label_at("Расовая способность" if innate else "Классовая способность",149,280,13)
-			label_at("Действует постоянно" if innate else "E   Полёт   ·   4 с / 8 с",149,299,13)
+			label_at("Взмах крыльев",149,258,17,GOLD)
+			label_at("Классовая способность",149,280,13)
+			label_at("E   Полёт   ·   4 с / 8 с",149,299,13)
+		if view.index<view.HERO_COUNT:
+			var trait_info: Array = scene.fight.power.TRAITS[view.rig.race]
+			var hint := "Пассивно" if trait_info[2]==0. else "Q    ·    %d с" % int(trait_info[2])
+			panel(698,192,253,144)
+			label_at(trait_info[0],824,222,17,Color(trait_info[4]))
+			label_at(hint,824,249,14,GOLD)
+			var words: PackedStringArray = trait_info[1].split(" ")
+			var split := ceili(words.size()*.5)
+			label_at(" ".join(words.slice(0,split)),824,282,13)
+			label_at(" ".join(words.slice(split)),824,304,13)
 		panel(47,485,866,39)
 		var action := "Стоп" if view.moving else "Пуск"
-		var camera_hint := "W S  Наклон     G  Пол     Enter  Выбрать     " if view.index<view.HERO_COUNT else ""
+		var camera_hint := "W S  Наклон    G  Пол    V  Пара    Enter  Выбрать     " if view.index<view.HERO_COUNT else ""
 		label_at("← →  Модель     A D  Поворот     %sПробел  %s       Esc  К бою" % [camera_hint,action],480,510,14)
 		return
 	var fight = scene.fight
@@ -91,8 +111,27 @@ func _draw():
 		label_at(text,286,34,14,accent)
 		draw_rect(Rect2(210,43,152,5),Color("53405b"))
 		draw_rect(Rect2(210,43,152*ratio,5),accent)
-	panel(535,10,174,32)
-	label_at("F6    ·    Рисунок" if scene.drawn else "F6    ·    3D",622,32,15,BLUE if scene.drawn else GOLD)
+	var power = fight.power
+	var entry: Array = power.TRAITS[hero.rig.race]
+	if power.ripple>0:
+		var ratio: float = power.ripple/.4
+		var point := Vector2(scene.screen(power.center))
+		draw_set_transform(point,0,Vector2(1.,.755))
+		draw_arc(Vector2.ZERO,maxf(1.,power.radius*40.*(1.-ratio*ratio)),0,TAU,64,Color(Color(power.TRAITS[power.source][4]),ratio),3,true)
+		draw_set_transform(Vector2.ZERO)
+	if entry[2]>0.:
+		var start := 382 if flight.mode!=flight.GROUND else 198
+		var timer: float = power.duration if power.duration>0 else power.recovery
+		var color := Color(entry[4]) if power.duration>0 or timer<=.00001 else Color("dcc6b2")
+		panel(start,10,194,44)
+		label_at("Q   "+entry[0] if timer<=.00001 else "%s  %.1f" % [entry[0],timer],start+97,33,13,color)
+		var bar: float = power.duration/entry[3] if power.duration>0 else 1.-power.recovery/maxf(power.total,.01)
+		draw_rect(Rect2(start+12,41,170,4),Color("53405b"))
+		draw_rect(Rect2(start+12,41,170*bar,4),color)
+		if power.duration>0.:
+			draw_arc(scene.screen(hero.position),26,hero.age*4.,hero.age*4.+TAU*.82,40,color,2.,true)
+	panel(584,10,125,32)
+	label_at("F6  ·  Гибрид" if scene.drawn else "F6  ·  3D",646,32,14,BLUE if scene.drawn else GOLD)
 	panel(718,10,230,38)
 	var wave_name: String = fight.Waves.NAMES[fight.wave]
 	var number := "%d/3" % (fight.wave+1) if fight.mode==0 else "№ %d" % fight.mode
