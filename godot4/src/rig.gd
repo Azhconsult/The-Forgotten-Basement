@@ -10,12 +10,17 @@ var anchor: int
 var clock := 0.0
 var phase := 0.0
 var stride := 0.0
+const Gait = preload("res://src/gait.gd")
 var kind: String
+var race := ""
+var wake := 0.
 
 func setup(actor: String):
 	if model:
 		model.free()
 	kind = actor
+	wake = 0.
+	race = actor.trim_suffix("F")
 	model = load("res://assets/" + kind + ".glb").instantiate()
 	add_child(model)
 	player = model.find_child("AnimationPlayer", true, false)
@@ -42,10 +47,15 @@ func pose(distance: float, dt: float):
 	clock += dt
 	if kind in HEROES:
 		stride = move_toward(stride,1.0 if distance>0.0001 else 0.0,dt*9.0)
-		phase = fposmod(phase+distance/2.42,1.0)
+		phase = fposmod(phase+distance/Gait.METRES[race],1.0)
 	else:
 		phase = fposmod(phase+(dt*1.65 if kind=="BlueFly" else distance/1.9),1.0)
-	player.seek(phase * player.current_animation_length, true)
+	var sample := phase
+	if race=="Undead":
+		sample += sin(phase*TAU)*.091
+	elif race=="Tauren":
+		sample -= sin(phase*TAU*2.)*.031
+	player.seek(sample * player.current_animation_length, true)
 	player.advance(0)
 	# Blend into the planted bind stance independently of gait phase.
 	if kind in HEROES and stride<1.0:
@@ -61,6 +71,8 @@ func pose(distance: float, dt: float):
 				var wave := sin(clock * (4.6 if bone.begins_with("Wing") else 3.2))
 				var sway := Quaternion(Vector3.UP,sign_x*wave*0.18*(1.0-stride))
 				skeleton.set_bone_pose_rotation(i,sway*skeleton.get_bone_pose_rotation(i))
+	if kind in HEROES and race!="Rogue":
+		Gait.shape(self)
 	if lift>0 and kind.begins_with("Demon"):
 		for side in [-1,1]:
 			var wing := skeleton.find_bone("Wing"+str(side))
@@ -119,6 +131,18 @@ func follow_path():
 
 # Actual displacement drives the lean. Aim and collision stay independent.
 func tilt(travel: Vector3, dt: float):
+	if race=="Shark":
+		# The torso aims freely. The weighted spine stays behind actual motion.
+		var local_travel := global_basis.inverse()*travel
+		var goal := atan2(local_travel.x,local_travel.z) if travel.length()>.08 else 0.
+		wake = lerp_angle(wake,goal,1.-exp(-dt*12.))
+		for j in range(1,8):
+			var i := skeleton.find_bone("Wave"+str(j))
+			var bend := Quaternion(Vector3.BACK,wake)
+			skeleton.set_bone_pose_position(i,bend*skeleton.get_bone_pose_position(i))
+			skeleton.set_bone_pose_rotation(i,bend*skeleton.get_bone_pose_rotation(i))
+		lean = Vector3.ZERO
+		return
 	var target := travel.limit_length(1.0)*deg_to_rad(6.5)
 	lean = lean.lerp(target,1.0-exp(-15*dt))
 	if lean.length_squared()<0.000001:

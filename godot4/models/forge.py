@@ -140,6 +140,15 @@ def write(s,cycle):
     ob.parent=rig; ob.modifiers.new('Skin','ARMATURE').object=rig
     for name,(_,ids) in s.bones.items():
         if ids: ob.vertex_groups.new(name=name).add(ids,1,'REPLACE')
+    if hasattr(s,'undulation'):
+        knots=[s.bones['Wave'+str(i)][0].z for i in range(8)]
+        groups=[ob.vertex_groups.new(name='Wave'+str(i)) for i in range(8)]
+        for idx in s.undulation:
+            u=max(0.,min(7.,(C.inverted()@s.v[idx]).z/knots[1]))
+            lo=min(6,int(u))
+            mix=u-lo
+            if mix<1:groups[lo].add([idx],1-mix,'REPLACE')
+            if mix>0:groups[lo+1].add([idx],mix,'REPLACE')
     for frame in range(25):
         t=tau*frame/24
         for key in s.bones:

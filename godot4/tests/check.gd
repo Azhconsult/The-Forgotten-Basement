@@ -81,6 +81,13 @@ func run(scene):
 			hero.rig.pose(0.0,0.2)
 			check(boot==-1 and arm>=0 and bones.find_bone("Mist")>=0 and not is_equal_approx(initial_y,hero.rig.model.position.y),form+" hovering")
 			continue
+		if form.begins_with("Shark"):
+			var tip := bones.find_bone("Wave7")
+			check(boot==-1 and tip>=0 and bones.find_bone("Boot-1")==-1,form+" tail instead of boots")
+			var before := bones.get_bone_pose_position(tip)
+			hero.rig.pose(.91,.18)
+			check(before.distance_to(bones.get_bone_pose_position(tip))>.1,form+" travelling tail")
+			continue
 		var swing := bones.get_bone_pose_rotation(arm)*Vector3.DOWN
 		var step_dir := bones.get_bone_pose_rotation(boot)*Vector3.DOWN
 		check(swing.z*step_dir.z<0,form+" opposite swing")

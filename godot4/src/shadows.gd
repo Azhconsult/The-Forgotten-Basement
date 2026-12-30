@@ -19,6 +19,13 @@ func _draw():
 		if actor is CharacterBody3D:
 			var point: Vector2 = scene.screen(actor.position)
 			shadow(point,actor.radius*48*(1.0+.19*actor.rig.lift))
+			if actor.rig.race=="Shark":
+				var skin: Skeleton3D = actor.rig.skeleton
+				for j in range(1,8):
+					var joint := skin.find_bone("Wave"+str(j))
+					var spot := skin.to_global(skin.get_bone_global_pose(joint).origin)
+					spot.y = 0.
+					shadow(scene.screen(spot),11.-j*.84)
 			if actor==scene.hero and actor.rig.lift>0:
 				draw_set_transform(point,0,Vector2(1,.54))
 				var color := Color("87deff") if scene.fight.flight.mode==2 else Color("ffb260")

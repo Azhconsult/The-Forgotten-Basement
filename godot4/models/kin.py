@@ -8,8 +8,8 @@ bone='ffe1ac'
 hide='75371f'
 hues={
     # skin, crest, ground width / height / depth, head size
-    'Tauren':('b26233','54281f',1.22,1.08,1.14,1.18),
-    'Troll':('71b6a9','b51b42',.97,1.10,.99,1.02),
+    'Tauren':('b26233','54281f',1.36,1.13,1.18,.92),
+    'Troll':('71b6a9','b51b42',1.03,1.12,1.,1.04),
     'Demon':('be699c','452443',.99,1.01,1.,1.02),
     'Stag':('cf7340','582522',.94,1.04,.98,1.0),
     'Shark':('586c9b','243254',1.16,.98,1.12,1.1),
@@ -124,7 +124,7 @@ def kit(s,kind,f,skin):
     for k in [0,1]:
         T('db3717',[(-.123,1.61,-.3),(-.21,1.528,-.523),(-.346+k*.24,1.45-k*.132,-.791),(-.447+k*.22,1.31-k*.2,-.946+k*.04)],[.083,.165,.124,.006],10,.24,X)
     for k in sides:
-        if not magic:
+        if not magic and kind!='Shark':
             s.joint('Boot'+str(k),(k*.19,.865,0))
             T('382337',[(k*.163,.82,0),(k*.234,.651,0),(k*.295,.396,0)],[.129,.176,.162],12)
             s.frame((k*.303,.152,.0),rot(0,k*.18))
@@ -259,10 +259,64 @@ def shark(s,f,c):
     T(c,[(0,.287,-.061),(0,.475,-.17),(0,.601,-.31),(0,.744,-.557)],[.243,.199,.127,.006],14,.54,Z)
     for k in sides:
         streak(s,'acbedd',[(k*.122,.375,-.052),(k*.093,.482,-.129),(k*.072,.585,-.212),(k*.017,.719,-.471)],.026)
-    s.joint('Fin',(0,.854,-.2))
-    T(c,[(0,.854,-.224),(0,.684,-.516),(.062,.502,-.785),(.173,.474,-1.147)],[.166,.218,.14,.08],12)
+    tide_tail(s,c)
+
+def tide_tail(s,c):
+    # One continuous tapered belly painted around the spine. Blend the
+    # adjacent controls even for the tips of the paired caudal fins.
+    for i in range(8):
+        s.joint("Wave"+str(i),(0,.22,-.32*i))
+    s.key='Wave0'
+    E,T=s.egg,s.tube
+    first=len(s.v)
+    s.rings(c,[(.084,.247,.231,-.124),(.226,.353,.331,-.068),(.652,.333,.295),(.918,.386,.283)],20)
+    # Pale ventral scutes wrap under the belt and narrow into the bend.
+    for j in range(5):
+        y=.189+.109*j
+        E('705548',(0,y,.211+.071*j/4),(.205+.012*j,.103,.071))
+        E('e9c791',(0,y+.016,.223+.071*j/4),(.198+.012*j,.102,.069),n=14,m=8)
+    n=24
+    start=len(s.v)
+    for j in range(29):
+        t=j/28
+        rad=.33*(1-t**1.45)+.058
+        high=.915*rad
+        bend=.48*t**3-.17*sin(t*pi)
+        y=high+.012+.094*t**4
+        for i in range(n):
+            angle=tau*i/n
+            underside=cos(angle)<-.24
+            base='efd9ac' if underside else ('9baed4' if cos(angle)<.06 else c)
+            color=.67 if j in (5,10,15,20,25) and underside else 1.
+            s.vert((bend+rad*sin(angle),y+high*cos(angle),-t*1.94),base,color)
+    s.stitch(start,n,29)
+    for j in range(4):
+        t=.19+j*.165
+        x=.48*t**3-.17*sin(t*pi)
+        high=.915*(.33*(1-t**1.45)+.058)
+        y=2*high+.01
+        T('324876',[(x,y-.063,-t*1.94),(x+.015,y+.096,-t*1.94-.085),(x+.063,y+.157,-t*1.94-.19)],[.105,.075,.002],9,.41,Z)
+        for k in sides:
+            for a in range(2):
+                E('8dade0',(x+k*(high*.84-.03*a),y-high*.32+.022*a,-t*1.94-.067*a),(.039,.032,.049))
     for k in sides:
-        T(c,[(.127,.471,-1.042),(.179,.499+.163*k,-1.208),(.227,.488+.319*k,-1.27),(.245,.518+.414*k,-1.46)],[.09,.137,.085,.003],11,.45,Z)
+        T(c,[(.41,.148,-1.826),(.51,.196,-1.994),(.55+.165*k,.249,-2.116),(.604+.381*k,.402+.088*k,-2.305)],[.093,.138,.125,.006],12,.51,Z)
+        T('8ec6e2',[(.5,.257,-1.93),(.559+.142*k,.327,-2.085),(.613+.347*k,.395+.082*k,-2.268)],[.026,.046,.006])
+    s.undulation=range(first,len(s.v))
+    s.bones['Wave0'][1].clear()
+
+def swim(key,t):
+    if key.startswith("Wave"):
+        i=int(key[4:])
+        u=i/7
+        phase=t-6.1*u
+        return (.36*u**.72*sin(phase),.034*u*u*sin(phase-.9),.056*u*cos(phase)),rot(0,.35*u*cos(phase))
+    if key=='Root':return (0,0,0),I
+    if key.startswith('Arm'):
+        k=-1 if '-' in key else 1
+        return (0,.021*cos(t*2),0),rot(-.39-.16*k*cos(t),.1*sin(t),k*.12)
+    return (.066*sin(t),.021*cos(t*2),.016*sin(t)),rot(.018*sin(t*2),.102*sin(t),-.073*sin(t))
+
 def wings(s,k):
     s.joint('Wing'+str(k),(k*.279,1.48,-.256))
     t=s.tube
@@ -316,10 +370,16 @@ def people(s,kind,f,skin,c):
             T('e88960',[(k*.202,.232,.144),(k*.358,.359,.081),(k*.494,.513,.018),(k*.462,.648,-.018),(k*.317,.803,-.047)],[.154,.159,.119,.078,.006],12,1,None,[.36,.74,1.,1.24,1.44])
             T('963c37',[(k*.33,.338,.098),(k*.358,.366,.083)],[.169,.167],12)
         if troll:
+            # Bone cuffs on tusks and long drooping ears.
+            T(skin,[(k*.413,.017,-.011),(k*.697,.143,.028),(k*.869,.207,.04),(k*.99,.09,-.082)],[.085,.102,.064,.002],11,.55,Y)
+            hoop(s,(k*.71,.052,.066),.084)
+            T('338982',[(k*.039,.098,.353),(k*.176,.148,.348),(k*.323,.189,.246)],[.031,.066,.028])
             T(c,[(k*.285,.215,.187),(k*.354,.04,.18),(k*.351,-.21,.213),(k*.379,-.524,.219)],[.087,.075,.062,.007],10)
             E(gold,(k*.369,-.399,.216),(.045,.044,.048))
-            if not f:
-                T(bone,[(k*.131,-.251,.275),(k*.161,-.232,.373),(k*.214,-.155,.401),(k*.238,-.074,.379)],[.051,.065,.044,.005],9)
+            tip=.367 if f else .462
+            T('ffe6b4',[(k*.134,-.238,.331),(k*.211,-.214,.475),(k*.311,-.094,.497),(k*tip,.178 if not f else .096,.37)],[.065,.083,.061,.003],12)
+            T('c88130',[(k*.211,-.216,.478),(k*.238,-.191,.493)],[.089,.087],12)
+            T(skin,[(k*.152,-.116,.245),(k*.209,-.199,.263),(k*.285,-.291,.159)],[.097,.105,.04])
         if magic:
             for j in range(3):
                 y=.262-.124*j
@@ -332,7 +392,15 @@ def people(s,kind,f,skin,c):
             y=.328-.143*j
             hair(s,c,[(k*.046,y,-.234),(k*.237,y,-.321),(k*.369,y-.112,-.326),(k*.49,y-.086,-.39)],.137)
     if troll:
-        T(skin,[(0,.031,.288),(0,-.043,.386),(0,-.086,.467),(0,-.209 if not f else -.137,.526 if not f else .469)],[.084,.078,.057,.024],10)
+        T('52a89b',[(0,.122,.311),(0,-.013,.435),(0,-.095,.558),(0,-.221 if not f else -.176,.627 if not f else .586)],[.079,.104,.111,.056],14)
+        for k in sides:
+            E('265055',(k*.069,-.138,.608 if not f else .579),(.023,.029,.017))
+        # Flame-shaped dorsal crest.
+        for j in range(5):
+            z=.18-j*.112
+            h=.76-.038*j
+            T(c,[(0,.223,z),(0,.401,z-.051),(0,h-.108,z-.124),(0,h,z-.295)],[.147,.157,.106,.005],12,.91,X)
+            streak(s,'ff6241',[(0,.39,z+.078),(0,h-.163,z+.011),(0,h-.047,z-.16)],.027)
     if not f and not magic:
         hair(s,c,[(0,-.225,.154),(0,-.312,.226),(0,-.379,.223),(0,-.427,.16)],.089)
     T('502344' if not magic else '4444b1',[(-.121,-.181,.312),(.01,-.19,.33),(.118,-.166,.315)],.016,6)
@@ -382,9 +450,10 @@ def forge_kin(kind,f):
         w*=.856; h*=.952; d*=.941; head_size*=.948
     def shape(p,part):
         if part in ('Head','Pony','Crown'):
-            return V((p.x*head_size,(p.y-1.712)*head_size+1.712*h,p.z*head_size))
+            creep=.205 if kind=='Troll' else 0
+            return V((p.x*head_size,(p.y-1.712)*head_size+1.712*h-creep*.34,p.z*head_size+creep))
         if kind=='Troll' and part.startswith('Arm'):
-            return V((p.x*w*1.07,1.48*h+(p.y-1.48)*1.44,p.z*d))
+            return V((p.x*w*1.07,1.48*h+(p.y-1.48)*1.57,p.z*d+.076))
         return V((p.x*w,p.y*h,p.z*d))
     inv=C.inverted()
     for part,(pivot,ids) in s.bones.items():
@@ -394,7 +463,7 @@ def forge_kin(kind,f):
         b=.028*(1-cos(2*t))
         if key.startswith('Wing'):
             return (0,b,0),rot(.09*sin(t),(.27*sin(t)+.15)*(-1 if '-' in key else 1))
-        if key=='Fin':return (0,b,0),rot(.1*sin(2*t),.41*sin(t-.7))
+        if kind=='Shark':return swim(key,t)
         if kind=='Aether' and key!='Root':
             return (0,.061*sin(t),0),rot(.058*sin(t),.27*sin(t) if key=='Mist' else .06*sin(t),.08*cos(t))
         if kind=='Troll' and key.startswith('Arm'):
