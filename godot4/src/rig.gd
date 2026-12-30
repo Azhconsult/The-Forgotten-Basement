@@ -25,7 +25,7 @@ func setup(actor: String):
 		scale = Vector3.ONE*0.84
 		pigment.shader = preload("res://src/hero.gdshader")
 		pigment.set_shader_parameter("arcane",actor.begins_with("Aether"))
-		pigment.set_shader_parameter("trim_light",actor not in ["Rogue","RogueF"])
+		pigment.set_shader_parameter("trim_light",true)
 		var line := ShaderMaterial.new()
 		line.shader = preload("res://src/line.gdshader")
 		pigment.next_pass = line

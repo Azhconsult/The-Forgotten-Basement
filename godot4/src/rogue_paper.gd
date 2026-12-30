@@ -1,6 +1,8 @@
 extends "res://src/paper.gd"
 # C09 paperdoll, adapted from migration/src/c09/actor.js. Separate
 # locomotion and aim so throwing never resets the foot cycle.
+const GEAR := preload("res://assets/rogue.png")
+static var gear: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/rogue.json"))
 const KIT := preload("res://assets/kit.png")
 const HEAD := [preload("res://assets/skin.png"),preload("res://assets/hair.png"),preload("res://assets/face.png")]
 static var kit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/kit.json"))
@@ -17,6 +19,10 @@ var stride := 0.
 var release := 0.
 var draw_back := 0.
 var female := false
+
+func layer(key: String, pin: Vector2, at: Vector2, angle: float, size: Vector2):
+	var r: Array = gear[key]
+	stamp(GEAR,Rect2(r[0],r[1],r[2],r[3]),pin*Vector2(r[2],r[3]),at*Vector2(flip,1),angle*flip,size*Vector2(flip,1))
 
 func part(key: String, x: float,y: float, angle:=0., w:=1., h:=1.):
 	var r: Array = kit[key]
@@ -40,9 +46,8 @@ func leg(side: int, travel: Vector2):
 	var knee := (hip+ankle)*.5+Vector2(x*maxf(0,swing)*18,-3)
 	link("thigh",hip,knee,bulk)
 	link("thigh",knee-Vector2(0,2),ankle+Vector2(0,7),bulk)
-	var lateral := absf(x)>.5
-	part("boot01" if lateral else ("boot02" if travel.y<-.95 else "boot00"),
-		foot.x,foot.y,angle,(signf(x) if lateral else side)*bulk,bulk)
+	var boot := roundi(acos(clampf(travel.y,-1.,1.))*4/PI)
+	layer("boot"+str(boot),Vector2(.5,.97),foot,angle,Vector2(signf(x) if absf(x)>.3 else side,1)*bulk*.94)
 
 func arm(side: int, torso: float):
 	var main := side==-1
@@ -56,11 +61,12 @@ func arm(side: int, torso: float):
 	else:
 		hand -= Vector2(dx*48,21)*release
 	var rot := atan2(shoulder.x-hand.x,hand.y-shoulder.y)
-	link("arm0",shoulder,hand,bulk*.94)
-	part("sleeve0",shoulder.x,shoulder.y,rot,side*bulk,bulk*.92)
+	layer("arm",Vector2(.5,.19),shoulder,rot,Vector2(side*bulk,maxf(.42,shoulder.distance_to(hand)/87.)))
+	layer("leather",Vector2(.5,.76),hand,rot,Vector2(.82*bulk,.62*bulk))
 	if main and release<.24:
-		part("sword",hand.x,hand.y,(.76-draw_back*1.6) * (1 if dx>.45 else -1),.68,.7)
-	part("hand01" if main and release>.24 else "hand00",hand.x,hand.y,rot-side*.12,-side*bulk,bulk*.85)
+		var sign_x := 1 if dx>.45 else -1
+		layer("blade0",Vector2(.22,.5),hand,(-.63-draw_back*1.6)*sign_x,Vector2(sign_x,1)*.86)
+	layer("hand" if main and release>.24 else "fist",Vector2(.5,.7),hand,rot-side*.12,Vector2(-side,1)*bulk*.79)
 
 func pose(actor):
 	unit = 70./340./40.
@@ -95,8 +101,7 @@ func pose(actor):
 		arm(-1,torso)
 	if dx>.4 or stride>.1:
 		part("tail",lean,neck+10,-.1+breath*.08+.18*swing,1.+stride*.2,1.)
-	part("coat0"+str(profile),lean*.71,torso,lean*.003,width*(1.-.21*dx*dx),((95 if female else 105)-sink*.26)/104.)
-	part("tie"+str(profile),lean,neck+1,lean*.002,width,.98)
+	layer("torso"+str(profile),Vector2(.5,.09),Vector2(lean*.71,torso),lean*.003,Vector2(width*1.11,((121 if female else 131)-sink*.26)/134.))
 	if profile==0:
 		arm(1,torso)
 	if profile!=4:

@@ -2,7 +2,7 @@ name: Casemates Godot Win64
 on:
   push:
     branches: [experiment/godot-hybrid]
-    paths: ['godot4/**', '.github/workflows/godot4-windows.yml', 'migration/art/c09/atlas/**', 'migration/art/bestiary/game/**', 'migration/art/casemates/**']
+    paths: ['godot4/**', '.github/workflows/godot4-windows.yml', 'migration/art/096/rogue/**', 'migration/art/c09/atlas/**', 'migration/art/bestiary/game/**', 'migration/art/casemates/**']
 permissions:
   contents: read
 jobs:
@@ -15,6 +15,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             godot4
+            migration/art/096/rogue
             migration/art/c09/atlas
             migration/art/bestiary/game
             migration/art/casemates/sprites
