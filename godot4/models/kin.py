@@ -10,7 +10,7 @@ hues={
     # skin, crest, ground width / height / depth, head size
     'Tauren':('b26233','54281f',1.36,1.13,1.18,.92),
     'Troll':('71b6a9','b51b42',1.03,1.12,1.,1.04),
-    'Demon':('be699c','452443',.99,1.01,1.,1.02),
+    'Demon':('a054be','452443',.99,1.01,1.,1.02),
     'Stag':('cf7340','582522',.94,1.04,.98,1.0),
     'Shark':('586c9b','243254',1.16,.98,1.12,1.1),
     'Aether':('89bfff','5447ee',.92,1.,.95,1.04)
@@ -235,9 +235,12 @@ def beasts(s,kind,f,skin,mane):
 def shark(s,f,c):
     E,T=s.egg,s.tube
     E(c,(0,.014,-.038),(.47,.415,.513),n=18,m=12)
+    s.joint('Jaw',(0,1.94,.04))
+    s.frame((0,2.035,0),rot(-.299))
     E('ffdda2',(0,-.121,.178),(.444,.247,.47),n=20,m=12)
     # Smile and two rows of triangular teeth follow the curvature of the jaw.
     E('471626',(0,-.135,.35),(.396,.137 if not f else .071,.315),n=24,m=10)
+    s.key='Head'
     E(c,(0,.075,.22),(.451,.231,.5),n=20,m=12)
     for k in sides:
         for j in range(1 if f else 4):
@@ -246,7 +249,9 @@ def shark(s,f,c):
             y=(-.125 if f else -.099)+.066*a
             T('fff4cc',[(x,y,z+.016),(x*.95,y-.081,z+.021)],[.053,.004],6,.36,X)
             if not f:
+                s.key='Jaw'
                 T('ffedbc',[(x,-.252+.081*a,z-.052),(x*.97,-.167+.061*a,z-.009)],[.046,.003],6,.31,X)
+                s.key='Head'
         eyes(s,k,f,'Shark',.556,.16,.256)
         E('352331',(k*.125,.004,.682),(.028,.014,.028))
         for j in range(3):
@@ -398,7 +403,7 @@ def people(s,kind,f,skin,c):
         # Flame-shaped dorsal crest.
         for j in range(5):
             z=.18-j*.112
-            h=.76-.038*j
+            h=(.47 if f else .76)-.038*j
             T(c,[(0,.223,z),(0,.401,z-.051),(0,h-.108,z-.124),(0,h,z-.295)],[.147,.157,.106,.005],12,.91,X)
             streak(s,'ff6241',[(0,.39,z+.078),(0,h-.163,z+.011),(0,h-.047,z-.16)],.027)
     if not f and not magic:
@@ -412,7 +417,7 @@ def people(s,kind,f,skin,c):
         block(s,'793aff',(0,.231,.387),(.067,.067,.028),.34,rot(0,0,.785))
     if demon:
         inlay(s,(0,.193,.342),.063,'ff4253')
-    if troll or f:
+    if f:
         E(gold if troll else '9c304d',(0,.404,-.292),(.223,.171,.152))
         s.joint('Pony',(0,2.361,-.424))
         s.frame((0,2.035,0),rot(-.299))
@@ -446,14 +451,16 @@ def forge_kin(kind,f):
     if kind in ('Tauren','Stag'): beasts(s,kind,f,skin,mane)
     elif kind=='Shark': shark(s,f,skin)
     else: people(s,kind,f,skin,mane)
+    from tailoring import detail
+    detail(s,kind,f)
     if f:
-        w*=.856; h*=.952; d*=.941; head_size*=.948
+        w*=.758 if kind in ('Tauren','Troll','Shark','Demon') else .834; h*=.966; d*=.884; head_size*=.916
     def shape(p,part):
-        if part in ('Head','Pony','Crown'):
+        if part in ('Head','Pony','Crown','Jaw'):
             creep=.205 if kind=='Troll' else 0
             return V((p.x*head_size,(p.y-1.712)*head_size+1.712*h-creep*.34,p.z*head_size+creep))
         if kind=='Troll' and part.startswith('Arm'):
-            return V((p.x*w*1.07,1.48*h+(p.y-1.48)*1.57,p.z*d+.076))
+            return V((p.x*w*1.07,1.48*h+(p.y-1.48)*(1.26 if f else 1.65),p.z*d+.076))
         return V((p.x*w,p.y*h,p.z*d))
     inv=C.inverted()
     for part,(pivot,ids) in s.bones.items():

@@ -13,8 +13,8 @@ def build(kind,female=False):
     s=Skin(kind+("F" if female else ""))
     E,T,B=s.egg,s.tube,s.band
     skin={'Undead':'c5be96','Elf':'ffba71','Orc':'a5aa48','Goblin':'bec954'}.get(kind,'ffbc78')
-    coat='8c5336' if dead else 'edc88d'
-    sleeve={'Undead':'785344','Orc':'50553b','Elf':'45645a','Goblin':'516141'}.get(kind,'636b4e')
+    coat='422638' if dead else ('70412d' if kind=='Rogue' else 'edc88d')
+    sleeve={'Undead':'785344','Orc':'50553b','Elf':'45645a','Goblin':'516141'}.get(kind,'34703d')
     leather='87482a'; trim='aa612f'; red='ce4424'
     s.joint('Tunic',(0,1.14,0))
     def hem(p,t,j):
@@ -153,10 +153,12 @@ def build(kind,female=False):
         T('e69a27',[h-.14*edge,h,h+.14*edge],[.031,.048,.031],8)
         T('f4e3c9',[h+.019*a,h+.07*a,h+.32*a,h+.49*a+edge*.025],[.074,.095,.082,.003],4,.31,edge,[.56,1,1.12,1.5])
     head(s,dead,skin,female)
+    from tailoring import detail
+    detail(s,kind,female)
     # Allometry in authored Y-up space, including the attachment pivots.
-    if female or kind in ('Orc','Elf','Goblin','Undead'):
+    if kind in ('Rogue','Orc','Elf','Goblin','Undead'):
         width,height,depth,head_scale={
-            'Rogue':(1.,1.,1.,1.),'Orc':(1.31,1.05,1.18,1.14),'Elf':(.90,1.04,.93,.97),
+            'Rogue':(.965,1.067,1.02,1.15),'Orc':(1.31,1.05,1.18,1.14),'Elf':(.90,1.04,.93,.97),
             'Goblin':(.81,.79,.87,.96),'Undead':(.94,1.,.96,.98)}[kind]
         if female:
             width*=.87; depth*=.94; height*=.946; head_scale*=.96
@@ -175,7 +177,7 @@ def build(kind,female=False):
 def orc_face(s,skin,f):
     E,T=s.egg,s.tube
     # Slab jaw, broken bridge, jutting fangs, shaved temples and a copper crest.
-    jaw=.349 if f else .398
+    jaw=.284 if f else .398
     block(s,'8e9239',(0,-.184,.184),(jaw,.207,.273),.59,n=20,m=12)
     block(s,'b7b550',(0,-.221,.275),(jaw*.93,.137,.219),.64,n=18,m=10)
     T(ink,[(-.29,-.16,.437),(0,-.177,.49),(.29,-.16,.437)],[.002,.021,.002])
@@ -195,7 +197,7 @@ def orc_face(s,skin,f):
     T('ffb534',[(.061*cos(j*tau/16),-.125+.062*sin(j*tau/16),.5) for j in range(17)],.015)
     for i in range(6):
         z=.257-i*.119
-        height=.543+.166*sin(i*.713)
+        height=(.382 if f else .543)+.166*sin(i*.713)
         T('76212a' if i%2 else 'b43324',[(0,.223,z),(0,.372,z-.034),(0,height-.08,z-.129),(0,height,z-.235)],[.116,.132,.069,.003],11,.82,X)
     if f:
         for k in sides:
@@ -343,7 +345,9 @@ def motion(key,t):
     return (0,b,0),rot(0,.1*sin(t) if key!='Head' else .035*sin(t),.037*sin(t))
 if not globals().get("definitions_only"):
     for character in ('Rogue','Undead','Elf','Orc','Goblin'):
-        if 'h2' in sys.argv:
+        if 'h3' in sys.argv:
+            for f in (False,True):build(character,f)
+        elif 'h2' in sys.argv:
             if character in ('Rogue','Orc'):
                 for f in (False,True):build(character,f)
         elif 'alternates' in sys.argv:
