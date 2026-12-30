@@ -171,3 +171,77 @@ static func run(scene,suite):
 	suite.check(scene.hero.rig.wardrobe.form==1 and scene.fight.flight.remaining==left and scene.hero.collision_mask==1,"first set in flight")
 	scene.restart(1)
 	suite.check(not scene.sets.enabled and scene.sets.acquired.is_empty() and not scene.hero.rig.wardrobe.form,"restart clears demo")
+	check_patch(scene,suite)
+
+static func check_patch(scene,suite):
+	var times := [11.,11.,10.,12.,9.,9.,15.,10.,10.,9.,0.]
+	var heights := []
+	for goblin in ["Goblin","GoblinF"]:
+		scene.hero.rig.setup(goblin)
+		var rig = scene.hero.rig
+		heights.append(rig.scale.y*rig.skeleton.get_bone_global_rest(rig.skeleton.find_bone("Tunic")).origin.y)
+		suite.check(is_equal_approx(rig.scale.y,.84),"H3 scale retained "+goblin)
+	for i in 22:
+		scene.restart(1)
+		var rig = scene.hero.rig
+		rig.setup(rig.HEROES[i])
+		var rest: Transform3D = rig.skeleton.get_bone_global_rest(rig.skeleton.find_bone("Tunic"))
+		suite.check(is_equal_approx(rest.origin.y*rig.scale.y,heights[i%2]) and rig.scale.is_equal_approx(Vector3.ONE*rig.scale.y) and scene.hero.radius==.36,"goblin torso height "+rig.kind)
+		var f = scene.fight
+		f.flight.select(scene)
+		var p = f.power
+		scene.hero.hp = 3
+		var cd: float = times[i>>1]
+		suite.check(p.TRAITS[rig.race][2]==cd and p.use(f)==(cd>0.) and p.recovery==cd,"Q interval "+rig.kind)
+		if rig.race not in ["Demon","Aether"]:
+			p.tick(scene.hero,.35)
+			p.tick(scene.hero,cd-.36)
+			suite.check(not p.use(f),"still locked "+rig.kind)
+			p.tick(scene.hero,.01)
+			suite.check(p.use(f),"ready on time "+rig.kind)
+	for name in ["Shark","SharkF"]:
+		for dist in [2.26,2.59,2.6,2.61]:
+			scene.restart(1)
+			var f = scene.fight
+			var h = scene.hero
+			h.rig.setup(name)
+			h.position = Vector3.ZERO
+			h.hp = 3
+			for enemy in f.foes:
+				enemy.position = Vector3.LEFT*6.
+			var victim = f.foes[2]
+			victim.hp = 6
+			victim.position = Vector3.RIGHT*dist
+			f.power.use(f)
+			for k in 45:
+				f.power.tick(h,1./60)
+			suite.check(victim.hp==(4 if dist<=2.6 else 6) and h.hp==(4 if dist<=2.6 else 3),name+" bite %.2f"%dist)
+	scene.restart(1)
+	var fight = scene.fight
+	var hero = scene.hero
+	var book = scene.sets
+	hero.rig.setup("Elf")
+	fight.shoot(hero,Vector3.RIGHT)
+	var plain: Dictionary = fight.shots.back()
+	suite.check(plain.stone==0 and plain.damage==1 and plain.vel==Vector3.RIGHT*15.5 and hero.cooldown==.21,"plain stone and original cadence")
+	book.enabled = true
+	book.receive("IT-012","extract")
+	suite.check(book.stone_theme==0,"extraction does not equip")
+	for theme in range(1,10):
+		book.cursor = theme
+		book.grant()
+		fight.shoot(hero,Vector3.RIGHT)
+		var shot: Dictionary = fight.shots.back()
+		suite.check(shot.stone==theme and shot.damage==plain.damage and shot.vel==plain.vel and hero.cooldown==.21 and book.active==0,"item FX only "+str(theme))
+	suite.check(plain.stone==0 and fight.shots[1].stone==1,"throw snapshots survive inventory changes")
+	var data = book.snapshot()
+	book.restore(data)
+	suite.check(book.stone_theme==9 and book.snapshot()==data,"restore equipped trail")
+	fight.shots.clear()
+	fight.power.use(fight)
+	fight.power.tick(hero,.25)
+	suite.check(fight.shots.size()==14 and fight.shots.all(func(s):return s.get("moon",false) and not s.has("stone")),"moon skill independent of item FX")
+	fight.shoot(fight.foes[1],Vector3.LEFT)
+	suite.check(not fight.shots.back().has("stone"),"enemy unaffected")
+	scene.restart(1)
+	suite.check(scene.sets.stone_theme==0,"restart returns to plain stone")

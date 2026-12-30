@@ -46,13 +46,16 @@ static func run(scene, suite):
 	fight.control(STEP,Vector3.ZERO,Vector3.ZERO,false)
 	suite.check(not fly.airborne and fly.clear_floor(scene,h.position) and h.position.distance_to(jar)<1.2 and h.collision_mask==9,"land beside jar after four seconds")
 	suite.press(scene,KEY_Q)
-	suite.check(not fly.airborne and fly.cooldown==8,"recovery lock")
-	for i in 480:
+	suite.check(not fly.airborne and fly.cooldown==10,"recovery lock")
+	for i in 599:
 		fight.control(STEP,Vector3.ZERO,Vector3.ZERO,false)
+	suite.press(scene,KEY_Q)
+	suite.check(not fight.power.pending and fly.cooldown>0,"last tick of wings lock")
+	fight.control(STEP,Vector3.ZERO,Vector3.ZERO,false)
 	suite.press(scene,KEY_Q)
 	for j in 9:
 		fight.control(STEP,Vector3.ZERO,Vector3.ZERO,false)
-	suite.check(fly.airborne,"wings ready after eight seconds")
+	suite.check(fly.airborne,"wings ready after ten seconds")
 	for prop in scene.props:
 		h.position = prop[0]
 		var point: Vector3 = fly.floor_point(scene,h.position)
@@ -67,7 +70,7 @@ static func run(scene, suite):
 	await tree.physics_frame
 	fight.shoot(h,Vector3.RIGHT)
 	fight.advance_shots(STEP)
-	suite.check(fight.shots.size()==1,"blade clears jar from above")
+	suite.check(fight.shots.size()==1,"stone clears jar from above")
 	fight.shots.clear()
 	fight.shots.append({"pos":jar+Vector3.LEFT*.55,"vel":Vector3.RIGHT*16,"kind":"BlueFly","life":1.0})
 	fight.advance_shots(STEP)

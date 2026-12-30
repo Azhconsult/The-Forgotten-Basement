@@ -126,6 +126,13 @@ int main(int argc,char**argv){
     text(subtitle,H-40,31,{1,.95,.83});
     cairo_surface_flush(surface);if(fwrite(image,4,W*H,stdout)!=W*H)break;
    }
+  }else if(type==10){
+   int n=read1<int>();auto c=read1<RGBA>();
+   cairo_save(canvas);cairo_translate(canvas,ox,oy);cairo_scale(canvas,zoom,zoom);
+   cairo_set_source_rgba(canvas,c.r,c.g,c.b,c.a);
+   for(int j=0;j<n;j++){float x=read1<float>(),y=read1<float>();
+    if(j)cairo_line_to(canvas,x,y);else cairo_move_to(canvas,x,y);}
+   cairo_fill(canvas);cairo_restore(canvas);
   }else if(type>=6&&type<=9){
    float x=read1<float>(),y=read1<float>(),a=read1<float>(),b=read1<float>();
    auto c=read1<RGBA>();float w=read1<float>();

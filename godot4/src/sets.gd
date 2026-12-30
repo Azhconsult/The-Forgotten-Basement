@@ -6,6 +6,10 @@ var acquired := {}
 var active := 0
 var cursor := 1
 var enabled := false
+# Independent of the three-piece appearance. Extraction counts towards
+# resonance but only equipping an item changes the trail of future throws.
+var last_equipped := ""
+var stone_theme := 0
 
 func count(index: int) -> int:
 	var n := 0
@@ -20,6 +24,9 @@ func receive(id: String,transaction: String) -> bool:
 	for i in range(1,10):
 		if id in MEMBERS[i]:
 			acquired[id] = true
+			if transaction=="equip":
+				last_equipped = id
+				stone_theme = i
 			if count(i)==3 and active==0:
 				active = i
 			return true
@@ -37,14 +44,16 @@ func select(index: int,safe: bool) -> bool:
 	return true
 
 func snapshot() -> Dictionary:
-	return {"ids":acquired.keys(),"active":active}
+	return {"ids":acquired.keys(),"active":active,"equipped":last_equipped}
 
 func restore(data: Dictionary):
 	if not enabled:
 		return
 	acquired.clear()
 	active = 0
+	stone_theme = 0
+	last_equipped = ""
 	for id in data.get("ids",[]):
 		if id is String:
-			receive(id,"equip")
+			receive(id,"equip" if id==data.get("equipped","") else "extract")
 	select(int(data.get("active",0)),true)

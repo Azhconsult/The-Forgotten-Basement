@@ -1,5 +1,6 @@
 extends Node2D
 var scene
+const Stones = preload("res://src/stones.gd")
 const IVORY := Color("fff0cb")
 const GOLD := Color("ecb35a")
 const INK := Color("211824f4")
@@ -52,8 +53,10 @@ func _draw():
 		var stage := ["","  ·  1/3","  ·  Резонанс","  ·  Открыт"][mini(n,3)] as String
 		if book.cursor==book.active:
 			stage = "  ·  Надет"
-		panel(172,61,616,30)
-		label_at("E  %s%s    I  Получить предмет    T  Надеть вне боя"%[book.NAMES[book.cursor],stage],480,81,13,GOLD)
+		panel(138,61,684,30)
+		label_at("E  %s%s    I  Получить предмет    T  Надеть вне боя"%[book.NAMES[book.cursor],stage],421,81,13,GOLD)
+		var effect := "Без следа" if not book.stone_theme else "След "+str(book.last_equipped)
+		label_at(effect,754,81,13,Color(Stones.PALETTE[book.stone_theme]))
 	elif not fight.started:
 		label_at("E   Примерка комплектов",480,78,14,GOLD)
 	if scene.slow_motion:
@@ -68,7 +71,10 @@ func _draw():
 		if p.get("air",false):
 			xy.y -= 24.0*clampf((p.life-2.22)/.28,0,1)
 		var d := Vector2(p.vel.x,p.vel.z*0.755).normalized()
-		var tint := (Color("c5eeff") if p.get("moon",false) else (Color("ff5522") if p.damage==2 else GOLD)) if p.kind=="Rogue" else (BLUE if p.kind=="Weaver" else Color("fe6072"))
+		if p.has("stone"):
+			Stones.draw(self,xy,d,p.life,p.stone)
+			continue
+		var tint := Color("c5eeff") if p.kind=="Rogue" else (BLUE if p.kind=="Weaver" else Color("fe6072"))
 		draw_line(xy-d*18,xy,Color(tint,0.37),5,true)
 		draw_circle(xy,9,Color(tint,0.24))
 		if p.kind=="Rogue":
@@ -160,7 +166,7 @@ func _draw():
 
 const FX = preload("res://src/effects.gd")
 func effects(rig):
-	var scale_factor: float = 540./scene.camera.size
+	var scale_factor: float = 540./scene.camera.size*rig.size_ratio
 	var origin: Vector2 = scene.camera.unproject_position(rig.global_position)/scene.actors.size.x*960. if scene.preview else scene.screen(rig.global_position)
 	var target := Vector2(1.09,0)
 	if not scene.preview:

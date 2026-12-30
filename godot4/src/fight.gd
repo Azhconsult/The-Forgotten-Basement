@@ -47,10 +47,17 @@ func launch():
 		foe.facing = foe.position.direction_to(hero.position)
 		foe.rig.rotation.y = atan2(foe.facing.x,foe.facing.z)
 
-func shoot(owner: Body, dir: Vector3):
+func shoot(owner: Body, dir: Vector3, moon := false):
 	var kind := owner.kind
 	var speed := 15.5 if kind == "Rogue" else (6.25 if kind=="Weaver" else 7.15)
 	shots.append({"pos":owner.position,"vel":dir*speed,"kind":kind,"damage":2 if kind=="Rogue" and power.active("Orc") else 1,"life":2.5,"air":kind=="Rogue" and flight.airborne})
+	if kind=="Rogue":
+		if moon:
+			shots.back().moon = true
+		else:
+			shots.back().stone = room.sets.stone_theme
+			owner.rig.throw_time = 0.
+			owner.rig.throw_side *= -1
 	owner.cooldown = 0.21 if kind == "Rogue" else (2.38 if kind=="Weaver" else 1.87)
 
 func control(dt: float, move: Vector3, aim: Vector3, dash: bool):

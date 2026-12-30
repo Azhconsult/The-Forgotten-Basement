@@ -15,10 +15,17 @@ var kind: String
 var race := ""
 var wake := 0.
 
-func setup(actor: String):
+# Room scale uses the same torso landmark as wardrobe.bind. Keep the
+# authored variants intact for inspection and never scale CharacterBody3D.
+const BASE_SCALE := .84
+var size_ratio := 1.
+var throw_time := 1.
+var throw_side := 1
+func setup(actor: String, gallery := false):
 	if model:
 		model.free()
 	kind = actor
+	throw_time = 1.
 	action = 100.
 	flinch = 0.
 	wake = 0.
@@ -29,7 +36,12 @@ func setup(actor: String):
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
 	var pigment := ShaderMaterial.new()
 	if actor in HEROES:
-		scale = Vector3.ONE*0.84
+		size_ratio = 1.
+		if not gallery and race!="Goblin":
+			var waist := skeleton.get_bone_global_rest(skeleton.find_bone("Tunic")).origin.y
+			var target := 1.14*.79*(.946 if actor.ends_with("F") else 1.)
+			size_ratio = minf(1.,target/waist)
+		scale = Vector3.ONE*(BASE_SCALE*size_ratio)
 		pigment.shader = preload("res://src/hero.gdshader")
 		pigment.set_shader_parameter("arcane",actor.begins_with("Aether"))
 		pigment.set_shader_parameter("trim_light",true)
@@ -101,6 +113,13 @@ func pose(distance: float, dt: float):
 	if kind in HEROES:
 		if action<4.6 or race=="Aether":
 			perform()
+		if throw_time<.21:
+			throw_time += dt
+			# Fast release, slower return. Never defer the first projectile.
+			var reach := smoothstep(0.,.042,throw_time)*(1.-smoothstep(.055,.21,throw_time))
+			if action>.85 and not (race=="Troll" and action<2.48):
+				Gait.turn(skeleton,"Arm"+str(throw_side),Vector3.RIGHT,-1.23*reach)
+				Gait.turn(skeleton,"Arm"+str(-throw_side),Vector3.RIGHT,.32*reach)
 		wardrobe.advance(self,dt)
 
 func air_pose(index: int, rotation: Quaternion):

@@ -18,21 +18,21 @@ func _draw():
 	for actor in scene.get_children():
 		if actor is CharacterBody3D:
 			var point: Vector2 = scene.screen(actor.position)
-			shadow(point,actor.radius*48*(1.0+.19*actor.rig.lift))
+			shadow(point,actor.radius*48*actor.rig.size_ratio*(1.0+.19*actor.rig.lift))
 			if actor.rig.race=="Shark":
 				var skin: Skeleton3D = actor.rig.skeleton
 				for j in range(1,8):
 					var joint := skin.find_bone("Wave"+str(j))
 					var spot := skin.to_global(skin.get_bone_global_pose(joint).origin)
 					spot.y = 0.
-					shadow(scene.screen(spot),11.-j*.84)
+					shadow(scene.screen(spot),(11.-j*.84)*actor.rig.size_ratio)
 			if actor==scene.hero and actor.rig.lift>0:
 				draw_set_transform(point,0,Vector2(1,.54))
 				var color := Color("87deff") if scene.fight.flight.mode==2 else Color("ffb260")
 				color.a = .76*actor.rig.lift
 				for i in 3:
 					var t: float = actor.age*1.6+i*TAU/3
-					draw_arc(Vector2.ZERO,20.0,t,t+1.4,14,color,2,true)
+					draw_arc(Vector2.ZERO,20.0*actor.rig.size_ratio,t,t+1.4,14,color,2,true)
 
 func shadow(pos: Vector2, width: float):
 	draw_set_transform(pos,0,Vector2(1,0.5))

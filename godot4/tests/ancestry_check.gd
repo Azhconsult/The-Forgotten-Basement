@@ -50,7 +50,7 @@ static func run(scene, suite):
 				suite.check(fight.shots.size()==14 and fight.shots[0].vel.dot(fight.shots[7].vel)<0,form+" radial")
 			"Orc":
 				fight.shoot(h,Vector3.RIGHT)
-				suite.check(fight.shots.back().damage==2,form+" double blades")
+				suite.check(fight.shots.back().damage==2,form+" double stones")
 			"Undead":
 				suite.check(not fight.strike(h,1,Vector3.RIGHT) and h.hp==4,form+" incorporeal")
 			"Goblin":
@@ -78,6 +78,6 @@ static func run(scene, suite):
 		suite.check(p.recovery==timer and not p.use(fight),form+" no recharge on sex or graphics")
 		suite.press(scene,KEY_F2)
 		suite.check(p.recovery==timer and p.duration==0.,form+" no transfer on race change")
-		p.tick(h,14.)
+		p.tick(h,15.)
 		suite.check(p.recovery==0,form+" recovery ends")
 		await scene.get_tree().physics_frame

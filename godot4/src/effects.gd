@@ -101,7 +101,7 @@ static func draw(c,rig,target,alive):
 		"Tauren":
 			if t<.48:
 				var p: Vector2 = target if c is Node2D and c.scene.preview==null else O
-				orbit(c,p,Traits.SHOCK*(.13+.87*sqrt(t/.48)),.755,0.,TAU,Color(col,1.-t/.48),.116)
+				orbit(c,p,Traits.SHOCK/rig.size_ratio*(.13+.87*sqrt(t/.48)),.755,0.,TAU,Color(col,1.-t/.48),.116)
 				for j in 11:
 					var d := R.rotated(TAU*j/11.)
 					var q: Vector2 = p+d*Vector2(1,.55)
@@ -129,10 +129,16 @@ static func draw(c,rig,target,alive):
 		"Shark":
 			if t<Traits.BITE:
 				var a: float = PI/2.-rig.bearing-TAU*t/Traits.BITE
-				orbit(c,U*.52,1.25,.68,a,1.76,col,.092)
+				# In combat the leading edge sweeps the actual hit radius.
+				var combat: bool = c is Node2D and c.scene.preview==null
+				var radius: float = Traits.BITE_RADIUS/rig.size_ratio if combat else 1.44
+				var center := O if combat else U*.52
+				var flat := .755 if combat else .68
+				var arc := minf(1.76,TAU*t/Traits.BITE)
+				orbit(c,center,radius,flat,a,arc,col,.092)
 				for j in 5:
-					var d := R.rotated(a+.22*j)*Vector2(1.,.68)
-					stroke(c,U*.52+d*1.24,U*.52+d*1.082,WHITE,.046)
+					var d := R.rotated(a+arc*.14*j)*Vector2(1.,flat)
+					stroke(c,center+d*radius,center+d*(radius-.19),WHITE,.046)
 
 static func change(c,w,body: Vector2):
 	var t: float = w.time/1.12

@@ -63,9 +63,6 @@ func arm(side: int, torso: float):
 	var rot := atan2(shoulder.x-hand.x,hand.y-shoulder.y)
 	layer("arm",Vector2(.5,.19),shoulder,rot,Vector2(side*bulk,maxf(.42,shoulder.distance_to(hand)/87.)))
 	layer("leather",Vector2(.5,.76),hand,rot,Vector2(.82*bulk,.62*bulk))
-	if main and release<.24:
-		var sign_x := 1 if dx>.45 else -1
-		layer("blade0",Vector2(.22,.5),hand,(-.63-draw_back*1.6)*sign_x,Vector2(sign_x,1)*.86)
 	layer("hand" if main and release>.24 else "fist",Vector2(.5,.7),hand,rot-side*.12,Vector2(-side,1)*bulk*.79)
 
 func pose(actor):

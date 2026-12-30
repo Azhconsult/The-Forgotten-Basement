@@ -1,17 +1,18 @@
 extends RefCounted
 
 # Name, hint in the gallery, recovery, duration, effect colour.
+const Flight = preload("res://src/flight.gd")
 const TRAITS := {
-	"Rogue":["Приманка","Манекен отвлекает ближайших врагов на четыре секунды",9.,4.,"ffca68"],
-	"Undead":["Костяной щит","Две секунды без урона",9.,2.,"a9ecce"],
-	"Elf":["Лунный круг","Четырнадцать клинков во все стороны",8.,0.,"a3cbff"],
-	"Orc":["Ярость","Двойной урон клинков на три секунды",10.,3.,"ff7951"],
-	"Goblin":["Дымовая шашка","Убирает вражеские снаряды и паутину",7.,0.,"a4dd71"],
-	"Tauren":["Топот","Урон и отбрасывание наземных врагов рядом",7.,0.,"ffbf6b"],
-	"Troll":["Регенерация","По сердцу сразу и через две секунды",12.,2.,"88eb93"],
-	"Demon":["Взмах крыльев","Полёт четыре секунды, затем восемь секунд восстановления",8.,4.,"db93ff"],
-	"Stag":["Лесная тропа","Три секунды ускорения и защиты от паутины",8.,3.,"c1ee57"],
-	"Shark":["Хищный укус","Укус вблизи возвращает одно сердце",7.,0.,"6ddff6"],
+	"Rogue":["Приманка","Манекен отвлекает ближайших врагов на четыре секунды",11.,4.,"ffca68"],
+	"Undead":["Костяной щит","Две секунды без урона",11.,2.,"a9ecce"],
+	"Elf":["Лунный круг","Четырнадцать клинков во все стороны",10.,0.,"a3cbff"],
+	"Orc":["Ярость","Двойной урон камней на три секунды",12.,3.,"ff7951"],
+	"Goblin":["Дымовая шашка","Убирает вражеские снаряды и паутину",9.,0.,"a4dd71"],
+	"Tauren":["Топот","Урон и отбрасывание наземных врагов рядом",9.,0.,"ffbf6b"],
+	"Troll":["Регенерация","По сердцу сразу и через две секунды",15.,2.,"88eb93"],
+	"Demon":["Взмах крыльев","Полёт четыре секунды, затем десять секунд восстановления",Flight.RECOVERY,Flight.DURATION,"db93ff"],
+	"Stag":["Лесная тропа","Три секунды ускорения и защиты от паутины",10.,3.,"c1ee57"],
+	"Shark":["Хищный укус","Круговой укус в радиусе 2,6 м возвращает одно сердце при попадании",9.,0.,"6ddff6"],
 	"Aether":["Эфирный полёт","Постоянно парит над предметами и паутиной",0.,0.,"85ddff"]
 }
 # Shared cooldown prevents cycling through 22 forms to refill abilities.
@@ -21,6 +22,7 @@ var duration := 0.
 var source := ""
 const WIND := {"Rogue":.23,"Undead":.13,"Elf":.24,"Orc":.16,"Goblin":.28,"Tauren":.29,"Troll":0.,"Demon":.14,"Stag":.12,"Shark":.16}
 const SHOCK := 4.75
+const BITE_RADIUS := 2.6
 const BITE := .52
 var center := Vector3.ZERO
 var elapsed := 100.
@@ -63,7 +65,7 @@ func tick(hero,dt: float):
 		pending = false
 		contact(fight)
 		if source=="Demon":
-			recovery = 12.
+			recovery = Flight.DURATION+Flight.RECOVERY
 			total = recovery
 	# Duration starts on contact. Flight counts its own landing tick.
 	elif duration>0.:
@@ -121,8 +123,7 @@ func contact(fight):
 			fight.flight.activate(fight.room)
 		"Elf":
 			for i in 14:
-				fight.shoot(h,h.facing.rotated(Vector3.UP,i*TAU/14))
-				fight.shots.back().moon = true
+				fight.shoot(h,h.facing.rotated(Vector3.UP,i*TAU/14),true)
 		"Goblin":
 			fight.shots = fight.shots.filter(func(p):return p.kind=="Rogue")
 			fight.patches.clear()
@@ -149,7 +150,7 @@ func bite(fight,a: float,b: float):
 		var id: int = enemy.get_instance_id()
 		var delta: Vector3 = enemy.position-h.position
 		var yaw := fposmod(atan2(delta.x,delta.z)-bearing,TAU)
-		if delta.length()>2.25 or hit.has(id) or yaw<a*TAU/BITE-.01 or yaw>b*TAU/BITE+.01:
+		if delta.length()>BITE_RADIUS or hit.has(id) or yaw<a*TAU/BITE-.01 or yaw>b*TAU/BITE+.01:
 			continue
 		if fight.strike(enemy,2,delta.normalized()*2.2):
 			hit[id] = true

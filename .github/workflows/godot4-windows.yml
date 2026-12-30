@@ -46,6 +46,6 @@ jobs:
           if ($p.ExitCode -ne 0 -or !(Select-String -Quiet -Path $log -Pattern 'H3_TESTS 0')) { throw 'Win64 smoke failed' }
       - uses: actions/upload-artifact@v4
         with:
-          name: Casemates-Hybrid-H3-win64
+          name: Casemates-Hybrid-H3.1-win64
           path: godot4/out/Casemates-Godot4-win64.zip
           if-no-files-found: error

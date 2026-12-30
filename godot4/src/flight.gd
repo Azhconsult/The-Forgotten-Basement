@@ -2,7 +2,7 @@ extends RefCounted
 # Ground-plane combat and walls are shared. Only scenery (layer 8) and
 # floor effects are below the flight path.
 const DURATION := 4.0
-const RECOVERY := 8.0
+const RECOVERY := 10.0
 const GROUND := 0
 const WINGS := 1
 const AETHER := 2

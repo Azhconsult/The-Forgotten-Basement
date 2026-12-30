@@ -146,12 +146,6 @@ def build(kind,female=False):
         cuff='d6b77c' if dead else '673324'
         B(cuff,(0,.054,0),.223,.221,.093,R=rot(0,0,k*.06))
         E('faba43',(0,.052,.222),(.039,.039,.018))
-        # Broad silver throwing blade, brass bolster, leather grip.
-        h=V((k*.127,-.09,.135))
-        a=unit((k*.85,.27,.54)); edge=unit((-k*.34,.97,.125))
-        T('4a2820',[h-.27*a,h+.04*a],.041)
-        T('e69a27',[h-.14*edge,h,h+.14*edge],[.031,.048,.031],8)
-        T('f4e3c9',[h+.019*a,h+.07*a,h+.32*a,h+.49*a+edge*.025],[.074,.095,.082,.003],4,.31,edge,[.56,1,1.12,1.5])
     head(s,dead,skin,female)
     from tailoring import detail
     detail(s,kind,female)

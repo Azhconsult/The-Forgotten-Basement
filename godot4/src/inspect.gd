@@ -63,7 +63,7 @@ func select(step: int):
 	add_child(rig)
 	rig.phase = phase
 	rig.stride = stride
-	rig.setup(actor[0])
+	rig.setup(actor[0],true)
 	soaring = rig.kind.begins_with("Aether")
 	rig.rotation.y = angle
 	setup_pair()
@@ -80,7 +80,7 @@ func setup_pair():
 		partner.stride = rig.stride
 		partner.lift = rig.lift
 		partner.clock = rig.clock
-		partner.setup(ACTORS[index^1][0])
+		partner.setup(ACTORS[index^1][0],true)
 		partner.rotation.y = rig.rotation.y+(-.85 if rig.race=="Shark" else .85)
 		partner.position.y = rig.position.y
 	transform_to(form,false)
