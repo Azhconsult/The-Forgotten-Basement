@@ -1,0 +1,47 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Банк предметов · The Forgotten Basement</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141417;color:#f0e7d6;font:16px/1.46 system-ui,sans-serif}main{margin:auto;max-width:1240px;padding:40px 4vw}
+header{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}h1,h2{font:normal 2.7rem/1.1 Georgia,serif;color:#ffdc92;margin:.18em 0}h2{font-size:1.35rem;line-height:1.14;color:#fff0d4}p{margin:.55rem 0}
+small,footer{color:#bcb1a2;font-size:.84rem}header small{letter-spacing:.18em;font-size:.75rem;color:#d4ae70}header p{color:#d3c5b1;font-size:.94rem;max-width:520px}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0}button,input,select{background:#242225;font:inherit;font-size:15px;color:#efe7d8;border:1px solid #53493c;padding:.55em .9em;border-radius:7px;min-width:0}button,select{cursor:pointer}button:hover,select:hover{border-color:#f1c16d}button[aria-pressed=true]{background:#efd197;color:#231e17}
+#filters{display:flex;gap:10px;flex-wrap:wrap}input{flex:1 1 250px}#count{margin:18px 0;font-size:.95rem;color:#ddbf85}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}article{background:#201f22;border:1px solid #403938;padding:18px;border-radius:10px;overflow-wrap:anywhere}article.live{border-color:#635239;background:linear-gradient(140deg,#302924,#211f22 65%)}
+.top{display:flex;gap:9px;align-items:center;justify-content:space-between;margin-bottom:10px}.id{font:13px monospace;color:#c0ad96;letter-spacing:.07em}
+b{font-weight:550;color:#89dbc4;font-size:14px}.info{display:flex;align-items:center;gap:12px}i{display:block;flex:0 0 82px;height:82px;background-image:url(data:image/png;base64,@Relics@);background-size:400% 300%;background-repeat:no-repeat}
+i.magic{background-image:url(data:image/png;base64,@Elements@);background-size:500% 400%}.gold{font-size:13px;color:#ffcf83}article p{font-size:.94rem}aside{font:italic 1rem/1.4 Georgia,serif;color:#cbb799;border-top:1px solid #433a34;padding-top:10px;margin-top:13px}footer{margin:25px 0;max-width:740px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #85cfaf}#more{margin:20px auto}
+</style>
+<main>
+<header><div><small>THE FORGOTTEN BASEMENT &nbsp; / &nbsp; H5</small><h1>Банк предметов</h1></div>
+<p>В игре нажмите <b>N</b> для снаряжения или <b>B</b> для стихий. Затем нажмите клавишу с карточки. Переключайте вкладки через <b>Tab</b>. На полигоне <b>F8</b> действуют обе группы.</p></header>
+<nav><button data-tab="live">В сборке · 16</button><button data-tab="stats">Бонусы к характеристикам · 51</button><button data-tab="all">Весь банк · 378</button></nav>
+<div id="filters"><input type="search" aria-label="Поиск" placeholder="Название, эффект или код предмета" id="search">
+<select id="kind" aria-label="Категория"><option value="">Все категории</option><option value="IT">Постоянные предметы</option><option value="TR">Брелоки</option><option value="PT">Зелья</option><option value="RU">Расходуемые руны</option></select><select id="stat" aria-label="Характеристика"><option value="">Все характеристики</option></select><button id="reset">Сбросить</button></div>
+<div id="count" role="status"></div><div id="grid"></div><button id="more">Показать ещё</button>
+<footer>Предметы с пометкой «Проект» взяты из банка R-005, R-005A и R-005C. Их параметры обсуждаются. В подборку бонусов входят вещи с безусловной прибавкой к базовым характеристикам героя. Питомцы и длительность статусов учитываются отдельно. Испытательная пороховая бомба доступна в мастерской по B → 3 и в 378 записей банка не входит.</footer></main>
+<script>
+const bank=@DATA@;
+const el=id=>document.getElementById(id),buttons=[...document.querySelectorAll('[data-tab]')],q=el('search'),kind=el('kind'),stat=el('stat'),grid=el('grid');
+let tab='live',limit=36;
+const groups={IT:'Предмет',TR:'Брелок',PT:'Зелье',RU:'Расходуемая руна'};
+const norm=s=>s.toLowerCase().replaceAll('ё','е');
+for(let s of new Set(bank.map(a=>a.t).filter(Boolean)))stat.add(new Option(s,s));
+function make(parent,tag,text,cls=''){const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n}
+function card(a){
+ const c=make(grid,'article','',a.l?'live':''),top=make(c,'div','','top');
+ make(top,'span',a.id,'id');make(top,a.l?'b':'small',a.l?'В игре   ·   '+a.l[1]:'Проект');
+ const box=make(c,'div','','info');
+ if(a.l){let j=a.l[0],m=j>=12,col=m?j-12:j%4,row=m?0:Math.floor(j/4),pic=make(box,'i','',m?'magic':'');pic.style.backgroundPosition=(col/(m?4:3)*100)+'% '+row*50+'%'}
+ const label=make(box,'div','');make(label,'span',a.t||groups[a.id.slice(0,2)],'gold');make(label,'h2',a.n);
+ make(c,'p',a.d);if(a.l&&a.l[2])make(c,'small',a.l[2]);if(a.l&&a.l[3])make(c,'aside',a.l[3]);
+}
+function refresh(){
+ for(let b of buttons)b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
+ let term=norm(q.value.trim()),list=bank.filter(a=>(tab==='all'||(tab==='live'?a.l:a.t))&&a.id.startsWith(kind.value)&&(!stat.value||a.t===stat.value)&&norm([a.n,a.t,a.id,a.d,...(a.l||[])].join(' ')).includes(term));
+ el('count').textContent=list.length?'Найдено '+list.length+'   ·   В сборке '+list.filter(a=>a.l).length:'Совпадений нет. Проверьте фильтры или откройте весь банк.';
+ grid.replaceChildren();list.slice(0,limit).forEach(card);el('more').hidden=limit>=list.length;
+}
+function reset(){limit=36;q.value=kind.value=stat.value='';refresh()}
+buttons.forEach(b=>b.onclick=()=>{tab=b.dataset.tab;reset()});
+el('reset').onclick=reset;el('more').onclick=()=>{limit+=36;refresh()};
+for(let v of [q,kind,stat])v.oninput=()=>{limit=36;refresh()};refresh();
+</script></html>
