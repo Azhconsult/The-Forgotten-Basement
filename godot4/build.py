@@ -11,7 +11,7 @@ def run(*args):
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
     sys.stdout.buffer.write(result.stdout)
     result.check_returncode()
-    if b"SCRIPT ERROR:" in result.stdout or ('--check' in args and b'H5_TESTS 0' not in result.stdout):
+    if b"SCRIPT ERROR:" in result.stdout or ('--check' in args and b'H6_TESTS 0' not in result.stdout):
         raise RuntimeError(f"Godot reported script errors or incomplete tests during {args}")
 
 def stage(src):

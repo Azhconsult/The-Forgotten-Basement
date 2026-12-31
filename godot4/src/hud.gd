@@ -54,7 +54,9 @@ func _draw():
 	var fight = scene.fight
 	var hero = scene.hero
 	effects(hero.rig)
-	if scene.sets.enabled:
+	if scene.descent:
+		preload("res://src/descent_hud.gd").guard_marker(self,scene)
+	elif scene.sets.enabled:
 		var book = scene.sets
 		var n: int = book.count(book.cursor)
 		var stage := ["","  ·  1/3","  ·  Резонанс","  ·  Открыт"][mini(n,3)] as String
@@ -67,7 +69,7 @@ func _draw():
 	elif fight.practice:
 		label_at("Полигон    ·    Яд 100%    ·    Стреляйте влево    ·    L   Расстановка    ·    F8   Начать бой",480,78,14,GOLD)
 	elif not fight.started:
-		label_at("B   Модификаторы     F7   Сложность     F8   Полигон     E   Комплекты",480,78,14,GOLD)
+		label_at("F5   Подземелье   ·   3 этажа      /      B   Стихии     N   Вещи     F7   Сложность     F8   Полигон",480,78,14,GOLD)
 	if scene.slow_motion:
 		label_at("Z  ×0,35",61,84,15,BLUE)
 	for enemy in fight.foes:
@@ -150,6 +152,9 @@ func _draw():
 		var bar: float = power.duration/entry[3] if power.duration>0 else 1.-power.recovery/maxf(power.total,.01)
 		draw_rect(Rect2(start+12,41,170,4),Color("53405b"))
 		draw_rect(Rect2(start+12,41,170*bar,4),color)
+	if scene.descent:
+		preload("res://src/descent_hud.gd").show(self,scene)
+		return
 	Art.bar(self,fight.mix)
 	panel(584,10,125,32)
 	label_at("N   Вещи · %d"%String.num_int64(fight.gear.mask,2).count("1"),646,32,14,BLUE)

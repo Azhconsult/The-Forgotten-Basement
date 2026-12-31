@@ -11,6 +11,34 @@ var camera := Camera3D.new()
 var backdrop := Masonry.new()
 var lights := []
 var props := []
+var scenery := []
+var descent
+const ORIGINAL := [["stone",215,165,61],["urn",301,174,103],["crystals",382,167,63],["jar",578,402,83],["stone",745,399,62]]
+
+func clear_props():
+	for node in scenery:
+		node.free()
+	scenery.clear()
+	props.clear()
+
+func original_room():
+	clear_props()
+	backdrop.modulate = Color.WHITE
+	for p in ORIGINAL:
+		add_prop(p[0],p[1],p[2],p[3])
+
+func start_descent(number := -1,hard := false):
+	descent = null
+	restart(1)
+	descent = preload("res://src/descent.gd").new()
+	descent.hard = hard
+	descent.begin(self,randi_range(1000,9999) if number<0 else number)
+
+func end_descent():
+	descent = null
+	original_room()
+	restart(0)
+
 const EXIT := Vector2(480,134)
 var actors := SubViewport.new()
 
@@ -53,6 +81,8 @@ func solid(at: Vector3, extent: Vector3, layer: int):
 	obstacle.add_child(shape)
 	add_child(obstacle)
 	obstacle.position = at
+	if layer==8:
+		scenery.append(obstacle)
 
 func add_prop(key: String,x: int,y: int,width: int):
 	var pos := world(Vector2(x,y))
@@ -71,6 +101,7 @@ func add_prop(key: String,x: int,y: int,width: int):
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	sprite.alpha_scissor_threshold = 0.35
 	add_child(sprite)
+	scenery.append(sprite)
 
 func spawn(kind, point, life, pace, radius) -> Body:
 	var body := Body.new()
@@ -137,11 +168,7 @@ func _ready():
 		solid(world(Vector2(x,270)),Vector3(1,3,20),1)
 	for y in [101,489]:
 		solid(world(Vector2(480,y)),Vector3(26,3,1),1)
-	add_prop("stone",215,165,61)
-	add_prop("urn",301,174,103)
-	add_prop("crystals",382,167,63)
-	add_prop("jar",578,402,83)
-	add_prop("stone",745,399,62)
+	original_room()
 	hero = spawn("Rogue",Vector2(550,278),7,5.6,0.36)
 	fight.setup(self)
 	var hud := preload("res://src/hud.gd").new()
@@ -151,6 +178,9 @@ func _ready():
 	interface.layer = 2
 	add_child(interface)
 	interface.add_child(hud)
+	if "--descent" in OS.get_cmdline_user_args():
+		await preload("res://tests/descent_demo.gd").run(self)
+		return
 	if "--relics" in OS.get_cmdline_user_args():
 		await preload("res://tests/relic_demo.gd").run(self)
 		return
@@ -216,7 +246,7 @@ func _physics_process(dt):
 	if preview:
 		preview.advance(dt)
 		return
-	if paused or mixing:
+	if paused or mixing or (descent and not descent.choices.is_empty()):
 		return
 	elapsed += dt
 	var move := keyboard(KEY_A,KEY_D,KEY_W,KEY_S)
@@ -224,7 +254,11 @@ func _physics_process(dt):
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		var mouse := get_viewport().get_mouse_position()/backdrop.scale
 		aim = hero.position.direction_to(world(mouse+Vector2(0,16)))
+	if descent:
+		descent.before(fight,dt)
 	fight.tick(dt,move,aim,dash_requested)
+	if descent:
+		descent.after(self)
 	dash_requested = false
 	lights[2].position = hero.position + Vector3(-1,1.9,0.5)
 	for i in range(3):
@@ -253,6 +287,11 @@ func _unhandled_key_input(event):
 	if not event.pressed or event.echo:
 		return
 	var key = event.physical_keycode
+	if descent and descent.input(self,key):
+		return
+	if not descent and not preview and not mixing and key==KEY_F5:
+		start_descent(-1,fight.veteran)
+		return
 	if not preview and key in [KEY_B,KEY_N]:
 		if mixing and inventory!=(key==KEY_N):
 			inventory = not inventory

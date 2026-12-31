@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 set -eo pipefail
+if [[ ${1:-} == descent ]]; then
+  mkdir -p review
+  xvfb-run -a "$GODOT" --path godot4 --audio-driver Dummy --write-movie "$PWD/descent.avi" --fixed-fps 20 -- --descent
+  ffmpeg -loglevel error -i descent.avi -an -crf 16 -pix_fmt yuv420p -movflags faststart review/descent.mp4
+  exit 0
+fi
 export MATRIX_DIR="$PWD/review/matrix"
 mkdir -p "$MATRIX_DIR"
 for item in walk powers forms; do

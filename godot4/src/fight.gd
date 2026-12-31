@@ -41,7 +41,7 @@ func setup(scene, selected: int=0, range_mode := false,hard := false):
 
 func launch():
 	wave_kills = 0
-	var lineup := Waves.lineup(wave,room)
+	var lineup: Array = room.descent.lineup() if room.descent else Waves.lineup(wave,room)
 	if practice:
 		lineup = [["Weaver",Vector2(411,278),30,0.,.51],["BlueFly",Vector2(364,232),30,0.,.35],["Grub",Vector2(364,324),30,0.,.47]]
 	for spec in lineup:

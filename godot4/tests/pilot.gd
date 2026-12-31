@@ -5,7 +5,14 @@ static func tick(scene, dt: float):
 	var fight = scene.fight
 	var hero = scene.hero
 	if scene.backdrop.cleared:
-		fight.tick(dt,hero.position.direction_to(scene.world(scene.EXIT)),Vector3.ZERO,false)
+		var move_exit: Vector3 = hero.position.direction_to(scene.world(scene.EXIT))
+		if scene.descent and not fight.flight.airborne:
+			if not fight.routes.has(hero.radius):
+				var graph = preload("res://src/routes.gd").new()
+				graph.setup(scene.props,hero.radius)
+				fight.routes[hero.radius] = graph
+			move_exit = fight.routes[hero.radius].steer(hero,scene.world(scene.EXIT),dt)
+		fight.tick(dt,move_exit,Vector3.ZERO,false)
 		return
 	var best := INF
 	var aim := Vector3.ZERO

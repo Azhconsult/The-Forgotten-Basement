@@ -22,7 +22,7 @@ jobs:
             migration/art/casemates/thresholds/frames
       - uses: actions/checkout@v4
         with:
-          ref: e811862611a9257368d97b644a1d575d7fc7bdb6
+          ref: 0292790bebe1276f7a318f1027a4a4abb30885b8
           path: previous
           persist-credentials: false
           sparse-checkout: *paths
@@ -47,7 +47,7 @@ jobs:
             xvfb-run -a "$GODOT" --path "$p" --audio-driver Dummy --disable-vsync -- --bench | tee -a review/bench.txt
           done
           if test -f godot4/tests/reel.gd; then
-            bash godot4/tests/render.sh
+            bash godot4/tests/render.sh descent
           else
             xvfb-run -a "$GODOT" --path godot4 --audio-driver Dummy --fixed-fps 30 -- --lineup --still
             find "$HOME/.local/share/godot" -name 'pair-*.png' -exec cp '{}' review/ \;
@@ -55,5 +55,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: H5-review
+          name: H6-review
           path: review

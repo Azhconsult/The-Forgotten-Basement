@@ -174,6 +174,8 @@ func run(scene):
 	await preload("res://tests/h3.gd").run(scene,self)
 	await preload("res://tests/infusion_check.gd").run(scene,self)
 	await preload("res://tests/relic_check.gd").run(scene,self)
+	await preload("res://tests/descent_check.gd").run(scene,self)
+	print("H6_TESTS ",failures)
 	print("H5_TESTS ",failures)
 	print("H4_TESTS ",failures)
 	print("H3_TESTS ",failures)
