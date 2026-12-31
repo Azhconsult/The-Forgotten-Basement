@@ -7,7 +7,12 @@ os.chdir(root)
 art = root.parent / 'migration/art'
 godot = os.getenv('GODOT', 'godot')
 def run(*args):
-    subprocess.run([godot, '--headless', '--path', str(root), *args], check=True, timeout=180)
+    result = subprocess.run([godot, '--headless', '--path', str(root), *args],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+    sys.stdout.buffer.write(result.stdout)
+    result.check_returncode()
+    if b"SCRIPT ERROR:" in result.stdout or ('--check' in args and b'H4_TESTS 0' not in result.stdout):
+        raise RuntimeError(f"Godot reported script errors or incomplete tests during {args}")
 
 def stage(src):
     target = root / 'assets' / src.name

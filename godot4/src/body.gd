@@ -26,8 +26,11 @@ var repath := 0.0
 var steering := Vector3.ZERO
 var facing := Vector3.BACK
 var speed := 0.0
-var hp := 0
+var hp := 0.0
+var marks
+var serial := 0
 var max_hp := 0
+var life_cap := 0.
 var cooldown := 0.0
 var invulnerable := 0.0
 var recoil := Vector3.ZERO
@@ -42,6 +45,7 @@ func setup(actor: String, life: int, pace: float, size: float):
 	kind = actor
 	hp = life
 	max_hp = life
+	life_cap = life
 	speed = pace
 	radius = size
 	motion_mode = MOTION_MODE_FLOATING
@@ -61,7 +65,7 @@ func setup(actor: String, life: int, pace: float, size: float):
 func hit(amount, impulse):
 	if invulnerable > 0 or hp <= 0:
 		return false
-	hp = maxi(0,hp-amount)
+	hp = maxf(0.,snappedf(hp-amount,.0001))
 	recoil = impulse
 	invulnerable = 0.92 if kind == "Rogue" else 0.075
 	hurt = 0.085

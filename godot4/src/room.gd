@@ -22,6 +22,8 @@ var fight := preload("res://src/fight.gd").new()
 var sets := preload("res://src/sets.gd").new()
 var slow_motion := false
 var paused := false
+var mixing := false
+var recipe := 0
 var drawn := true
 
 func toggle_style():
@@ -147,6 +149,9 @@ func _ready():
 	interface.layer = 2
 	add_child(interface)
 	interface.add_child(hud)
+	if "--elements" in OS.get_cmdline_user_args():
+		await preload("res://tests/infusion_demo.gd").run(self)
+		return
 	if "--reel" in OS.get_cmdline_user_args():
 		await preload("res://tests/reel.gd").run(self)
 		return
@@ -206,7 +211,7 @@ func _physics_process(dt):
 	if preview:
 		preview.advance(dt)
 		return
-	if paused:
+	if paused or mixing:
 		return
 	elapsed += dt
 	var move := keyboard(KEY_A,KEY_D,KEY_W,KEY_S)
@@ -220,7 +225,9 @@ func _physics_process(dt):
 	for i in range(3):
 		lights[i].light_energy = (0.85 if i == 2 else 3.0) + 0.13*sin(elapsed*11+i)
 
-func restart(selected: int):
+func restart(selected: int,practice := false,veteran := false):
+	mixing = false
+	recipe = 0
 	var form := hero.rig.kind
 	sets = preload("res://src/sets.gd").new()
 	for foe in fight.foes:
@@ -235,12 +242,40 @@ func restart(selected: int):
 	dash_requested = false
 	paused = false
 	fight = preload("res://src/fight.gd").new()
-	fight.setup(self,selected)
+	fight.setup(self,selected,practice,veteran)
 
 func _unhandled_key_input(event):
 	if not event.pressed or event.echo:
 		return
 	var key = event.physical_keycode
+	if not preview and key==KEY_B:
+		mixing = not mixing
+		recipe = 0
+		dash_requested = false
+		return
+	if mixing:
+		match key:
+			KEY_ESCAPE,KEY_ENTER:
+				mixing = false
+			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:
+				fight.mix.selected ^= 1<<(key-KEY_1)
+				recipe = 0
+			KEY_0:
+				fight.mix.selected = 0
+				recipe = 0
+			KEY_LEFT,KEY_RIGHT:
+				recipe += 1 if key==KEY_RIGHT else -1
+			KEY_F8:
+				toggle_range()
+			KEY_F7:
+				toggle_veteran()
+		return
+	if not preview and key==KEY_F7 and (not fight.started or paused or fight.outcome!="" or backdrop.cleared):
+		toggle_veteran()
+		return
+	if not preview and key==KEY_F8:
+		toggle_range()
+		return
 	var equip: bool = key == KEY_ENTER and preview != null and preview.index < Inspection.HERO_COUNT
 	if key in [KEY_F2, KEY_G] or equip:
 		var current := Inspection.Rig.HEROES.find(hero.rig.kind)
@@ -311,7 +346,10 @@ func _unhandled_key_input(event):
 				sets.cursor = sets.cursor%9+1 if sets.enabled else 1
 				sets.enabled = true
 			elif sets.enabled and key==KEY_I:
+				var previous := sets.last_equipped
 				sets.grant()
+				if previous!=sets.last_equipped:
+					fight.mix.equip(sets.last_equipped)
 			elif sets.enabled and key==KEY_T:
 				sets.select(sets.cursor,not fight.started or backdrop.cleared)
 			if sets.active!=before:
@@ -321,11 +359,21 @@ func _unhandled_key_input(event):
 		KEY_F10,KEY_F11:
 			get_window().mode = Window.MODE_FULLSCREEN if get_window().mode != Window.MODE_FULLSCREEN else Window.MODE_WINDOWED
 		KEY_R:
-			restart(fight.mode)
+			restart(fight.mode,fight.practice,fight.veteran)
 		KEY_0,KEY_1,KEY_2,KEY_3:
 			if not fight.started or paused or fight.outcome!="" or backdrop.cleared:
-				restart(key-KEY_0)
+				restart(key-KEY_0,false,fight.veteran)
 		KEY_P,KEY_ESCAPE:
 			paused = not paused
 		KEY_SHIFT,KEY_SPACE:
 			dash_requested = not paused
+
+func toggle_veteran():
+	var bits := fight.mix.selected
+	restart(fight.mode,false,not fight.veteran)
+	fight.mix.selected = bits
+
+func toggle_range():
+	var bits := fight.mix.selected
+	restart(fight.mode,not fight.practice)
+	fight.mix.selected = bits

@@ -7,3 +7,5 @@ for item in walk powers forms; do
   ffmpeg -loglevel error -i "$item.avi" -an -crf 17 -pix_fmt yuv420p -movflags faststart "review/$item.mp4"
 done
 xvfb-run -a "$GODOT" --path godot4 --resolution 960x540 --fixed-fps 24 -- --reel --matrix
+xvfb-run -a "$GODOT" --path godot4 --audio-driver Dummy --write-movie "$PWD/elements.avi" --fixed-fps 30 -- --elements
+ffmpeg -loglevel error -i elements.avi -an -crf 16 -pix_fmt yuv420p -movflags faststart review/elements.mp4

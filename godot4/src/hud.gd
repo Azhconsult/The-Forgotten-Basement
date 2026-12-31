@@ -1,5 +1,6 @@
 extends Node2D
 var scene
+const Art = preload("res://src/element_art.gd")
 const Stones = preload("res://src/stones.gd")
 const IVORY := Color("fff0cb")
 const GOLD := Color("ecb35a")
@@ -22,6 +23,9 @@ func label_at(txt, x,y,size=14,color=IVORY):
 	draw_string(f,start,txt,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
 
 func _draw():
+	if scene.mixing:
+		Art.book(self,scene)
+		return
 	if scene.preview:
 		var view = scene.preview
 		if view.index<view.HERO_COUNT:
@@ -57,21 +61,28 @@ func _draw():
 		label_at("E  %s%s    I  Получить предмет    T  Надеть вне боя"%[book.NAMES[book.cursor],stage],421,81,13,GOLD)
 		var effect := "Без следа" if not book.stone_theme else "След "+str(book.last_equipped)
 		label_at(effect,754,81,13,Color(Stones.PALETTE[book.stone_theme]))
+	elif fight.practice:
+		label_at("Полигон    ·    Яд 100%    ·    Стреляйте влево    ·    F8   Начать бой",480,78,14,GOLD)
 	elif not fight.started:
-		label_at("E   Примерка комплектов",480,78,14,GOLD)
+		label_at("B   Модификаторы     F7   Сложность     F8   Полигон     E   Комплекты",480,78,14,GOLD)
 	if scene.slow_motion:
 		label_at("Z  ×0,35",61,84,15,BLUE)
 	for enemy in fight.foes:
-		if enemy.hp < enemy.max_hp:
+		if enemy.hp < enemy.life_cap or enemy.marks:
 			var at := Vector2(scene.screen(enemy.position))-Vector2(17,62 if scene.drawn and enemy.kind=="BlueFly" else (48 if enemy.kind=="BlueFly" else 43))
+			Art.target(self,enemy,scene.screen(enemy.position),at+Vector2(17,0),fight.mix.clock)
 			draw_rect(Rect2(at,Vector2(34,5)),INK)
-			draw_rect(Rect2(at+Vector2.ONE,Vector2(32.0*enemy.hp/enemy.max_hp,3)),Color("ff8456"))
+			draw_rect(Rect2(at+Vector2.ONE,Vector2(32.0*enemy.hp/enemy.life_cap,3)),Color("ff8456"))
+	for event in fight.mix.events:
+		Art.impact(self,event,scene.screen(event.point),fight.mix.clock)
 	for p in fight.shots:
 		var xy := Vector2(scene.screen(p.pos))-Vector2(0,16)
 		if p.get("air",false):
 			xy.y -= 24.0*clampf((p.life-2.22)/.28,0,1)
 		var d := Vector2(p.vel.x,p.vel.z*0.755).normalized()
 		if p.has("stone"):
+			if p.get("mods",0):
+				Art.projectile(self,xy,d,2.5-p.life,p.mods)
 			Stones.draw(self,xy,d,p.life,p.stone)
 			continue
 		var tint := Color("c5eeff") if p.kind=="Rogue" else (BLUE if p.kind=="Weaver" else Color("fe6072"))
@@ -128,12 +139,18 @@ func _draw():
 		var bar: float = power.duration/entry[3] if power.duration>0 else 1.-power.recovery/maxf(power.total,.01)
 		draw_rect(Rect2(start+12,41,170,4),Color("53405b"))
 		draw_rect(Rect2(start+12,41,170*bar,4),color)
+	Art.bar(self,fight.mix)
 	panel(584,10,125,32)
 	label_at("F6  ·  Гибрид" if scene.drawn else "F6  ·  3D",646,32,14,BLUE if scene.drawn else GOLD)
 	panel(718,10,230,38)
 	var wave_name: String = fight.Waves.NAMES[fight.wave]
 	var number := "%d/3" % (fight.wave+1) if fight.mode==0 else "№ %d" % fight.mode
-	label_at("%s    ·    %s    ·    %d/%d" % [number,wave_name.to_upper(),fight.wave_kills,fight.Waves.COUNTS[fight.wave]],833,34,14,GOLD)
+	if fight.practice:
+		label_at("Полигон   ·   %d/3"%fight.kills,833,34,14,GOLD)
+	else:
+		label_at("%s    ·    %s    ·    %d/%d" % [number,wave_name.to_upper(),fight.wave_kills,fight.Waves.COUNTS[fight.wave]],833,34,14,GOLD)
+	if fight.veteran:
+		label_at("Ветеран",875,88,13,GOLD)
 	if fight.remaining_delay>0:
 		panel(300,466,360,46)
 		label_at("Далее    ·    %s    ·    %d" % [fight.Waves.NAMES[fight.wave+1],ceili(fight.remaining_delay)],480,495,18,GOLD)
@@ -141,7 +158,7 @@ func _draw():
 		label_at("%d FPS" % Engine.get_frames_per_second(),901,67,15,BLUE)
 	if hero.slow>0:
 		label_at("Паутина",480,453,15,BLUE)
-	if not fight.started:
+	if not fight.started and not fight.practice:
 		panel(46,465,868,66)
 		for i in 4:
 			var x := 240+i*160

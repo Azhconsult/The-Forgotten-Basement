@@ -5,6 +5,9 @@ var routes := {}
 var power := preload("res://src/ancestry.gd").new()
 var flight := preload("res://src/flight.gd").new()
 var room
+var mix := preload("res://src/infusion.gd").new()
+var practice := false
+var veteran := false
 var hero: Body
 var foes: Array[Body] = []
 var shots := []
@@ -23,7 +26,9 @@ var wave := 0
 var remaining_delay := 0.0
 var wave_kills := 0
 
-func setup(scene, selected: int=0):
+func setup(scene, selected: int=0, range_mode := false,hard := false):
+	veteran = hard and not range_mode
+	practice = range_mode
 	room = scene
 	hero = scene.hero
 	flight.select(room)
@@ -34,10 +39,18 @@ func setup(scene, selected: int=0):
 
 func launch():
 	wave_kills = 0
-	for spec in Waves.lineup(wave,room):
+	var lineup := Waves.lineup(wave,room)
+	if practice:
+		lineup = [["Weaver",Vector2(411,278),30,0.,.51],["BlueFly",Vector2(364,232),30,0.,.35],["Grub",Vector2(364,324),30,0.,.47]]
+	for spec in lineup:
 		foes.append(room.spawn(spec[0],spec[1],spec[2],spec[3],spec[4]))
 	for index in foes.size():
 		var foe := foes[index]
+		foe.serial = index
+		if veteran:
+			# Fractional thresholds let one timed tick save a throw.
+			foe.hp = {2:5.05,4:10.1,7:18.2}[foe.max_hp]
+			foe.life_cap = foe.hp
 		if foe.kind!="BlueFly" and not routes.has(foe.radius):
 			var graph := Routes.new()
 			graph.setup(room.props,foe.radius)
@@ -56,6 +69,7 @@ func shoot(owner: Body, dir: Vector3, moon := false):
 			shots.back().moon = true
 		else:
 			shots.back().stone = room.sets.stone_theme
+			shots.back().mods = mix.selected
 			owner.rig.throw_time = 0.
 			owner.rig.throw_side *= -1
 	owner.cooldown = 0.21 if kind == "Rogue" else (2.38 if kind=="Weaver" else 1.87)
@@ -130,7 +144,7 @@ func enemy_step(foe: Body,dt: float):
 			move -= dir*maxf(0,move.dot(dir)+(.68-dist)*3.0)
 		foe.steering = foe.steering.lerp(move,1.-exp(-14.*dt))
 		move = foe.steering if foe.steering.length_squared()>.0016 else Vector3.ZERO
-	foe.walk(dt,move.limit_length(1.38 if foe.kind=="Grub" else 1.0)*foe.speed,move if foe.kind=="Grub" else dir)
+	foe.walk(dt,mix.movement(foe)*move.limit_length(1.38 if foe.kind=="Grub" else 1.0)*foe.speed,move if foe.kind=="Grub" else dir)
 	if diverted and dist < .45+foe.radius:
 		power.absorb(self)
 	if hero.position.distance_to(foe.position)<hero.radius+foe.radius+.08 and strike(hero,1,foe.position.direction_to(hero.position)*4.):
@@ -139,7 +153,7 @@ func enemy_step(foe: Body,dt: float):
 func web(pos: Vector3):
 	patches.append({"pos":pos,"life":4.3})
 
-func strike(target: Body, damage: int, impulse: Vector3) -> bool:
+func strike(target: Body, damage: float, impulse: Vector3) -> bool:
 	if target==hero and power.active("Undead"):
 		power.flinch = .18
 		return false
@@ -147,13 +161,25 @@ func strike(target: Body, damage: int, impulse: Vector3) -> bool:
 		return false
 	burst(target.position,Color("ffe99a") if target!=hero else Color("ff7949"),7)
 	if target!=hero and target.hp==0:
+		defeat(target)
+	return true
+
+# Delayed damage bypasses contact immunity, preserving the next direct hit.
+func secondary(target: Body, damage: float):
+	if target.hp<=0 or target==hero:
+		return
+	target.hp = maxf(0.,snappedf(target.hp-damage,.0001))
+	if target.hp==0:
+		defeat(target)
+
+func defeat(target: Body):
+	if foes.has(target):
 		foes.erase(target)
 		target.collision_layer = 0
 		burst(target.position,Color("ffb747"),18)
 		target.queue_free()
 		kills += 1
 		wave_kills += 1
-	return true
 
 func advance_shots(dt: float):
 	var space := hero.get_world_3d().direct_space_state
@@ -178,7 +204,10 @@ func advance_shots(dt: float):
 			if shot.kind=="Weaver":
 				web(impact.position)
 			if target is Body:
-				strike(target,shot.get("damage",1),shot.vel.normalized()*2.2)
+				if friendly and shot.has("mods"):
+					mix.apply_hit(self,target,shot)
+				else:
+					strike(target,shot.get("damage",1),shot.vel.normalized()*2.2)
 			shots.erase(shot)
 		elif shot.life <= 0:
 			shots.erase(shot)
@@ -194,6 +223,7 @@ func tick(dt: float,move: Vector3,aim: Vector3,dash: bool):
 			sparks.erase(spark)
 	if outcome != "":
 		return
+	mix.tick(self,dt)
 	if remaining_delay>0:
 		control(dt,move,Vector3.ZERO,dash)
 		remaining_delay = maxf(0,remaining_delay-dt)
@@ -214,7 +244,11 @@ func tick(dt: float,move: Vector3,aim: Vector3,dash: bool):
 		elif not flight.airborne and not power.active("Stag") and hero.position.distance_to(patch.pos)<1.02 and hero.dash<=0:
 			hero.slow = 0.18
 	for foe in foes:
-		enemy_step(foe,dt)
+		if practice:
+			foe.recoil = Vector3.ZERO
+			foe.walk(dt,Vector3.ZERO,foe.facing)
+		else:
+			enemy_step(foe,dt)
 	advance_shots(dt)
 	if hero.hp <= 0:
 		power.cancel()
@@ -230,7 +264,7 @@ func tick(dt: float,move: Vector3,aim: Vector3,dash: bool):
 		shots.clear()
 		patches.clear()
 		hero.slow = 0.0
-		if mode==0 and wave+1<Waves.COUNTS.size():
+		if not practice and mode==0 and wave+1<Waves.COUNTS.size():
 			remaining_delay = 2.0
 			hero.hp = mini(hero.max_hp,hero.hp+1)
 		else:

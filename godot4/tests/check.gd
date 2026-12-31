@@ -172,6 +172,8 @@ func run(scene):
 	await preload("res://tests/hybrid_check.gd").run(scene,self)
 	await preload("res://tests/ancestry_check.gd").run(scene,self)
 	await preload("res://tests/h3.gd").run(scene,self)
+	await preload("res://tests/infusion_check.gd").run(scene,self)
+	print("H4_TESTS ",failures)
 	print("H3_TESTS ",failures)
 	print("ENGINE003_TESTS ",failures)
 	print("ENGINE002_TESTS ",failures)

@@ -10,6 +10,14 @@ for f in pngs:
     assert sha(f) in f.with_suffix('.md').read_text(encoding="utf-8")
 sets=json.loads(Path("docs/fantasy/data/sets-draft.json").read_text(encoding='utf-8'))['sets']
 g=Path('godot4')
+meta=json.loads((g/'models/elements.json').read_text(encoding='utf-8'))
+assert len(meta['cells'])==20
+assert {tuple(c['cell']) for c in meta['cells']}=={(x*256,y*256,256,256) for x in range(5) for y in range(4)}
+for key, dims in [('source',(1402,1122)),('atlas',(1280,1024))]:
+    header=(g/'models'/meta[key]).read_bytes()[:26]
+    assert header[:4]==b'\x89PNG' and struct.unpack('>II',header[16:24])==dims and header[25]==6
+assert sha(g/'models/Elements.png')==sha(g/'assets/Elements.png')
+print("RGBA source + 20 sprites + staged atlas OK")
 src=(g/"src/sets.gd").read_text(encoding="utf-8")
 for name,values in [('NAMES',[s['form'] for s in sets]),('MEMBERS',[s['memberItemIds'] for s in sets])]:
     assert json.loads(re.search('const '+name+' := (.*)',src)[1])[1:]==values
