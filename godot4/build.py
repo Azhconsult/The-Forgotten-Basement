@@ -11,7 +11,7 @@ def run(*args):
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
     sys.stdout.buffer.write(result.stdout)
     result.check_returncode()
-    if b"SCRIPT ERROR:" in result.stdout or ('--check' in args and b'H4_TESTS 0' not in result.stdout):
+    if b"SCRIPT ERROR:" in result.stdout or ('--check' in args and b'H5_TESTS 0' not in result.stdout):
         raise RuntimeError(f"Godot reported script errors or incomplete tests during {args}")
 
 def stage(src):
@@ -22,7 +22,7 @@ def stage(src):
 Path('assets').mkdir(exist_ok=True)
 for source in sorted((root/'models').glob('*.glb')):
     stage(source)
-for sprite in ("Straw.png","Seals.png","Elements.png"):
+for sprite in ("Straw.png","Seals.png","Elements.png","Relics.png"):
     stage(root/"models"/sprite)
 for sprite in 'floor0 north0 south0 west0 east0 sw0 se0 topShut ring cuffs caps moss bottom stone crystals jar urn'.split():
     stage(art/'casemates/sprites'/f'{sprite}.png')
@@ -45,7 +45,7 @@ Path("assets/bestiary.json").write_text(json.dumps(parts), encoding="utf-8")
 run('--import')
 # The paperdoll layers shrink to about a quarter of source size at 720p.
 changed = False
-for layer in ("Straw","Seals","Elements","rogue","skin","hair","face","kit","wings","larva","atlas"):
+for layer in ("Straw","Seals","Elements","Relics","rogue","skin","hair","face","kit","wings","larva","atlas"):
     settings = Path("assets")/(layer+".png.import")
     original = settings.read_text()
     if "mipmaps/generate=false" in original:

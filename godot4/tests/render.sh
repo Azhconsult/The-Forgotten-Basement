@@ -9,3 +9,5 @@ done
 xvfb-run -a "$GODOT" --path godot4 --resolution 960x540 --fixed-fps 24 -- --reel --matrix
 xvfb-run -a "$GODOT" --path godot4 --audio-driver Dummy --write-movie "$PWD/elements.avi" --fixed-fps 30 -- --elements
 ffmpeg -loglevel error -i elements.avi -an -crf 16 -pix_fmt yuv420p -movflags faststart review/elements.mp4
+xvfb-run -a "$GODOT" --path godot4 --audio-driver Dummy --write-movie "$PWD/relics.avi" --fixed-fps 30 -- --relics
+ffmpeg -loglevel error -i relics.avi -an -crf 16 -pix_fmt yuv420p -movflags faststart review/relics.mp4

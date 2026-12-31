@@ -6,7 +6,7 @@ const LIGHT := Color("fff2d2")
 const GOLD := Color("f6c675")
 const BLUE := Color("8cddf4")
 const SHORT_NAMES := [["Посох","тлеющего янтаря"],["Лук","ледяной лозы"],["Пороховая","бомба"],["Клык","болотной гидры"],["Печать","сумеречной тени"]]
-const DETAILS := [["0,10 урона/с","3 секунды"],["−20% скорости","2 секунды"],["0,45 по области","радиус 2,6 м"],["0,05 урона/с","до трёх доз"],["+8% от камней","4 секунды"]]
+const DETAILS := [["0,10 урона/с","3 секунды"],["−20% скорости","2 секунды"],["0,30 по области","радиус 2,6 м"],["0,08 сразу","0,03/с ещё 4 с"],["+8% от камней","4 секунды"]]
 
 static func sprite(c,col: int,row: int,p: Vector2,w: float,alpha := 1.):
 	if alpha<=0. or w<=0.:
@@ -32,7 +32,7 @@ static func book(c,game):
 	c.draw_rect(Rect2(0,0,960,540),Color("0c0716d9"))
 	c.panel(45,18,870,504)
 	c.label_at("МАСТЕРСКАЯ КАМНЕЙ",480,55,23,GOLD)
-	c.label_at("1–5   Добавить или убрать предмет      ·      0   Очистить      ·      Бой остановлен",480,80,14,LIGHT)
+	c.label_at("1–5   Выбор стихий      ·      0   Снять стихии      ·      Tab   Предметы и руны      ·      Бой остановлен",480,80,14,LIGHT)
 	for i in 5:
 		var x := 152+i*164
 		var on := bool(mix.selected & (1<<i))
@@ -67,7 +67,7 @@ static func book(c,game):
 			rule += "   ·   Нужен живой сосед в пределах 2,6 м"
 	c.label_at(rule,480,404,13,BLUE)
 	c.label_at("За удар срабатывает одна реакция. Приоритет по порядку списка. Общая пауза на цели — 2 с.",480,429,13,LIGHT)
-	c.label_at("Яд гарантирован   ·   3 неподвижные цели" if game.fight.practice else "Шанс яда 20% за попадание   ·   Взрыв раз в 1,25 с на цель",480,452,13,M.TINT[3])
+	c.label_at("Яд гарантирован   ·   3 неподвижные цели" if game.fight.practice else "Шанс яда 20% за попадание   ·   Взрыв раз в 1,25 с на цель",480,302,13,M.TINT[3])
 	var difficulty := "Обычный бой" if game.fight.veteran else "Ветеран"
 	var mode := "Обычный бой" if game.fight.practice else "Полигон"
 	c.label_at("B / Enter   Продолжить      ·      Новый бой с набором      F7   %s      F8   %s"%[difficulty,mode],480,491,14,GOLD)
@@ -76,7 +76,7 @@ static func bar(c,mix):
 	c.panel(399,10,177,44)
 	c.label_at("B",415,37,15,GOLD)
 	if not mix.selected:
-		c.label_at("Модификаторы",494,37,14,LIGHT)
+		c.label_at("Стихии",494,37,14,LIGHT)
 	else:
 		for i in 5:
 			var at := Vector2(440+i*29,32)
@@ -142,7 +142,9 @@ static func impact(c,event,feet: Vector2,t: float):
 	var u := clampf(age/.44,0.,1.)
 	var at := feet-Vector2(0,29 if event.fly else 13)
 	if event.amount>0.:
-		c.label_at("−%.2f"%event.amount,at.x+25+col*2,at.y+7.-age*39.-(15. if col==2 else 0.),11,Color(M.TINT[col],1.-age/.65))
+		var xy := at+Vector2(29+col*2,-age*44.-(19. if col==2 else 0.))
+		c.draw_rect(Rect2(xy-Vector2(22,10),Vector2(44,19)),Color(INK,1.-u*.4))
+		c.label_at("−%.2f"%event.amount,xy.x,xy.y+4,12,M.TINT[col])
 	elif event.rx>=0:
 		var pair := bits(M.PAIRS[event.rx])
 		for k in 2:

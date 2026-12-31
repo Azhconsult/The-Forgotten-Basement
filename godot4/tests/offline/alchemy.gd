@@ -104,7 +104,7 @@ func frame(room,mask):
 	label_at(title,480,43,23,art.GOLD)
 	var help: String = mix.HELP[cols[0]] if ids.is_empty() else mix.RESULT[ids[0]]
 	if mask==8:
-		help = "На полигоне яд гарантирован. В бою шанс 20%. До трёх доз по 0,05 урона в секунду."
+		help = "На полигоне яд гарантирован. В бою шанс 20%. До трёх доз по 0,08 сразу и 0,03 в секунду."
 	label_at(help,480,507,17)
 	for k in cols.size():
 		art.sprite(self,cols[k],0,Vector2(836,177+k*120),116.)

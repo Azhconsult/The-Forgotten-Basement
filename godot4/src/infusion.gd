@@ -12,8 +12,8 @@ const SHORT := ["Огонь","Лёд","Взрыв","Яд","Проклятие"]
 const TINT := [Color("ff9150"),Color("73eaff"),Color("ffd458"),Color("aff75b"),Color("ec96ff")]
 const HELP := ["Горение на 3 с. Каждую секунду цель теряет 0,10 здоровья.",
 	"Замедляет движение на 20% на 2 с. Враг продолжает атаковать.",
-	"Раз в 1,25 с наносит 0,45 урона цели и до трёх соседей в радиусе 2,6 м.",
-	"Шанс 20%. До трёх доз по 0,05 урона в секунду, каждая действует 4 с.",
+	"Раз в 1,25 с наносит 0,30 урона цели и до трёх соседей в радиусе 2,6 м.",
+	"Шанс 20%. Доза наносит 0,08 сразу и по 0,03 ещё 4 с. До трёх доз.",
 	"На 4 с усиливает следующие прямые попадания камнями на 8%."]
 # Stable priority, independent of pickup order. Last two pairs coexist.
 const PAIRS := [FIRE|ICE,FIRE|VENOM,ICE|VENOM,FIRE|HEX,BOMB|FIRE,BOMB|ICE,BOMB|VENOM,BOMB|HEX,ICE|HEX,VENOM|HEX]
@@ -108,16 +108,16 @@ func secondary(f,foe,amount: float,col: int):
 	pulse(foe,col,-1,amount)
 	f.secondary(foe,amount)
 
-func apply_hit(f,foe,shot):
+func apply_hit(f,foe,shot) -> bool:
 	var bits: int = shot.mods
 	var force: Vector3 = shot.vel.normalized()*2.2
 	var damage: float = shot.damage
-	if foe.marks!=null and foe.marks.expiry[4]>clock+EPS:
+	if not shot.has("shard") and foe.marks!=null and foe.marks.expiry[4]>clock+EPS:
 		damage *= 1.08
 	if not f.strike(foe,damage,force):
-		return
+		return false
 	if not bits:
-		return
+		return true
 	if foe.marks==null:
 		foe.marks = Marks.new()
 	var m: Marks = foe.marks
@@ -131,16 +131,20 @@ func apply_hit(f,foe,shot):
 			fresh |= 1<<i
 			if i!=2:
 				pulse(foe,i)
+	if shot.has("shard"):
+		return true
+	if fresh & VENOM:
+		secondary(f,foe,.08,3)
 	var blast := bool(fresh & BOMB)
 	var group := nearby(f,foe) if blast or (fresh and not m.doses.is_empty()) else []
 	if blast:
 		pulse(foe,2)
-		secondary(f,foe,.45,2)
+		secondary(f,foe,.30,2)
 		for other in group:
-			secondary(f,other,.45,2)
+			secondary(f,other,.30,2)
 		group = group.filter(func(enemy):return enemy.hp>0)
 	if foe.hp<=0 or not fresh or clock+EPS<m.next_rx:
-		return
+		return true
 	var active := m.mask(clock) | (BOMB if blast else 0)
 	for k in LOCK.size():
 		var pair: int = PAIRS[k]
@@ -176,7 +180,10 @@ func apply_hit(f,foe,shot):
 						other.marks = Marks.new()
 					if other.marks.add(col,clock):
 						pulse(other,col)
-		return
+						if col==3:
+							secondary(f,other,.08,3)
+		return true
+	return true
 
 func tick(f,dt: float):
 	clock += dt
@@ -192,6 +199,6 @@ func tick(f,dt: float):
 		for dose in m.doses.duplicate():
 			while dose.tick<=minf(clock,dose.end)+EPS and foe.hp>0:
 				dose.tick += 1.
-				secondary(f,foe,.05,3)
+				secondary(f,foe,.03,3)
 			if dose.end<=clock+EPS:
 				m.doses.erase(dose)

@@ -23,6 +23,8 @@ var sets := preload("res://src/sets.gd").new()
 var slow_motion := false
 var paused := false
 var mixing := false
+var inventory := false
+var slot := 0
 var recipe := 0
 var drawn := true
 
@@ -149,6 +151,9 @@ func _ready():
 	interface.layer = 2
 	add_child(interface)
 	interface.add_child(hud)
+	if "--relics" in OS.get_cmdline_user_args():
+		await preload("res://tests/relic_demo.gd").run(self)
+		return
 	if "--elements" in OS.get_cmdline_user_args():
 		await preload("res://tests/infusion_demo.gd").run(self)
 		return
@@ -248,12 +253,32 @@ func _unhandled_key_input(event):
 	if not event.pressed or event.echo:
 		return
 	var key = event.physical_keycode
-	if not preview and key==KEY_B:
+	if not preview and key in [KEY_B,KEY_N]:
+		if mixing and inventory!=(key==KEY_N):
+			inventory = not inventory
+			return
+		inventory = key==KEY_N
 		mixing = not mixing
 		recipe = 0
 		dash_requested = false
 		return
 	if mixing:
+		if key==KEY_TAB:
+			inventory = not inventory
+			return
+		if inventory and key not in [KEY_F8,KEY_F7,KEY_ESCAPE,KEY_ENTER]:
+			match key:
+				KEY_RIGHT,KEY_LEFT,KEY_UP,KEY_DOWN:
+					var delta: int = {KEY_RIGHT:1,KEY_LEFT:-1,KEY_UP:-4,KEY_DOWN:4}[key]
+					slot = posmod(slot+delta,12)
+				KEY_SPACE:
+					fight.gear.set_items(fight.gear.mask ^ (1<<slot),hero)
+				KEY_0:
+					fight.gear.set_items(0,hero)
+				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_Q,KEY_W,KEY_E:
+					slot = [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_Q,KEY_W,KEY_E].find(key)
+					fight.gear.set_items(fight.gear.mask ^ (1<<slot),hero)
+			return
 		match key:
 			KEY_ESCAPE,KEY_ENTER:
 				mixing = false
@@ -335,6 +360,11 @@ func _unhandled_key_input(event):
 				preview.moving = not preview.moving
 		return
 	match key:
+		KEY_L:
+			if fight.practice and not paused and fight.foes.size()==3 and fight.shots.is_empty():
+				var line: bool = fight.foes[1].position.z!=fight.foes[0].position.z
+				fight.foes[1].position = world(Vector2(323,278) if line else Vector2(364,232))
+				fight.foes[2].position = world(Vector2(235,278) if line else Vector2(364,324))
 		KEY_Q:
 			if not paused:
 				fight.power.use(fight)
@@ -350,6 +380,7 @@ func _unhandled_key_input(event):
 				sets.grant()
 				if previous!=sets.last_equipped:
 					fight.mix.equip(sets.last_equipped)
+					fight.gear.equip(sets.last_equipped,hero)
 			elif sets.enabled and key==KEY_T:
 				sets.select(sets.cursor,not fight.started or backdrop.cleared)
 			if sets.active!=before:
@@ -370,10 +401,14 @@ func _unhandled_key_input(event):
 
 func toggle_veteran():
 	var bits := fight.mix.selected
+	var loadout := fight.gear.mask
 	restart(fight.mode,false,not fight.veteran)
 	fight.mix.selected = bits
+	fight.gear.set_items(loadout,hero)
 
 func toggle_range():
 	var bits := fight.mix.selected
+	var loadout := fight.gear.mask
 	restart(fight.mode,not fight.practice)
 	fight.mix.selected = bits
+	fight.gear.set_items(loadout,hero)

@@ -24,7 +24,10 @@ func label_at(txt, x,y,size=14,color=IVORY):
 
 func _draw():
 	if scene.mixing:
-		Art.book(self,scene)
+		if scene.inventory:
+			preload("res://src/relic_book.gd").show(self,scene)
+		else:
+			Art.book(self,scene)
 		return
 	if scene.preview:
 		var view = scene.preview
@@ -62,7 +65,7 @@ func _draw():
 		var effect := "Без следа" if not book.stone_theme else "След "+str(book.last_equipped)
 		label_at(effect,754,81,13,Color(Stones.PALETTE[book.stone_theme]))
 	elif fight.practice:
-		label_at("Полигон    ·    Яд 100%    ·    Стреляйте влево    ·    F8   Начать бой",480,78,14,GOLD)
+		label_at("Полигон    ·    Яд 100%    ·    Стреляйте влево    ·    L   Расстановка    ·    F8   Начать бой",480,78,14,GOLD)
 	elif not fight.started:
 		label_at("B   Модификаторы     F7   Сложность     F8   Полигон     E   Комплекты",480,78,14,GOLD)
 	if scene.slow_motion:
@@ -77,13 +80,21 @@ func _draw():
 		Art.impact(self,event,scene.screen(event.point),fight.mix.clock)
 	for p in fight.shots:
 		var xy := Vector2(scene.screen(p.pos))-Vector2(0,16)
+		var age: float = p.get("lifetime",2.5)-p.life
 		if p.get("air",false):
-			xy.y -= 24.0*clampf((p.life-2.22)/.28,0,1)
+			xy.y -= 24.0*clampf((.28-age)/.28,0,1)
 		var d := Vector2(p.vel.x,p.vel.z*0.755).normalized()
 		if p.has("stone"):
 			if p.get("mods",0):
-				Art.projectile(self,xy,d,2.5-p.life,p.mods)
-			Stones.draw(self,xy,d,p.life,p.stone)
+				Art.projectile(self,xy,d,age,p.mods)
+			if p.has("shard"):
+				var glass := Color("85f9ff") if p.shard>0 else Color("ffc1ee")
+				draw_line(xy-d*16,xy,Color(glass,.55),3.,true)
+				var side := d.orthogonal()*3.5
+				draw_colored_polygon(PackedVector2Array([xy+d*7,xy+side,xy-d*5,xy-side]),glass)
+				draw_line(xy,xy+d*5,Color.WHITE,2.)
+			else:
+				Stones.draw(self,xy,d,2.5-age,p.stone)
 			continue
 		var tint := Color("c5eeff") if p.kind=="Rogue" else (BLUE if p.kind=="Weaver" else Color("fe6072"))
 		draw_line(xy-d*18,xy,Color(tint,0.37),5,true)
@@ -101,7 +112,7 @@ func _draw():
 		draw_arc(scene.screen(hero.position),22,0,TAU,32,Color(1,0.87,0.54,0.6),2,true)
 	panel(12,10,175,48)
 	for i in hero.max_hp:
-		var pos := Vector2(32+i*22,29)
+		var pos := Vector2(32+i*(151./hero.max_hp),29)
 		var c := Color("ef5050") if i<hero.hp else Color("57404a")
 		draw_circle(pos+Vector2(-3.5,-2),4.6,c)
 		draw_circle(pos+Vector2(3.5,-2),4.6,c)
@@ -141,7 +152,7 @@ func _draw():
 		draw_rect(Rect2(start+12,41,170*bar,4),color)
 	Art.bar(self,fight.mix)
 	panel(584,10,125,32)
-	label_at("F6  ·  Гибрид" if scene.drawn else "F6  ·  3D",646,32,14,BLUE if scene.drawn else GOLD)
+	label_at("N   Вещи · %d"%String.num_int64(fight.gear.mask,2).count("1"),646,32,14,BLUE)
 	panel(718,10,230,38)
 	var wave_name: String = fight.Waves.NAMES[fight.wave]
 	var number := "%d/3" % (fight.wave+1) if fight.mode==0 else "№ %d" % fight.mode

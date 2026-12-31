@@ -83,7 +83,7 @@ static func run(scene,suite):
 				suite.check(f.mix.movement(target)==1.,"root expires")
 			3: suite.check(alive==M.FIRE and is_equal_approx(target.hp,28.7),"RX08 spends curse")
 			4,5,6,7:
-				suite.check(is_equal_approx(other.hp,29.55) and other.marks.mask(0.)==(M.PAIRS[k]^M.BOMB),"blast transfers "+str(k))
+				suite.check(is_equal_approx(other.hp,29.62 if k==6 else 29.70) and other.marks.mask(0.)==(M.PAIRS[k]^M.BOMB),"blast transfers "+str(k))
 			8,9: suite.check(alive==M.PAIRS[k] and f.mix.last==-1,"coexist without proc "+str(k))
 	for order in [[1,2],[2,1]]:
 		scene.restart(1,true)
@@ -134,10 +134,10 @@ static func run(scene,suite):
 	f.foes[2].position = f.foes[0].position+Vector3.RIGHT*2.6
 	hit(f,M.BOMB)
 	hit(f,M.BOMB)
-	suite.check(f.foes[1].hp==30 and is_equal_approx(f.foes[2].hp,29.55),"blast radius and cooldown")
+	suite.check(f.foes[1].hp==30 and is_equal_approx(f.foes[2].hp,29.70),"blast radius and cooldown")
 	f.mix.tick(f,1.25)
 	hit(f,M.BOMB)
-	suite.check(is_equal_approx(f.foes[2].hp,29.1),"blast rearmed")
+	suite.check(is_equal_approx(f.foes[2].hp,29.4),"blast rearmed")
 	f.foes[2].position += Vector3.RIGHT
 	hit(f,M.FIRE|M.VENOM)
 	suite.check(f.mix.last==-1 and f.foes[0].marks.doses.size()==1,"spores retain dose without neighbors")

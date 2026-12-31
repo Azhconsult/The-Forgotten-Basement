@@ -6,6 +6,7 @@ var power := preload("res://src/ancestry.gd").new()
 var flight := preload("res://src/flight.gd").new()
 var room
 var mix := preload("res://src/infusion.gd").new()
+var gear := preload("res://src/relics.gd").new()
 var practice := false
 var veteran := false
 var hero: Body
@@ -31,6 +32,7 @@ func setup(scene, selected: int=0, range_mode := false,hard := false):
 	practice = range_mode
 	room = scene
 	hero = scene.hero
+	gear.base_health = hero.max_hp
 	flight.select(room)
 	rng.seed = 29
 	mode = selected
@@ -70,9 +72,14 @@ func shoot(owner: Body, dir: Vector3, moon := false):
 		else:
 			shots.back().stone = room.sets.stone_theme
 			shots.back().mods = mix.selected
+			gear.stamp(shots.back(),dir)
 			owner.rig.throw_time = 0.
 			owner.rig.throw_side *= -1
-	owner.cooldown = 0.21 if kind == "Rogue" else (2.38 if kind=="Weaver" else 1.87)
+	if kind=="Rogue" and not moon and gear.rate>1.:
+		# Carry only the overshoot of this step during sustained fire.
+		owner.cooldown = gear.PERIOD/gear.rate+(owner.cooldown if owner.cooldown>=-1./Engine.physics_ticks_per_second else 0.)
+	else:
+		owner.cooldown = 0.21 if kind == "Rogue" else (2.38 if kind=="Weaver" else 1.87)
 
 func control(dt: float, move: Vector3, aim: Vector3, dash: bool):
 	flight.tick(room,dt)
@@ -90,8 +97,8 @@ func control(dt: float, move: Vector3, aim: Vector3, dash: bool):
 		hero.walk(dt,dash_dir*16,dash_dir)
 		burst(hero.position,Color("65d9ea"),1)
 	else:
-		hero.walk(dt,move*hero.speed*(1.46 if power.active("Stag") else 1.),move if aim.is_zero_approx() else aim)
-		if not aim.is_zero_approx() and hero.cooldown <= 0:
+		hero.walk(dt,move*hero.speed*gear.stride*(1.46 if power.active("Stag") else 1.),move if aim.is_zero_approx() else aim)
+		if not aim.is_zero_approx() and hero.cooldown <= .000001:
 			shoot(hero,aim.normalized())
 		hero.rig.rotation.x = maxf(0,hero.cooldown-0.09)*1.45
 
@@ -185,10 +192,14 @@ func advance_shots(dt: float):
 	var space := hero.get_world_3d().direct_space_state
 	for shot in shots.duplicate():
 		var friendly: bool = shot.kind == "Rogue"
-		var dest: Vector3 = shot.pos+shot.vel*dt
+		var dest: Vector3 = shot.pos+shot.vel*minf(dt,shot.life)
 		var mask := 13 if friendly else 11
 		if shot.get("air",false) or (not friendly and flight.airborne):
 			mask &= ~8
+		if shot.has("excluded"):
+			if not gear.advance(self,shot,space,mask,dt):
+				shots.erase(shot)
+			continue
 		var query := PhysicsRayQueryParameters3D.create(shot.pos,dest,mask)
 		query.hit_from_inside = true
 		var impact := space.intersect_ray(query)
