@@ -1,5 +1,5 @@
 """Rebuild the offline index from design data, in-game names and actual atlases."""
-import re, json, base64
+import re, json, base64, sys
 from pathlib import Path
 here=Path(__file__).resolve().parent
 root=here.parents[2]
@@ -46,15 +46,33 @@ for j,i in enumerate(gd('infusion','ITEMS')):
     assert bank[i]['name']==gd('infusion','NAMES')[j]
     live[i]=[12+j,'B  ·  '+str(j+1),gd('infusion','HELP')[j],'']
 assert len(live)==16
+descent='--descent' in sys.argv
+if descent:
+    extra=gd('descent','BRACERS')
+    assert bank[extra]['name']=='Медные наручи'
+    live[extra]=[17,'Только в забеге','Складываются с кольцом и медальоном.','']
+    for code in gd('descent','GUARD_SET'):
+        live[code][3]='Страж рубежей · Соберите сапоги, жилет и наручи.'
 def item(i):
     r=bank[i]
     return dict(id=i,n=r['name'],d=r.get('designEffect',r.get('effect')),t=traits.get(i,''),l=live.get(i))
-out=game/'out/H5-Bank.html'
+out=game/'out'/('H6-Bank.html' if descent else 'H5-Bank.html')
 out.parent.mkdir(exist_ok=True)
 html=(here/'bank.template').read_text(encoding='utf-8')
 for atlas in ['Relics','Elements']:
     raw=(game/'models'/(atlas+'.png')).read_bytes()
     html=html.replace('@'+atlas+'@',base64.b64encode(raw).decode('ascii'))
 rows=[item(i) for i in sorted(bank,key=lambda i:(live.get(i,[99])[0],not i in traits,i))]
+if descent:
+    rows.append(dict(id='LAB-POWDER',n='Пороховая бомба',d=gd('infusion','HELP')[2],t='',l=[14,'B  ·  3','Испытательный предмет вне основного банка.','']))
+    html=html.replace('H5','H6').replace('В сборке · 16','В забеге · 18')
+    intro='<p><b>F5</b> открывает подземелье. После боя выберите одну из трёх наград клавишами <b>1–3</b>. Нажмите <b>N</b>, чтобы посмотреть вещи. Клавиши на карточках действуют в тренировке.</p>'
+    html=html[:html.index('<p>В игре')]+intro+html[html.index('</header>'):]
+    html=html.replace("tab==='all'||(tab==='live'?a.l:a.t)","tab==='all'?a.id!=='LAB-POWDER':(tab==='live'?a.l:a.t)")
+    html=html.replace("a.l?'В игре   ·   '","a.l?'◆   '").replace("a.t||groups[a.id.slice(0,2)]","a.t||groups[a.id.slice(0,2)]||'Испытание'")
+    html=html.replace("m?'magic':''","j===17?'cuffs':m?'magic':''")
+    html=html.replace('</style>',"""i.cuffs{background:none;display:flex;gap:6px;align-items:center;justify-content:center}i.cuffs:before,i.cuffs:after{content:'';transform:rotate(-10deg);width:24px;height:51px;border-radius:5px;border:2px solid #512d1f;background:repeating-linear-gradient(#fabe83,#dc8951 4px,#ae582d 12px,#543123 13px,#5e3829 17px)}i.cuffs:after{transform:rotate(10deg)}</style>""")
+    html=html.replace('доступна в мастерской по B → 3','встречается в забеге и доступна в мастерской по B → 3')
+    assert sum(bool(r['l']) for r in rows)==18
 out.write_text(html.replace('@DATA@',json.dumps(rows,ensure_ascii=False).replace('</','<\\/')),encoding='utf-8')
-print(len(rows),'unique items /',len(live),'playable /',len(traits),'stats',sum(k.startswith('IT') for k in traits),'IT')
+print(len(bank),'bank entries,',sum(bool(r['l']) for r in rows),'playable,',len(traits),'stats of which',sum(k.startswith('IT') for k in traits),'IT')

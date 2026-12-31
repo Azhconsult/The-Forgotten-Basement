@@ -9,6 +9,7 @@ on:
       - 'docs/fantasy/data/trinkets-consumables-draft.json'
       - 'godot4/src/relics.gd'
       - 'godot4/src/infusion.gd'
+      - 'godot4/src/descent.gd'
       - 'godot4/models/relics.json'
 permissions:
   contents: read
@@ -27,21 +28,22 @@ jobs:
             /docs/fantasy/data/trinkets-consumables-draft.json
             /godot4/src/relics.gd
             /godot4/src/infusion.gd
+            /godot4/src/descent.gd
             /godot4/models/relics.json
             /godot4/models/Elements.png
             /godot4/models/Relics.png
       - name: Check IDs, display names, filters and offline rendering
         run: |
           set -eu
-          python3 docs/development/h5-review/bank.py
-          node docs/development/h5-review/bank-check.cjs godot4/out/H5-Bank.html
-          url="file://$PWD/godot4/out/H5-Bank.html"
+          python3 docs/development/h5-review/bank.py --descent
+          node docs/development/h5-review/bank-check.cjs godot4/out/H6-Bank.html
+          url="file://$PWD/godot4/out/H6-Bank.html"
           mkdir proof
           google-chrome --headless --disable-gpu --window-size=1360,980 --screenshot="$PWD/proof/desktop.png" --dump-dom "$url" > "$RUNNER_TEMP/bank-dom.html"
-          grep -q 'Найдено 16' "$RUNNER_TEMP/bank-dom.html"
+          grep -q 'Найдено 18' "$RUNNER_TEMP/bank-dom.html"
           google-chrome --headless --disable-gpu --window-size=430,930 --screenshot="$PWD/proof/mobile.png" "$url"
-          cp godot4/out/H5-Bank.html proof/
+          cp godot4/out/H6-Bank.html proof/
       - uses: actions/upload-artifact@v4
         with:
-          name: H5-bank
+          name: H6-bank
           path: proof

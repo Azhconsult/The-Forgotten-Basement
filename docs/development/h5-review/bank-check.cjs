@@ -16,7 +16,7 @@ function size(n){
  for(let i=0;i<12&&!ui.more.hidden;i++)ui.more.onclick()
  assert.equal(ui.grid.children.length,n)
 }
-size(16)
+size(html.includes("В забеге · 18")?18:16)
 buttons[1].onclick()
 size(51)
 ui.kind.value='TR';ui.kind.oninput();size(13)
