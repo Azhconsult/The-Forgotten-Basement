@@ -59,9 +59,6 @@ def item(i):
 out=game/'out'/('H6-Bank.html' if descent else 'H5-Bank.html')
 out.parent.mkdir(exist_ok=True)
 html=(here/'bank.template').read_text(encoding='utf-8')
-for atlas in ['Relics','Elements']:
-    raw=(game/'models'/(atlas+'.png')).read_bytes()
-    html=html.replace('@'+atlas+'@',base64.b64encode(raw).decode('ascii'))
 rows=[item(i) for i in sorted(bank,key=lambda i:(live.get(i,[99])[0],not i in traits,i))]
 if descent:
     rows.append(dict(id='LAB-POWDER',n='Пороховая бомба',d=gd('infusion','HELP')[2],t='',l=[14,'B  ·  3','Испытательный предмет вне основного банка.','']))
@@ -74,5 +71,8 @@ if descent:
     html=html.replace('</style>',"""i.cuffs{background:none;display:flex;gap:6px;align-items:center;justify-content:center}i.cuffs:before,i.cuffs:after{content:'';transform:rotate(-10deg);width:24px;height:51px;border-radius:5px;border:2px solid #512d1f;background:repeating-linear-gradient(#fabe83,#dc8951 4px,#ae582d 12px,#543123 13px,#5e3829 17px)}i.cuffs:after{transform:rotate(10deg)}</style>""")
     html=html.replace('доступна в мастерской по B → 3','встречается в забеге и доступна в мастерской по B → 3')
     assert sum(bool(r['l']) for r in rows)==18
+for atlas in ['Relics','Elements']:
+    raw=(game/'models'/(atlas+'.png')).read_bytes()
+    html=html.replace('@'+atlas+'@',base64.b64encode(raw).decode('ascii'))
 out.write_text(html.replace('@DATA@',json.dumps(rows,ensure_ascii=False).replace('</','<\\/')),encoding='utf-8')
 print(len(bank),'bank entries,',sum(bool(r['l']) for r in rows),'playable,',len(traits),'stats of which',sum(k.startswith('IT') for k in traits),'IT')

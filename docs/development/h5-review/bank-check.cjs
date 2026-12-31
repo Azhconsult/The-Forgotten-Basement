@@ -32,4 +32,8 @@ for(const s of ['ИТЕМ НЕТ','IT-031','ровного полета','рун
  ui.search.value=s;ui.search.oninput();size(s.startsWith('ИТЕМ')?0:1)
 }
 assert.equal(html.split('data:image/png;base64,').length,3)
+const images=[...html.matchAll(/data:image\/png;base64,([A-Za-z0-9+/=]+)/g)]
+for(const [i,name] of ['Relics','Elements'].entries()){
+ assert.ok(Buffer.from(images[i][1],'base64').equals(fs.readFileSync('godot4/models/'+name+'.png')),name+' matches game source')
+}
 console.log('Bank filters, pagination, search and embedded atlases OK')
