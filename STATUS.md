@@ -1,3 +1,7 @@
+# H5 · 0.11.0-hybrid.5 · REVIEW · 01.01.2027
+
+[CP46–49](docs/development/h5-review/README.md) · N для снаряжения, B для стихий. Банк на 378 позиций, из них 16 подключены к мастерской. Сборка и тесты готовы, приёмка открыта.
+
 # H4 · 0.11.0-hybrid.4 · REVIEW · 31.12.2026
 
 Рабочая ветка experiment/godot-hybrid. [Протокол и повторная сборка](docs/development/h4-review/README.md) · [Управление](godot4/Controls.txt) · [Полигон](docs/development/h4-review/range.webp)
