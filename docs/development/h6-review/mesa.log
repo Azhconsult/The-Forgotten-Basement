@@ -1,0 +1,8 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
+BENCH (1280, 720) actors=5 frames=90 fps=12.4067597541256 median_ms=76.728 p95_ms=87.852 calls=196.0 memory_bytes=71887571
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
+BENCH (1280, 720) actors=5 frames=90 fps=12.9274367176836 median_ms=76.818 p95_ms=87.359 calls=201.0 memory_bytes=72212275

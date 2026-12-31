@@ -1,0 +1,5 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SIM samples=4925 median_ms=0.32 p95_ms=1.067 peak_bytes=107741786
+TRANSITION_MS [14.766, 8.93, 12.16, 42.905, 8.926, 18.878, 18.653, 17.799]
+FINISH won kills=52
