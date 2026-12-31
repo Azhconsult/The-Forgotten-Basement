@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мастерская камней · The Forgotten Basement</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 55% 0%,#352239,#100e17 75%);min-height:100vh;font:16px/1.45 system-ui,sans-serif;color:#eee5d7}main{margin:auto;width:min(1120px,95%);padding:26px 0}header,.line{display:flex;justify-content:space-between;gap:10px;align-items:center}h1,h2,p{margin:0}p,small{color:#c9becb}h1{font:700 clamp(25px,4vw,40px) Georgia,serif;color:#ffe0a8;margin:4px 0 6px}h2{font-size:20px}button{cursor:pointer;color:inherit;font:inherit;background:#251d2d;border:1px solid #544158;border-radius:10px;padding:8px 13px}button:hover,button:focus-visible{border-color:#fac784;outline:none;background:#39283d}button[aria-pressed=true]{border-color:var(--h,#f5bc74);box-shadow:inset 0 -3px var(--h,#f5bc74);background:#392a38}strong{color:#ffe0a8}small{font-size:13px}#deck{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}#deck button{position:relative;padding:9px 5px 13px}#deck b{color:var(--h)}#deck small{display:block}i{display:block;background-image:url(data:image/png;base64,@@ATLAS@@);background-size:500% 400%;background-position:var(--x) 0%;width:clamp(50px,8vw,98px);aspect-ratio:1;margin:0 auto 6px}section{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}article{background:#1c1624;border:1px solid #4d394f;border-radius:13px;padding:17px}video{width:100%;display:block;border-radius:8px;aspect-ratio:16/9;object-fit:contain;background:#17121e;margin-bottom:13px}#choices{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}#choices button{font-size:13px;padding:6px 9px}#summary{font-size:15px;min-height:45px;padding-top:4px}#counts{margin:11px 0}#counts div{display:flex;justify-content:space-between;border-top:1px solid #423450;gap:15px;padding:9px 0;align-items:center}#counts b{white-space:nowrap;color:#94dfec}#effects{padding-left:18px;font-size:14px}li{margin:6px 0}footer{padding:16px 0}#note{font-size:14px} @media(max-width:780px){section{grid-template-columns:1fr}#deck{gap:4px}#deck small{display:none}#deck b{font-size:11px;overflow-wrap:anywhere}body{font-size:14px}article{padding:10px}button{font-size:13px}}
+</style>
+<main><header><div><small>THE FORGOTTEN BASEMENT　/　H4</small><h1>Мастерская камней</h1></div><button id="reset">Сбросить</button></header>
+<p>Выберите предметы щелчком или клавишами 1–5. Для каждой пары можно повторить замедленный показ.</p>
+<div id="deck"></div>
+<section><article><video muted playsinline id="film" preload="auto" src="data:video/mp4;base64,@@FILM@@"></video>
+<div class="line"><h2 id="title"></h2><button id="pause">Пауза</button></div>
+<p id="summary"></p><div id="choices"></div></article>
+<article><h2>Три волны · 21 противник</h2><div id="counts"></div><small>Время боя без пауз между волнами. В скобках показано время без предметов. Один автоматический прогон на набор и режим.</small><ul id="effects"></ul><p id="note"></p></article></section>
+<footer><small>На видео показаны отдельные эффекты и пары на полигоне, где яд гарантирован. В бою шанс яда 20%. Взрыв поражает до трёх соседей. За удар возможна одна реакция, общая пауза на цели 2 с. Указано время для всего выбранного набора.</small></footer></main>
+<script>
+const D=@@DATA@@, q=id=>document.getElementById(id), film=q('film'), keys=[1,2,4,8,16], colors=['#ff995c','#83e7ff','#ffc663','#acee66','#ed9fff'];
+let mask=3, start=0, end=2, playing=true;
+function button(where,text,callback){let b=document.createElement('button');b.innerHTML=text;b.onclick=callback;q(where).appendChild(b);return b}
+const deck=keys.map((bit,i)=>{let b=button('deck','<i></i><b>'+(i+1)+' · '+D.SHORT[i]+'</b><small>'+D.NAMES[i]+'</small>',()=>{mask^=bit;show()});b.style.setProperty('--x',25*i+'%');b.style.setProperty('--h',colors[i]);return b});
+function play(j){
+ const idx=j<0?0:j+1;
+ start=idx?(72+78*(idx-1))/25:0;end=idx?start+78/25:72/25;
+ q('title').textContent=j<0?'Обычный камень':j<5?D.SHORT[j]:D.TITLE[j-5];
+ q('summary').textContent=j<0?'Один прямой урон. Выберите один или несколько предметов.':j<5?D.HELP[j]:D.RESULT[j-5];
+ for(let b of q('choices').children)b.setAttribute('aria-pressed',Number(b.dataset.n)===j);
+ film.currentTime=start;if(playing)film.play().catch(()=>{});
+}
+function loop(){if(playing&&film.currentTime>=end-.018)film.currentTime=start;requestAnimationFrame(loop)}
+film.onended=()=>{film.currentTime=start;if(playing)film.play()};loop();
+q('pause').onclick=()=>{playing=!playing;if(playing)film.play();else film.pause();q('pause').textContent=playing?'Пауза':'Смотреть'};
+function show(){
+ const cols=keys.map((v,i)=>mask&v?i:-1).filter(v=>v>=0), pairs=D.pairs.map((v,i)=>(mask&v)===v?i:-1).filter(v=>v>=0);
+ deck.forEach((b,i)=>b.setAttribute('aria-pressed',!!(mask&keys[i])));
+ q('choices').replaceChildren();
+ for(let i of pairs){let n=i+5;button('choices',keys.flatMap((v,j)=>D.pairs[i]&v?[D.SHORT[j]]:[]).join(' + '),()=>play(n)).dataset.n=n}
+ for(let i of cols)button('choices',D.SHORT[i],()=>play(i)).dataset.n=i;
+ const secs=(rows,m)=>Number(rows[m].battle_s).toFixed(2).replace('.',',');
+ q('counts').innerHTML=[['Обычный бой',D.normal],['Ветеран',D.hard]].map(([t,r])=>'<div>'+t+'<b>'+secs(r,mask)+' с <small>('+secs(r,0)+' с)</small></b></div>').join('')+'<div>Бросков до победы над целью с 30 здоровья<b>'+D.normal[mask].shots_30hp+' <small>(30)</small></b></div>';
+ q('effects').innerHTML=cols.map(i=>'<li><b style="color:'+colors[i]+'">'+D.SHORT[i]+'</b> · '+D.HELP[i]+'</li>').join('');
+ q('note').textContent=pairs.length>1?'Пары идут в порядке приоритета. Срабатывает первая доступная. Для распространения эффекта взрывом и для тлеющих спор нужны соседи.':'В игре нажмите B для выбора предметов, затем F8 для полигона или F7 для режима «Ветеран».';
+ play(pairs.length?pairs[0]+5:cols.length?cols[0]:-1);
+}
+q('reset').onclick=()=>{mask=0;show()};document.onkeydown=e=>{if(!e.repeat&&/^[0-5]$/.test(e.key)){if(e.key==='0')mask=0;else mask^=keys[Number(e.key)-1];show()}};show();
+</script></html>

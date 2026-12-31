@@ -1,0 +1,2972 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK encounter and hero
+OK Weaver rig
+OK BlueFly rig
+OK Grub rig
+OK Grub rig
+OK undead render, rogue logic
+OK inspect current look
+OK switch sex
+OK equip inspected hero
+OK cycle Elf
+OK cycle Orc
+OK cycle Goblin
+OK cycle Tauren
+OK cycle Troll
+OK cycle Demon
+OK cycle Stag
+OK cycle Shark
+OK cycle Aether
+OK cycle Rogue
+OK return to human
+OK Grub preview
+OK BlueFly preview
+OK Weaver preview
+OK roster AetherF
+OK AetherF preview
+OK roster Aether
+OK Aether preview
+OK roster SharkF
+OK SharkF preview
+OK roster Shark
+OK Shark preview
+OK roster StagF
+OK StagF preview
+OK roster Stag
+OK Stag preview
+OK roster DemonF
+OK DemonF preview
+OK roster Demon
+OK Demon preview
+OK roster TrollF
+OK TrollF preview
+OK roster Troll
+OK Troll preview
+OK roster TaurenF
+OK TaurenF preview
+OK roster Tauren
+OK Tauren preview
+OK roster GoblinF
+OK GoblinF preview
+OK roster Goblin
+OK Goblin preview
+OK roster OrcF
+OK OrcF preview
+OK roster Orc
+OK Orc preview
+OK roster ElfF
+OK ElfF preview
+OK roster Elf
+OK Elf preview
+OK roster UndeadF
+OK UndeadF preview
+OK roster Undead
+OK Undead preview
+OK roster RogueF
+OK RogueF preview
+OK roster Rogue
+OK Rogue preview
+OK roster Rogue
+OK Rogue preview
+OK freeze pose
+OK resume room
+OK Rogue opposite swing
+OK Rogue planted stance
+OK RogueF opposite swing
+OK RogueF planted stance
+OK Undead opposite swing
+OK Undead planted stance
+OK UndeadF opposite swing
+OK UndeadF planted stance
+OK Elf opposite swing
+OK Elf planted stance
+OK ElfF opposite swing
+OK ElfF planted stance
+OK Orc opposite swing
+OK Orc planted stance
+OK OrcF opposite swing
+OK OrcF planted stance
+OK Goblin opposite swing
+OK Goblin planted stance
+OK GoblinF opposite swing
+OK GoblinF planted stance
+OK Tauren opposite swing
+OK Tauren planted stance
+OK TaurenF opposite swing
+OK TaurenF planted stance
+OK Troll opposite swing
+OK Troll planted stance
+OK TrollF opposite swing
+OK TrollF planted stance
+OK Demon opposite swing
+OK Demon planted stance
+OK DemonF opposite swing
+OK DemonF planted stance
+OK Stag opposite swing
+OK Stag planted stance
+OK StagF opposite swing
+OK StagF planted stance
+OK Shark tail instead of boots
+OK Shark travelling tail
+OK SharkF tail instead of boots
+OK SharkF travelling tail
+OK Aether hovering
+OK AetherF hovering
+OK lean follows travel while aiming back
+OK lean settles
+OK east collision
+OK web slows
+OK switch during dash
+OK dash and immunity
+OK dash cooldown
+simulation 5.33333333333332 hp 5.0 kills 4
+OK combat and unlock
+OK exit
+OK defeat takes precedence
+OK select brood and keep form
+OK select swarm
+wave 1 hp 7.0 kills 0
+OK wave size and lock
+wave 2 hp 7.0 kills 4
+OK wave size and lock
+OK spawn safe
+OK spawn safe
+OK spawn safe
+OK spawn safe
+OK spawn safe
+OK spawn safe
+OK spawn safe
+OK spawn safe
+OK spawn safe
+wave 3 hp 7.0 kills 13
+OK wave size and lock
+OK spawn safe
+OK spawn safe
+OK spawn safe
+OK spawn safe
+OK spawn safe
+OK spawn safe
+OK spawn safe
+OK spawn safe
+marathon won hp 7.0 time 13.8833333333336 kills 21
+OK three waves and north exit
+CHASE (201.0, 134.0) close=9 reversals=0 nearest=0.53423273563385
+OK reach cover without oscillation
+CHASE (301.0, 137.0) close=9 reversals=0 nearest=0.4689327776432
+OK reach cover without oscillation
+CHASE (578.0, 435.0) close=9 reversals=0 nearest=0.43340566754341
+OK reach cover without oscillation
+CHASE (745.0, 435.0) close=9 reversals=0 nearest=0.53875648975372
+OK reach cover without oscillation
+OK folded wings respect pottery
+OK preview flight uses no ability
+OK lift off
+OK freeze flight on pause
+OK cross floor web
+OK cross pottery on wings
+OK cannot refresh by toggling or spamming Q
+OK still airborne just before timeout
+OK land beside jar after four seconds
+OK recovery lock
+OK last tick of wings lock
+OK wings ready after ten seconds
+OK safe landing near (-6.625, 0.0, -3.476821)
+OK safe landing near (-4.475, 0.0, -3.178808)
+OK safe landing near (-2.45, 0.0, -3.410596)
+OK safe landing near (2.45, 0.0, 4.370861)
+OK safe landing near (6.625, 0.0, 4.271523)
+OK changing to walker lands safely
+OK passive without input
+OK stone clears jar from above
+OK vulnerable to aimed shots over jar
+OK permanent flight stops at room wall
+OK passive survives restart
+OK ground restored
+OK hybrid default
+OK layers Weaver
+OK layers BlueFly
+OK layers Grub
+OK layers Grub
+OK independent aim 0
+OK independent aim 1
+OK independent aim 2
+OK independent aim 3
+OK independent aim 4
+OK independent aim 5
+OK independent aim 6
+OK independent aim 7
+OK throw while running
+OK switch during pause
+OK all enemies switched
+OK same runner and shots
+OK human female rig
+OK GLB fallback
+OK gallery equips human
+OK restart remembers GLB
+OK wave inherits style
+OK wave inherits style
+OK wave inherits style
+OK F6 throughout three waves
+ENGINE003_PLAY won hp 7.0 kills 21 toggles 11
+OK paired Rogue
+OK paired Undead
+OK paired Elf
+OK paired Orc
+OK paired Goblin
+OK paired Tauren
+OK paired Troll
+OK paired Demon
+OK paired Stag
+OK paired Shark
+OK paired Aether
+OK choose left and return
+OK Rogue paused
+OK Rogue cooldown
+OK Rogue decoy
+OK Rogue no recharge on sex or graphics
+OK Rogue no transfer on race change
+OK Rogue recovery ends
+OK RogueF paused
+OK RogueF cooldown
+OK RogueF decoy
+OK RogueF no recharge on sex or graphics
+OK RogueF no transfer on race change
+OK RogueF recovery ends
+OK Undead paused
+OK Undead cooldown
+OK Undead incorporeal
+OK Undead no recharge on sex or graphics
+OK Undead no transfer on race change
+OK Undead recovery ends
+OK UndeadF paused
+OK UndeadF cooldown
+OK UndeadF incorporeal
+OK UndeadF no recharge on sex or graphics
+OK UndeadF no transfer on race change
+OK UndeadF recovery ends
+OK Elf paused
+OK Elf cooldown
+OK Elf radial
+OK Elf no recharge on sex or graphics
+OK Elf no transfer on race change
+OK Elf recovery ends
+OK ElfF paused
+OK ElfF cooldown
+OK ElfF radial
+OK ElfF no recharge on sex or graphics
+OK ElfF no transfer on race change
+OK ElfF recovery ends
+OK Orc paused
+OK Orc cooldown
+OK Orc double stones
+OK Orc no recharge on sex or graphics
+OK Orc no transfer on race change
+OK Orc recovery ends
+OK OrcF paused
+OK OrcF cooldown
+OK OrcF double stones
+OK OrcF no recharge on sex or graphics
+OK OrcF no transfer on race change
+OK OrcF recovery ends
+OK Goblin paused
+OK Goblin cooldown
+OK Goblin disarm
+OK Goblin no recharge on sex or graphics
+OK Goblin no transfer on race change
+OK Goblin recovery ends
+OK GoblinF paused
+OK GoblinF cooldown
+OK GoblinF disarm
+OK GoblinF no recharge on sex or graphics
+OK GoblinF no transfer on race change
+OK GoblinF recovery ends
+OK Tauren paused
+OK Tauren cooldown
+OK Tauren ground shock
+OK Tauren no recharge on sex or graphics
+OK Tauren no transfer on race change
+OK Tauren recovery ends
+OK TaurenF paused
+OK TaurenF cooldown
+OK TaurenF ground shock
+OK TaurenF no recharge on sex or graphics
+OK TaurenF no transfer on race change
+OK TaurenF recovery ends
+OK Troll paused
+OK Troll cooldown
+OK Troll first pulse
+OK Troll second pulse
+OK Troll no recharge on sex or graphics
+OK Troll no transfer on race change
+OK Troll recovery ends
+OK TrollF paused
+OK TrollF cooldown
+OK TrollF first pulse
+OK TrollF second pulse
+OK TrollF no recharge on sex or graphics
+OK TrollF no transfer on race change
+OK TrollF recovery ends
+OK Demon paused
+OK Demon cooldown
+OK Demon wings only
+OK Demon no recharge on sex or graphics
+OK Demon no transfer on race change
+OK Demon recovery ends
+OK DemonF paused
+OK DemonF cooldown
+OK DemonF wings only
+OK DemonF no recharge on sex or graphics
+OK DemonF no transfer on race change
+OK DemonF recovery ends
+OK Stag paused
+OK Stag cooldown
+OK Stag forest path
+OK Stag no recharge on sex or graphics
+OK Stag no transfer on race change
+OK Stag recovery ends
+OK StagF paused
+OK StagF cooldown
+OK StagF forest path
+OK StagF no recharge on sex or graphics
+OK StagF no transfer on race change
+OK StagF recovery ends
+OK Shark paused
+OK Shark cooldown
+OK Shark capped drain
+OK Shark no recharge on sex or graphics
+OK Shark no transfer on race change
+OK Shark recovery ends
+OK SharkF paused
+OK SharkF cooldown
+OK SharkF capped drain
+OK SharkF no recharge on sex or graphics
+OK SharkF no transfer on race change
+OK SharkF recovery ends
+OK Aether paused
+OK Aether passive
+OK AetherF paused
+OK AetherF passive
+OK no economy outside sandbox
+OK exclude start
+OK exclude offer
+OK exclude discard
+OK exclude foreign item
+OK distinct 1/1
+OK duplicate IT-011
+OK first auto only
+OK distinct 1/2
+OK duplicate IT-012
+OK first auto only
+OK distinct 1/3
+OK duplicate IT-013
+OK first auto only
+OK distinct 1/4
+OK duplicate IT-016
+OK first auto only
+OK distinct 2/1
+OK duplicate IT-002
+OK first auto only
+OK distinct 2/2
+OK duplicate IT-020
+OK first auto only
+OK distinct 2/3
+OK duplicate IT-039
+OK first auto only
+OK distinct 2/4
+OK duplicate IT-055
+OK first auto only
+OK distinct 3/1
+OK duplicate IT-001
+OK first auto only
+OK distinct 3/2
+OK duplicate IT-028
+OK first auto only
+OK distinct 3/3
+OK duplicate IT-063
+OK first auto only
+OK distinct 3/4
+OK duplicate IT-064
+OK first auto only
+OK distinct 4/1
+OK duplicate IT-005
+OK first auto only
+OK distinct 4/2
+OK duplicate IT-037
+OK first auto only
+OK distinct 4/3
+OK duplicate IT-046
+OK first auto only
+OK distinct 4/4
+OK duplicate IT-049
+OK first auto only
+OK distinct 5/1
+OK duplicate IT-018
+OK first auto only
+OK distinct 5/2
+OK duplicate IT-038
+OK first auto only
+OK distinct 5/3
+OK duplicate IT-042
+OK first auto only
+OK distinct 5/4
+OK duplicate IT-050
+OK first auto only
+OK distinct 6/1
+OK duplicate IT-010
+OK first auto only
+OK distinct 6/2
+OK duplicate IT-030
+OK first auto only
+OK distinct 6/3
+OK duplicate IT-044
+OK first auto only
+OK distinct 6/4
+OK duplicate IT-058
+OK first auto only
+OK distinct 7/1
+OK duplicate IT-006
+OK first auto only
+OK distinct 7/2
+OK duplicate IT-034
+OK first auto only
+OK distinct 7/3
+OK duplicate IT-035
+OK first auto only
+OK distinct 7/4
+OK duplicate IT-051
+OK first auto only
+OK distinct 8/1
+OK duplicate IT-026
+OK first auto only
+OK distinct 8/2
+OK duplicate IT-027
+OK first auto only
+OK distinct 8/3
+OK duplicate IT-029
+OK first auto only
+OK distinct 8/4
+OK duplicate IT-057
+OK first auto only
+OK distinct 9/1
+OK duplicate IT-041
+OK first auto only
+OK distinct 9/2
+OK duplicate IT-043
+OK first auto only
+OK distinct 9/3
+OK duplicate IT-047
+OK first auto only
+OK distinct 9/4
+OK duplicate IT-048
+OK first auto only
+OK safe changes only
+OK roundtrip preserves resonances
+OK staged Rogue1
+OK staged RogueF1
+OK fit Rogue set 1
+OK no stale gear Rogue
+OK fit RogueF set 1
+OK no stale gear RogueF
+OK staged Rogue2
+OK staged RogueF2
+OK fit Rogue set 2
+OK no stale gear Rogue
+OK fit RogueF set 2
+OK no stale gear RogueF
+OK staged Rogue3
+OK staged RogueF3
+OK fit Rogue set 3
+OK no stale gear Rogue
+OK fit RogueF set 3
+OK no stale gear RogueF
+OK staged Rogue4
+OK staged RogueF4
+OK fit Rogue set 4
+OK no stale gear Rogue
+OK fit RogueF set 4
+OK no stale gear RogueF
+OK staged Rogue5
+OK staged RogueF5
+OK fit Rogue set 5
+OK no stale gear Rogue
+OK fit RogueF set 5
+OK no stale gear RogueF
+OK staged Rogue6
+OK staged RogueF6
+OK fit Rogue set 6
+OK no stale gear Rogue
+OK fit RogueF set 6
+OK no stale gear RogueF
+OK staged Rogue7
+OK staged RogueF7
+OK fit Rogue set 7
+OK no stale gear Rogue
+OK fit RogueF set 7
+OK no stale gear RogueF
+OK staged Rogue8
+OK staged RogueF8
+OK fit Rogue set 8
+OK no stale gear Rogue
+OK fit RogueF set 8
+OK no stale gear RogueF
+OK staged Rogue9
+OK staged RogueF9
+OK fit Rogue set 9
+OK no stale gear Rogue
+OK fit RogueF set 9
+OK no stale gear RogueF
+OK slow preview Rogue
+OK staged Undead1
+OK staged UndeadF1
+OK fit Undead set 1
+OK no stale gear Undead
+OK fit UndeadF set 1
+OK no stale gear UndeadF
+OK staged Undead2
+OK staged UndeadF2
+OK fit Undead set 2
+OK no stale gear Undead
+OK fit UndeadF set 2
+OK no stale gear UndeadF
+OK staged Undead3
+OK staged UndeadF3
+OK fit Undead set 3
+OK no stale gear Undead
+OK fit UndeadF set 3
+OK no stale gear UndeadF
+OK staged Undead4
+OK staged UndeadF4
+OK fit Undead set 4
+OK no stale gear Undead
+OK fit UndeadF set 4
+OK no stale gear UndeadF
+OK staged Undead5
+OK staged UndeadF5
+OK fit Undead set 5
+OK no stale gear Undead
+OK fit UndeadF set 5
+OK no stale gear UndeadF
+OK staged Undead6
+OK staged UndeadF6
+OK fit Undead set 6
+OK no stale gear Undead
+OK fit UndeadF set 6
+OK no stale gear UndeadF
+OK staged Undead7
+OK staged UndeadF7
+OK fit Undead set 7
+OK no stale gear Undead
+OK fit UndeadF set 7
+OK no stale gear UndeadF
+OK staged Undead8
+OK staged UndeadF8
+OK fit Undead set 8
+OK no stale gear Undead
+OK fit UndeadF set 8
+OK no stale gear UndeadF
+OK staged Undead9
+OK staged UndeadF9
+OK fit Undead set 9
+OK no stale gear Undead
+OK fit UndeadF set 9
+OK no stale gear UndeadF
+OK slow preview Undead
+OK staged Elf1
+OK staged ElfF1
+OK fit Elf set 1
+OK no stale gear Elf
+OK fit ElfF set 1
+OK no stale gear ElfF
+OK staged Elf2
+OK staged ElfF2
+OK fit Elf set 2
+OK no stale gear Elf
+OK fit ElfF set 2
+OK no stale gear ElfF
+OK staged Elf3
+OK staged ElfF3
+OK fit Elf set 3
+OK no stale gear Elf
+OK fit ElfF set 3
+OK no stale gear ElfF
+OK staged Elf4
+OK staged ElfF4
+OK fit Elf set 4
+OK no stale gear Elf
+OK fit ElfF set 4
+OK no stale gear ElfF
+OK staged Elf5
+OK staged ElfF5
+OK fit Elf set 5
+OK no stale gear Elf
+OK fit ElfF set 5
+OK no stale gear ElfF
+OK staged Elf6
+OK staged ElfF6
+OK fit Elf set 6
+OK no stale gear Elf
+OK fit ElfF set 6
+OK no stale gear ElfF
+OK staged Elf7
+OK staged ElfF7
+OK fit Elf set 7
+OK no stale gear Elf
+OK fit ElfF set 7
+OK no stale gear ElfF
+OK staged Elf8
+OK staged ElfF8
+OK fit Elf set 8
+OK no stale gear Elf
+OK fit ElfF set 8
+OK no stale gear ElfF
+OK staged Elf9
+OK staged ElfF9
+OK fit Elf set 9
+OK no stale gear Elf
+OK fit ElfF set 9
+OK no stale gear ElfF
+OK slow preview Elf
+OK staged Orc1
+OK staged OrcF1
+OK fit Orc set 1
+OK no stale gear Orc
+OK fit OrcF set 1
+OK no stale gear OrcF
+OK staged Orc2
+OK staged OrcF2
+OK fit Orc set 2
+OK no stale gear Orc
+OK fit OrcF set 2
+OK no stale gear OrcF
+OK staged Orc3
+OK staged OrcF3
+OK fit Orc set 3
+OK no stale gear Orc
+OK fit OrcF set 3
+OK no stale gear OrcF
+OK staged Orc4
+OK staged OrcF4
+OK fit Orc set 4
+OK no stale gear Orc
+OK fit OrcF set 4
+OK no stale gear OrcF
+OK staged Orc5
+OK staged OrcF5
+OK fit Orc set 5
+OK no stale gear Orc
+OK fit OrcF set 5
+OK no stale gear OrcF
+OK staged Orc6
+OK staged OrcF6
+OK fit Orc set 6
+OK no stale gear Orc
+OK fit OrcF set 6
+OK no stale gear OrcF
+OK staged Orc7
+OK staged OrcF7
+OK fit Orc set 7
+OK no stale gear Orc
+OK fit OrcF set 7
+OK no stale gear OrcF
+OK staged Orc8
+OK staged OrcF8
+OK fit Orc set 8
+OK no stale gear Orc
+OK fit OrcF set 8
+OK no stale gear OrcF
+OK staged Orc9
+OK staged OrcF9
+OK fit Orc set 9
+OK no stale gear Orc
+OK fit OrcF set 9
+OK no stale gear OrcF
+OK slow preview Orc
+OK staged Goblin1
+OK staged GoblinF1
+OK fit Goblin set 1
+OK no stale gear Goblin
+OK fit GoblinF set 1
+OK no stale gear GoblinF
+OK staged Goblin2
+OK staged GoblinF2
+OK fit Goblin set 2
+OK no stale gear Goblin
+OK fit GoblinF set 2
+OK no stale gear GoblinF
+OK staged Goblin3
+OK staged GoblinF3
+OK fit Goblin set 3
+OK no stale gear Goblin
+OK fit GoblinF set 3
+OK no stale gear GoblinF
+OK staged Goblin4
+OK staged GoblinF4
+OK fit Goblin set 4
+OK no stale gear Goblin
+OK fit GoblinF set 4
+OK no stale gear GoblinF
+OK staged Goblin5
+OK staged GoblinF5
+OK fit Goblin set 5
+OK no stale gear Goblin
+OK fit GoblinF set 5
+OK no stale gear GoblinF
+OK staged Goblin6
+OK staged GoblinF6
+OK fit Goblin set 6
+OK no stale gear Goblin
+OK fit GoblinF set 6
+OK no stale gear GoblinF
+OK staged Goblin7
+OK staged GoblinF7
+OK fit Goblin set 7
+OK no stale gear Goblin
+OK fit GoblinF set 7
+OK no stale gear GoblinF
+OK staged Goblin8
+OK staged GoblinF8
+OK fit Goblin set 8
+OK no stale gear Goblin
+OK fit GoblinF set 8
+OK no stale gear GoblinF
+OK staged Goblin9
+OK staged GoblinF9
+OK fit Goblin set 9
+OK no stale gear Goblin
+OK fit GoblinF set 9
+OK no stale gear GoblinF
+OK slow preview Goblin
+OK staged Tauren1
+OK staged TaurenF1
+OK fit Tauren set 1
+OK no stale gear Tauren
+OK fit TaurenF set 1
+OK no stale gear TaurenF
+OK staged Tauren2
+OK staged TaurenF2
+OK fit Tauren set 2
+OK no stale gear Tauren
+OK fit TaurenF set 2
+OK no stale gear TaurenF
+OK staged Tauren3
+OK staged TaurenF3
+OK fit Tauren set 3
+OK no stale gear Tauren
+OK fit TaurenF set 3
+OK no stale gear TaurenF
+OK staged Tauren4
+OK staged TaurenF4
+OK fit Tauren set 4
+OK no stale gear Tauren
+OK fit TaurenF set 4
+OK no stale gear TaurenF
+OK staged Tauren5
+OK staged TaurenF5
+OK fit Tauren set 5
+OK no stale gear Tauren
+OK fit TaurenF set 5
+OK no stale gear TaurenF
+OK staged Tauren6
+OK staged TaurenF6
+OK fit Tauren set 6
+OK no stale gear Tauren
+OK fit TaurenF set 6
+OK no stale gear TaurenF
+OK staged Tauren7
+OK staged TaurenF7
+OK fit Tauren set 7
+OK no stale gear Tauren
+OK fit TaurenF set 7
+OK no stale gear TaurenF
+OK staged Tauren8
+OK staged TaurenF8
+OK fit Tauren set 8
+OK no stale gear Tauren
+OK fit TaurenF set 8
+OK no stale gear TaurenF
+OK staged Tauren9
+OK staged TaurenF9
+OK fit Tauren set 9
+OK no stale gear Tauren
+OK fit TaurenF set 9
+OK no stale gear TaurenF
+OK slow preview Tauren
+OK staged Troll1
+OK staged TrollF1
+OK fit Troll set 1
+OK no stale gear Troll
+OK fit TrollF set 1
+OK no stale gear TrollF
+OK staged Troll2
+OK staged TrollF2
+OK fit Troll set 2
+OK no stale gear Troll
+OK fit TrollF set 2
+OK no stale gear TrollF
+OK staged Troll3
+OK staged TrollF3
+OK fit Troll set 3
+OK no stale gear Troll
+OK fit TrollF set 3
+OK no stale gear TrollF
+OK staged Troll4
+OK staged TrollF4
+OK fit Troll set 4
+OK no stale gear Troll
+OK fit TrollF set 4
+OK no stale gear TrollF
+OK staged Troll5
+OK staged TrollF5
+OK fit Troll set 5
+OK no stale gear Troll
+OK fit TrollF set 5
+OK no stale gear TrollF
+OK staged Troll6
+OK staged TrollF6
+OK fit Troll set 6
+OK no stale gear Troll
+OK fit TrollF set 6
+OK no stale gear TrollF
+OK staged Troll7
+OK staged TrollF7
+OK fit Troll set 7
+OK no stale gear Troll
+OK fit TrollF set 7
+OK no stale gear TrollF
+OK staged Troll8
+OK staged TrollF8
+OK fit Troll set 8
+OK no stale gear Troll
+OK fit TrollF set 8
+OK no stale gear TrollF
+OK staged Troll9
+OK staged TrollF9
+OK fit Troll set 9
+OK no stale gear Troll
+OK fit TrollF set 9
+OK no stale gear TrollF
+OK slow preview Troll
+OK staged Demon1
+OK staged DemonF1
+OK fit Demon set 1
+OK no stale gear Demon
+OK fit DemonF set 1
+OK no stale gear DemonF
+OK staged Demon2
+OK staged DemonF2
+OK fit Demon set 2
+OK no stale gear Demon
+OK fit DemonF set 2
+OK no stale gear DemonF
+OK staged Demon3
+OK staged DemonF3
+OK fit Demon set 3
+OK no stale gear Demon
+OK fit DemonF set 3
+OK no stale gear DemonF
+OK staged Demon4
+OK staged DemonF4
+OK fit Demon set 4
+OK no stale gear Demon
+OK fit DemonF set 4
+OK no stale gear DemonF
+OK staged Demon5
+OK staged DemonF5
+OK fit Demon set 5
+OK no stale gear Demon
+OK fit DemonF set 5
+OK no stale gear DemonF
+OK staged Demon6
+OK staged DemonF6
+OK fit Demon set 6
+OK no stale gear Demon
+OK fit DemonF set 6
+OK no stale gear DemonF
+OK staged Demon7
+OK staged DemonF7
+OK fit Demon set 7
+OK no stale gear Demon
+OK fit DemonF set 7
+OK no stale gear DemonF
+OK staged Demon8
+OK staged DemonF8
+OK fit Demon set 8
+OK no stale gear Demon
+OK fit DemonF set 8
+OK no stale gear DemonF
+OK staged Demon9
+OK staged DemonF9
+OK fit Demon set 9
+OK no stale gear Demon
+OK fit DemonF set 9
+OK no stale gear DemonF
+OK slow preview Demon
+OK staged Stag1
+OK staged StagF1
+OK fit Stag set 1
+OK no stale gear Stag
+OK fit StagF set 1
+OK no stale gear StagF
+OK staged Stag2
+OK staged StagF2
+OK fit Stag set 2
+OK no stale gear Stag
+OK fit StagF set 2
+OK no stale gear StagF
+OK staged Stag3
+OK staged StagF3
+OK fit Stag set 3
+OK no stale gear Stag
+OK fit StagF set 3
+OK no stale gear StagF
+OK staged Stag4
+OK staged StagF4
+OK fit Stag set 4
+OK no stale gear Stag
+OK fit StagF set 4
+OK no stale gear StagF
+OK staged Stag5
+OK staged StagF5
+OK fit Stag set 5
+OK no stale gear Stag
+OK fit StagF set 5
+OK no stale gear StagF
+OK staged Stag6
+OK staged StagF6
+OK fit Stag set 6
+OK no stale gear Stag
+OK fit StagF set 6
+OK no stale gear StagF
+OK staged Stag7
+OK staged StagF7
+OK fit Stag set 7
+OK no stale gear Stag
+OK fit StagF set 7
+OK no stale gear StagF
+OK staged Stag8
+OK staged StagF8
+OK fit Stag set 8
+OK no stale gear Stag
+OK fit StagF set 8
+OK no stale gear StagF
+OK staged Stag9
+OK staged StagF9
+OK fit Stag set 9
+OK no stale gear Stag
+OK fit StagF set 9
+OK no stale gear StagF
+OK slow preview Stag
+OK staged Shark1
+OK staged SharkF1
+OK fit Shark set 1
+OK no stale gear Shark
+OK fit SharkF set 1
+OK no stale gear SharkF
+OK staged Shark2
+OK staged SharkF2
+OK fit Shark set 2
+OK no stale gear Shark
+OK fit SharkF set 2
+OK no stale gear SharkF
+OK staged Shark3
+OK staged SharkF3
+OK fit Shark set 3
+OK no stale gear Shark
+OK fit SharkF set 3
+OK no stale gear SharkF
+OK staged Shark4
+OK staged SharkF4
+OK fit Shark set 4
+OK no stale gear Shark
+OK fit SharkF set 4
+OK no stale gear SharkF
+OK staged Shark5
+OK staged SharkF5
+OK fit Shark set 5
+OK no stale gear Shark
+OK fit SharkF set 5
+OK no stale gear SharkF
+OK staged Shark6
+OK staged SharkF6
+OK fit Shark set 6
+OK no stale gear Shark
+OK fit SharkF set 6
+OK no stale gear SharkF
+OK staged Shark7
+OK staged SharkF7
+OK fit Shark set 7
+OK no stale gear Shark
+OK fit SharkF set 7
+OK no stale gear SharkF
+OK staged Shark8
+OK staged SharkF8
+OK fit Shark set 8
+OK no stale gear Shark
+OK fit SharkF set 8
+OK no stale gear SharkF
+OK staged Shark9
+OK staged SharkF9
+OK fit Shark set 9
+OK no stale gear Shark
+OK fit SharkF set 9
+OK no stale gear SharkF
+OK slow preview Shark
+OK staged Aether1
+OK staged AetherF1
+OK fit Aether set 1
+OK no stale gear Aether
+OK fit AetherF set 1
+OK no stale gear AetherF
+OK staged Aether2
+OK staged AetherF2
+OK fit Aether set 2
+OK no stale gear Aether
+OK fit AetherF set 2
+OK no stale gear AetherF
+OK staged Aether3
+OK staged AetherF3
+OK fit Aether set 3
+OK no stale gear Aether
+OK fit AetherF set 3
+OK no stale gear AetherF
+OK staged Aether4
+OK staged AetherF4
+OK fit Aether set 4
+OK no stale gear Aether
+OK fit AetherF set 4
+OK no stale gear AetherF
+OK staged Aether5
+OK staged AetherF5
+OK fit Aether set 5
+OK no stale gear Aether
+OK fit AetherF set 5
+OK no stale gear AetherF
+OK staged Aether6
+OK staged AetherF6
+OK fit Aether set 6
+OK no stale gear Aether
+OK fit AetherF set 6
+OK no stale gear AetherF
+OK staged Aether7
+OK staged AetherF7
+OK fit Aether set 7
+OK no stale gear Aether
+OK fit AetherF set 7
+OK no stale gear AetherF
+OK staged Aether8
+OK staged AetherF8
+OK fit Aether set 8
+OK no stale gear Aether
+OK fit AetherF set 8
+OK no stale gear AetherF
+OK staged Aether9
+OK staged AetherF9
+OK fit Aether set 9
+OK no stale gear Aether
+OK fit AetherF set 9
+OK no stale gear AetherF
+OK slow preview Aether
+OK demo unlock
+OK before placement
+OK lure live
+OK no swap or recharge in combat
+OK destroyed decoy
+OK legal lure at wall
+OK expiry
+OK no early stomp
+OK shock 3.34
+OK no early stomp
+OK shock 3.36
+OK no early stomp
+OK shock 4.74
+OK no early stomp
+OK shock 4.75
+OK no early stomp
+OK shock 4.76
+OK sector not reached
+OK one sector one heal
+OK shield response
+OK shield expires
+OK death cleanup
+OK direction Rogue 1/0
+OK direction Rogue 1/1
+OK direction Rogue 1/2
+OK direction Rogue 1/3
+OK direction Rogue 1/4
+OK direction Rogue 1/5
+OK direction Rogue 1/6
+OK direction Rogue 1/7
+OK direction Rogue 2/0
+OK direction Rogue 2/1
+OK direction Rogue 2/2
+OK direction Rogue 2/3
+OK direction Rogue 2/4
+OK direction Rogue 2/5
+OK direction Rogue 2/6
+OK direction Rogue 2/7
+OK direction Rogue 3/0
+OK direction Rogue 3/1
+OK direction Rogue 3/2
+OK direction Rogue 3/3
+OK direction Rogue 3/4
+OK direction Rogue 3/5
+OK direction Rogue 3/6
+OK direction Rogue 3/7
+OK direction Rogue 4/0
+OK direction Rogue 4/1
+OK direction Rogue 4/2
+OK direction Rogue 4/3
+OK direction Rogue 4/4
+OK direction Rogue 4/5
+OK direction Rogue 4/6
+OK direction Rogue 4/7
+OK direction Rogue 5/0
+OK direction Rogue 5/1
+OK direction Rogue 5/2
+OK direction Rogue 5/3
+OK direction Rogue 5/4
+OK direction Rogue 5/5
+OK direction Rogue 5/6
+OK direction Rogue 5/7
+OK direction Rogue 6/0
+OK direction Rogue 6/1
+OK direction Rogue 6/2
+OK direction Rogue 6/3
+OK direction Rogue 6/4
+OK direction Rogue 6/5
+OK direction Rogue 6/6
+OK direction Rogue 6/7
+OK direction Rogue 7/0
+OK direction Rogue 7/1
+OK direction Rogue 7/2
+OK direction Rogue 7/3
+OK direction Rogue 7/4
+OK direction Rogue 7/5
+OK direction Rogue 7/6
+OK direction Rogue 7/7
+OK direction Rogue 8/0
+OK direction Rogue 8/1
+OK direction Rogue 8/2
+OK direction Rogue 8/3
+OK direction Rogue 8/4
+OK direction Rogue 8/5
+OK direction Rogue 8/6
+OK direction Rogue 8/7
+OK direction Rogue 9/0
+OK direction Rogue 9/1
+OK direction Rogue 9/2
+OK direction Rogue 9/3
+OK direction Rogue 9/4
+OK direction Rogue 9/5
+OK direction Rogue 9/6
+OK direction Rogue 9/7
+OK direction RogueF 1/0
+OK direction RogueF 1/1
+OK direction RogueF 1/2
+OK direction RogueF 1/3
+OK direction RogueF 1/4
+OK direction RogueF 1/5
+OK direction RogueF 1/6
+OK direction RogueF 1/7
+OK direction RogueF 2/0
+OK direction RogueF 2/1
+OK direction RogueF 2/2
+OK direction RogueF 2/3
+OK direction RogueF 2/4
+OK direction RogueF 2/5
+OK direction RogueF 2/6
+OK direction RogueF 2/7
+OK direction RogueF 3/0
+OK direction RogueF 3/1
+OK direction RogueF 3/2
+OK direction RogueF 3/3
+OK direction RogueF 3/4
+OK direction RogueF 3/5
+OK direction RogueF 3/6
+OK direction RogueF 3/7
+OK direction RogueF 4/0
+OK direction RogueF 4/1
+OK direction RogueF 4/2
+OK direction RogueF 4/3
+OK direction RogueF 4/4
+OK direction RogueF 4/5
+OK direction RogueF 4/6
+OK direction RogueF 4/7
+OK direction RogueF 5/0
+OK direction RogueF 5/1
+OK direction RogueF 5/2
+OK direction RogueF 5/3
+OK direction RogueF 5/4
+OK direction RogueF 5/5
+OK direction RogueF 5/6
+OK direction RogueF 5/7
+OK direction RogueF 6/0
+OK direction RogueF 6/1
+OK direction RogueF 6/2
+OK direction RogueF 6/3
+OK direction RogueF 6/4
+OK direction RogueF 6/5
+OK direction RogueF 6/6
+OK direction RogueF 6/7
+OK direction RogueF 7/0
+OK direction RogueF 7/1
+OK direction RogueF 7/2
+OK direction RogueF 7/3
+OK direction RogueF 7/4
+OK direction RogueF 7/5
+OK direction RogueF 7/6
+OK direction RogueF 7/7
+OK direction RogueF 8/0
+OK direction RogueF 8/1
+OK direction RogueF 8/2
+OK direction RogueF 8/3
+OK direction RogueF 8/4
+OK direction RogueF 8/5
+OK direction RogueF 8/6
+OK direction RogueF 8/7
+OK direction RogueF 9/0
+OK direction RogueF 9/1
+OK direction RogueF 9/2
+OK direction RogueF 9/3
+OK direction RogueF 9/4
+OK direction RogueF 9/5
+OK direction RogueF 9/6
+OK direction RogueF 9/7
+OK direction Undead 1/0
+OK direction Undead 1/1
+OK direction Undead 1/2
+OK direction Undead 1/3
+OK direction Undead 1/4
+OK direction Undead 1/5
+OK direction Undead 1/6
+OK direction Undead 1/7
+OK direction Undead 2/0
+OK direction Undead 2/1
+OK direction Undead 2/2
+OK direction Undead 2/3
+OK direction Undead 2/4
+OK direction Undead 2/5
+OK direction Undead 2/6
+OK direction Undead 2/7
+OK direction Undead 3/0
+OK direction Undead 3/1
+OK direction Undead 3/2
+OK direction Undead 3/3
+OK direction Undead 3/4
+OK direction Undead 3/5
+OK direction Undead 3/6
+OK direction Undead 3/7
+OK direction Undead 4/0
+OK direction Undead 4/1
+OK direction Undead 4/2
+OK direction Undead 4/3
+OK direction Undead 4/4
+OK direction Undead 4/5
+OK direction Undead 4/6
+OK direction Undead 4/7
+OK direction Undead 5/0
+OK direction Undead 5/1
+OK direction Undead 5/2
+OK direction Undead 5/3
+OK direction Undead 5/4
+OK direction Undead 5/5
+OK direction Undead 5/6
+OK direction Undead 5/7
+OK direction Undead 6/0
+OK direction Undead 6/1
+OK direction Undead 6/2
+OK direction Undead 6/3
+OK direction Undead 6/4
+OK direction Undead 6/5
+OK direction Undead 6/6
+OK direction Undead 6/7
+OK direction Undead 7/0
+OK direction Undead 7/1
+OK direction Undead 7/2
+OK direction Undead 7/3
+OK direction Undead 7/4
+OK direction Undead 7/5
+OK direction Undead 7/6
+OK direction Undead 7/7
+OK direction Undead 8/0
+OK direction Undead 8/1
+OK direction Undead 8/2
+OK direction Undead 8/3
+OK direction Undead 8/4
+OK direction Undead 8/5
+OK direction Undead 8/6
+OK direction Undead 8/7
+OK direction Undead 9/0
+OK direction Undead 9/1
+OK direction Undead 9/2
+OK direction Undead 9/3
+OK direction Undead 9/4
+OK direction Undead 9/5
+OK direction Undead 9/6
+OK direction Undead 9/7
+OK direction UndeadF 1/0
+OK direction UndeadF 1/1
+OK direction UndeadF 1/2
+OK direction UndeadF 1/3
+OK direction UndeadF 1/4
+OK direction UndeadF 1/5
+OK direction UndeadF 1/6
+OK direction UndeadF 1/7
+OK direction UndeadF 2/0
+OK direction UndeadF 2/1
+OK direction UndeadF 2/2
+OK direction UndeadF 2/3
+OK direction UndeadF 2/4
+OK direction UndeadF 2/5
+OK direction UndeadF 2/6
+OK direction UndeadF 2/7
+OK direction UndeadF 3/0
+OK direction UndeadF 3/1
+OK direction UndeadF 3/2
+OK direction UndeadF 3/3
+OK direction UndeadF 3/4
+OK direction UndeadF 3/5
+OK direction UndeadF 3/6
+OK direction UndeadF 3/7
+OK direction UndeadF 4/0
+OK direction UndeadF 4/1
+OK direction UndeadF 4/2
+OK direction UndeadF 4/3
+OK direction UndeadF 4/4
+OK direction UndeadF 4/5
+OK direction UndeadF 4/6
+OK direction UndeadF 4/7
+OK direction UndeadF 5/0
+OK direction UndeadF 5/1
+OK direction UndeadF 5/2
+OK direction UndeadF 5/3
+OK direction UndeadF 5/4
+OK direction UndeadF 5/5
+OK direction UndeadF 5/6
+OK direction UndeadF 5/7
+OK direction UndeadF 6/0
+OK direction UndeadF 6/1
+OK direction UndeadF 6/2
+OK direction UndeadF 6/3
+OK direction UndeadF 6/4
+OK direction UndeadF 6/5
+OK direction UndeadF 6/6
+OK direction UndeadF 6/7
+OK direction UndeadF 7/0
+OK direction UndeadF 7/1
+OK direction UndeadF 7/2
+OK direction UndeadF 7/3
+OK direction UndeadF 7/4
+OK direction UndeadF 7/5
+OK direction UndeadF 7/6
+OK direction UndeadF 7/7
+OK direction UndeadF 8/0
+OK direction UndeadF 8/1
+OK direction UndeadF 8/2
+OK direction UndeadF 8/3
+OK direction UndeadF 8/4
+OK direction UndeadF 8/5
+OK direction UndeadF 8/6
+OK direction UndeadF 8/7
+OK direction UndeadF 9/0
+OK direction UndeadF 9/1
+OK direction UndeadF 9/2
+OK direction UndeadF 9/3
+OK direction UndeadF 9/4
+OK direction UndeadF 9/5
+OK direction UndeadF 9/6
+OK direction UndeadF 9/7
+OK direction Elf 1/0
+OK direction Elf 1/1
+OK direction Elf 1/2
+OK direction Elf 1/3
+OK direction Elf 1/4
+OK direction Elf 1/5
+OK direction Elf 1/6
+OK direction Elf 1/7
+OK direction Elf 2/0
+OK direction Elf 2/1
+OK direction Elf 2/2
+OK direction Elf 2/3
+OK direction Elf 2/4
+OK direction Elf 2/5
+OK direction Elf 2/6
+OK direction Elf 2/7
+OK direction Elf 3/0
+OK direction Elf 3/1
+OK direction Elf 3/2
+OK direction Elf 3/3
+OK direction Elf 3/4
+OK direction Elf 3/5
+OK direction Elf 3/6
+OK direction Elf 3/7
+OK direction Elf 4/0
+OK direction Elf 4/1
+OK direction Elf 4/2
+OK direction Elf 4/3
+OK direction Elf 4/4
+OK direction Elf 4/5
+OK direction Elf 4/6
+OK direction Elf 4/7
+OK direction Elf 5/0
+OK direction Elf 5/1
+OK direction Elf 5/2
+OK direction Elf 5/3
+OK direction Elf 5/4
+OK direction Elf 5/5
+OK direction Elf 5/6
+OK direction Elf 5/7
+OK direction Elf 6/0
+OK direction Elf 6/1
+OK direction Elf 6/2
+OK direction Elf 6/3
+OK direction Elf 6/4
+OK direction Elf 6/5
+OK direction Elf 6/6
+OK direction Elf 6/7
+OK direction Elf 7/0
+OK direction Elf 7/1
+OK direction Elf 7/2
+OK direction Elf 7/3
+OK direction Elf 7/4
+OK direction Elf 7/5
+OK direction Elf 7/6
+OK direction Elf 7/7
+OK direction Elf 8/0
+OK direction Elf 8/1
+OK direction Elf 8/2
+OK direction Elf 8/3
+OK direction Elf 8/4
+OK direction Elf 8/5
+OK direction Elf 8/6
+OK direction Elf 8/7
+OK direction Elf 9/0
+OK direction Elf 9/1
+OK direction Elf 9/2
+OK direction Elf 9/3
+OK direction Elf 9/4
+OK direction Elf 9/5
+OK direction Elf 9/6
+OK direction Elf 9/7
+OK direction ElfF 1/0
+OK direction ElfF 1/1
+OK direction ElfF 1/2
+OK direction ElfF 1/3
+OK direction ElfF 1/4
+OK direction ElfF 1/5
+OK direction ElfF 1/6
+OK direction ElfF 1/7
+OK direction ElfF 2/0
+OK direction ElfF 2/1
+OK direction ElfF 2/2
+OK direction ElfF 2/3
+OK direction ElfF 2/4
+OK direction ElfF 2/5
+OK direction ElfF 2/6
+OK direction ElfF 2/7
+OK direction ElfF 3/0
+OK direction ElfF 3/1
+OK direction ElfF 3/2
+OK direction ElfF 3/3
+OK direction ElfF 3/4
+OK direction ElfF 3/5
+OK direction ElfF 3/6
+OK direction ElfF 3/7
+OK direction ElfF 4/0
+OK direction ElfF 4/1
+OK direction ElfF 4/2
+OK direction ElfF 4/3
+OK direction ElfF 4/4
+OK direction ElfF 4/5
+OK direction ElfF 4/6
+OK direction ElfF 4/7
+OK direction ElfF 5/0
+OK direction ElfF 5/1
+OK direction ElfF 5/2
+OK direction ElfF 5/3
+OK direction ElfF 5/4
+OK direction ElfF 5/5
+OK direction ElfF 5/6
+OK direction ElfF 5/7
+OK direction ElfF 6/0
+OK direction ElfF 6/1
+OK direction ElfF 6/2
+OK direction ElfF 6/3
+OK direction ElfF 6/4
+OK direction ElfF 6/5
+OK direction ElfF 6/6
+OK direction ElfF 6/7
+OK direction ElfF 7/0
+OK direction ElfF 7/1
+OK direction ElfF 7/2
+OK direction ElfF 7/3
+OK direction ElfF 7/4
+OK direction ElfF 7/5
+OK direction ElfF 7/6
+OK direction ElfF 7/7
+OK direction ElfF 8/0
+OK direction ElfF 8/1
+OK direction ElfF 8/2
+OK direction ElfF 8/3
+OK direction ElfF 8/4
+OK direction ElfF 8/5
+OK direction ElfF 8/6
+OK direction ElfF 8/7
+OK direction ElfF 9/0
+OK direction ElfF 9/1
+OK direction ElfF 9/2
+OK direction ElfF 9/3
+OK direction ElfF 9/4
+OK direction ElfF 9/5
+OK direction ElfF 9/6
+OK direction ElfF 9/7
+OK direction Orc 1/0
+OK direction Orc 1/1
+OK direction Orc 1/2
+OK direction Orc 1/3
+OK direction Orc 1/4
+OK direction Orc 1/5
+OK direction Orc 1/6
+OK direction Orc 1/7
+OK direction Orc 2/0
+OK direction Orc 2/1
+OK direction Orc 2/2
+OK direction Orc 2/3
+OK direction Orc 2/4
+OK direction Orc 2/5
+OK direction Orc 2/6
+OK direction Orc 2/7
+OK direction Orc 3/0
+OK direction Orc 3/1
+OK direction Orc 3/2
+OK direction Orc 3/3
+OK direction Orc 3/4
+OK direction Orc 3/5
+OK direction Orc 3/6
+OK direction Orc 3/7
+OK direction Orc 4/0
+OK direction Orc 4/1
+OK direction Orc 4/2
+OK direction Orc 4/3
+OK direction Orc 4/4
+OK direction Orc 4/5
+OK direction Orc 4/6
+OK direction Orc 4/7
+OK direction Orc 5/0
+OK direction Orc 5/1
+OK direction Orc 5/2
+OK direction Orc 5/3
+OK direction Orc 5/4
+OK direction Orc 5/5
+OK direction Orc 5/6
+OK direction Orc 5/7
+OK direction Orc 6/0
+OK direction Orc 6/1
+OK direction Orc 6/2
+OK direction Orc 6/3
+OK direction Orc 6/4
+OK direction Orc 6/5
+OK direction Orc 6/6
+OK direction Orc 6/7
+OK direction Orc 7/0
+OK direction Orc 7/1
+OK direction Orc 7/2
+OK direction Orc 7/3
+OK direction Orc 7/4
+OK direction Orc 7/5
+OK direction Orc 7/6
+OK direction Orc 7/7
+OK direction Orc 8/0
+OK direction Orc 8/1
+OK direction Orc 8/2
+OK direction Orc 8/3
+OK direction Orc 8/4
+OK direction Orc 8/5
+OK direction Orc 8/6
+OK direction Orc 8/7
+OK direction Orc 9/0
+OK direction Orc 9/1
+OK direction Orc 9/2
+OK direction Orc 9/3
+OK direction Orc 9/4
+OK direction Orc 9/5
+OK direction Orc 9/6
+OK direction Orc 9/7
+OK direction OrcF 1/0
+OK direction OrcF 1/1
+OK direction OrcF 1/2
+OK direction OrcF 1/3
+OK direction OrcF 1/4
+OK direction OrcF 1/5
+OK direction OrcF 1/6
+OK direction OrcF 1/7
+OK direction OrcF 2/0
+OK direction OrcF 2/1
+OK direction OrcF 2/2
+OK direction OrcF 2/3
+OK direction OrcF 2/4
+OK direction OrcF 2/5
+OK direction OrcF 2/6
+OK direction OrcF 2/7
+OK direction OrcF 3/0
+OK direction OrcF 3/1
+OK direction OrcF 3/2
+OK direction OrcF 3/3
+OK direction OrcF 3/4
+OK direction OrcF 3/5
+OK direction OrcF 3/6
+OK direction OrcF 3/7
+OK direction OrcF 4/0
+OK direction OrcF 4/1
+OK direction OrcF 4/2
+OK direction OrcF 4/3
+OK direction OrcF 4/4
+OK direction OrcF 4/5
+OK direction OrcF 4/6
+OK direction OrcF 4/7
+OK direction OrcF 5/0
+OK direction OrcF 5/1
+OK direction OrcF 5/2
+OK direction OrcF 5/3
+OK direction OrcF 5/4
+OK direction OrcF 5/5
+OK direction OrcF 5/6
+OK direction OrcF 5/7
+OK direction OrcF 6/0
+OK direction OrcF 6/1
+OK direction OrcF 6/2
+OK direction OrcF 6/3
+OK direction OrcF 6/4
+OK direction OrcF 6/5
+OK direction OrcF 6/6
+OK direction OrcF 6/7
+OK direction OrcF 7/0
+OK direction OrcF 7/1
+OK direction OrcF 7/2
+OK direction OrcF 7/3
+OK direction OrcF 7/4
+OK direction OrcF 7/5
+OK direction OrcF 7/6
+OK direction OrcF 7/7
+OK direction OrcF 8/0
+OK direction OrcF 8/1
+OK direction OrcF 8/2
+OK direction OrcF 8/3
+OK direction OrcF 8/4
+OK direction OrcF 8/5
+OK direction OrcF 8/6
+OK direction OrcF 8/7
+OK direction OrcF 9/0
+OK direction OrcF 9/1
+OK direction OrcF 9/2
+OK direction OrcF 9/3
+OK direction OrcF 9/4
+OK direction OrcF 9/5
+OK direction OrcF 9/6
+OK direction OrcF 9/7
+OK direction Goblin 1/0
+OK direction Goblin 1/1
+OK direction Goblin 1/2
+OK direction Goblin 1/3
+OK direction Goblin 1/4
+OK direction Goblin 1/5
+OK direction Goblin 1/6
+OK direction Goblin 1/7
+OK direction Goblin 2/0
+OK direction Goblin 2/1
+OK direction Goblin 2/2
+OK direction Goblin 2/3
+OK direction Goblin 2/4
+OK direction Goblin 2/5
+OK direction Goblin 2/6
+OK direction Goblin 2/7
+OK direction Goblin 3/0
+OK direction Goblin 3/1
+OK direction Goblin 3/2
+OK direction Goblin 3/3
+OK direction Goblin 3/4
+OK direction Goblin 3/5
+OK direction Goblin 3/6
+OK direction Goblin 3/7
+OK direction Goblin 4/0
+OK direction Goblin 4/1
+OK direction Goblin 4/2
+OK direction Goblin 4/3
+OK direction Goblin 4/4
+OK direction Goblin 4/5
+OK direction Goblin 4/6
+OK direction Goblin 4/7
+OK direction Goblin 5/0
+OK direction Goblin 5/1
+OK direction Goblin 5/2
+OK direction Goblin 5/3
+OK direction Goblin 5/4
+OK direction Goblin 5/5
+OK direction Goblin 5/6
+OK direction Goblin 5/7
+OK direction Goblin 6/0
+OK direction Goblin 6/1
+OK direction Goblin 6/2
+OK direction Goblin 6/3
+OK direction Goblin 6/4
+OK direction Goblin 6/5
+OK direction Goblin 6/6
+OK direction Goblin 6/7
+OK direction Goblin 7/0
+OK direction Goblin 7/1
+OK direction Goblin 7/2
+OK direction Goblin 7/3
+OK direction Goblin 7/4
+OK direction Goblin 7/5
+OK direction Goblin 7/6
+OK direction Goblin 7/7
+OK direction Goblin 8/0
+OK direction Goblin 8/1
+OK direction Goblin 8/2
+OK direction Goblin 8/3
+OK direction Goblin 8/4
+OK direction Goblin 8/5
+OK direction Goblin 8/6
+OK direction Goblin 8/7
+OK direction Goblin 9/0
+OK direction Goblin 9/1
+OK direction Goblin 9/2
+OK direction Goblin 9/3
+OK direction Goblin 9/4
+OK direction Goblin 9/5
+OK direction Goblin 9/6
+OK direction Goblin 9/7
+OK direction GoblinF 1/0
+OK direction GoblinF 1/1
+OK direction GoblinF 1/2
+OK direction GoblinF 1/3
+OK direction GoblinF 1/4
+OK direction GoblinF 1/5
+OK direction GoblinF 1/6
+OK direction GoblinF 1/7
+OK direction GoblinF 2/0
+OK direction GoblinF 2/1
+OK direction GoblinF 2/2
+OK direction GoblinF 2/3
+OK direction GoblinF 2/4
+OK direction GoblinF 2/5
+OK direction GoblinF 2/6
+OK direction GoblinF 2/7
+OK direction GoblinF 3/0
+OK direction GoblinF 3/1
+OK direction GoblinF 3/2
+OK direction GoblinF 3/3
+OK direction GoblinF 3/4
+OK direction GoblinF 3/5
+OK direction GoblinF 3/6
+OK direction GoblinF 3/7
+OK direction GoblinF 4/0
+OK direction GoblinF 4/1
+OK direction GoblinF 4/2
+OK direction GoblinF 4/3
+OK direction GoblinF 4/4
+OK direction GoblinF 4/5
+OK direction GoblinF 4/6
+OK direction GoblinF 4/7
+OK direction GoblinF 5/0
+OK direction GoblinF 5/1
+OK direction GoblinF 5/2
+OK direction GoblinF 5/3
+OK direction GoblinF 5/4
+OK direction GoblinF 5/5
+OK direction GoblinF 5/6
+OK direction GoblinF 5/7
+OK direction GoblinF 6/0
+OK direction GoblinF 6/1
+OK direction GoblinF 6/2
+OK direction GoblinF 6/3
+OK direction GoblinF 6/4
+OK direction GoblinF 6/5
+OK direction GoblinF 6/6
+OK direction GoblinF 6/7
+OK direction GoblinF 7/0
+OK direction GoblinF 7/1
+OK direction GoblinF 7/2
+OK direction GoblinF 7/3
+OK direction GoblinF 7/4
+OK direction GoblinF 7/5
+OK direction GoblinF 7/6
+OK direction GoblinF 7/7
+OK direction GoblinF 8/0
+OK direction GoblinF 8/1
+OK direction GoblinF 8/2
+OK direction GoblinF 8/3
+OK direction GoblinF 8/4
+OK direction GoblinF 8/5
+OK direction GoblinF 8/6
+OK direction GoblinF 8/7
+OK direction GoblinF 9/0
+OK direction GoblinF 9/1
+OK direction GoblinF 9/2
+OK direction GoblinF 9/3
+OK direction GoblinF 9/4
+OK direction GoblinF 9/5
+OK direction GoblinF 9/6
+OK direction GoblinF 9/7
+OK direction Tauren 1/0
+OK direction Tauren 1/1
+OK direction Tauren 1/2
+OK direction Tauren 1/3
+OK direction Tauren 1/4
+OK direction Tauren 1/5
+OK direction Tauren 1/6
+OK direction Tauren 1/7
+OK direction Tauren 2/0
+OK direction Tauren 2/1
+OK direction Tauren 2/2
+OK direction Tauren 2/3
+OK direction Tauren 2/4
+OK direction Tauren 2/5
+OK direction Tauren 2/6
+OK direction Tauren 2/7
+OK direction Tauren 3/0
+OK direction Tauren 3/1
+OK direction Tauren 3/2
+OK direction Tauren 3/3
+OK direction Tauren 3/4
+OK direction Tauren 3/5
+OK direction Tauren 3/6
+OK direction Tauren 3/7
+OK direction Tauren 4/0
+OK direction Tauren 4/1
+OK direction Tauren 4/2
+OK direction Tauren 4/3
+OK direction Tauren 4/4
+OK direction Tauren 4/5
+OK direction Tauren 4/6
+OK direction Tauren 4/7
+OK direction Tauren 5/0
+OK direction Tauren 5/1
+OK direction Tauren 5/2
+OK direction Tauren 5/3
+OK direction Tauren 5/4
+OK direction Tauren 5/5
+OK direction Tauren 5/6
+OK direction Tauren 5/7
+OK direction Tauren 6/0
+OK direction Tauren 6/1
+OK direction Tauren 6/2
+OK direction Tauren 6/3
+OK direction Tauren 6/4
+OK direction Tauren 6/5
+OK direction Tauren 6/6
+OK direction Tauren 6/7
+OK direction Tauren 7/0
+OK direction Tauren 7/1
+OK direction Tauren 7/2
+OK direction Tauren 7/3
+OK direction Tauren 7/4
+OK direction Tauren 7/5
+OK direction Tauren 7/6
+OK direction Tauren 7/7
+OK direction Tauren 8/0
+OK direction Tauren 8/1
+OK direction Tauren 8/2
+OK direction Tauren 8/3
+OK direction Tauren 8/4
+OK direction Tauren 8/5
+OK direction Tauren 8/6
+OK direction Tauren 8/7
+OK direction Tauren 9/0
+OK direction Tauren 9/1
+OK direction Tauren 9/2
+OK direction Tauren 9/3
+OK direction Tauren 9/4
+OK direction Tauren 9/5
+OK direction Tauren 9/6
+OK direction Tauren 9/7
+OK direction TaurenF 1/0
+OK direction TaurenF 1/1
+OK direction TaurenF 1/2
+OK direction TaurenF 1/3
+OK direction TaurenF 1/4
+OK direction TaurenF 1/5
+OK direction TaurenF 1/6
+OK direction TaurenF 1/7
+OK direction TaurenF 2/0
+OK direction TaurenF 2/1
+OK direction TaurenF 2/2
+OK direction TaurenF 2/3
+OK direction TaurenF 2/4
+OK direction TaurenF 2/5
+OK direction TaurenF 2/6
+OK direction TaurenF 2/7
+OK direction TaurenF 3/0
+OK direction TaurenF 3/1
+OK direction TaurenF 3/2
+OK direction TaurenF 3/3
+OK direction TaurenF 3/4
+OK direction TaurenF 3/5
+OK direction TaurenF 3/6
+OK direction TaurenF 3/7
+OK direction TaurenF 4/0
+OK direction TaurenF 4/1
+OK direction TaurenF 4/2
+OK direction TaurenF 4/3
+OK direction TaurenF 4/4
+OK direction TaurenF 4/5
+OK direction TaurenF 4/6
+OK direction TaurenF 4/7
+OK direction TaurenF 5/0
+OK direction TaurenF 5/1
+OK direction TaurenF 5/2
+OK direction TaurenF 5/3
+OK direction TaurenF 5/4
+OK direction TaurenF 5/5
+OK direction TaurenF 5/6
+OK direction TaurenF 5/7
+OK direction TaurenF 6/0
+OK direction TaurenF 6/1
+OK direction TaurenF 6/2
+OK direction TaurenF 6/3
+OK direction TaurenF 6/4
+OK direction TaurenF 6/5
+OK direction TaurenF 6/6
+OK direction TaurenF 6/7
+OK direction TaurenF 7/0
+OK direction TaurenF 7/1
+OK direction TaurenF 7/2
+OK direction TaurenF 7/3
+OK direction TaurenF 7/4
+OK direction TaurenF 7/5
+OK direction TaurenF 7/6
+OK direction TaurenF 7/7
+OK direction TaurenF 8/0
+OK direction TaurenF 8/1
+OK direction TaurenF 8/2
+OK direction TaurenF 8/3
+OK direction TaurenF 8/4
+OK direction TaurenF 8/5
+OK direction TaurenF 8/6
+OK direction TaurenF 8/7
+OK direction TaurenF 9/0
+OK direction TaurenF 9/1
+OK direction TaurenF 9/2
+OK direction TaurenF 9/3
+OK direction TaurenF 9/4
+OK direction TaurenF 9/5
+OK direction TaurenF 9/6
+OK direction TaurenF 9/7
+OK direction Troll 1/0
+OK direction Troll 1/1
+OK direction Troll 1/2
+OK direction Troll 1/3
+OK direction Troll 1/4
+OK direction Troll 1/5
+OK direction Troll 1/6
+OK direction Troll 1/7
+OK direction Troll 2/0
+OK direction Troll 2/1
+OK direction Troll 2/2
+OK direction Troll 2/3
+OK direction Troll 2/4
+OK direction Troll 2/5
+OK direction Troll 2/6
+OK direction Troll 2/7
+OK direction Troll 3/0
+OK direction Troll 3/1
+OK direction Troll 3/2
+OK direction Troll 3/3
+OK direction Troll 3/4
+OK direction Troll 3/5
+OK direction Troll 3/6
+OK direction Troll 3/7
+OK direction Troll 4/0
+OK direction Troll 4/1
+OK direction Troll 4/2
+OK direction Troll 4/3
+OK direction Troll 4/4
+OK direction Troll 4/5
+OK direction Troll 4/6
+OK direction Troll 4/7
+OK direction Troll 5/0
+OK direction Troll 5/1
+OK direction Troll 5/2
+OK direction Troll 5/3
+OK direction Troll 5/4
+OK direction Troll 5/5
+OK direction Troll 5/6
+OK direction Troll 5/7
+OK direction Troll 6/0
+OK direction Troll 6/1
+OK direction Troll 6/2
+OK direction Troll 6/3
+OK direction Troll 6/4
+OK direction Troll 6/5
+OK direction Troll 6/6
+OK direction Troll 6/7
+OK direction Troll 7/0
+OK direction Troll 7/1
+OK direction Troll 7/2
+OK direction Troll 7/3
+OK direction Troll 7/4
+OK direction Troll 7/5
+OK direction Troll 7/6
+OK direction Troll 7/7
+OK direction Troll 8/0
+OK direction Troll 8/1
+OK direction Troll 8/2
+OK direction Troll 8/3
+OK direction Troll 8/4
+OK direction Troll 8/5
+OK direction Troll 8/6
+OK direction Troll 8/7
+OK direction Troll 9/0
+OK direction Troll 9/1
+OK direction Troll 9/2
+OK direction Troll 9/3
+OK direction Troll 9/4
+OK direction Troll 9/5
+OK direction Troll 9/6
+OK direction Troll 9/7
+OK direction TrollF 1/0
+OK direction TrollF 1/1
+OK direction TrollF 1/2
+OK direction TrollF 1/3
+OK direction TrollF 1/4
+OK direction TrollF 1/5
+OK direction TrollF 1/6
+OK direction TrollF 1/7
+OK direction TrollF 2/0
+OK direction TrollF 2/1
+OK direction TrollF 2/2
+OK direction TrollF 2/3
+OK direction TrollF 2/4
+OK direction TrollF 2/5
+OK direction TrollF 2/6
+OK direction TrollF 2/7
+OK direction TrollF 3/0
+OK direction TrollF 3/1
+OK direction TrollF 3/2
+OK direction TrollF 3/3
+OK direction TrollF 3/4
+OK direction TrollF 3/5
+OK direction TrollF 3/6
+OK direction TrollF 3/7
+OK direction TrollF 4/0
+OK direction TrollF 4/1
+OK direction TrollF 4/2
+OK direction TrollF 4/3
+OK direction TrollF 4/4
+OK direction TrollF 4/5
+OK direction TrollF 4/6
+OK direction TrollF 4/7
+OK direction TrollF 5/0
+OK direction TrollF 5/1
+OK direction TrollF 5/2
+OK direction TrollF 5/3
+OK direction TrollF 5/4
+OK direction TrollF 5/5
+OK direction TrollF 5/6
+OK direction TrollF 5/7
+OK direction TrollF 6/0
+OK direction TrollF 6/1
+OK direction TrollF 6/2
+OK direction TrollF 6/3
+OK direction TrollF 6/4
+OK direction TrollF 6/5
+OK direction TrollF 6/6
+OK direction TrollF 6/7
+OK direction TrollF 7/0
+OK direction TrollF 7/1
+OK direction TrollF 7/2
+OK direction TrollF 7/3
+OK direction TrollF 7/4
+OK direction TrollF 7/5
+OK direction TrollF 7/6
+OK direction TrollF 7/7
+OK direction TrollF 8/0
+OK direction TrollF 8/1
+OK direction TrollF 8/2
+OK direction TrollF 8/3
+OK direction TrollF 8/4
+OK direction TrollF 8/5
+OK direction TrollF 8/6
+OK direction TrollF 8/7
+OK direction TrollF 9/0
+OK direction TrollF 9/1
+OK direction TrollF 9/2
+OK direction TrollF 9/3
+OK direction TrollF 9/4
+OK direction TrollF 9/5
+OK direction TrollF 9/6
+OK direction TrollF 9/7
+OK direction Demon 1/0
+OK direction Demon 1/1
+OK direction Demon 1/2
+OK direction Demon 1/3
+OK direction Demon 1/4
+OK direction Demon 1/5
+OK direction Demon 1/6
+OK direction Demon 1/7
+OK direction Demon 2/0
+OK direction Demon 2/1
+OK direction Demon 2/2
+OK direction Demon 2/3
+OK direction Demon 2/4
+OK direction Demon 2/5
+OK direction Demon 2/6
+OK direction Demon 2/7
+OK direction Demon 3/0
+OK direction Demon 3/1
+OK direction Demon 3/2
+OK direction Demon 3/3
+OK direction Demon 3/4
+OK direction Demon 3/5
+OK direction Demon 3/6
+OK direction Demon 3/7
+OK direction Demon 4/0
+OK direction Demon 4/1
+OK direction Demon 4/2
+OK direction Demon 4/3
+OK direction Demon 4/4
+OK direction Demon 4/5
+OK direction Demon 4/6
+OK direction Demon 4/7
+OK direction Demon 5/0
+OK direction Demon 5/1
+OK direction Demon 5/2
+OK direction Demon 5/3
+OK direction Demon 5/4
+OK direction Demon 5/5
+OK direction Demon 5/6
+OK direction Demon 5/7
+OK direction Demon 6/0
+OK direction Demon 6/1
+OK direction Demon 6/2
+OK direction Demon 6/3
+OK direction Demon 6/4
+OK direction Demon 6/5
+OK direction Demon 6/6
+OK direction Demon 6/7
+OK direction Demon 7/0
+OK direction Demon 7/1
+OK direction Demon 7/2
+OK direction Demon 7/3
+OK direction Demon 7/4
+OK direction Demon 7/5
+OK direction Demon 7/6
+OK direction Demon 7/7
+OK direction Demon 8/0
+OK direction Demon 8/1
+OK direction Demon 8/2
+OK direction Demon 8/3
+OK direction Demon 8/4
+OK direction Demon 8/5
+OK direction Demon 8/6
+OK direction Demon 8/7
+OK direction Demon 9/0
+OK direction Demon 9/1
+OK direction Demon 9/2
+OK direction Demon 9/3
+OK direction Demon 9/4
+OK direction Demon 9/5
+OK direction Demon 9/6
+OK direction Demon 9/7
+OK direction DemonF 1/0
+OK direction DemonF 1/1
+OK direction DemonF 1/2
+OK direction DemonF 1/3
+OK direction DemonF 1/4
+OK direction DemonF 1/5
+OK direction DemonF 1/6
+OK direction DemonF 1/7
+OK direction DemonF 2/0
+OK direction DemonF 2/1
+OK direction DemonF 2/2
+OK direction DemonF 2/3
+OK direction DemonF 2/4
+OK direction DemonF 2/5
+OK direction DemonF 2/6
+OK direction DemonF 2/7
+OK direction DemonF 3/0
+OK direction DemonF 3/1
+OK direction DemonF 3/2
+OK direction DemonF 3/3
+OK direction DemonF 3/4
+OK direction DemonF 3/5
+OK direction DemonF 3/6
+OK direction DemonF 3/7
+OK direction DemonF 4/0
+OK direction DemonF 4/1
+OK direction DemonF 4/2
+OK direction DemonF 4/3
+OK direction DemonF 4/4
+OK direction DemonF 4/5
+OK direction DemonF 4/6
+OK direction DemonF 4/7
+OK direction DemonF 5/0
+OK direction DemonF 5/1
+OK direction DemonF 5/2
+OK direction DemonF 5/3
+OK direction DemonF 5/4
+OK direction DemonF 5/5
+OK direction DemonF 5/6
+OK direction DemonF 5/7
+OK direction DemonF 6/0
+OK direction DemonF 6/1
+OK direction DemonF 6/2
+OK direction DemonF 6/3
+OK direction DemonF 6/4
+OK direction DemonF 6/5
+OK direction DemonF 6/6
+OK direction DemonF 6/7
+OK direction DemonF 7/0
+OK direction DemonF 7/1
+OK direction DemonF 7/2
+OK direction DemonF 7/3
+OK direction DemonF 7/4
+OK direction DemonF 7/5
+OK direction DemonF 7/6
+OK direction DemonF 7/7
+OK direction DemonF 8/0
+OK direction DemonF 8/1
+OK direction DemonF 8/2
+OK direction DemonF 8/3
+OK direction DemonF 8/4
+OK direction DemonF 8/5
+OK direction DemonF 8/6
+OK direction DemonF 8/7
+OK direction DemonF 9/0
+OK direction DemonF 9/1
+OK direction DemonF 9/2
+OK direction DemonF 9/3
+OK direction DemonF 9/4
+OK direction DemonF 9/5
+OK direction DemonF 9/6
+OK direction DemonF 9/7
+OK direction Stag 1/0
+OK direction Stag 1/1
+OK direction Stag 1/2
+OK direction Stag 1/3
+OK direction Stag 1/4
+OK direction Stag 1/5
+OK direction Stag 1/6
+OK direction Stag 1/7
+OK direction Stag 2/0
+OK direction Stag 2/1
+OK direction Stag 2/2
+OK direction Stag 2/3
+OK direction Stag 2/4
+OK direction Stag 2/5
+OK direction Stag 2/6
+OK direction Stag 2/7
+OK direction Stag 3/0
+OK direction Stag 3/1
+OK direction Stag 3/2
+OK direction Stag 3/3
+OK direction Stag 3/4
+OK direction Stag 3/5
+OK direction Stag 3/6
+OK direction Stag 3/7
+OK direction Stag 4/0
+OK direction Stag 4/1
+OK direction Stag 4/2
+OK direction Stag 4/3
+OK direction Stag 4/4
+OK direction Stag 4/5
+OK direction Stag 4/6
+OK direction Stag 4/7
+OK direction Stag 5/0
+OK direction Stag 5/1
+OK direction Stag 5/2
+OK direction Stag 5/3
+OK direction Stag 5/4
+OK direction Stag 5/5
+OK direction Stag 5/6
+OK direction Stag 5/7
+OK direction Stag 6/0
+OK direction Stag 6/1
+OK direction Stag 6/2
+OK direction Stag 6/3
+OK direction Stag 6/4
+OK direction Stag 6/5
+OK direction Stag 6/6
+OK direction Stag 6/7
+OK direction Stag 7/0
+OK direction Stag 7/1
+OK direction Stag 7/2
+OK direction Stag 7/3
+OK direction Stag 7/4
+OK direction Stag 7/5
+OK direction Stag 7/6
+OK direction Stag 7/7
+OK direction Stag 8/0
+OK direction Stag 8/1
+OK direction Stag 8/2
+OK direction Stag 8/3
+OK direction Stag 8/4
+OK direction Stag 8/5
+OK direction Stag 8/6
+OK direction Stag 8/7
+OK direction Stag 9/0
+OK direction Stag 9/1
+OK direction Stag 9/2
+OK direction Stag 9/3
+OK direction Stag 9/4
+OK direction Stag 9/5
+OK direction Stag 9/6
+OK direction Stag 9/7
+OK direction StagF 1/0
+OK direction StagF 1/1
+OK direction StagF 1/2
+OK direction StagF 1/3
+OK direction StagF 1/4
+OK direction StagF 1/5
+OK direction StagF 1/6
+OK direction StagF 1/7
+OK direction StagF 2/0
+OK direction StagF 2/1
+OK direction StagF 2/2
+OK direction StagF 2/3
+OK direction StagF 2/4
+OK direction StagF 2/5
+OK direction StagF 2/6
+OK direction StagF 2/7
+OK direction StagF 3/0
+OK direction StagF 3/1
+OK direction StagF 3/2
+OK direction StagF 3/3
+OK direction StagF 3/4
+OK direction StagF 3/5
+OK direction StagF 3/6
+OK direction StagF 3/7
+OK direction StagF 4/0
+OK direction StagF 4/1
+OK direction StagF 4/2
+OK direction StagF 4/3
+OK direction StagF 4/4
+OK direction StagF 4/5
+OK direction StagF 4/6
+OK direction StagF 4/7
+OK direction StagF 5/0
+OK direction StagF 5/1
+OK direction StagF 5/2
+OK direction StagF 5/3
+OK direction StagF 5/4
+OK direction StagF 5/5
+OK direction StagF 5/6
+OK direction StagF 5/7
+OK direction StagF 6/0
+OK direction StagF 6/1
+OK direction StagF 6/2
+OK direction StagF 6/3
+OK direction StagF 6/4
+OK direction StagF 6/5
+OK direction StagF 6/6
+OK direction StagF 6/7
+OK direction StagF 7/0
+OK direction StagF 7/1
+OK direction StagF 7/2
+OK direction StagF 7/3
+OK direction StagF 7/4
+OK direction StagF 7/5
+OK direction StagF 7/6
+OK direction StagF 7/7
+OK direction StagF 8/0
+OK direction StagF 8/1
+OK direction StagF 8/2
+OK direction StagF 8/3
+OK direction StagF 8/4
+OK direction StagF 8/5
+OK direction StagF 8/6
+OK direction StagF 8/7
+OK direction StagF 9/0
+OK direction StagF 9/1
+OK direction StagF 9/2
+OK direction StagF 9/3
+OK direction StagF 9/4
+OK direction StagF 9/5
+OK direction StagF 9/6
+OK direction StagF 9/7
+OK direction Shark 1/0
+OK direction Shark 1/1
+OK direction Shark 1/2
+OK direction Shark 1/3
+OK direction Shark 1/4
+OK direction Shark 1/5
+OK direction Shark 1/6
+OK direction Shark 1/7
+OK direction Shark 2/0
+OK direction Shark 2/1
+OK direction Shark 2/2
+OK direction Shark 2/3
+OK direction Shark 2/4
+OK direction Shark 2/5
+OK direction Shark 2/6
+OK direction Shark 2/7
+OK direction Shark 3/0
+OK direction Shark 3/1
+OK direction Shark 3/2
+OK direction Shark 3/3
+OK direction Shark 3/4
+OK direction Shark 3/5
+OK direction Shark 3/6
+OK direction Shark 3/7
+OK direction Shark 4/0
+OK direction Shark 4/1
+OK direction Shark 4/2
+OK direction Shark 4/3
+OK direction Shark 4/4
+OK direction Shark 4/5
+OK direction Shark 4/6
+OK direction Shark 4/7
+OK direction Shark 5/0
+OK direction Shark 5/1
+OK direction Shark 5/2
+OK direction Shark 5/3
+OK direction Shark 5/4
+OK direction Shark 5/5
+OK direction Shark 5/6
+OK direction Shark 5/7
+OK direction Shark 6/0
+OK direction Shark 6/1
+OK direction Shark 6/2
+OK direction Shark 6/3
+OK direction Shark 6/4
+OK direction Shark 6/5
+OK direction Shark 6/6
+OK direction Shark 6/7
+OK direction Shark 7/0
+OK direction Shark 7/1
+OK direction Shark 7/2
+OK direction Shark 7/3
+OK direction Shark 7/4
+OK direction Shark 7/5
+OK direction Shark 7/6
+OK direction Shark 7/7
+OK direction Shark 8/0
+OK direction Shark 8/1
+OK direction Shark 8/2
+OK direction Shark 8/3
+OK direction Shark 8/4
+OK direction Shark 8/5
+OK direction Shark 8/6
+OK direction Shark 8/7
+OK direction Shark 9/0
+OK direction Shark 9/1
+OK direction Shark 9/2
+OK direction Shark 9/3
+OK direction Shark 9/4
+OK direction Shark 9/5
+OK direction Shark 9/6
+OK direction Shark 9/7
+OK direction SharkF 1/0
+OK direction SharkF 1/1
+OK direction SharkF 1/2
+OK direction SharkF 1/3
+OK direction SharkF 1/4
+OK direction SharkF 1/5
+OK direction SharkF 1/6
+OK direction SharkF 1/7
+OK direction SharkF 2/0
+OK direction SharkF 2/1
+OK direction SharkF 2/2
+OK direction SharkF 2/3
+OK direction SharkF 2/4
+OK direction SharkF 2/5
+OK direction SharkF 2/6
+OK direction SharkF 2/7
+OK direction SharkF 3/0
+OK direction SharkF 3/1
+OK direction SharkF 3/2
+OK direction SharkF 3/3
+OK direction SharkF 3/4
+OK direction SharkF 3/5
+OK direction SharkF 3/6
+OK direction SharkF 3/7
+OK direction SharkF 4/0
+OK direction SharkF 4/1
+OK direction SharkF 4/2
+OK direction SharkF 4/3
+OK direction SharkF 4/4
+OK direction SharkF 4/5
+OK direction SharkF 4/6
+OK direction SharkF 4/7
+OK direction SharkF 5/0
+OK direction SharkF 5/1
+OK direction SharkF 5/2
+OK direction SharkF 5/3
+OK direction SharkF 5/4
+OK direction SharkF 5/5
+OK direction SharkF 5/6
+OK direction SharkF 5/7
+OK direction SharkF 6/0
+OK direction SharkF 6/1
+OK direction SharkF 6/2
+OK direction SharkF 6/3
+OK direction SharkF 6/4
+OK direction SharkF 6/5
+OK direction SharkF 6/6
+OK direction SharkF 6/7
+OK direction SharkF 7/0
+OK direction SharkF 7/1
+OK direction SharkF 7/2
+OK direction SharkF 7/3
+OK direction SharkF 7/4
+OK direction SharkF 7/5
+OK direction SharkF 7/6
+OK direction SharkF 7/7
+OK direction SharkF 8/0
+OK direction SharkF 8/1
+OK direction SharkF 8/2
+OK direction SharkF 8/3
+OK direction SharkF 8/4
+OK direction SharkF 8/5
+OK direction SharkF 8/6
+OK direction SharkF 8/7
+OK direction SharkF 9/0
+OK direction SharkF 9/1
+OK direction SharkF 9/2
+OK direction SharkF 9/3
+OK direction SharkF 9/4
+OK direction SharkF 9/5
+OK direction SharkF 9/6
+OK direction SharkF 9/7
+OK direction Aether 1/0
+OK direction Aether 1/1
+OK direction Aether 1/2
+OK direction Aether 1/3
+OK direction Aether 1/4
+OK direction Aether 1/5
+OK direction Aether 1/6
+OK direction Aether 1/7
+OK direction Aether 2/0
+OK direction Aether 2/1
+OK direction Aether 2/2
+OK direction Aether 2/3
+OK direction Aether 2/4
+OK direction Aether 2/5
+OK direction Aether 2/6
+OK direction Aether 2/7
+OK direction Aether 3/0
+OK direction Aether 3/1
+OK direction Aether 3/2
+OK direction Aether 3/3
+OK direction Aether 3/4
+OK direction Aether 3/5
+OK direction Aether 3/6
+OK direction Aether 3/7
+OK direction Aether 4/0
+OK direction Aether 4/1
+OK direction Aether 4/2
+OK direction Aether 4/3
+OK direction Aether 4/4
+OK direction Aether 4/5
+OK direction Aether 4/6
+OK direction Aether 4/7
+OK direction Aether 5/0
+OK direction Aether 5/1
+OK direction Aether 5/2
+OK direction Aether 5/3
+OK direction Aether 5/4
+OK direction Aether 5/5
+OK direction Aether 5/6
+OK direction Aether 5/7
+OK direction Aether 6/0
+OK direction Aether 6/1
+OK direction Aether 6/2
+OK direction Aether 6/3
+OK direction Aether 6/4
+OK direction Aether 6/5
+OK direction Aether 6/6
+OK direction Aether 6/7
+OK direction Aether 7/0
+OK direction Aether 7/1
+OK direction Aether 7/2
+OK direction Aether 7/3
+OK direction Aether 7/4
+OK direction Aether 7/5
+OK direction Aether 7/6
+OK direction Aether 7/7
+OK direction Aether 8/0
+OK direction Aether 8/1
+OK direction Aether 8/2
+OK direction Aether 8/3
+OK direction Aether 8/4
+OK direction Aether 8/5
+OK direction Aether 8/6
+OK direction Aether 8/7
+OK direction Aether 9/0
+OK direction Aether 9/1
+OK direction Aether 9/2
+OK direction Aether 9/3
+OK direction Aether 9/4
+OK direction Aether 9/5
+OK direction Aether 9/6
+OK direction Aether 9/7
+OK direction AetherF 1/0
+OK direction AetherF 1/1
+OK direction AetherF 1/2
+OK direction AetherF 1/3
+OK direction AetherF 1/4
+OK direction AetherF 1/5
+OK direction AetherF 1/6
+OK direction AetherF 1/7
+OK direction AetherF 2/0
+OK direction AetherF 2/1
+OK direction AetherF 2/2
+OK direction AetherF 2/3
+OK direction AetherF 2/4
+OK direction AetherF 2/5
+OK direction AetherF 2/6
+OK direction AetherF 2/7
+OK direction AetherF 3/0
+OK direction AetherF 3/1
+OK direction AetherF 3/2
+OK direction AetherF 3/3
+OK direction AetherF 3/4
+OK direction AetherF 3/5
+OK direction AetherF 3/6
+OK direction AetherF 3/7
+OK direction AetherF 4/0
+OK direction AetherF 4/1
+OK direction AetherF 4/2
+OK direction AetherF 4/3
+OK direction AetherF 4/4
+OK direction AetherF 4/5
+OK direction AetherF 4/6
+OK direction AetherF 4/7
+OK direction AetherF 5/0
+OK direction AetherF 5/1
+OK direction AetherF 5/2
+OK direction AetherF 5/3
+OK direction AetherF 5/4
+OK direction AetherF 5/5
+OK direction AetherF 5/6
+OK direction AetherF 5/7
+OK direction AetherF 6/0
+OK direction AetherF 6/1
+OK direction AetherF 6/2
+OK direction AetherF 6/3
+OK direction AetherF 6/4
+OK direction AetherF 6/5
+OK direction AetherF 6/6
+OK direction AetherF 6/7
+OK direction AetherF 7/0
+OK direction AetherF 7/1
+OK direction AetherF 7/2
+OK direction AetherF 7/3
+OK direction AetherF 7/4
+OK direction AetherF 7/5
+OK direction AetherF 7/6
+OK direction AetherF 7/7
+OK direction AetherF 8/0
+OK direction AetherF 8/1
+OK direction AetherF 8/2
+OK direction AetherF 8/3
+OK direction AetherF 8/4
+OK direction AetherF 8/5
+OK direction AetherF 8/6
+OK direction AetherF 8/7
+OK direction AetherF 9/0
+OK direction AetherF 9/1
+OK direction AetherF 9/2
+OK direction AetherF 9/3
+OK direction AetherF 9/4
+OK direction AetherF 9/5
+OK direction AetherF 9/6
+OK direction AetherF 9/7
+OK fly aims at decoy
+OK fly retargets hero
+OK cancel before placement
+OK E cannot fly
+OK first set in flight
+OK restart clears demo
+OK H3 scale retained Goblin
+OK H3 scale retained GoblinF
+OK goblin torso height Rogue
+OK Q interval Rogue
+OK still locked Rogue
+OK ready on time Rogue
+OK goblin torso height RogueF
+OK Q interval RogueF
+OK still locked RogueF
+OK ready on time RogueF
+OK goblin torso height Undead
+OK Q interval Undead
+OK still locked Undead
+OK ready on time Undead
+OK goblin torso height UndeadF
+OK Q interval UndeadF
+OK still locked UndeadF
+OK ready on time UndeadF
+OK goblin torso height Elf
+OK Q interval Elf
+OK still locked Elf
+OK ready on time Elf
+OK goblin torso height ElfF
+OK Q interval ElfF
+OK still locked ElfF
+OK ready on time ElfF
+OK goblin torso height Orc
+OK Q interval Orc
+OK still locked Orc
+OK ready on time Orc
+OK goblin torso height OrcF
+OK Q interval OrcF
+OK still locked OrcF
+OK ready on time OrcF
+OK goblin torso height Goblin
+OK Q interval Goblin
+OK still locked Goblin
+OK ready on time Goblin
+OK goblin torso height GoblinF
+OK Q interval GoblinF
+OK still locked GoblinF
+OK ready on time GoblinF
+OK goblin torso height Tauren
+OK Q interval Tauren
+OK still locked Tauren
+OK ready on time Tauren
+OK goblin torso height TaurenF
+OK Q interval TaurenF
+OK still locked TaurenF
+OK ready on time TaurenF
+OK goblin torso height Troll
+OK Q interval Troll
+OK still locked Troll
+OK ready on time Troll
+OK goblin torso height TrollF
+OK Q interval TrollF
+OK still locked TrollF
+OK ready on time TrollF
+OK goblin torso height Demon
+OK Q interval Demon
+OK goblin torso height DemonF
+OK Q interval DemonF
+OK goblin torso height Stag
+OK Q interval Stag
+OK still locked Stag
+OK ready on time Stag
+OK goblin torso height StagF
+OK Q interval StagF
+OK still locked StagF
+OK ready on time StagF
+OK goblin torso height Shark
+OK Q interval Shark
+OK still locked Shark
+OK ready on time Shark
+OK goblin torso height SharkF
+OK Q interval SharkF
+OK still locked SharkF
+OK ready on time SharkF
+OK goblin torso height Aether
+OK Q interval Aether
+OK goblin torso height AetherF
+OK Q interval AetherF
+OK Shark bite 2.26
+OK Shark bite 2.59
+OK Shark bite 2.60
+OK Shark bite 2.61
+OK SharkF bite 2.26
+OK SharkF bite 2.59
+OK SharkF bite 2.60
+OK SharkF bite 2.61
+OK plain stone and original cadence
+OK extraction does not equip
+OK item FX only 1
+OK item FX only 2
+OK item FX only 3
+OK item FX only 4
+OK item FX only 5
+OK item FX only 6
+OK item FX only 7
+OK item FX only 8
+OK item FX only 9
+OK throw snapshots survive inventory changes
+OK restore equipped trail
+OK moon skill independent of item FX
+OK enemy unaffected
+OK restart returns to plain stone
+OK B isolates number keys and clocks
+OK range carries recipe
+OK real cast and collision retain launch recipe
+OK mixing pauses all status time
+OK return to live encounter
+OK IT-002 adds burn
+OK IT-001 combines independently of form
+OK R clears items
+OK item mask 0
+OK one priority reaction 0
+OK same timestamp lock 0
+OK no proc recursion 0
+OK item mask 1
+OK one priority reaction 1
+OK same timestamp lock 1
+OK no proc recursion 1
+OK item mask 2
+OK one priority reaction 2
+OK same timestamp lock 2
+OK no proc recursion 2
+OK item mask 3
+OK one priority reaction 3
+OK same timestamp lock 3
+OK no proc recursion 3
+OK item mask 4
+OK one priority reaction 4
+OK same timestamp lock 4
+OK no proc recursion 4
+OK item mask 5
+OK one priority reaction 5
+OK same timestamp lock 5
+OK no proc recursion 5
+OK item mask 6
+OK one priority reaction 6
+OK same timestamp lock 6
+OK no proc recursion 6
+OK item mask 7
+OK one priority reaction 7
+OK same timestamp lock 7
+OK no proc recursion 7
+OK item mask 8
+OK one priority reaction 8
+OK same timestamp lock 8
+OK no proc recursion 8
+OK item mask 9
+OK one priority reaction 9
+OK same timestamp lock 9
+OK no proc recursion 9
+OK item mask 10
+OK one priority reaction 10
+OK same timestamp lock 10
+OK no proc recursion 10
+OK item mask 11
+OK one priority reaction 11
+OK same timestamp lock 11
+OK no proc recursion 11
+OK item mask 12
+OK one priority reaction 12
+OK same timestamp lock 12
+OK no proc recursion 12
+OK item mask 13
+OK one priority reaction 13
+OK same timestamp lock 13
+OK no proc recursion 13
+OK item mask 14
+OK one priority reaction 14
+OK same timestamp lock 14
+OK no proc recursion 14
+OK item mask 15
+OK one priority reaction 15
+OK same timestamp lock 15
+OK no proc recursion 15
+OK item mask 16
+OK one priority reaction 16
+OK same timestamp lock 16
+OK no proc recursion 16
+OK item mask 17
+OK one priority reaction 17
+OK same timestamp lock 17
+OK no proc recursion 17
+OK item mask 18
+OK one priority reaction 18
+OK same timestamp lock 18
+OK no proc recursion 18
+OK item mask 19
+OK one priority reaction 19
+OK same timestamp lock 19
+OK no proc recursion 19
+OK item mask 20
+OK one priority reaction 20
+OK same timestamp lock 20
+OK no proc recursion 20
+OK item mask 21
+OK one priority reaction 21
+OK same timestamp lock 21
+OK no proc recursion 21
+OK item mask 22
+OK one priority reaction 22
+OK same timestamp lock 22
+OK no proc recursion 22
+OK item mask 23
+OK one priority reaction 23
+OK same timestamp lock 23
+OK no proc recursion 23
+OK item mask 24
+OK one priority reaction 24
+OK same timestamp lock 24
+OK no proc recursion 24
+OK item mask 25
+OK one priority reaction 25
+OK same timestamp lock 25
+OK no proc recursion 25
+OK item mask 26
+OK one priority reaction 26
+OK same timestamp lock 26
+OK no proc recursion 26
+OK item mask 27
+OK one priority reaction 27
+OK same timestamp lock 27
+OK no proc recursion 27
+OK item mask 28
+OK one priority reaction 28
+OK same timestamp lock 28
+OK no proc recursion 28
+OK item mask 29
+OK one priority reaction 29
+OK same timestamp lock 29
+OK no proc recursion 29
+OK item mask 30
+OK one priority reaction 30
+OK same timestamp lock 30
+OK no proc recursion 30
+OK item mask 31
+OK one priority reaction 31
+OK same timestamp lock 31
+OK no proc recursion 31
+OK RX01 consumes chill
+OK RX02 two neighbors
+OK RX07 root
+OK root expires
+OK RX08 spends curse
+OK blast transfers 4
+OK blast transfers 5
+OK blast transfers 6
+OK blast transfers 7
+OK coexist without proc 8
+OK coexist without proc 9
+OK symmetric fire-ice [1, 2]
+OK reaction shared lock
+OK reaction rearmed
+OK symmetric fire-ice [2, 1]
+OK reaction shared lock
+OK reaction rearmed
+OK final fire tick 30
+OK final poison tick 30
+OK final fire tick 60
+OK final poison tick 60
+OK final fire tick 120
+OK final poison tick 120
+OK refresh preserves tick
+OK movement per enemy
+OK curse only boosts following stone
+OK poison cap and ICD
+OK blast radius and cooldown
+OK blast rearmed
+OK spores retain dose without neighbors
+OK DoT credits exactly one kill
+OK lethal impact skips reaction
+OK no inheritance by skill or hostile
+OK F7 keeps selection
+OK veteran full HP at spawn
+OK veteran swarm
+OK classic restored
+OK primary pair blocks competing blast transfer
+OK rejected hit cannot proc
+OK poison minimum interval
+OK independent dose expiry
+OK poison total over two staggered doses
+OK seeded ordinary poison 406/2000
+OK flying enemy status FX
+OK F6 preserves status timeline
+H4_TESTS 0
+H3_TESTS 0
+ENGINE003_TESTS 0
+ENGINE002_TESTS 0
