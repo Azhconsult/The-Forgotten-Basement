@@ -39,9 +39,9 @@ jobs:
           node docs/development/h5-review/bank-check.cjs godot4/out/H6-Bank.html
           url="file://$PWD/godot4/out/H6-Bank.html"
           mkdir proof
-          google-chrome --headless --disable-gpu --window-size=1360,980 --screenshot="$PWD/proof/desktop.png" --dump-dom "$url" > "$RUNNER_TEMP/bank-dom.html"
+          google-chrome --headless --disable-gpu --virtual-time-budget=4000 --run-all-compositor-stages-before-draw --window-size=1360,980 --screenshot="$PWD/proof/desktop.png" --dump-dom "$url" > "$RUNNER_TEMP/bank-dom.html"
           grep -q 'Найдено 18' "$RUNNER_TEMP/bank-dom.html"
-          google-chrome --headless --disable-gpu --window-size=430,930 --screenshot="$PWD/proof/mobile.png" "$url"
+          google-chrome --headless --disable-gpu --virtual-time-budget=4000 --run-all-compositor-stages-before-draw --window-size=430,930 --screenshot="$PWD/proof/mobile.png" "$url"
           cp godot4/out/H6-Bank.html proof/
       - uses: actions/upload-artifact@v4
         with:
