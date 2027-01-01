@@ -59,6 +59,8 @@ func travel(obj):
 		return
 	var id=w.area
 	keys.press(w,KEY_F)
+	if w.pages=="trade": keys.press(w,KEY_ENTER)
+	if w.pages=="trade": keys.press(w,KEY_ESCAPE)
 	await physics_frame
 	if obj.key=="gather":
 		for i in 55: w.gather(dt)

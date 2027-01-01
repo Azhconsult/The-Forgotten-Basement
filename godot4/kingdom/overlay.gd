@@ -1,5 +1,6 @@
 extends RefCounted
 const A=preload("res://kingdom/atlas.gd")
+const Counter=preload("res://kingdom/counter.gd")
 const Ledger=preload("res://kingdom/ledger.gd")
 const Signs=preload("res://kingdom/signs.gd")
 const S=Vector2(40,30.2)
@@ -29,33 +30,42 @@ static func paint(w,c):
 	for obj in zone.things:
 		if obj.sprite and not obj.sprite.visible: continue
 		var p=c.scene.CENTER+obj.p*S-w.pan
+		if obj==near or obj.key in ["garden","prison"] or obj.dest==11: continue
 		if p.x<0 or p.x>960 or p.y<55 or p.y>510: continue
-		if obj==near:
-			var title="F   "+obj.label
-			var width=ThemeDB.fallback_font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+24
-			var x=clampf(p.x,width/2+8,952-width/2)
-			var y=maxf(83,p.y-82)
-			if w.signal_time>0 and y<149: y=151
-			c.draw_rect(Rect2(x-width/2,y-19,width,26),Color("211522ee"))
-			c.label_at(title,x,y,15,c.GOLD)
-		elif obj.key in ["door","prison","garden","mentor","lesson","farmer","miner","guard","gardener","family","satchel","scout","miller","ratmir","lea","cargo","bench","test","forge","smith","herbs","buy","bombshop","sell"] or obj.p.distance_to(w.at())<4:
+		if obj.key in ["door","mentor","lesson","farmer","miner","guard","gardener","family","satchel","scout","miller","ratmir","lea","cargo","bench","test","forge","smith","herbs","buy","bombshop","sell"] or obj.p.distance_to(w.at())<4:
 			c.label_at(obj.label,clampf(p.x,96,864),p.y+20,12,c.IVORY)
+	if near and not w.harvest:
+		var action=near.label
+		if near.key=="garden":
+			action="Защёлка поднята  •  Сады недоступны" if d.quest.has("latch") else "Сады  •  снять цепь" if d.quest.has("gardener") else "Сады  •  осмотреть замок"
+		elif near.key=="door": action="Войти  •  "+near.label
+		var title="F    "+action
+		var width=ThemeDB.fallback_font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+32
+		var y=423 if w.screen(w.hero.position).y<385 else 159
+		c.panel(480-width*.5,y,width,32)
+		c.label_at(title,480,y+21,15,c.GOLD)
 	if w.harvest:
 		var p=w.screen(w.hero.position)
 		var a=w.screen(zone.place(w.harvest.p))
 		var t=1.-w.pick_time/.85
 		var tip=p+Vector2(9,-23)
 		var head=tip+Vector2(32,-13).rotated(sin(t*PI*4)*1.1)
-		c.draw_line(tip,head,Color("99582a"),5,true)
-		var blade=(tip-head).orthogonal().normalized()*12
-		c.draw_line(head-blade,head+blade,Color("eae4cf"),6,true)
+		if w.harvest.slot==0 and "pick" in d.tools:
+			var side=-1 if sin(w.bearing)<0 else 1
+			c.draw_set_transform(p+Vector2(9*side,-23),side*(.4+sin(t*PI*4)*1.1),Vector2(side,1))
+			Counter.icon(c,"pick",Rect2(-9,-42,49,49))
+			c.draw_set_transform(Vector2.ZERO)
+		else:
+			c.draw_line(tip,head,Color("99582a"),5,true)
+			var blade=(tip-head).orthogonal().normalized()*12
+			c.draw_line(head-blade,head+blade,Color("eae4cf"),6,true)
 		c.draw_circle(a.lerp(p,t)-Vector2(0,sin(PI*t)*47),6,c.GOLD)
 		c.draw_line(p-Vector2(26,65),p+Vector2(-26+52*t,-65),MINT,4.)
 	c.panel(405,10,290,44)
 	c.label_at(A.title(w.area),550,30,16,c.GOLD)
 	c.label_at("Свободный путь" if w.combat_allowed() else "Безопасная зона",550,46,11,MINT)
 	c.panel(705,10,244,44)
-	c.label_at("M  Карта     J  Задания     N  Вещи",827,37,13)
+	c.label_at("M Карта   J Журнал   N Вещи   R Рецепты",827,37,11)
 	if w.show_fps: c.label_at("%d FPS  ·  %.2f мс  ·  %.0f МБ"%[Engine.get_frames_per_second(),w.frame_ms,OS.get_static_memory_usage()/1048576.],830,75,13)
 	if w.message_time>0:
 		banner(c,w.message,464,c.GOLD)
@@ -72,6 +82,10 @@ static func paint(w,c):
 	if not w.pages: return
 	c.draw_rect(Rect2(0,0,960,540),Color("120f1cc2"))
 	c.panel(55,28,850,483)
+	if w.pages in ["trade","recipes"]:
+		Counter.draw(w,c)
+		c.label_at("Esc   Назад",480,495,12)
+		return
 	c.label_at({"bag":"Снаряжение","log":"Задания","map":"Златоземье","pause":"Пауза"}[w.pages],480,68,24,c.GOLD)
 	match w.pages:
 		"pause":

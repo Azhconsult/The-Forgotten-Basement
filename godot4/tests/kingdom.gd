@@ -94,6 +94,8 @@ func goto_key(key):
 			w.hero.position=w.district.place(obj.p)
 			w.last_ground=obj.p
 			press(KEY_F)
+			if w.pages=="trade": press(KEY_ENTER)
+			if w.pages=="trade": press(KEY_ESCAPE)
 			return
 	expect(false,"missing "+key)
 

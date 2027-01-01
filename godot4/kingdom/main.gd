@@ -23,7 +23,7 @@ func surface():
 	run=false
 
 func descend():
-	if not record.data.open_prison: return
+	if run or not record.data.open_prison: return
 	level.checkpoint()
 	level.free()
 	level=Room.instantiate()
@@ -47,6 +47,7 @@ func _process(_dt):
 	if run: bank()
 
 func leave():
+	if not run: return
 	bank()
 	level.free()
 	record.data.area=3

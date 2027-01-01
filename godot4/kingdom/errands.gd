@@ -38,6 +38,9 @@ static func talk(d,id):
 		d.journal.append(job[4])
 		return job[4]+"  Записано в журнал."
 	d.coins+=1
+	if id=="drill" and "wrench" not in d.learned:
+		d.learned.append("wrench")
+		return job[4]+"  +1 монета. Изучен гаечный ключ • R"
 	return job[4]+"  +1 монета"
 
 static func inspect_obj(q,key):

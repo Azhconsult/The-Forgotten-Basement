@@ -51,14 +51,7 @@ static func draw(w,c):
 					for j in 4:
 						c.draw_line(tip+Vector2(0,4*j),tip+Vector2((5+stage*2)*(1 if j%2 else -1),4*j-6),tint,2.7,true)
 			"garden":
-				if not q.has("latch"):
-					for side in [-1,1]:
-						for k in 13:
-							var link=p+Vector2((k-6)*9,side*(k-6)*4-63)
-							c.draw_arc(link,5,0,TAU,12,Color("36212f"),4,true)
-							c.draw_arc(link,5,0,TAU,12,AMBER,1.4,true)
-				else:
-					for k in 10: c.draw_circle(p+Vector2(sin(k*12.)*23,-25-fposmod(t*19+k*6,63)),2,MINT)
+				if w.at().y>=o.p.y-.65: w.district.Entrances.hardware(c,p,q.has("latch"),t)
 			"forge","smith","bench","miner":
 				for i in 5:
 					var v=fposmod(t*1.35+i*.09,1.)

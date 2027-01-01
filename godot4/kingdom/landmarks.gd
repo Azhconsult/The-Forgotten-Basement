@@ -67,6 +67,7 @@ static func gear(z,p,width):
 
 static func refresh(z):
 	var q=z.w.record.data.quest
+	if z.area==4 and z.threshold: z.threshold.set_shader_parameter("state",int(q.has("latch")))
 	if z.area==7 and q.has("mill") and not z.miller:
 		var state=z.rng.state
 		z.miller=z.interact("miller","Мельник",Vector2(-10,17),5)

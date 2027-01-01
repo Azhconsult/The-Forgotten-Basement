@@ -21,7 +21,7 @@ func migration():
 		var j=Journal.new()
 		j.path="user://h8-migrate-%d.test"%mask
 		var old=j.data.duplicate(true)
-		for k in ["engineering","open_prison","bombs"]: old.erase(k)
+		for k in ["engineering","open_prison","bombs","learned","tools","pick_progress"]: old.erase(k)
 		old.version=1
 		old.coins=21
 		old.parts=mask
@@ -40,14 +40,14 @@ func migration():
 		var file=FileAccess.open(j.path,FileAccess.WRITE)
 		file.store_var(old)
 		file.close()
-		check(j.read_save() and j.data.version==2,"read mask %d"%mask)
+		check(j.read_save() and j.data.version==3,"read mask %d"%mask)
 		for k in old:
 			if k in ["area","point","version"]: continue
 			check(j.data[k]==old[k],"migration %d %s"%[mask,k])
 		check(j.data.open_prison==bool(mask&5),"legacy passage")
 		check(j.data.area!=11 or j.data.open_prison,"safe location")
 		check(FileAccess.file_exists(j.path+".v1"),"retained H7")
-		check(j.save(),"rewrite v2")
+		check(j.save(),"rewrite v3")
 		j.data.coins=22
 		check(j.save(),"rotate")
 		file=FileAccess.open(j.path,FileAccess.WRITE)
@@ -94,6 +94,8 @@ func use(key):
 			w.last_ground=o.p
 			check(w.nearest()==o,"available "+key)
 			keys.press(w,KEY_F)
+			if w.pages=="trade": keys.press(w,KEY_ENTER)
+			if w.pages=="trade": keys.press(w,KEY_ESCAPE)
 			return
 	check(false,"missing "+key)
 
@@ -198,5 +200,6 @@ func run(tree):
 	copy.path=r.path
 	check(copy.read_save() and copy.data.quest==d.quest and copy.data.quest.has("latch") and copy.data.bombs==1 and copy.data.wear==7 and not copy.data.open_prison,"reload")
 	print("H8_TESTS ",errors," checks=",checks)
+	errors+=load("res://tests/polish.gd").new().run(w,keys)
 	host.free()
 	return errors

@@ -72,4 +72,4 @@ static func inventory(w,c):
 	c.label_at("Форма пока недоступна",693,389,13,MUTED)
 	var part="Резонатор установлен" if d.parts&1 else ("Резонатор в сумке" if d.quest.has("coil") else "Резонатор • списанный бур на кряже")
 	c.label_at(part+"     /     B   Бомба рядом с врагом",480,438,14,MINT)
-	c.label_at("↑  ↓   Выбор     Enter   Надеть или снять",480,469,14,c.GOLD)
+	c.label_at("↑  ↓   Выбор     Enter   Надеть или снять     R   Рецепты и инструменты",480,469,14,c.GOLD)

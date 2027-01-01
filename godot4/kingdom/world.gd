@@ -1,4 +1,7 @@
 extends "res://src/room.gd"
+const Recipes=preload("res://kingdom/recipes.gd")
+var site=""
+var offers=[]
 const Atlas=preload("res://kingdom/atlas.gd")
 const District=preload("res://kingdom/district.gd")
 const Encounter=preload("res://kingdom/encounter.gd")
@@ -129,8 +132,10 @@ func checkpoint():
 	record.data.point=last_ground
 	record.data.hp=hero.hp
 	record.data.hero=hero.rig.kind
-	if not record.save(): say("Не удалось записать профиль")
+	var saved=record.save()
+	if not saved: say("Не удалось записать профиль")
 	autosave=0.
+	return saved
 
 func _notification(what):
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and district: checkpoint()
@@ -144,7 +149,7 @@ func nearest():
 	for obj in district.things:
 		if obj.sprite and not obj.sprite.visible: continue
 		var d=obj.p.distance_to(at())
-		if d<distance:
+		if d<distance and district.reachable(at(),obj.p):
 			distance=d
 			best=obj
 	return best
@@ -174,7 +179,14 @@ func learn(bit):
 
 func use():
 	var obj=nearest()
-	if not obj or harvest!=null: return
+	if not obj or harvest!=null or pages: return
+	if obj.key in Recipes.SITES or obj.key in Recipes.TRADE:
+		site=obj.key
+		offers=Recipes.options(site)
+		selected=offers.find(site)
+		pages="trade"
+		dash_requested=false
+		return
 	match obj.key:
 		"door":
 			visit(obj.dest,null)
@@ -212,14 +224,31 @@ func gather(dt):
 	pick_time-=dt
 	preload("res://kingdom/gather.gd").pose(hero,pick_time,bearing)
 	if pick_time>0: return
-	record.data.bag[harvest.slot]+=1
+	var amount=Recipes.mine(record.data) if harvest.slot==0 else 1
+	record.data.bag[harvest.slot]+=amount
 	if harvest.slot!=2: record.data.work[0]+=1
 	record.data.nodes[harvest.id]=record.data.clock+95.
 	district.refresh(harvest)
-	say("+1  "+harvest.label)
+	say("+%d  "%amount+harvest.label)
 	harvest=null
 	learn(32)
 	checkpoint()
+
+func confirm_offer():
+	var obj=nearest()
+	var id=offers[selected]
+	if not obj or obj.key!=site or id not in Recipes.options(obj.key):
+		pages=""
+		return
+	if Recipes.reason(record.data,id): return
+	pages=""
+	var before=record.data.duplicate(true)
+	var result=record.interact(id,area)
+	if checkpoint():
+		say(result)
+	else:
+		record.data=before
+		say("Не удалось сохранить. Операция отменена.")
 
 func draw_world(c):
 	Overlay.paint(self,c)
@@ -272,6 +301,18 @@ func _unhandled_key_input(e):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		return
 	if k==KEY_F3: show_fps=not show_fps
+	if pages in ["trade","recipes"]:
+		if k in [KEY_UP,KEY_DOWN]:
+			selected=posmod(selected+(1 if k==KEY_DOWN else -1),offers.size())
+		elif k in [KEY_ENTER,KEY_KP_ENTER] and pages=="trade": confirm_offer()
+		elif k in [KEY_ESCAPE,KEY_R]: pages=""
+		return
+	if k==KEY_R:
+		offers=Recipes.BOOK.keys()
+		selected=0
+		pages="recipes"
+		dash_requested=false
+		return
 	if k in [KEY_M,KEY_N,KEY_J,KEY_P,KEY_ESCAPE]:
 		var next={KEY_N:"bag",KEY_M:"map",KEY_J:"log"}.get(k,"pause")
 		pages="" if next==pages or (k==KEY_ESCAPE and pages!="") else next

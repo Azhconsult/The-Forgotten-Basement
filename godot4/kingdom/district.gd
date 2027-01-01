@@ -26,6 +26,8 @@ var wheel
 var miller
 var box
 var rotor
+var threshold
+const Entrances=preload("res://kingdom/entrances.gd")
 
 func place(p:Vector2): return Vector3(p.x,0,p.y)
 func block(rect:Rect2,layer=8):
@@ -49,6 +51,23 @@ func clear(p,r=.4,roads_too=false):
 		for road in roads:
 			for i in range(1,road.size()):
 				if Geometry2D.get_closest_point_to_segment(p,road[i-1],road[i]).distance_to(p)<r+1.65: return false
+	return true
+
+# Clip the short interaction ray to solid footprints, including counter corners.
+func reachable(start:Vector2,target:Vector2):
+	var delta=target-start
+	for b in blocks:
+		var rect:Rect2=b[0]
+		if not rect.intersects(Rect2(start,delta).abs(),true): continue
+		var enter=0.
+		var leave=1.
+		for axis in 2:
+			if is_zero_approx(delta[axis]): continue
+			var a=(rect.position[axis]-start[axis])/delta[axis]
+			var z=(rect.end[axis]-start[axis])/delta[axis]
+			enter=maxf(enter,minf(a,z))
+			leave=minf(leave,maxf(a,z))
+		if enter<leave: return false
 	return true
 
 func stamp(key,index,p,width,solid=0.,depth=0.,layer=8):
@@ -92,7 +111,7 @@ func portal(id,p):
 	interact("door",Atlas.title(id),p,-1,id)
 	if area>=20: return
 	if id==11:
-		stamp("town",8,p+Vector2.UP*.55,6.,5.,3.,1)
+		threshold=Entrances.attach(stamp("town",8,p+Vector2.UP*.55,6.,5.,3.,1),true)
 	else:
 		var side=1 if p.x<=0 else -1
 		var post=p+Vector2(side*1.52,-.65)
@@ -143,8 +162,8 @@ func build(scene):
 		var base=pos+Vector2.UP*.65
 		match p[0]:
 			"well": stamp("edges" if area==3 else "grove",8 if area==3 else 6,base,3.8 if area==3 else 2.4,1.7,1.3)
-			"garden": stamp("grove",8,base,8,7,3,1)
-			"prison": stamp("town",8,base,7,6,3,1)
+			"garden": threshold=Entrances.attach(stamp("grove",8,base,8,7,3,1),false)
+			"prison": threshold=Entrances.attach(stamp("town",8,base,7,6,3,1),true)
 			"mill": stamp("grove",7,base,7,4,2)
 			"cache","watch": stamp("props",5 if p[0]=="cache" else 3,base,1.7)
 			"rune": stamp("grove",5,base,5,4,2)
@@ -211,6 +230,7 @@ func city():
 		stamp("grove",rng.randi()%2,p,4.2,1.,.75)
 	for i in 7:
 		var p=Vector2((i-3)*6,(-4 if i==3 else (2 if i%2 else -3)))
+		if i==2: p.y=-1.9
 		interact("hint",["Подмастерье","Меняла","Цветочница","Страж","Трактирщица","Полевод","Писарь"][i],p,i)
 	for p in [Vector2(4,6),Vector2(-5,-3),Vector2(11,4)]:
 		stamp("edges",6,p,3.2,1.8,.82)
@@ -240,9 +260,9 @@ func interior(i):
 		lights.append(position_lamp)
 	match i:
 		0:
-			interact("smith","Ученик • поножи жатвы",Vector2(4,0),0)
+			interact("smith","Ученик • ковка",Vector2(4,0),0)
 			interact("forge","Горн • плавка",Vector2(0,-3.81))
-			interact("bench","Верстак • наручи жатвы",Vector2(-6,2))
+			interact("bench","Верстак • сборка",Vector2(-6,2))
 			stamp("props",4,Vector2(-6,1.6),3.05,2.55,1.)
 			stamp("brass",4,Vector2(-6.48,.06),1.46)
 			stamp("props",3,Vector2(5,-1.62),2.12)
@@ -253,15 +273,15 @@ func interior(i):
 		1:
 			interact("buy","Руда • 2 монеты",Vector2(7,-3))
 			interact("sell","Продать камень",Vector2(-7,-3))
-			interact("bombshop","Бомба • 1 монета",Vector2(6,4))
+			interact("bombshop","Бомбы и чертёж",Vector2(6,4))
 		2:
 			interact("herbs","Продать травы",Vector2(7,-3))
 			for x in [-8,-6,-4]: stamp("edges",5,Vector2(x,3),2.)
 		3:
 			interact("hint","Сменный караул",Vector2(6,3),3)
 		4:
-			interact("hint","Извозчик",Vector2(4,3),5)
-			interact("hint","Горожанка",Vector2(-4,3),2)
+			interact("hint","Извозчик",Vector2(4,4),5)
+			interact("hint","Горожанка",Vector2(-4,4),2)
 		5: interact("cargo","Ведомость Павла",Vector2(0,-3.81))
 		6: interact("hint","Прихожанин",Vector2(5,2),6)
 
@@ -289,6 +309,7 @@ func landscape():
 
 func animate(dt,hero):
 	clock+=dt
+	if threshold: threshold.set_shader_parameter("phase",clock)
 	if wheel and w.record.data.quest.has("mill"): wheel.rotation.z-=dt*1.35
 	if rotor: rotor.rotation.z+=dt*.68
 	for o in residents:
