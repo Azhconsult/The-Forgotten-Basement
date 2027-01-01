@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALK exits beyond first 22 passive routes 22 species 26
+HEADLESS S3 median_ms=0.077 p95_ms=0.997 transition_ms=6.108 memory=176278129
+HEADLESS S4 median_ms=0.18 p95_ms=1.417 transition_ms=27.904 memory=179654373
+HEADLESS S5 median_ms=0.248 p95_ms=3.015 transition_ms=18.884 memory=180037109
+HEADLESS S10 median_ms=0.15 p95_ms=1.526 transition_ms=34.051 memory=178348527
+H8_TESTS 0 checks=739
+H7_TESTS 0 checks=1264 peak_bytes=186616121

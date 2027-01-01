@@ -1,0 +1,48 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+1532 chamber=1 seed flip=true hp=7.0 foes=4 time=0.0 items=[]
+1532 chamber=2 seed flip=true hp=7.0 foes=5 time=3.3 items=["IT-011"]
+1532 chamber=3 seed flip=true hp=7.0 foes=4 time=8.7 items=["IT-011", "LAB-POWDER"]
+1532 chamber=4 seed flip=true hp=7.0 foes=6 time=15.5 items=["IT-011", "LAB-POWDER", "IT-016"]
+1532 chamber=5 seed flip=true hp=6.0 foes=7 time=22.9 items=["IT-011", "LAB-POWDER", "IT-016", "IT-012"]
+1532 chamber=6 seed flip=true hp=5.0 foes=6 time=31.0 items=["IT-011", "LAB-POWDER", "IT-016", "IT-012", "IT-032"]
+1532 chamber=7 seed flip=true hp=8.0 foes=6 time=44.9 items=["IT-011", "LAB-POWDER", "IT-016", "IT-012", "IT-032", "IT-022"]
+1532 chamber=8 seed flip=false hp=6.0 foes=7 time=53.7 items=["IT-011", "LAB-POWDER", "IT-016", "IT-012", "IT-032", "IT-022", "IT-024"]
+1532 chamber=9 seed flip=false hp=5.0 foes=7 time=62.1 items=["IT-011", "LAB-POWDER", "IT-016", "IT-012", "IT-032", "IT-022", "IT-024", "IT-062"]
+RESULT 1532 won kills=52 hp=2.0 time=73.6999999999971 set=1
+1890 chamber=1 seed flip=false hp=7.0 foes=4 time=0.0 items=[]
+1890 chamber=2 seed flip=false hp=7.0 foes=5 time=3.4 items=["IT-002"]
+1890 chamber=3 seed flip=false hp=7.0 foes=4 time=9.2 items=["IT-002", "IT-085"]
+1890 chamber=4 seed flip=false hp=7.0 foes=6 time=15.4 items=["IT-002", "IT-085", "IT-026"]
+1890 chamber=5 seed flip=false hp=4.0 foes=7 time=26.1 items=["IT-002", "IT-085", "IT-026", "IT-062"]
+1890 chamber=6 seed flip=false hp=4.0 foes=6 time=35.7 items=["IT-002", "IT-085", "IT-026", "IT-062", "IT-012"]
+1890 chamber=7 seed flip=false hp=7.0 foes=6 time=48.1 items=["IT-002", "IT-085", "IT-026", "IT-062", "IT-012", "IT-032"]
+1890 chamber=8 seed flip=true hp=4.0 foes=7 time=59.0 items=["IT-002", "IT-085", "IT-026", "IT-062", "IT-012", "IT-032", "IT-035"]
+1890 chamber=9 seed flip=false hp=2.0 foes=7 time=71.0 items=["IT-002", "IT-085", "IT-026", "IT-062", "IT-012", "IT-032", "IT-035", "IT-022"]
+RESULT 1890 lost kills=46 hp=0.0 time=76.1166666666636 set=0
+5304 chamber=1 seed flip=true hp=7.0 foes=4 time=0.0 items=[]
+5304 chamber=2 seed flip=true hp=7.0 foes=5 time=3.3 items=["IT-012"]
+5304 chamber=3 seed flip=true hp=7.0 foes=4 time=8.8 items=["IT-012", "IT-001"]
+5304 chamber=4 seed flip=true hp=8.0 foes=6 time=15.5 items=["IT-012", "IT-001", "IT-098"]
+5304 chamber=5 seed flip=true hp=8.0 foes=7 time=24.0 items=["IT-012", "IT-001", "IT-098", "IT-023"]
+5304 chamber=6 seed flip=false hp=7.0 foes=6 time=35.0 items=["IT-012", "IT-001", "IT-098", "IT-023", "IT-109"]
+5304 chamber=7 seed flip=true hp=6.0 foes=6 time=51.3 items=["IT-012", "IT-001", "IT-098", "IT-023", "IT-109", "IT-032"]
+RESULT 5304 lost kills=36 hp=0.0 time=63.883333333331 set=0
+4725 chamber=1 seed flip=true hp=7.0 foes=4 time=0.0 items=[]
+4725 chamber=2 seed flip=false hp=7.0 foes=5 time=3.3 items=["IT-011"]
+4725 chamber=3 seed flip=true hp=7.0 foes=4 time=9.0 items=["IT-011", "IT-001"]
+4725 chamber=4 seed flip=false hp=7.0 foes=6 time=15.7 items=["IT-011", "IT-001", "IT-085"]
+4725 chamber=5 seed flip=false hp=6.0 foes=7 time=25.1 items=["IT-011", "IT-001", "IT-085", "IT-012"]
+4725 chamber=6 seed flip=true hp=7.0 foes=6 time=36.2 items=["IT-011", "IT-001", "IT-085", "IT-012", "IT-035"]
+4725 chamber=7 seed flip=false hp=7.0 foes=6 time=51.4 items=["IT-011", "IT-001", "IT-085", "IT-012", "IT-035", "IT-024"]
+RESULT 4725 lost kills=35 hp=0.0 time=61.5166666666645 set=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+RESULT TrollF won Q=5 chamber=9 kills=52 hp=5.0 time=73.6999999999971 set=1
+RESULT Shark won Q=8 chamber=9 kills=52 hp=4.0 time=69.6499999999973 set=1
+RESULT DemonF won Q=6 chamber=9 kills=52 hp=3.0 time=69.7999999999973 set=1
+RESULT Aether won Q=0 chamber=9 kills=52 hp=5.0 time=67.7166666666641 set=1
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ROUTES 9000 POLICIES 4 OFFERS 288000 IDS 18 SET_PATH 9000 INVALID 0
+OCCURRENCES { "IT-011": 50359, "IT-001": 74488, "LAB-POWDER": 74147, "IT-023": 34188, "IT-016": 51656, "IT-002": 73404, "IT-024": 34075, "IT-012": 50977, "IT-062": 73684, "IT-085": 34030, "IT-035": 74249, "IT-098": 34096, "IT-031": 33900, "IT-022": 34171, "IT-109": 33663, "IT-033": 34533, "IT-032": 34222, "IT-026": 34158 }

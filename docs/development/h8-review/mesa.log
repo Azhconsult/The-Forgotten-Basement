@@ -1,0 +1,41 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
+H7_VIEW [20, 0, 1, "bag"] p50_ms=72.995 p95_ms=72.995 fps=13.8111055099405 memory=76670505 transition_ms=47.606
+H7_VIEW [20, 0, 1, "log"] p50_ms=73.888 p95_ms=73.888 fps=13.6642822494141 memory=77003599 transition_ms=1.063
+H7_VIEW [3, 12, 17, "map"] p50_ms=69.178 p95_ms=69.178 fps=14.52380087869 memory=77510563 transition_ms=1.725
+H7_VIEW [22, 0, 0, "side"] p50_ms=73.022 p95_ms=73.022 fps=14.0785583556244 memory=77049557 transition_ms=1.786
+H7_VIEW [4, 40, -28, "latch"] p50_ms=63.95 p95_ms=63.95 fps=15.8351873698546 memory=82427395 transition_ms=41.269
+H7_VIEW [7, -13, 15, "repair"] p50_ms=54.212 p95_ms=54.212 fps=18.5458220899287 memory=80513677 transition_ms=9.349
+H7_VIEW [20, 0, 2, "signal"] p50_ms=54.607 p95_ms=54.607 fps=18.4542703181516 memory=79008417 transition_ms=3.547
+H7_VIEW [4, 40, -24] p50_ms=63.153 p95_ms=66.258 fps=15.7812010125219 memory=104640231 transition_ms=10.154
+H7_VIEW [3, -12, 14] p50_ms=49.657 p95_ms=53.415 fps=20.095137077303 memory=79440297 transition_ms=6.013
+H7_VIEW [21, 0, 2] p50_ms=52.846 p95_ms=52.846 fps=19.2535402447125 memory=79232985 transition_ms=1.831
+H7_VIEW [22, 0, 2] p50_ms=53.381 p95_ms=53.381 fps=18.866856593023 memory=79236921 transition_ms=0.814
+H7_VIEW [23, 0, 2] p50_ms=49.288 p95_ms=49.288 fps=20.6041125808711 memory=79220865 transition_ms=0.857
+H7_VIEW [25, 0, 2] p50_ms=52.47 p95_ms=52.47 fps=19.1898063748537 memory=79243135 transition_ms=0.871
+H7_VIEW [26, 0, 2] p50_ms=51.946 p95_ms=51.946 fps=19.5532091704551 memory=79220261 transition_ms=0.903
+H7_VIEW [6, -23, 4] p50_ms=60.409 p95_ms=60.409 fps=16.7797904204176 memory=81394087 transition_ms=6.234
+H7_VIEW [5, 30, -2] p50_ms=74.655 p95_ms=74.655 fps=13.4286769396045 memory=83268531 transition_ms=14.252
+H7_VIEW [4, -30, 0] p50_ms=60.121 p95_ms=63.506 fps=16.5562365687531 memory=104950549 transition_ms=14.528
+H7_VIEW [1, -8, 0] p50_ms=55.741 p95_ms=55.741 fps=18.0058519018681 memory=80338663 transition_ms=7.378
+H7_VIEW [1, 11, 0] p50_ms=60.261 p95_ms=60.261 fps=16.8241123177738 memory=80335399 transition_ms=4.128
+H7_VIEW [3, -12, -6] p50_ms=56.903 p95_ms=60.403 fps=17.5303479540331 memory=79791075 transition_ms=3.587
+H7_VIEW [3, 0, 4] p50_ms=55.637 p95_ms=58.796 fps=17.9042053397502 memory=79790867 transition_ms=2.979
+H7_VIEW [3, 21, -18] p50_ms=51.905 p95_ms=54.536 fps=19.1902298701685 memory=79786139 transition_ms=2.601
+H7_VIEW [20, 0, 2] p50_ms=53.228 p95_ms=53.228 fps=18.8316824225076 memory=79355331 transition_ms=1.932
+H7_VIEW [4, 38, -24] p50_ms=64.062 p95_ms=66.26 fps=15.5998979766672 memory=105249755 transition_ms=9.932
+H7_VIEW [4, 39, -29] p50_ms=61.964 p95_ms=65.301 fps=16.0628679233362 memory=105247769 transition_ms=14.72
+H7_VIEW [4, 10, 10] p50_ms=57.564 p95_ms=61.431 fps=17.2248113940188 memory=134733289 transition_ms=14.263
+H7_VIEW [4, 23, -10] p50_ms=57.121 p95_ms=60.132 fps=17.5403218312189 memory=134756035 transition_ms=15.009
+H7_VIEW [5, 18, 14] p50_ms=64.805 p95_ms=64.805 fps=15.5084443479475 memory=83552641 transition_ms=16.011
+H7_VIEW [6, -17, 13] p50_ms=46.703 p95_ms=46.703 fps=21.5162501479242 memory=81740139 transition_ms=11.636
+H7_VIEW [10, 14, -4] p50_ms=50.31 p95_ms=50.31 fps=20.0190180671638 memory=82339933 transition_ms=9.072
+H7_VIEW [11, 1, -21] p50_ms=46.894 p95_ms=46.894 fps=21.4013611265677 memory=80787545 transition_ms=8.903
+H7_VIEW [1, -16, 10] p50_ms=54.884 p95_ms=54.884 fps=18.4964255657594 memory=80594541 transition_ms=4.868
+H7_VIEW [2, 7, 0] p50_ms=61.303 p95_ms=61.303 fps=16.4561648907722 memory=81113251 transition_ms=5.022
+H7_VIEW [7, -12, 16] p50_ms=55.625 p95_ms=55.625 fps=18.1297363936328 memory=81363271 transition_ms=7.809
+H7_VIEW [8, -27, -14] p50_ms=49.699 p95_ms=49.699 fps=20.3334688897926 memory=81592037 transition_ms=7.277
+H7_VIEW [9, -19, -12] p50_ms=67.86 p95_ms=67.86 fps=14.8866013144869 memory=82577381 transition_ms=12.642
+H7_VIEW [24, 0, 2] p50_ms=52.264 p95_ms=52.264 fps=19.3601471371182 memory=79554447 transition_ms=4.926
+H7_VIEW [3, -12, -12] p50_ms=54.794 p95_ms=57.166 fps=18.2214470683666 memory=80019339 transition_ms=2.122
