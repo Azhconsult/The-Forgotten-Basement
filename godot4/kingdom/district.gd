@@ -63,7 +63,9 @@ func stamp(key,index,p,width,solid=0.,depth=0.,layer=8):
 	add_child(sprite)
 	if solid>0: block(Rect2(p-Vector2(solid*.5,depth),Vector2(solid,depth)),layer)
 	if width>1.5: grass.append([p,width])
-	if width>=3.: trees.append([sprite,p,width])
+	if width>=3.:
+		sprite.alpha_cut=SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
+		trees.append([sprite,p,width])
 	return sprite
 
 func interact(key,label,p,actor=-1,dest=0):
@@ -95,7 +97,9 @@ func brook(spec):
 	var x=spec[3]
 	if not x: return
 	var y=-bounds.y
-	for z in spec[4]+[bounds.y+2]:
+	var crossings=spec[4].duplicate()
+	crossings.sort()
+	for z in crossings+[bounds.y+2]:
 		while y<z-2:
 			var end=minf(y+1.,z-2)
 			var bend=sin((y+end)*.17)*.65
@@ -155,16 +159,17 @@ func build(scene):
 		var pos=Vector2(pack[1],pack[2])
 		var id=pack[0]
 		var key="%d/%d/%d"%[area,id,pack[1]]
+		reserved.append(pos)
 		if w.record.data.dead.get(key,0)>w.record.data.clock or (id==26 and w.record.data.quest.has("boss")) or (area==7 and id==22 and w.record.data.quest.has("scythe")): continue
 		var at=pos+Vector2(roll.randf_range(-.36,.36),roll.randf_range(-.36,.36))
 		if not clear(at,.88): at=pos
 		w.fight.add(id,place(at),key)
-		reserved.append(pos)
 	for node in Atlas.NODES.get(area,[]):
 		var p=Vector2(node[1],node[2])
 		var id="%d/%d/%d"%[area,node[1],node[2]]
 		var at=p+Vector2(roll.randf_range(-.32,.32),roll.randf_range(-.32,.32))
 		var obj=interact("gather",Atlas.MATERIALS[node[0]],at)
+		reserved[-1]=p
 		obj.slot=node[0]
 		obj.id=id
 		obj.sprite=stamp("grove", [4,3,1][node[0]],at,[1.95,1.7,.85][node[0]])
@@ -250,5 +255,43 @@ func animate(dt,hero):
 	for a in trees:
 		var d=hero-a[1]
 		var fade=abs(d.x)<a[2]*.49 and d.y<-.05 and d.y>-a[2]*1.4
-		if a[0].alpha_cut!=SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS: a[0].alpha_cut=SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
 		a[0].modulate.a=.27 if fade else 1.
+
+# Local detours only when the straight ground corridor is obstructed.
+# One lazy grid per clearance class and active district. No path query for patrols.
+var navigation={}
+func route_for(m,goal):
+	var pad=.6 if m.radius<=.55 else (.9 if m.radius<1. else 1.34)
+	if not navigation.has(pad):
+		var g=AStarGrid2D.new()
+		g.region=Rect2i(-Vector2i(bounds)*2,Vector2i(bounds)*4+Vector2i.ONE)
+		g.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+		g.update()
+		for obstacle in blocks:
+			var r=obstacle[0].grow(pad)
+			var lo=Vector2i((r.position*2).ceil())
+			var hi=Vector2i((r.end*2).floor())
+			g.fill_solid_region(Rect2i(lo,hi-lo+Vector2i.ONE).intersection(g.region))
+		navigation[pad]=g
+	var grid=navigation[pad]
+	var start=Vector2i((Vector2(m.position.x,m.position.z)*2).round())
+	var finish=Vector2i((Vector2(goal.x,goal.z)*2).round())
+	for point in grid.get_id_path(start,finish,true):
+		var pos=place(Vector2(point)*.5)
+		if pos.distance_to(m.position)>.35: m.route.append(pos)
+
+func steering(m,target,dt):
+	m.repath-=dt
+	if m.repath<=0:
+		m.repath=.33+.02*(m.serial%5)
+		m.route.clear()
+		var a=Vector2(m.position.x,m.position.z)
+		var b=Vector2(target.x,target.z)
+		for obstacle in blocks:
+			var r=obstacle[0].grow(m.radius+.05)
+			if AABB(place(r.position)-Vector3.UP,place(r.size)+2*Vector3.UP).intersects_segment(place(a),place(b))!=null:
+				route_for(m,target)
+				break
+	while m.route.size() and m.position.distance_to(m.route[0])<.32:
+		m.route.pop_front()
+	return Vector3.ZERO if m.route.is_empty() else m.position.direction_to(m.route[0])

@@ -5,6 +5,9 @@ var record
 var run=false
 
 func _ready():
+	if record:
+		surface()
+		return
 	var args=OS.get_cmdline_user_args()
 	if not args.is_empty() and not "--kingdom" in args:
 		add_child(Room.instantiate())

@@ -44,9 +44,13 @@ func discover(ids):
 func apply(f):
 	var bits=0
 	f.mix.selected=0
+	var visuals=preload("res://src/sets.gd").new()
+	visuals.enabled=true
 	for id in data.worn:
+		visuals.receive(id,"equip")
 		if id in Gear.IDS: bits |= 1<<Gear.IDS.find(id)
 		if id in Mix.ITEMS: f.mix.selected |= 1<<Mix.ITEMS.find(id)
+	f.room.sets.stone_theme=visuals.stone_theme
 	f.gear.base_health=7+int(bool(data.wear & 4))
 	f.gear.set_items(bits,f.hero)
 	if "IT-016" in data.worn: f.gear.damage+=.05

@@ -188,6 +188,9 @@ func defeat(target: Body):
 		kills += 1
 		wave_kills += 1
 
+func projectile_hit(target,shot):
+	strike(target,shot.get("damage",1),shot.vel.normalized()*2.2)
+
 func advance_shots(dt: float):
 	var space := hero.get_world_3d().direct_space_state
 	for shot in shots.duplicate():
@@ -218,8 +221,7 @@ func advance_shots(dt: float):
 				if friendly and shot.has("mods"):
 					mix.apply_hit(self,target,shot)
 				else:
-					if strike(target,shot.get("damage",1),shot.vel.normalized()*2.2) and shot.get("venom",false):
-						set("poison",1.3)
+					projectile_hit(target,shot)
 			shots.erase(shot)
 		elif shot.life <= 0:
 			shots.erase(shot)

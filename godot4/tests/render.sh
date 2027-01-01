@@ -2,6 +2,9 @@
 set -eo pipefail
 if [[ ${1:-} == descent ]]; then
   mkdir -p review
+  "$GODOT" --headless --path godot4 --fixed-fps 60 --script res://tests/kingdom.gd 2>&1 | tee review/h7-tests.log
+  grep -q '^H7_TESTS 0 ' review/h7-tests.log
+  if grep -Eq 'SCRIPT ERROR:|^ERROR:' review/h7-tests.log; then exit 1; fi
   export KINGDOM_REVIEW="$PWD/review"
   xvfb-run -a "$GODOT" --path godot4 --audio-driver Dummy --disable-vsync --script res://tests/kingdom_frames.gd 2> >(tee review/kingdom-errors.log >&2) | tee review/kingdom.log
   if grep -q "SCRIPT ERROR:" review/kingdom-errors.log; then exit 1; fi

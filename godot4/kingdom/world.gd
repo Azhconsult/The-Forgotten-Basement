@@ -21,7 +21,8 @@ var frame_ms=0.
 var transit=0.
 var metrics=[]
 var selected=0
-var yard=false
+var bearing=0.
+var anchor=Vector2.ZERO
 
 func _ready():
 	super._ready()
@@ -37,6 +38,7 @@ func _ready():
 	hero.set_style(true)
 	lights[0].hide()
 	lights[1].hide()
+	hero.max_hp=8 if record.data.wear&4 else 7
 	hero.hp=record.data.hp
 	visit(record.data.area,record.data.point)
 	record.apply(fight)
@@ -69,6 +71,7 @@ func visit(id,p):
 	var start=Time.get_ticks_usec()
 	var prev=area
 	var cooldown=fight.power.recovery
+	var wings=fight.flight.cooldown
 	for m in fight.foes: m.free()
 	if district: district.free()
 	area=id
@@ -90,6 +93,7 @@ func visit(id,p):
 	fight=Encounter.new()
 	fight.setup(self)
 	fight.power.recovery=cooldown
+	fight.flight.cooldown=wings
 	fight.power.total=maxf(.01,cooldown)
 	record.apply(fight)
 	district=District.new()
@@ -106,7 +110,6 @@ func visit(id,p):
 	track()
 	harvest=null
 	lesson=false
-	yard=combat_allowed()
 	message_time=0
 	pages=""
 	transit=(Time.get_ticks_usec()-start)*.001
@@ -177,6 +180,9 @@ func use():
 			get_parent().call_deferred("descend")
 		"gather":
 			harvest=obj
+			anchor=at()
+			var facing=(obj.p-anchor).normalized()
+			bearing=snappedf(atan2(facing.x,facing.y),PI/4.)
 			pick_time=.85
 			return
 		_:
@@ -186,11 +192,11 @@ func use():
 
 func gather(dt):
 	if harvest==null: return
-	if at().distance_to(harvest.p)>2.25 or hero.dash>0 or hero.hurt>0:
+	if at().distance_to(anchor)>.09 or hero.dash>0 or hero.hurt>0:
 		harvest=null
 		return
 	pick_time-=dt
-	hero.rig.rotation.x=.32*abs(sin(pick_time*8.))
+	preload("res://kingdom/gather.gd").pose(hero,pick_time,bearing)
 	if pick_time>0: return
 	record.data.bag[harvest.slot]+=1
 	if harvest.slot!=2: record.data.work[0]+=1
@@ -264,7 +270,7 @@ func _unhandled_key_input(e):
 		KEY_F: use()
 		KEY_SPACE,KEY_SHIFT: dash_requested=true
 		KEY_Q:
-			if combat_allowed() and fight.power.use(fight): learn(8)
+			if combat_allowed() and harvest==null and fight.power.use(fight): learn(8)
 		KEY_F2,KEY_G:
 			if area==1 and not combat_allowed():
 				var all=hero.rig.HEROES

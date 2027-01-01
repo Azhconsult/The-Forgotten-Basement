@@ -164,7 +164,11 @@ func enemy_step(m:Body,dt:float):
 		"chase":
 			facing=dir
 			m.lock=dir if dist>.001 else m.facing
-			if dist<=m.attack_range or (id==25 and m.repairs and closest_machine(m)):
+			var detour=Vector3.ZERO if id in Book.FLIES or id==15 else room.district.steering(m,target,dt)
+			if not detour.is_zero_approx():
+				v=detour*m.speed
+				facing=detour
+			elif dist<=m.attack_range or (id==25 and m.repairs and closest_machine(m)):
 				m.enter("wind",m.spec[8])
 			else:
 				var side=Vector3(-dir.z,0,dir.x)
@@ -195,6 +199,10 @@ func enemy_step(m:Body,dt:float):
 	if id==10 and m.state=="wind": m.cooldown=2.4
 	m.walk(dt,v*mix.movement(m),facing)
 
+func projectile_hit(target,shot):
+	if strike(target,shot.get("damage",1),shot.vel.normalized()*2.2) and shot.get("venom",false):
+		poison=1.3
+
 func clear_combat():
 	shots.clear()
 	patches.clear()
@@ -212,6 +220,7 @@ func tick(dt:float,move:Vector3,aim:Vector3,dash:bool):
 	tick_id+=1
 	time+=dt
 	var safe=not room.combat_allowed()
+	if safe and (not shots.is_empty() or power.pending or power.source!="" or not patches.is_empty()): clear_combat()
 	control(dt,move,Vector3.ZERO if safe else aim,dash)
 	if safe or not room.combat_allowed():
 		if not safe: clear_combat()
@@ -230,7 +239,10 @@ func tick(dt:float,move:Vector3,aim:Vector3,dash:bool):
 		c.life-=dt
 		if c.life<=0: clouds.erase(c)
 		elif c.at.distance_to(hero.position)<2.1: strike(hero,1,Vector3.ZERO)
-	for m in foes: enemy_step(m,dt)
+	for m in foes:
+		var visible=abs(m.position.x-hero.position.x)<25. and abs(m.position.z-hero.position.z)<19.
+		if m.visible!=visible: m.visible=visible
+		enemy_step(m,dt)
 	if poison>0:
 		poison-=dt
 		if poison<=0: strike(hero,1,Vector3.ZERO)

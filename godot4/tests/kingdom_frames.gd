@@ -16,19 +16,22 @@ func capture():
 		w.visit(view[0],Vector2(view[1],view[2]))
 		var last=0
 		var samples=[]
-		var count=66 if view[0] in [3,4] else 8
+		var images={}
+		var count=157 if view[0]==4 and view[1]!=38 else 66 if view[0] in [3,4] else 8
 		for i in count:
 			w._physics_process(1./60)
 			await RenderingServer.frame_post_draw
 			var stamp=Time.get_ticks_usec()
 			if i>5: samples.append((stamp-last)*.001)
 			last=stamp
-			if i==6 or (i in [27,49,65] and view[0]==4):
+			if i==6 or (i in [27,49,65,81,96,124,154] and view[0]==4):
 				var frame=root.get_texture().get_image()
 				var path=folder.path_join("S%d_%d_%d.jpg"%[view[0],view[1],i])
-				if frame.save_jpg(path,.94)!=OK:
-					quit(1)
-					return
+				images[path]=frame
+		for file in images:
+			if images[file].save_jpg(file,.94)!=OK:
+				quit(1)
+				return
 		samples.sort()
 		print("H7_VIEW ",view," p50_ms=",samples[samples.size()/2]," p95_ms=",samples[int(samples.size()*.95)]," fps=",samples.size()*1000./samples.reduce(func(a,b):return a+b)," memory=",OS.get_static_memory_usage()," transition_ms=",w.transit)
 	quit()

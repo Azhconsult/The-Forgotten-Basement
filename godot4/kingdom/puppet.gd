@@ -28,6 +28,8 @@ func link(a,b,tint="df983e"):
 	line(a,b,7,"341f23")
 	line(a,b,3,tint)
 
+const LEGACY=preload("res://assets/atlas.png")
+const CLIPS=preload("res://kingdom/clips.gd").CELLS
 func pose(m):
 	var id=m.species
 	var dir=-1. if m.facing.x<0 else 1.
@@ -64,14 +66,14 @@ func pose(m):
 			var offset=tip-elbow
 			pic("brass",2,elbow,offset.length()*.92,offset.angle()-(.8 if side>0 else PI-.8),side,Vector2(.14,.14))
 		return
-	if id==20:
-		var c=Vector2(0,-13+wind*6)
-		for i in 23:
-			var x=(i-11)*2.
-			var h=sqrt(maxf(0,1.-x*x/529.))*(27.-wind*10.+swing*11.+sin(m.age*5+x*.13)*2.)
-			line(Vector2(x,0),Vector2(x,-h),3,"292039")
-			line(Vector2(x,-2),Vector2(x,-h+3),2.3,"9b72bd" if x<4 else "805399")
-		for i in [-1,1]: line(c+Vector2(8*i,-3),c+Vector2(8*i,3),5,"221531")
+	if CLIPS.has(id):
+		var idx={"wind":3,"attack":4,"recover":5,"alert":7}.get(m.state,0)
+		if idx==0 and stride>.1: idx=[0,1,2,1][int(m.step*1.35)%4]
+		var cell=CLIPS[id][idx]
+		var rect=Rect2(cell[0],cell[1],cell[2],cell[3])
+		var scale_px=size/float(CLIPS[id][0][2])
+		var offset=Vector2(0,-lift*.38)
+		stamp(LEGACY,rect,rect.size*Vector2(.5,.91),offset,.08*sin(m.step)*stride,Vector2(-dir,1)*scale_px)
 		return
 	if id==16:
 		for i in 5:
