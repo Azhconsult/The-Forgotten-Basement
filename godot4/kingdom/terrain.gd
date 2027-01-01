@@ -4,6 +4,13 @@ var zone
 var rng=RandomNumberGenerator.new()
 const S=Vector2(40,30.2)
 const MEADOW=preload("res://kingdom/art/meadow.png")
+const COBBLES=preload("res://kingdom/art/cobbles.png")
+const HARVEST=preload("res://kingdom/art/wheat.png")
+const EDGES=preload("res://kingdom/art/edges.png")
+func detail(n,p,w):
+	var src=zone.Art.region("edges",n)
+	var size=src.size*w/src.size.x
+	draw_texture_rect_region(EDGES,Rect2(p-size*.5,size),src)
 func patch(rect,c):
 	draw_rect(Rect2(rect.position*S,rect.size*S),Color(c))
 func oval(p,size,col):
@@ -30,16 +37,23 @@ func _draw():
 		tile(field.grow(160),MEADOW,Color(tint))
 		for h in zone.hills:
 			if h.size.x>9:
-				patch(h,"403c37")
-				patch(h.grow(-.26),"687142")
+				tile(Rect2(h.position*S,h.size*S),MEADOW,Color("58685e"))
+				for k in range(0,int(h.size.x),3):
+					detail(0,(h.position+Vector2(k,h.size.y))*S,180)
+					detail(1,(h.position+Vector2(k,0))*S,180)
+				for k in range(0,int(h.size.y),2):
+					detail(0,(h.position+Vector2(0,k))*S,150)
+					detail(1,(h.position+Vector2(h.size.x,k))*S,150)
 				continue
 			var p=h.get_center()*S
-			for i in 6:
-				oval(p+Vector2(0,20-i*6),Vector2(153-8*i,71-2*i),["2929334d","49333388","9f744d88","c7a36488","557538aa","9fa54199"][i])
+			detail(0,p,280)
 		for r in zone.plots: field_rows(r)
 		if id==1:
 			patch(zone.Atlas.YARD.grow(.2),"63462a")
-			patch(zone.Atlas.YARD,"c59858")
+			var yard=zone.Atlas.YARD
+			tile(Rect2(yard.position*S,yard.size*S),MEADOW,Color("ffe2ac"))
+			for x in [-21,-17,-13]:
+				detail(3,Vector2(x,15)*S,159)
 			for i in 18:
 				var p=Vector2(-23+i*.81,15)*S
 				draw_line(p,p+Vector2(0,-16),Color("855132"),6.)
@@ -50,8 +64,8 @@ func _draw():
 		river()
 	for obj in zone.grass:
 		var p=obj[0]*S
-		var r=Vector2(20,6)*obj[1]
-		for i in 3: oval(p+Vector2(8,-6),r*(1.15-.18*i),"17132131")
+		var r=Vector2(17,4.7)*obj[1]
+		for i in 5: oval(p+Vector2(5,-9),r*(1.15-.12*i),"17132116")
 	for p in zone.lights:
 		for i in 6: oval(p*S,Vector2(96,60)*(1.-i*.13),"ffbc4c0a")
 	for p in zone.flags:
@@ -96,57 +110,59 @@ func river():
 func randf_range_local(a,b): return rng.randf_range(a,b)
 
 func paths():
-	var colors=["75603772","b68b53b0","d3ad73","e0bc81"] if zone.area!=11 else ["45383c","524049","6a5751","76635b"]
-	for i in 4:
-		for trail in zone.roads:
-			for n in range(1,trail.size()):
-				var a=trail[n-1]*S
-				var b=trail[n]*S
-				if a==b: continue
-				var steps=ceili(a.distance_to(b)/33.)
-				for j in steps+1:
-					var v=a.lerp(b,float(j)/steps)
-					var p=v+(a-b).normalized().orthogonal()*sin((v.x+v.y)*.012)*13
-					var width=72-i*8+rng.randf_range(-6,6)
-					oval(p,Vector2(width,width*.81),colors[i])
-					if i==3:
-						for k in 5:
-							var spot=p+Vector2(randf_range_local(-42,42),randf_range_local(-32,32))
-							oval(spot,Vector2(5,2),"633d2925")
+	var colors=["80644485","be995dbb","d1ac70","dcb779"] if zone.area!=11 else ["45383c","524049","6a5751","76635b"]
+	for trail in zone.roads:
+		for n in range(1,trail.size()):
+			var a=trail[n-1]*S
+			var b=trail[n]*S
+			if a==b: continue
+			var steps=ceili(a.distance_to(b)/33.)
+			var route=PackedVector2Array()
+			for j in steps+1:
+				var v=a.lerp(b,float(j)/steps)
+				route.append(v+(a-b).normalized().orthogonal()*sin((v.x+v.y)*.012)*13)
+			for i in 4:
+				draw_polyline(route,Color(colors[i]),136.-i*14.,true)
+				for p in [route[0],route[-1]]: draw_circle(p,68.-i*7.,Color(colors[i]))
+			for p in route:
+				for k in 6:
+					var spot=p+Vector2(randf_range_local(-44,44),randf_range_local(-40,40))
+					oval(spot,Vector2(5,2),"633d2925")
+				if rng.randf()<.21:
+					detail(5 if zone.area in [1,2,4] else 2,p+(a-b).normalized().orthogonal()*rng.randf_range(70,93)*(-1 if rng.randi()%2 else 1),rng.randf_range(39,77))
 func field_rows(r):
+	if zone.area==4:
+		var rect=Rect2(r.position*S,r.size*S)
+		draw_rect(rect.grow(6),Color("67412c91"))
+		tile(rect,HARVEST,Color("efd092"))
+		for i in range(0,int(rect.size.x),51):
+			detail(1,rect.position+Vector2(i,rect.size.y),77)
+			if i%3==0: detail(5,rect.position+Vector2(i,0),62)
+		for j in range(0,int(rect.size.y),35):
+			detail(1,rect.position+Vector2(0,j),63)
+			detail(1,rect.position+Vector2(rect.size.x,j),61)
+		return
 	patch(r.grow(.15),"804a2daa")
 	patch(r,"956033")
 	for i in int(r.size.y*1.35):
 		var p=r.position*S+Vector2(0,i*22+14)
 		draw_line(p,p+Vector2(r.size.x*40,0),Color("623427"),7.)
-		for j in int(r.size.x*2.7):
-			var a=p+Vector2(j*14+4,randf_range_local(-3,4))
-			var wheat=zone.area==4
-			draw_line(a,a+Vector2(3,-18),Color("d9a13f" if wheat else "8db23e"),4.)
-			oval(a+Vector2(3,-16),Vector2(5,9),"f2c754" if wheat else "b9c347")
+		for j in int(r.size.x*1.25):
+			detail(2,p+Vector2(j*31+12,randf_range_local(-7,1)),40)
 
 func city(rect):
-	var stone=load("res://kingdom/art/cobbles.png")
-	tile(rect,stone,Color("d9ccc5"))
-	for trail in zone.roads:
-		for i in range(1,trail.size()):
-			var a=trail[i-1]*S
-			var b=trail[i]*S
-			var side=(b-a).normalized().orthogonal()
-			for signum in [-1,1]:
-				draw_line(a+side*signum*69,b+side*signum*69,Color("71534384"),7.)
-				draw_line(a+side*signum*66,b+side*signum*66,Color("ffeaad98"),2.)
-	for i in 4:
-		draw_arc(Vector2(0,78),106+i*7,0,TAU,64,Color("fee1a4" if i%2 else "765542"),4.)
+	tile(rect,COBBLES,Color("ffefe0"))
+	for p in [Vector2(-12,0),Vector2(11,0),Vector2(-2,-12),Vector2(0,16)]:
+		for i in 5: oval(p*S,Vector2(240,110)*(1.-i*.13),"ffdb880a")
+	for i in 3:
+		draw_arc(Vector2(0,78),106+i*7,0,TAU,64,Color("f7dea4a2" if i%2 else "765542ac"),4.)
 	for side in [-1,1]:
-		for i in int(rect.size.x/54):
-			var p=Vector2(rect.position.x+54*i,side*rect.end.y)
-			draw_rect(Rect2(p,Vector2(54,28)),Color("3e3639"))
-			draw_rect(Rect2(p+Vector2(1,-15),Vector2(52,26)),Color("887967"))
-			draw_rect(Rect2(p+Vector2(1,-15),Vector2(52,9)),Color("b8a892"))
-			draw_rect(Rect2(p+Vector2(7,-32),Vector2(29,20)),Color("6e6053"))
-			draw_rect(Rect2(p+Vector2(7,-32),Vector2(29,7)),Color("d8c39c"))
-
+		for i in range(-34,36,4):
+			detail(4,Vector2(i,side*26)*S,182)
+		for x in [-23,-12,-6,9,15,27]:
+			detail(5,Vector2(x,side*6.45)*S,91)
+		for z in range(-26,27,3):
+			detail(2,Vector2(side*35,z)*S,128)
 func room(rect,id):
 	var shades=["8e5c40","a26943","987351","766056","955333","7a5742","67534a"]
 	draw_rect(rect.grow(10),Color("382522"))

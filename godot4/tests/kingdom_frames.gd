@@ -11,13 +11,13 @@ func capture():
 	root.add_child(w)
 	w.set_physics_process(false)
 	var folder=OS.get_environment("KINGDOM_REVIEW")
-	var views=[[1,-8,0],[1,11,0],[3,-12,-6],[3,0,2],[3,21,-18],[20,0,2],[4,38,-24],[4,10,10],[4,23,-10],[5,18,14],[6,-17,13],[10,14,-4],[11,1,-17]]
+	var views=[[1,-8,0],[1,11,0],[3,-12,-6],[3,0,4],[3,21,-18],[20,0,2],[4,38,-24],[4,39,-29],[4,10,10],[4,23,-10],[5,18,14],[6,-17,13],[10,14,-4],[11,1,-21],[1,-16,10],[2,7,0],[7,-12,16],[8,-27,-14],[9,-19,-12],[24,0,2],[3,-12,-12]]
 	for view in views:
 		w.visit(view[0],Vector2(view[1],view[2]))
 		var last=0
 		var samples=[]
 		var images={}
-		var count=157 if view[0]==4 and view[1]!=38 else 66 if view[0] in [3,4] else 8
+		var count=157 if view[0]==4 and view[1] in [10,23] else 66 if view[0] in [3,4] else 8
 		for i in count:
 			w._physics_process(1./60)
 			await RenderingServer.frame_post_draw

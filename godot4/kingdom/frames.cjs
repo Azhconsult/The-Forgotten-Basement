@@ -10,7 +10,7 @@ for(let i=0;i<rgba.length;i+=4){
  rgba[i+3]=a<220 || (saturation<16 && r>120 && a<237) ? 0 : 255;
 }
 execFileSync("convert",["-size","1254x1254","-depth","8","rgba:-","-strip","PNG32:art/brass.png"],{input:rgba});
-for(const name of ["town","brass","folk","grove","fauna","props"]) {
+for(const name of ["town","brass","folk","grove","fauna","props","edges"]) {
  const a=execFileSync("convert",["art/"+name+".png","-alpha","extract","-depth","8","gray:-"],{maxBuffer:2e6});
  const N=1254;
  if(a.length!==N*N || !a.includes(0)) throw new Error(name);

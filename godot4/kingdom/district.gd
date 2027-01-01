@@ -88,7 +88,7 @@ func portal(id,p):
 	else:
 		var side=1 if p.x<=0 else -1
 		var post=p+Vector2(side*1.52,-.65)
-		stamp("props",8,post,1.22)
+		stamp("edges",7,post,2.1)
 		lights.append(post)
 		flags.append(p)
 	roads.append(Atlas.road(p))
@@ -134,7 +134,7 @@ func build(scene):
 		interact(p[0],p[1],pos,p[4])
 		var base=pos+Vector2.UP*.65
 		match p[0]:
-			"well": stamp("grove",6,base,2.4,1.7,1.3)
+			"well": stamp("edges" if area==3 else "grove",8 if area==3 else 6,base,3.8 if area==3 else 2.4,1.7,1.3)
 			"garden": stamp("grove",8,base,8,7,3,1)
 			"prison": stamp("town",8,base,7,6,3,1)
 			"mill": stamp("grove",7,base,7,4,2)
@@ -143,6 +143,8 @@ func build(scene):
 			"lesson": stamp("props",8,base,1.1)
 	if area==3: city()
 	if area==1:
+		roads.append([Vector2(-7,1),Vector2.ZERO])
+		roads.append([Vector2(-7,1),Vector2(-10,6)])
 		for p in [Vector2(-20,-6),Vector2(-9,-7),Vector2(6,-6),Vector2(20,8),Vector2(-3,13)]:
 			stamp("town",7,p,5.,4,2.6,1)
 		plots=[Rect2(-24,-15,17,5),Rect2(1,6,7,8)]
@@ -201,17 +203,18 @@ func city():
 		var p=Vector2((i-3)*6,(-4 if i==3 else (2 if i%2 else -3)))
 		interact("hint",["Подмастерье","Меняла","Цветочница","Страж","Трактирщица","Полевод","Писарь"][i],p,i)
 	for p in [Vector2(4,6),Vector2(-5,-3),Vector2(11,4)]:
-		stamp("props",1,p,2.4,1.8,.82)
+		stamp("edges",6,p,3.2,1.8,.82)
 
 func interior(i):
 	var task=["forge","sell","herbs","captain","rest","store","archive"][i]
+	var decor=[[3,0,5],[5,1,1],[6,2,1],[3,3,6],[1,4,5],[5,5,1],[6,6,2]][i]
 	interact(task,Atlas.PEOPLE[i],Vector2(-2,-2),i)
 	for n in [-1,1]:
-		stamp("props",i,Vector2(7*n,-4),3.7,3.,1.4,1)
+		stamp("props",decor[n+1],Vector2(7*n,-4),3.7,3.,1.4,1)
 		stamp("props",8,Vector2(9*n,3),1.2)
 		lights.append(Vector2(9*n,3))
 		stamp("props",4 if i in [3,4,6] else 5,Vector2(n*6,3),3,2.5,1.4,1)
-	stamp("props",i,Vector2(0,-5),3.7,3.,1.2,1)
+	stamp("props",decor[1],Vector2(0,-5),3.7,3.,1.2,1)
 	if i==0:
 		interact("smith","Ученик • ковка",Vector2(4,0),0)
 		interact("forge","Горн • плавка",Vector2(0,-4))
@@ -223,6 +226,7 @@ func landscape():
 	var amount=int(bounds.x*bounds.y*(.19 if woods else .064))
 	for i in amount:
 		var p=Vector2(rng.randf_range(-bounds.x+1,bounds.x-1),rng.randf_range(-bounds.y+1,bounds.y-1))
+		if area==4 and plots.any(func(bounds_rect):return bounds_rect.grow(.7).has_point(p)): continue
 		if not clear(p,1.55,true) or (area==1 and (Atlas.YARD.grow(2).has_point(p) or p.y>-3 and p.y<5)): continue
 		if area==10 and p.distance_to(Vector2(19,-6))<9: continue
 		var n=rng.randi()%3
