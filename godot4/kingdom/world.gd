@@ -64,6 +64,7 @@ func landing(p):
 func track():
 	var limit=(district.bounds*Vector2(40,30.2)-CENTER+Vector2(66,48)).max(Vector2.ZERO)
 	var next=(at()*Vector2(40,30.2)).clamp(-limit,limit)
+	if area>=20: next.y=-34.
 	for s in fight.sparks: s.pos+=pan-next
 	pan=next
 	camera.position=camera.basis.z*28+world(pan+CENTER)
@@ -195,7 +196,7 @@ func use():
 			return
 		_:
 			if obj.key in ["well","rest"]: hero.hp=hero.max_hp
-			say(record.interact(obj.key,area))
+			say(record.interact(obj.key,area,obj.label))
 			district.Landmarks.refresh(district)
 			if obj.key in ["test","garden","mill"]:
 				signal_id={"test":"test","garden":"gate","mill":"mill"}[obj.key]

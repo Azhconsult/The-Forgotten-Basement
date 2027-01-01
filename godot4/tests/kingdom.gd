@@ -347,5 +347,7 @@ func run():
 			if i%6==0: await physics_frame
 		samples.sort()
 		print("HEADLESS S",id," median_ms=",samples[90]," p95_ms=",samples[171]," transition_ms=",w.transit," memory=",OS.get_static_memory_usage())
+	var region=load("res://tests/goldvale.gd").new()
+	failed+=await region.run(self)
 	print("H7_TESTS ",failed," checks=",checks," peak_bytes=",OS.get_static_memory_peak_usage())
 	quit(1 if failed else 0)

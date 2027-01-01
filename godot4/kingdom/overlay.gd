@@ -31,7 +31,13 @@ static func paint(w,c):
 		var p=c.scene.CENTER+obj.p*S-w.pan
 		if p.x<0 or p.x>960 or p.y<55 or p.y>510: continue
 		if obj==near:
-			c.label_at("F   "+obj.label,clampf(p.x,145,815),maxf(83,p.y-78),15,c.GOLD)
+			var title="F   "+obj.label
+			var width=ThemeDB.fallback_font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+24
+			var x=clampf(p.x,width/2+8,952-width/2)
+			var y=maxf(83,p.y-82)
+			if w.signal_time>0 and y<149: y=151
+			c.draw_rect(Rect2(x-width/2,y-19,width,26),Color("211522ee"))
+			c.label_at(title,x,y,15,c.GOLD)
 		elif obj.key in ["door","prison","garden","mentor","lesson","farmer","miner","guard","gardener","family","satchel","scout","miller","ratmir","lea","cargo","bench","test","forge","smith","herbs","buy","bombshop","sell"] or obj.p.distance_to(w.at())<4:
 			c.label_at(obj.label,clampf(p.x,96,864),p.y+20,12,c.IVORY)
 	if w.harvest:

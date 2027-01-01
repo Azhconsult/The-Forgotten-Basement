@@ -29,7 +29,13 @@ static func draw(w,c):
 		if o.sprite and not o.sprite.visible: continue
 		var p=c.scene.CENTER+o.p*S-w.pan
 		if not Rect2(-200,-20,1360,820).has_point(p): continue
-		if o.key in w.record.Errands.FIND or o.key in ["coil","drill","trail"]:
+		if o.has("actor") or o.key in ["trail","drill"]:
+			var symbol=w.record.Errands.mark(o,w.record.data)
+			if symbol!="" and o.p.distance_to(w.at())>2.25:
+				var pos=p-Vector2(0,83+sin(t*3+o.p.x)*2)
+				c.draw_circle(pos,11,Color("2b1d2b"))
+				c.label_at(symbol,pos.x,pos.y+6,17,MINT if symbol=="?" else AMBER)
+		if o.key in w.record.Errands.FIND or o.key=="coil":
 			if not q.has(o.key) and not (o.key=="coil" and w.record.data.parts&1):
 				var center=p+Vector2(0,-54+4*sin(3*t+p.x*.03))
 				c.draw_circle(center,7,Color("211324"))

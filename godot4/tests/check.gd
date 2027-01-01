@@ -181,6 +181,8 @@ func run(scene):
 	print("H3_TESTS ",failures)
 	print("ENGINE003_TESTS ",failures)
 	print("ENGINE002_TESTS ",failures)
+	var region=load("res://tests/goldvale.gd").new()
+	failures+=await region.run(tree)
 	tree.quit(1 if failures>0 else 0)
 
 func check_anchor(offset):

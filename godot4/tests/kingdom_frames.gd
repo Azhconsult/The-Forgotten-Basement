@@ -11,12 +11,12 @@ func capture():
 	root.add_child(w)
 	w.set_physics_process(false)
 	var folder=OS.get_environment("KINGDOM_REVIEW")
-	var views=[[20,0,1,"bag"],[20,0,1,"log"],[3,12,17,"map"],[22,0,0,"side"],[4,40,-28,"latch"],[7,-13,15,"repair"],[20,0,2,"signal"],[4,40,-24],[3,-12,14],[1,-8,0],[1,11,0],[3,-12,-6],[3,0,4],[3,21,-18],[20,0,2],[4,38,-24],[4,39,-29],[4,10,10],[4,23,-10],[5,18,14],[6,-17,13],[10,14,-4],[11,1,-21],[1,-16,10],[2,7,0],[7,-12,16],[8,-27,-14],[9,-19,-12],[24,0,2],[3,-12,-12]]
+	var views=[[20,0,1,"bag"],[20,0,1,"log"],[3,12,17,"map"],[22,0,0,"side"],[4,40,-28,"latch"],[7,-13,15,"repair"],[20,0,2,"signal"],[4,40,-24],[3,-12,14],[21,0,2],[22,0,2],[23,0,2],[25,0,2],[26,0,2],[6,-23,4],[5,30,-2],[4,-30,0],[1,-8,0],[1,11,0],[3,-12,-6],[3,0,4],[3,21,-18],[20,0,2],[4,38,-24],[4,39,-29],[4,10,10],[4,23,-10],[5,18,14],[6,-17,13],[10,14,-4],[11,1,-21],[1,-16,10],[2,7,0],[7,-12,16],[8,-27,-14],[9,-19,-12],[24,0,2],[3,-12,-12]]
 	for view in views:
 		var tag=view[3] if view.size()>3 else ""
 		w.record.data.open_prison=view[0]==11
 		if tag=="bag":
-			for action in ["mentor","captain","gardener","lea","satchel","scribe","archive","family","cargo","trail","drill","coil"]:
+			for action in ["mentor","captain","gardener","lea","satchel","archive","family","cargo","trail","drill","coil"]:
 				w.record.interact(action,3)
 			w.record.data.bars=2
 			for action in ["bench","smith"]: w.record.interact(action,20)

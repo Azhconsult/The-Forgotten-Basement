@@ -26,7 +26,10 @@ static func build(z):
 		var thing=z.interact(row[0],row[1],p)
 		thing.sprite=z.stamp(row[4],row[5],p+Vector2.UP*.25,row[6])
 		if row[0] in ["cart","coil"]: thing.sprite.modulate=Color("ba9585")
-		if row[0] in ["cart","drill_bit","coil"]: gear(z,p+Vector2(.6,-.1),1.1)
+		if row[0]=="cart":
+			z.stamp("edges",3,p+Vector2(0,-.15),2.95)
+			for side in [-1,1]: gear(z,p+Vector2(.93*side,0),.88)
+		if row[0]=="coil": gear(z,p+Vector2(.6,-.1),1.1)
 		if row[0]=="bloom": thing.sprite.modulate=Color("96f8cf")
 		if row[0]=="thorn": thing.sprite.modulate=Color("be82f8")
 	if area==3:
@@ -35,6 +38,7 @@ static func build(z):
 		z.stamp("edges",5,Vector2(13,17),1.5)
 	if area==7:
 		z.wheel=gear(z,Vector2(-16.1,14.4),2.)
+		z.reserved.append(Vector2(-10,17))
 		z.stamp("edges",3,Vector2(-18.5,15),3.)
 		z.stamp("props",5,Vector2(-10,14),2.35)
 	if area==4:
@@ -64,7 +68,9 @@ static func gear(z,p,width):
 static func refresh(z):
 	var q=z.w.record.data.quest
 	if z.area==7 and q.has("mill") and not z.miller:
+		var state=z.rng.state
 		z.miller=z.interact("miller","Мельник",Vector2(-10,17),5)
+		z.rng.state=state
 	if z.area==3 and q.has("family_done") and not z.box:
 		z.box=z.stamp("props",5,Vector2(-10,14.6),.82)
 	for o in z.things:

@@ -206,7 +206,7 @@ func _ready():
 		var bench = preload("res://tests/bench.gd").new()
 		await bench.run(self)
 		return
-	if "--check" in OS.get_cmdline_user_args():
+	if "--check" in OS.get_cmdline_user_args() and not has_method("draw_world"):
 		var suite = preload("res://tests/check.gd").new()
 		await suite.run(self)
 		return

@@ -229,7 +229,11 @@ func interior(i):
 		[[6,0,-5],[6,-7,-4],[6,7,-4],[6,-7,4]]
 	]
 	for row in furniture[i]:
-		stamp("props",row[0],Vector2(row[1],row[2]),3.55,2.7,1.15,1)
+		var p=Vector2(row[1],row[2])
+		if row[2]<0:
+			var width=2.22 if row[1]==0 else 2.68
+			stamp("props",row[0],p+Vector2.DOWN*.42,width,width*.91,1.24,1)
+		else: stamp("props",row[0],p,3.55,2.7,1.15,1)
 	for side in [-1,1]:
 		var position_lamp=Vector2(9.8*side,4)
 		stamp("props",8,position_lamp,1.1)
@@ -237,12 +241,15 @@ func interior(i):
 	match i:
 		0:
 			interact("smith","Ученик • поножи жатвы",Vector2(4,0),0)
-			interact("forge","Горн • плавка",Vector2(0,-4))
+			interact("forge","Горн • плавка",Vector2(0,-3.81))
 			interact("bench","Верстак • наручи жатвы",Vector2(-6,2))
-			stamp("props",5,Vector2(-6,1.6),2.65,2.,.9)
-			rotor=Landmarks.gear(self,Vector2(-6,1.85),1.2)
+			stamp("props",4,Vector2(-6,1.6),3.05,2.55,1.)
+			stamp("brass",4,Vector2(-6.48,.06),1.46)
+			stamp("props",3,Vector2(5,-1.62),2.12)
+			lights.append(Vector2(0,-3.81))
+			rotor=Landmarks.gear(self,Vector2(-5.41,.4),1.07)
 			interact("test","Учебный механизм",Vector2(0,2))
-			stamp("brass",5,Vector2(0,1.8),1.6)
+			stamp("brass",5,Vector2(0,.64),1.45,1.1,.71)
 		1:
 			interact("buy","Руда • 2 монеты",Vector2(7,-3))
 			interact("sell","Продать камень",Vector2(-7,-3))
@@ -255,7 +262,7 @@ func interior(i):
 		4:
 			interact("hint","Извозчик",Vector2(4,3),5)
 			interact("hint","Горожанка",Vector2(-4,3),2)
-		5: interact("cargo","Ведомость Павла",Vector2(0,-4))
+		5: interact("cargo","Ведомость Павла",Vector2(0,-3.81))
 		6: interact("hint","Прихожанин",Vector2(5,2),6)
 
 func landscape():

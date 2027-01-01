@@ -171,12 +171,31 @@ func room(rect,id):
 			var p=rect.position+Vector2(j*171-(i%2)*85,i*20.2)
 			draw_rect(Rect2(p,Vector2(169,19)).intersection(rect),Color(shades[id-20]).lightened(randf_range_local(0,.15)))
 			draw_line(p+Vector2(0,1),p+Vector2(167,1),Color("f8c28655"),2)
+	var fabrics=["84332a","486578","366256","414572","973e2c","564139","542e60"]
+	for side in [-1,1]:
+		for i in 6:
+			var p=Vector2(side*(480-i*12),-242)
+			draw_rect(Rect2(p,Vector2(-side*13,484)).abs(),Color("231626",.3-i*.045))
+		for y in [-196,-12,193]:
+			var foot=Vector2(side*457,y)
+			for i in 4:
+				draw_rect(Rect2(foot-Vector2(20,21),Vector2(40,42)).grow(-i*3),Color(["352124","603429","ac7645","73432d"][i]))
+			draw_circle(foot,4,Color("d9a95d"))
 	for i in 4:
 		var r=Rect2(-143+i*6,-94+i*6,286-i*12,232-i*12)
-		draw_rect(r,Color(["432623","c48846","ffe2a1","883732"][i]))
+		draw_rect(r,Color(["432623","c48846","ffe2a1",fabrics[id-20]][i]))
 	for i in 9:
 		draw_set_transform(Vector2((i%3-1)*74,(i/3-1)*54+20),PI/4)
 		draw_rect(Rect2(-13,-13,26,26),Color("ffc669"),false,3.)
 	draw_set_transform(Vector2.ZERO)
-	draw_rect(Rect2(-58,160,116,82),Color("dbab69"))
+	for side in [-1,1]:
+		for j in 35:
+			var end=Vector2(-136+j*8,22+side*114)
+			draw_line(end,end+Vector2(0,side*(4+j%3)),Color("eac28a"),2.)
+	draw_rect(Rect2(-65,149,130,94),Color("422928"))
+	for i in 5:
+		draw_rect(Rect2(-61,153+18*i,122,16),Color("be8251" if i%2 else "ab6a41"))
+		for side in [-1,1]: draw_circle(Vector2(side*55,161+18*i),2.2,Color("593523"))
+	for y in [208,216]:
+		draw_polyline(PackedVector2Array([Vector2(-9,y),Vector2(0,y+4),Vector2(9,y)]),Color("ffe7aa"),2.5,true)
 	draw_line(Vector2(-480,-240),Vector2(480,-240),Color("412421"),38)

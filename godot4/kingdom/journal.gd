@@ -115,9 +115,9 @@ func status():
 	var q=data.quest
 	var rows=[]
 	rows.append(["Дорога в Каменный Венец","Письмо у Вельта. Поставки с востока прекратились." if q.has("captain") else ("Доставь письмо Вельту в казарму на северо-востоке города." if q.has("letter") else "Поговори с наставником в Тихом Доле."),"Готово" if q.has("captain") else "Письмо"])
-	if q.has("captain") or q.has("farm") or q.has("mill") or q.has("scythe"):
+	if q.has("captain") or q.has("farm") or q.has("mill") or q.has("scythe") or q.has("drive"):
 		var task="Фермер на западе полей знает, отчего встала мельница."
-		if q.has("farm"): task="На юге полей дорога к мельнице. Останови косаря у привода."
+		if q.has("farm") or q.has("drive"): task="На юге полей дорога к мельнице. Останови косаря у привода."
 		if q.has("scythe"): task="Почини привод у мельницы, чтобы город снова получал муку."
 		if q.has("mill"): task="Вернись к фермеру на западе полей за кирасой из комплекта жатвы."
 		if q.has("reward_mill"): task="Мельник вернулся. Кираса жатвы у тебя."
@@ -135,7 +135,7 @@ func status():
 	if q.get("boss",false): rows.append(["Дозорный рубеж","Победа над Жнецом сохранена. Дальнейший путь пока недоступен.","Готово"])
 	return rows
 
-func interact(key,area):
+func interact(key,area,speaker=""):
 	var d=data
 	var q=d.quest
 	if key in Errands.FIND: return Errands.inspect_obj(q,key)
@@ -187,7 +187,7 @@ func interact(key,area):
 			return "Ты снял исправный резонатор. На инженерном верстаке из него и слитка можно собрать наручи."
 		"ratmir":
 			q.smithy=true
-			if q.has("drill_stopped") and not q.has("drill_done"): return Errands.talk(d,"drill")
+			if q.has("drill_bit") and not q.has("drill_done"): return Errands.talk(d,"drill")
 			return "В комплекте жатвы пять частей. Ученик куёт поножи, наручи соберёшь на верстаке. За кирасой сходи к фермеру."
 		"forge":
 			q.smithy=true
@@ -221,7 +221,7 @@ func interact(key,area):
 			return "Дозорные пропали. Ратмир разбирается в машинах, а фермер у западного края полей видел их в тот день."
 		"rest": return "Отдохни. Я постелила здесь всем, кто ушёл из Садов. Садовник теперь растит рассаду у южных домов. ОЗ восстановлены."
 		"well": return "Здоровье восстановлено."
-		"hint": return ["Кузница к западу от рынка.","Из лавки видно башню казармы.","В таверне ночуют семьями. Дома за полями стоят пустые.","В пекарне снова пахнет хлебом!" if q.has("mill") else "С тех пор как остановилась мельница, хлеб делим на всех."][randi()%4]
+		"hint": return Errands.local_news(q,speaker)
 		"bombshop":
 			if d.coins<1: return "Обычная бомба стоит медяк. Марта покупает камень."
 			d.coins-=1
