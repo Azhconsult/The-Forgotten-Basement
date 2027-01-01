@@ -218,7 +218,8 @@ func advance_shots(dt: float):
 				if friendly and shot.has("mods"):
 					mix.apply_hit(self,target,shot)
 				else:
-					strike(target,shot.get("damage",1),shot.vel.normalized()*2.2)
+					if strike(target,shot.get("damage",1),shot.vel.normalized()*2.2) and shot.get("venom",false):
+						set("poison",1.3)
 			shots.erase(shot)
 		elif shot.life <= 0:
 			shots.erase(shot)

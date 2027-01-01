@@ -1,0 +1,276 @@
+extends "res://src/room.gd"
+const Atlas=preload("res://kingdom/atlas.gd")
+const District=preload("res://kingdom/district.gd")
+const Encounter=preload("res://kingdom/encounter.gd")
+const Overlay=preload("res://kingdom/overlay.gd")
+var record
+var area=1
+var district
+var pan=Vector2.ZERO
+var floor_art
+var pages=""
+var message=""
+var message_time=0.
+var cause=""
+var lesson=false
+var harvest=null
+var pick_time=0.
+var autosave=0.
+var last_ground=Vector2.ZERO
+var frame_ms=0.
+var transit=0.
+var metrics=[]
+var selected=0
+var yard=false
+
+func _ready():
+	super._ready()
+	for child in get_children():
+		if child is StaticBody3D and child.collision_layer==1: child.free()
+	clear_props()
+	backdrop.hide()
+	floor_art=preload("res://kingdom/terrain.gd").new()
+	floor_art.scale=backdrop.scale
+	backdrop.get_parent().add_child(floor_art)
+	backdrop.get_parent().move_child(floor_art,0)
+	hero.rig.setup(record.data.hero)
+	hero.set_style(true)
+	lights[0].hide()
+	lights[1].hide()
+	hero.hp=record.data.hp
+	visit(record.data.area,record.data.point)
+	record.apply(fight)
+	hero.hp=clampf(record.data.hp,1,hero.max_hp)
+	if area==1: say("F у наставника — письмо. Учебный двор на юго-западе. На востоке дорога в город.")
+
+func at()->Vector2:
+	return Vector2(hero.position.x,hero.position.z)
+
+func screen(pos:Vector3)->Vector2:
+	return super.screen(pos)-pan
+
+func valid_floor(p):
+	return district.clear(Vector2(p.x,p.z),hero.radius+.01)
+
+func landing(p):
+	return p if valid_floor(p) else district.place(last_ground)
+
+func track():
+	var limit=(district.bounds*Vector2(40,30.2)-CENTER+Vector2(66,48)).max(Vector2.ZERO)
+	var next=(at()*Vector2(40,30.2)).clamp(-limit,limit)
+	for s in fight.sparks: s.pos+=pan-next
+	pan=next
+	camera.position=camera.basis.z*28+world(pan+CENTER)
+	floor_art.position=(CENTER-pan)*backdrop.scale
+	lights[2].position=hero.position+Vector3(-1,1.9,.5)
+	lights[2].light_energy=.83
+
+func visit(id,p):
+	var start=Time.get_ticks_usec()
+	var prev=area
+	var cooldown=fight.power.recovery
+	for m in fight.foes: m.free()
+	if district: district.free()
+	area=id
+	record.data.visits+=1
+	record.data.visited[id]=true
+	if id in [1,3]: record.data.home=id
+	hero.position=Vector3.ZERO
+	hero.rig.position=Vector3.ZERO
+	hero.rig.action=100.
+	hero.dash=0.
+	hero.slow=0.
+	hero.cooldown=0.
+	hero.invulnerable=.75
+	hero.velocity=Vector3.ZERO
+	hero.recoil=Vector3.ZERO
+	hero.collision_mask=9
+	hero.rig.lift=0.
+	dash_requested=false
+	fight=Encounter.new()
+	fight.setup(self)
+	fight.power.recovery=cooldown
+	fight.power.total=maxf(.01,cooldown)
+	record.apply(fight)
+	district=District.new()
+	add_child(district)
+	district.build(self)
+	if p==null:
+		p=district.doors[prev]
+		if prev>=20 or prev==11: p+=Vector2.DOWN*.75
+	last_ground=p
+	hero.position=district.place(p)
+	floor_art.zone=district
+	floor_art.queue_redraw()
+	district.animate(0.,at())
+	track()
+	harvest=null
+	lesson=false
+	yard=combat_allowed()
+	message_time=0
+	pages=""
+	transit=(Time.get_ticks_usec()-start)*.001
+	metrics.append(transit)
+	if metrics.size()>80: metrics.pop_front()
+	checkpoint()
+
+func checkpoint():
+	record.data.area=area
+	record.data.point=last_ground
+	record.data.hp=hero.hp
+	record.data.hero=hero.rig.kind
+	if not record.save(): say("Не удалось записать профиль")
+	autosave=0.
+
+func _notification(what):
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and district: checkpoint()
+
+func combat_allowed():
+	return (area<20 and area not in [1,3]) or (area==1 and Atlas.YARD.has_point(at()))
+
+func nearest():
+	var best=null
+	var distance=2.25
+	for obj in district.things:
+		if obj.key=="gather" and not obj.sprite.visible: continue
+		var d=obj.p.distance_to(at())
+		if d<distance:
+			distance=d
+			best=obj
+	return best
+
+func say(line):
+	message=line
+	message_time=5.
+
+func defeated(m):
+	var d=record.data
+	d.dead[m.key]=d.clock+110
+	if area==7 and m.species==22: d.quest.scythe=true
+	if m.species==26:
+		d.quest.boss=true
+		d.quest.seal=true
+		say("Дозорный пал. Найден фрагмент печати. Открыт путь к первой форме.")
+	if m.species in [22,26]: checkpoint()
+
+func learn(bit):
+	if lesson:
+		record.data.lessons |= bit
+		if record.data.lessons==63:
+			lesson=false
+			say("Обучение пройдено. Повторить можно во дворе.")
+
+func use():
+	var obj=nearest()
+	if not obj or harvest!=null: return
+	match obj.key:
+		"door":
+			visit(obj.dest,null)
+			return
+		"lesson":
+			lesson=not lesson
+			if lesson:
+				record.data.lessons=0
+				if hero.rig.race=="Troll": hero.hp=maxf(1,hero.max_hp-1)
+			say("Выполни упражнения в любом порядке. F у стойки — закончить." if lesson else "Обучение завершено.")
+		"prison":
+			get_parent().call_deferred("descend")
+		"gather":
+			harvest=obj
+			pick_time=.85
+			return
+		_:
+			if obj.key in ["well","rest"]: hero.hp=hero.max_hp
+			say(record.interact(obj.key,area))
+	checkpoint()
+
+func gather(dt):
+	if harvest==null: return
+	if at().distance_to(harvest.p)>2.25 or hero.dash>0 or hero.hurt>0:
+		harvest=null
+		return
+	pick_time-=dt
+	hero.rig.rotation.x=.32*abs(sin(pick_time*8.))
+	if pick_time>0: return
+	record.data.bag[harvest.slot]+=1
+	if harvest.slot!=2: record.data.work[0]+=1
+	record.data.nodes[harvest.id]=record.data.clock+95.
+	district.refresh(harvest)
+	say("+1  "+harvest.label)
+	harvest=null
+	learn(32)
+	checkpoint()
+
+func draw_world(c):
+	Overlay.paint(self,c)
+
+func _physics_process(dt):
+	if pages!="": return
+	var begin=Time.get_ticks_usec()
+	elapsed+=dt
+	record.data.clock+=dt
+	message_time-=dt
+	autosave+=dt
+	var move=keyboard(KEY_A,KEY_D,KEY_W,KEY_S)
+	var aim=keyboard(KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN)
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		var mouse=get_viewport().get_mouse_position()/backdrop.scale+pan
+		aim=hero.position.direction_to(world(mouse+Vector2(0,16)))
+	if lesson:
+		if move!=Vector3.ZERO: learn(1)
+		if dash_requested and hero.dash_cd<=0: learn(4)
+		if fight.flight.airborne and hero.rig.race=="Aether" and move!=Vector3.ZERO: learn(8)
+	fight.tick(dt,move,aim if harvest==null else Vector3.ZERO,dash_requested)
+	dash_requested=false
+	if valid_floor(hero.position): last_ground=at()
+	if hero.hp<=0:
+		hero.hp=hero.max_hp
+		visit(record.data.home,Vector2(-8,1) if record.data.home==1 else Vector2(-4,0))
+		say(cause if cause else "Стража доставила тебя домой. Снаряжение сохранено.")
+		cause=""
+	gather(dt)
+	district.animate(dt,at())
+	track()
+	if autosave>8: checkpoint()
+	frame_ms=(Time.get_ticks_usec()-begin)*.001
+
+func _unhandled_key_input(e):
+	if not e.pressed or e.echo: return
+	var k=e.physical_keycode
+	if k in [KEY_F10,KEY_F11]:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
+		return
+	if k==KEY_F3: show_fps=not show_fps
+	if k in [KEY_M,KEY_N,KEY_J,KEY_P,KEY_ESCAPE]:
+		var next={KEY_N:"bag",KEY_M:"map",KEY_J:"log"}.get(k,"pause")
+		pages="" if next==pages or (k==KEY_ESCAPE and pages!="") else next
+		if pages=="bag": learn(16)
+		dash_requested=false
+		selected=0
+		return
+	if pages=="bag":
+		if k in [KEY_UP,KEY_DOWN]: selected=posmod(selected+(1 if k==KEY_DOWN else -1),maxi(1,record.list_items().size()))
+		if k in [KEY_ENTER,KEY_SPACE]:
+			record.toggle(selected,fight)
+			checkpoint()
+		return
+	if pages=="map" and k==KEY_C and record.data.visited.has(3) and area!=3:
+		for m in fight.foes:
+			if m.state not in ["patrol","return"]: return
+		if fight.shots.is_empty() and not fight.poison: visit(3,Vector2(-4,0))
+		return
+	if pages!="": return
+	match k:
+		KEY_F: use()
+		KEY_SPACE,KEY_SHIFT: dash_requested=true
+		KEY_Q:
+			if combat_allowed() and fight.power.use(fight): learn(8)
+		KEY_F2,KEY_G:
+			if area==1 and not combat_allowed():
+				var all=hero.rig.HEROES
+				var i=all.find(hero.rig.kind)
+				fight.clear_combat()
+				hero.rig.setup(all[(i^1) if k==KEY_G else (i+2)%all.size()])
+				hero.set_style(true)
+				fight.flight.select(self)
+				checkpoint()

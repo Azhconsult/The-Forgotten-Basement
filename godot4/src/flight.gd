@@ -59,6 +59,7 @@ func land(room):
 	airborne = false
 
 static func clear_floor(room, p: Vector3) -> bool:
+	if room.has_method("valid_floor"): return room.valid_floor(p)
 	var edge: Vector2 = room.screen(p)
 	var r: float = room.hero.radius-.001
 	if edge.x<46+(0.5+r)*room.UNIT or edge.x>914-(0.5+r)*room.UNIT:
@@ -72,6 +73,7 @@ static func clear_floor(room, p: Vector3) -> bool:
 	return true
 
 static func floor_point(room, p: Vector3) -> Vector3:
+	if room.has_method("landing"): return room.landing(p)
 	if clear_floor(room,p):
 		return p
 	# Project onto the nearest free side, checking adjacent props and walls.

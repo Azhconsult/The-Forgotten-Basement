@@ -2,6 +2,9 @@
 set -eo pipefail
 if [[ ${1:-} == descent ]]; then
   mkdir -p review
+  export KINGDOM_REVIEW="$PWD/review"
+  xvfb-run -a "$GODOT" --path godot4 --audio-driver Dummy --disable-vsync --script res://tests/kingdom_frames.gd 2> >(tee review/kingdom-errors.log >&2) | tee review/kingdom.log
+  if grep -q "SCRIPT ERROR:" review/kingdom-errors.log; then exit 1; fi
   xvfb-run -a "$GODOT" --path godot4 --audio-driver Dummy --write-movie "$PWD/descent.avi" --fixed-fps 20 -- --descent
   ffmpeg -loglevel error -i descent.avi -an -crf 16 -pix_fmt yuv420p -movflags faststart review/descent.mp4
   exit 0

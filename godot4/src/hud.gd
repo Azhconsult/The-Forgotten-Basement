@@ -155,6 +155,9 @@ func _draw():
 	if scene.descent:
 		preload("res://src/descent_hud.gd").show(self,scene)
 		return
+	if scene.has_method("draw_world"):
+		scene.draw_world(self)
+		return
 	Art.bar(self,fight.mix)
 	panel(584,10,125,32)
 	label_at("N   Вещи · %d"%String.num_int64(fight.gear.mask,2).count("1"),646,32,14,BLUE)

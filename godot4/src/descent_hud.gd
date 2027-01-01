@@ -116,7 +116,7 @@ static func show(c,scene):
 		if d.hard:
 			info += "   ·   Ветеран"
 		c.label_at("%s     ·     Страж рубежей   %d/3"%[info,scene.sets.count(1)],480,426,15,MINT)
-		c.label_at("R   Повторить маршрут       F5   Новый забег       F8   Выйти в тренировку",480,462,15,GOLD)
+		c.label_at("R   Повторить маршрут       F5   Новый забег       F8   "+("В город" if scene.has_meta("campaign") else "Выйти в тренировку"),480,462,15,GOLD)
 		return
 	if scene.backdrop.cleared:
 		var msg := "К воротам на севере" if d.hard else "К воротам на севере    ·    +1 ОЗ"
