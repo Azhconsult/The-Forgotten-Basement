@@ -70,6 +70,7 @@ func track():
 	if area>=20: next.y=-34.
 	for s in fight.sparks: s.pos+=pan-next
 	pan=next
+	if district.entrance: district.entrance.project(self)
 	camera.position=camera.basis.z*28+world(pan+CENTER)
 	floor_art.position=(CENTER-pan)*backdrop.scale
 	lights[2].position=hero.position+Vector3(-1,1.9,.5)

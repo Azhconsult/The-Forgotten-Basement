@@ -2,11 +2,17 @@ extends RefCounted
 
 const R=preload("res://kingdom/recipes.gd")
 const L=preload("res://kingdom/ledger.gd")
+const Art=preload("res://kingdom/puppet.gd")
 const ART=preload("res://kingdom/art/trade.png")
 const ICONS={"pick":0,"wrench":1,"pair":2,"bombshop":2,"blueprint":3}
 const ALERT=Color("f49e83")
 
 static func icon(c,id,rect):
+	if id in ["buy","sell","herbs"]:
+		var src=Art.region("grove",{"buy":4,"sell":3,"herbs":1}[id])
+		var size=src.size*rect.size.x/maxf(src.size.x,src.size.y)
+		c.draw_texture_rect_region(Art.sheet("grove"),Rect2(rect.get_center()-size*.5,size),src)
+		return
 	var cell=ICONS.get(id,3)
 	c.draw_texture_rect_region(ART,rect,Rect2((cell%2)*256,(cell>>1)*256,256,256))
 

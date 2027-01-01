@@ -3,20 +3,32 @@ extends RefCounted
 const GOLD=Color("f8c667")
 const IRON=Color("342031")
 
-static func attach(facade,active):
-	var plane=MeshInstance3D.new()
-	var size=1. if not active else facade.pixel_size*facade.region_rect.size.x/7.
-	var radius=1. if active else 1.65
-	plane.mesh=QuadMesh.new()
-	plane.mesh.size=Vector2(3.6,4.8)*radius*.5*size
-	plane.position=Vector3(0,(1.24 if active else 2.)*size,.03)
-	var material=ShaderMaterial.new()
+# Draw after the 3D viewport composite but before the HUD and its lock.
+# The same ground projection as the sign layer avoids translucent Sprite3D sorting.
+var veil=ColorRect.new()
+var anchor:Vector2
+var arch_height:float
+var gate_z:float
+var material=ShaderMaterial.new()
+
+func attach(facade,active):
+	var factor=facade.pixel_size*facade.region_rect.size.x/7. if active else 1.
+	anchor=Vector2(facade.position.x*40.,facade.position.z*30.2)
+	gate_z=facade.position.z
+	arch_height=(46. if active else 59.)*factor
+	veil.size=Vector2(3.6,4.8)*(Vector2(17,22) if active else Vector2(34,34))*factor
+	veil.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	veil.z_index=1
 	material.shader=preload("res://kingdom/threshold.gdshader")
 	material.set_shader_parameter("state",2 if active else 0)
-	plane.material_override=material
-	plane.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	facade.add_child(plane)
+	veil.material=material
+	facade.get_parent().add_child(veil)
 	return material
+
+func project(w):
+	veil.scale=w.backdrop.scale
+	veil.position=(w.CENTER+anchor-w.pan-Vector2(0,arch_height)-veil.size*.5)*veil.scale
+	veil.visible=w.at().y>=gate_z and Rect2(veil.position,veil.size*veil.scale).intersects(Rect2(0,0,1280,720))
 
 # Two brass fasteners and a sagging chain. After release the shackle stays on the right post.
 static func hardware(c,p,open,t):

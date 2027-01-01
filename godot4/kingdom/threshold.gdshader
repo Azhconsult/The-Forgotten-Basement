@@ -1,7 +1,7 @@
-shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+shader_type canvas_item;
+render_mode unshaded;
 
-// A small camera-facing plane on the existing facade, in doorway coordinates.
+// A small transparent layer on the existing facade, in doorway coordinates.
 // 0 = chained, 1 = dormant, 2 = accessible.
 uniform int state = 0;
 uniform float phase = 0.0;
@@ -14,7 +14,7 @@ void fragment() {
 	float edge = max(arch, p.y - 1.6 + 0.13*p.x*p.x);
 	float inside = 1.0 - smoothstep(-0.12,0.06,edge);
 	float halo = exp(-4.3*abs(edge));
-	float glow = halo * (0.32 + breath*0.19);
+	float glow = halo * (0.37 + breath*0.24);
 	vec3 brass = vec3(1.0,0.65,0.19);
 	vec3 ink = vec3(0.10,0.06,0.075);
 	vec3 col = brass;
@@ -35,7 +35,7 @@ void fragment() {
 		float panes = abs(fract((p.x+0.25)*2.0)-0.5);
 		float ribs = (1.0-smoothstep(0.012,0.051,panes))*inside;
 		vec3 glass = mix(ink,vec3(0.09,0.32,0.28),0.48-0.18*p.y);
-		col = mix(brass,glass + 0.23*brass*ribs + brass*glow,inside);
+		col = mix(brass,glass + 0.32*brass*ribs + brass*glow,inside);
 		opacity = max(0.85*inside,glow);
 	}
 	for (int i=0; i<10; i++) {
@@ -47,6 +47,5 @@ void fragment() {
 		col += spark*vec3(1.6,1.4,0.9);
 		opacity=max(opacity,spark);
 	}
-	ALBEDO = col;
-	ALPHA = opacity;
+	COLOR = vec4(col, opacity);
 }

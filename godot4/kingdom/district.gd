@@ -27,6 +27,7 @@ var miller
 var box
 var rotor
 var threshold
+var entrance
 const Entrances=preload("res://kingdom/entrances.gd")
 
 func place(p:Vector2): return Vector3(p.x,0,p.y)
@@ -103,6 +104,10 @@ func interact(key,label,p,actor=-1,dest=0):
 	reserved.append(p)
 	return obj
 
+func attach_gate(facade,active):
+	entrance=Entrances.new()
+	threshold=entrance.attach(facade,active)
+
 func portal(id,p):
 	if id==11 and not w.record.data.open_prison:
 		stamp("town",8,p+Vector2.UP*.55,6.,5.,3.,1)
@@ -111,7 +116,7 @@ func portal(id,p):
 	interact("door",Atlas.title(id),p,-1,id)
 	if area>=20: return
 	if id==11:
-		threshold=Entrances.attach(stamp("town",8,p+Vector2.UP*.55,6.,5.,3.,1),true)
+		attach_gate(stamp("town",8,p+Vector2.UP*.55,6.,5.,3.,1),true)
 	else:
 		var side=1 if p.x<=0 else -1
 		var post=p+Vector2(side*1.52,-.65)
@@ -162,8 +167,8 @@ func build(scene):
 		var base=pos+Vector2.UP*.65
 		match p[0]:
 			"well": stamp("edges" if area==3 else "grove",8 if area==3 else 6,base,3.8 if area==3 else 2.4,1.7,1.3)
-			"garden": threshold=Entrances.attach(stamp("grove",8,base,8,7,3,1),false)
-			"prison": threshold=Entrances.attach(stamp("town",8,base,7,6,3,1),true)
+			"garden": attach_gate(stamp("grove",8,base,8,7,3,1),false)
+			"prison": attach_gate(stamp("town",8,base,7,6,3,1),true)
 			"mill": stamp("grove",7,base,7,4,2)
 			"cache","watch": stamp("props",5 if p[0]=="cache" else 3,base,1.7)
 			"rune": stamp("grove",5,base,5,4,2)

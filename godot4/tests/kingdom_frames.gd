@@ -54,8 +54,20 @@ func capture():
 			var stamp=Time.get_ticks_usec()
 			if i>5: samples.append((stamp-last)*.001)
 			last=stamp
-			if i==6 or (i in [27,49,65,81,96,124,154] and view[0]==4):
+			if i==6 or (i in [27,49,65,81,96,124,154] and (view[0]==4 or tag=="portal")):
 				var frame=root.get_texture().get_image()
+				if tag in ["portal","legacy"] and i==6:
+					var pixels=0
+					var bounds=w.district.entrance.veil.get_global_rect()
+					for x in range(int(bounds.position.x),int(bounds.end.x)):
+						for y in range(int(bounds.position.y),int(bounds.end.y)):
+							var pixel=frame.get_pixel(x,y)
+							if pixel.b>.66 and pixel.b>pixel.r+.25: pixels+=1
+					print("H81_PORTAL ",tag," lit_pixels=",pixels)
+					if pixels<200:
+						push_error("Missing visible entrance effect")
+						quit(1)
+						return
 				var path=folder.path_join(tag+"S%d_%d_%d.jpg"%[view[0],view[1],i])
 				images[path]=frame
 		for file in images:
