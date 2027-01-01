@@ -23,6 +23,7 @@ func surface():
 	run=false
 
 func descend():
+	if not record.data.open_prison: return
 	level.checkpoint()
 	level.free()
 	level=Room.instantiate()

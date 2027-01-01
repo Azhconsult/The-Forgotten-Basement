@@ -21,6 +21,10 @@ var frame_ms=0.
 var transit=0.
 var metrics=[]
 var selected=0
+var book_tab=0
+var bomb_cooldown=0.
+var signal_id=""
+var signal_time=0.
 var bearing=0.
 var anchor=Vector2.ZERO
 
@@ -68,6 +72,8 @@ func track():
 	lights[2].light_energy=.83
 
 func visit(id,p):
+	if id==11 and not record.data.open_prison: return
+	signal_time=0.
 	var start=Time.get_ticks_usec()
 	var prev=area
 	var cooldown=fight.power.recovery
@@ -135,7 +141,7 @@ func nearest():
 	var best=null
 	var distance=2.25
 	for obj in district.things:
-		if obj.key=="gather" and not obj.sprite.visible: continue
+		if obj.sprite and not obj.sprite.visible: continue
 		var d=obj.p.distance_to(at())
 		if d<distance:
 			distance=d
@@ -144,17 +150,19 @@ func nearest():
 
 func say(line):
 	message=line
-	message_time=5.
+	message_time=7.
 
 func defeated(m):
 	var d=record.data
 	d.dead[m.key]=d.clock+110
-	if area==7 and m.species==22: d.quest.scythe=true
-	if m.species==26:
-		d.quest.boss=true
-		d.quest.seal=true
-		say("Дозорный пал. Найден фрагмент печати. Открыт путь к первой форме.")
-	if m.species in [22,26]: checkpoint()
+	if m.key=="7/22/-14":
+		d.quest.scythe=true
+		say("Косарь остановлен. Почини привод у мельницы.")
+	if m.key=="6/24/8":
+		d.quest.drill_stopped=true
+		say("Бур остановлен. Осмотри северную выработку к югу от него.")
+		checkpoint()
+	if m.species==22: checkpoint()
 
 func learn(bit):
 	if lesson:
@@ -188,6 +196,11 @@ func use():
 		_:
 			if obj.key in ["well","rest"]: hero.hp=hero.max_hp
 			say(record.interact(obj.key,area))
+			district.Landmarks.refresh(district)
+			if obj.key in ["test","garden","mill"]:
+				signal_id={"test":"test","garden":"gate","mill":"mill"}[obj.key]
+				signal_time=6. if obj.key!="mill" or not record.data.quest.has("mill") else 0.
+				if obj.key=="test": message_time=0.
 	checkpoint()
 
 func gather(dt):
@@ -216,6 +229,17 @@ func _physics_process(dt):
 	elapsed+=dt
 	record.data.clock+=dt
 	message_time-=dt
+	bomb_cooldown-=dt
+	signal_time-=dt
+	if area==10 and signal_time<=-2.:
+		for m in fight.foes:
+			if m.species==26 and hero.position.distance_to(m.position)<15.:
+				signal_id="border"
+				signal_time=4.
+				break
+			if m.species in [21,22,23,24,25] and hero.position.distance_to(m.position)<9.:
+				signal_id="patrol"
+				signal_time=3.
 	autosave+=dt
 	var move=keyboard(KEY_A,KEY_D,KEY_W,KEY_S)
 	var aim=keyboard(KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN)
@@ -253,6 +277,10 @@ func _unhandled_key_input(e):
 		if pages=="bag": learn(16)
 		dash_requested=false
 		selected=0
+		book_tab=0
+		return
+	if pages=="log":
+		if k in [KEY_LEFT,KEY_RIGHT,KEY_TAB]: book_tab=1-book_tab
 		return
 	if pages=="bag":
 		if k in [KEY_UP,KEY_DOWN]: selected=posmod(selected+(1 if k==KEY_DOWN else -1),maxi(1,record.list_items().size()))
@@ -268,6 +296,7 @@ func _unhandled_key_input(e):
 	if pages!="": return
 	match k:
 		KEY_F: use()
+		KEY_B: use_bomb()
 		KEY_SPACE,KEY_SHIFT: dash_requested=true
 		KEY_Q:
 			if combat_allowed() and harvest==null and fight.power.use(fight): learn(8)
@@ -280,3 +309,26 @@ func _unhandled_key_input(e):
 				hero.set_style(true)
 				fight.flight.select(self)
 				checkpoint()
+
+func use_bomb():
+	var d=record.data
+	if not combat_allowed() or harvest or bomb_cooldown>0: return
+	if not d.bombs:
+		say("Обычные бомбы продаются в лавке Марты.")
+		return
+	var targets=[]
+	for m in fight.foes:
+		if m.species in [0,26] or m.position.distance_to(hero.position)>fight.mix.RADIUS: continue
+		var ray=PhysicsRayQueryParameters3D.create(hero.position,m.position,9)
+		if hero.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(): targets.append(m)
+	if targets.is_empty():
+		say("Подойди к противнику на 2,6 м. Бомба сохранена.")
+		return
+	d.bombs-=1
+	bomb_cooldown=1.25
+	fight.burst(hero.position,Color("ffba50"),22)
+	for m in targets:
+		m.alert()
+		fight.mix.secondary(fight,m,1.,2)
+	say("Осталось бомб  •  %d"%d.bombs)
+	checkpoint()

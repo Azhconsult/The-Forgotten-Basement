@@ -55,6 +55,8 @@ func survey(id):
 				ok=true
 				break
 		expect(ok,"footpath %d %s %s"%[id,obj.label,obj.p])
+		if obj.key in ["coil","sprout","bloom","thorn","garden","satchel","paw","silk","detour","tools","tracks","manifest","cart","keepsake","scout","farmer","miner","rune"]:
+			expect(not passive.get_id_path(origin,point).is_empty(),"safe approach "+obj.key)
 		if obj.key=="door":
 			if point!=origin:
 				links+=1
@@ -108,6 +110,14 @@ func run():
 	await physics_frame
 	var record=host.record
 	var d=record.data
+	expect(not w.record.data.open_prison,"closed")
+	w.visit(3,Vector2.ZERO)
+	expect(not w.district.doors.has(11),"unmarked gate")
+	w.visit(11,Vector2.ZERO)
+	expect(w.area==3,"no visit")
+	host.descend()
+	expect(not host.run,"no descent")
+	d.open_prison=true # Legacy geometry and H6 regression below.
 	for id in range(1,12)+range(20,27):
 		w.visit(id,Vector2.ZERO)
 		await physics_frame
@@ -158,6 +168,7 @@ func run():
 		expect(not obj.sprite.visible,"spent")
 		if d.bag[0]==6: break
 	expect(d.bag[0]==6,"ore")
+	goto_key("coil")
 	w.visit(7,Vector2.ZERO)
 	record.interact("farmer",4)
 	goto_key("mill")
@@ -166,12 +177,18 @@ func run():
 		if m.species==22: w.fight.strike(m,100,Vector3.ZERO)
 	goto_key("mill")
 	expect(d.scrap==1,"mill plate")
+	w.visit(4,Vector2.ZERO)
+	goto_key("farmer")
+	goto_key("farmer")
+	expect(d.parts==4 and d.scrap==1,"farmer reward")
 	w.visit(20,Vector2.ZERO)
-	for i in 3:
+	for station in ["bench","smith"]:
 		goto_key("forge")
-		goto_key("smith")
+		goto_key(station)
+		goto_key(station)
+	for i in 3:
 		record.toggle(i,w.fight)
-	expect(d.parts==7 and d.wear==7 and d.bars==0 and d.bag[0]==0,"three forged pieces")
+	expect(d.parts==7 and d.wear==7 and d.bars==0 and d.bag[0]==2 and d.engineering==1,"two crafts and one reward")
 	w.visit(10,Vector2.ZERO)
 	var f=w.fight
 	var boss=f.foes.back()
@@ -193,9 +210,10 @@ func run():
 	boss=f.foes.back()
 	w.hero.invulnerable=0.
 	f.hurt_by(boss,2)
-	expect(w.hero.hp>0 and w.hero.hp<w.hero.max_hp,"armour")
+	expect(w.hero.hp==0,"legacy 4/5 cannot unlock fight")
 	f.strike(boss,1000,Vector3.ZERO)
-	expect(d.quest.has("boss") and d.quest.has("seal"),"victory")
+	expect(not d.quest.has("boss") and boss.hp==boss.life_cap,"no early victory")
+	w.hero.hp=7
 	w.visit(10,Vector2.ZERO)
 	f=w.fight
 	var drone=f.foes.filter(func(x):return x.species==25)[0]

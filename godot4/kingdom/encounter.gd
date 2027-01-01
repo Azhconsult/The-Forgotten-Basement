@@ -26,8 +26,8 @@ func strike(target:Body,damage:float,impulse:Vector3)->bool:
 		room.learn(2)
 		return false
 	target.alert()
-	if id==26 and room.record.data.wear!=15:
-		room.say("Жнец неуязвим. Нужны четыре надетые части брони жатвы.")
+	if id==26:
+		room.say("Карантин. Без формы Жнец неуязвим. В этой версии бой не завершить.")
 		return false
 	if id in [4,21,23] and target.state!="recover": damage*=.55
 	if id in [11,21,22] and target.state=="recover": damage*=1.5
@@ -35,7 +35,7 @@ func strike(target:Body,damage:float,impulse:Vector3)->bool:
 	return super.strike(target,damage,impulse)
 
 func secondary(target:Body,damage:float):
-	if target!=hero and (not target.species or (target.species==26 and room.record.data.wear!=15)): return
+	if target!=hero and (not target.species or (target.species==26)): return
 	super.secondary(target,damage)
 
 func defeat(target:Body):
@@ -46,10 +46,10 @@ func hurt_by(m,damage=1):
 	if power.diverted(m):
 		power.absorb(self)
 		return
-	if m.species==26 and room.record.data.wear!=15:
+	if m.species==26:
 		if hero.dash>0 or hero.invulnerable>0: return
 		hero.hp=0
-		room.cause="Жнец-Страж • смертельный физический удар. Надень все четыре части жатвы."
+		room.cause="Жнец-Страж • смертельный физический удар. Нужна полная защитная форма."
 		return
 	strike(hero,damage,m.lock*4)
 

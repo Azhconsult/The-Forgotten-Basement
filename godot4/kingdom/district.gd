@@ -21,6 +21,11 @@ var lights=[]
 var doors={}
 var clock=0.
 var flags=[]
+const Landmarks=preload("res://kingdom/landmarks.gd")
+var wheel
+var miller
+var box
+var rotor
 
 func place(p:Vector2): return Vector3(p.x,0,p.y)
 func block(rect:Rect2,layer=8):
@@ -80,6 +85,9 @@ func interact(key,label,p,actor=-1,dest=0):
 	return obj
 
 func portal(id,p):
+	if id==11 and not w.record.data.open_prison:
+		stamp("town",8,p+Vector2.UP*.55,6.,5.,3.,1)
+		return
 	doors[id]=p
 	interact("door",Atlas.title(id),p,-1,id)
 	if area>=20: return
@@ -142,6 +150,7 @@ func build(scene):
 			"rune": stamp("grove",5,base,5,4,2)
 			"lesson": stamp("props",8,base,1.1)
 	if area==3: city()
+	Landmarks.build(self)
 	if area==1:
 		roads.append([Vector2(-7,1),Vector2.ZERO])
 		roads.append([Vector2(-7,1),Vector2(-10,6)])
@@ -162,7 +171,8 @@ func build(scene):
 		var id=pack[0]
 		var key="%d/%d/%d"%[area,id,pack[1]]
 		reserved.append(pos)
-		if w.record.data.dead.get(key,0)>w.record.data.clock or (id==26 and w.record.data.quest.has("boss")) or (area==7 and id==22 and w.record.data.quest.has("scythe")): continue
+		if key=="6/24/8" and w.record.data.quest.has("drill_stopped"): continue
+		if w.record.data.dead.get(key,0)>w.record.data.clock or (id==26 and w.record.data.quest.has("boss")) or (key=="7/22/-14" and w.record.data.quest.has("scythe")): continue
 		var at=pos+Vector2(roll.randf_range(-.36,.36),roll.randf_range(-.36,.36))
 		if not clear(at,.88): at=pos
 		w.fight.add(id,place(at),key)
@@ -206,20 +216,47 @@ func city():
 		stamp("edges",6,p,3.2,1.8,.82)
 
 func interior(i):
-	var task=["forge","sell","herbs","captain","rest","store","archive"][i]
-	var decor=[[3,0,5],[5,1,1],[6,2,1],[3,3,6],[1,4,5],[5,5,1],[6,6,2]][i]
-	interact(task,Atlas.PEOPLE[i],Vector2(-2,-2),i)
-	for n in [-1,1]:
-		stamp("props",decor[n+1],Vector2(7*n,-4),3.7,3.,1.4,1)
-		stamp("props",8,Vector2(9*n,3),1.2)
-		lights.append(Vector2(9*n,3))
-		stamp("props",4 if i in [3,4,6] else 5,Vector2(n*6,3),3,2.5,1.4,1)
-	stamp("props",decor[1],Vector2(0,-5),3.7,3.,1.2,1)
-	if i==0:
-		interact("smith","Ученик • ковка",Vector2(4,0),0)
-		interact("forge","Горн • плавка",Vector2(0,-4))
-	elif i==1: interact("buy","Полка • купить руду",Vector2(7,-3))
-	else: interact("hint","Прихожанин" if i==6 else "Горожанин",Vector2(4,1),3 if i==3 else 5)
+	var tasks=["ratmir","cargo","lea","captain","rest","store","archive"]
+	interact(tasks[i],Atlas.PEOPLE[i],Vector2(-2,-2),i)
+	# Keep the approach to each counter and the centre aisle clear.
+	var furniture=[
+		[[0,0,-5],[3,7,-4],[5,-7,-4],[5,7,4]],
+		[[1,0,-5],[1,7,-4],[5,-7,-4],[5,6,3],[1,-7,4]],
+		[[2,0,-5],[2,-7,-4],[1,7,-4],[2,7,4]],
+		[[3,0,-5],[3,-7,-4],[6,7,-4],[4,4,2]],
+		[[1,0,-5],[5,7,-4],[4,-6,3],[4,6,3],[4,-7,-4]],
+		[[6,0,-5],[5,-7,-4],[5,7,-4],[5,6,3],[5,-6,3],[5,8,2]],
+		[[6,0,-5],[6,-7,-4],[6,7,-4],[6,-7,4]]
+	]
+	for row in furniture[i]:
+		stamp("props",row[0],Vector2(row[1],row[2]),3.55,2.7,1.15,1)
+	for side in [-1,1]:
+		var position_lamp=Vector2(9.8*side,4)
+		stamp("props",8,position_lamp,1.1)
+		lights.append(position_lamp)
+	match i:
+		0:
+			interact("smith","Ученик • поножи жатвы",Vector2(4,0),0)
+			interact("forge","Горн • плавка",Vector2(0,-4))
+			interact("bench","Верстак • наручи жатвы",Vector2(-6,2))
+			stamp("props",5,Vector2(-6,1.6),2.65,2.,.9)
+			rotor=Landmarks.gear(self,Vector2(-6,1.85),1.2)
+			interact("test","Учебный механизм",Vector2(0,2))
+			stamp("brass",5,Vector2(0,1.8),1.6)
+		1:
+			interact("buy","Руда • 2 монеты",Vector2(7,-3))
+			interact("sell","Продать камень",Vector2(-7,-3))
+			interact("bombshop","Бомба • 1 монета",Vector2(6,4))
+		2:
+			interact("herbs","Продать травы",Vector2(7,-3))
+			for x in [-8,-6,-4]: stamp("edges",5,Vector2(x,3),2.)
+		3:
+			interact("hint","Сменный караул",Vector2(6,3),3)
+		4:
+			interact("hint","Извозчик",Vector2(4,3),5)
+			interact("hint","Горожанка",Vector2(-4,3),2)
+		5: interact("cargo","Ведомость Павла",Vector2(0,-4))
+		6: interact("hint","Прихожанин",Vector2(5,2),6)
 
 func landscape():
 	var woods=area in [5,9]
@@ -245,15 +282,22 @@ func landscape():
 
 func animate(dt,hero):
 	clock+=dt
+	if wheel and w.record.data.quest.has("mill"): wheel.rotation.z-=dt*1.35
+	if rotor: rotor.rotation.z+=dt*.68
 	for o in residents:
 		var u=clock*.85+o.phase
-		var motion=sin(u)*.86 if o.origin.distance_to(hero)>1.9 else o.p.x-o.origin.x
+		var working=o.key in ["smith","ratmir","miner","lea","gardener","archive","miller","guard"]
+		var pause=working and sin(u*.72)>.05
+		var goal=sin(u)*(.44 if working else .86)
+		var motion=o.p.x-o.origin.x
+		if o.p.distance_to(hero)>2.25 and not pause:
+			motion=move_toward(motion,goal,dt*.8)
 		var walk=absf(motion-o.p.x+o.origin.x)>0.0001
 		o.p=o.origin+Vector2(motion,0)
 		o.sprite.position=place(o.p)
 		o.sprite.offset.y=o.sprite.region_rect.size.y*(.48+(.04*absf(sin(clock*8)) if walk else .008*sin(u*3)))
-		o.sprite.flip_h=cos(u)<0 if walk else hero.x<o.p.x
-		o.sprite.rotation.z=.035*sin(u*5.) if walk else (.095*sin(u*4.) if o.actor in [0,5] else .0)
+		o.sprite.flip_h=goal<motion if walk else hero.x<o.p.x
+		o.sprite.rotation.z=.035*sin(u*5.) if walk else (.14*sin(u*4.) if working else .0)
 	for obj in things:
 		if obj.key=="gather": refresh(obj)
 	for a in trees:
