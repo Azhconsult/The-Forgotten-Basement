@@ -1,3 +1,7 @@
+## B1 · Эксперимент Blood · REVIEW · 02.01.2027
+
+Только experiment/blood. [Запуск и сборка](blood/README.md) · [Состояние, замеры и ограничения](blood/REPORT.md). База H8.1 CP61 без изменений в godot4. Пользовательская приёмка открыта.
+
 # H8.1 · Ремёсла и повседневная жизнь Златоземья · 0.11.0-hybrid.8.1 · REVIEW · 02.01.2027
 
 [Код CP60](https://github.com/Azhconsult/The-Forgotten-Basement/commit/aa8742db21db2618145d171a377a22667aa7d514) · [Проверки, кадры и сборка](docs/development/h81-review/README.md) · [Управление](godot4/Controls.txt)

@@ -1,0 +1,6 @@
+['blood', 'check'] 0.034 s
+['blood', 'build', '--target', 'wasm32', '--emit', 'cdylib', '-o', 'dist/again.wasm'] 0.399 s
+same WASM True
+GDScript 49 6289 250628
+Blood 6 1168 28581
+Host 5 482 33280
