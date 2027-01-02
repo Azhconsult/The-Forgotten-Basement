@@ -1,0 +1,150 @@
+namespace gold
+priv fn chase(mut s: [f64], m: u64, dx: f64, dy: f64, step: f64, air: bool) {
+ let x=s[m]
+ let y=s[m+1]
+ let f=step/std.num.max(0.001,dist(dx,dy))
+ let u=dx*f
+ let v=dy*f
+ let r=if arena(s) { 0.32 } else { 0.29 }
+ if !solid(s,x+u,y+v,r,air) {
+  s[m]+=u
+  s[m+1]+=v
+ } else if !solid(s,x+u,y,r,air) && u.abs()>step*0.25 {
+  s[m]+=u
+ } else if !solid(s,x,y+v,r,air) && v.abs()>step*0.25 {
+  s[m+1]+=v
+ } else {
+  let sign=if m%80==0 { 1.0 } else { -1.0 }
+  if !solid(s,x-v*sign,y+u*sign,r,air) {
+   s[m]-=v*sign
+   s[m+1]+=u*sign
+  }
+ }
+ s[m+17]+=dist(s[m]-x,s[m+1]-y)
+}
+priv fn enemies(mut s: [f64], dt: f64) {
+ let alive=false
+ let run=arena(s)
+ s[ALERT]=0.0
+ for i in 0..20 {
+  let m=MOB+i*40
+  if s[m+6]==0.0 { continue }
+  let id=s[m+3].to_u64()
+  let t=TYPE+16*id
+  let x=s[m]
+  let y=s[m+1]
+  s[m+16]-=dt
+  if id==0 { continue }
+  if s[m+12]>0.0 { s[m+2]-=dt*0.10 }
+  if s[m+14]>0.0 { s[m+2]-=dt*0.03*s[m+22] }
+  else { s[m+22]=0.0 }
+  for n in 12..16 { s[m+n]-=dt }
+  if s[m+2]<=0.0 {
+   s[m+6]=0.0
+   s[KILLS]+=1.0
+   burst(mut s,x,y,7)
+   if !run {
+    s[RESPAWN+s[Z].to_u64()*24+i]=s[T]+110.0
+    if s[m+7]==1.0 {
+     s[SCYTHE]=1.0
+     say(mut s,50)
+    }
+    if s[m+7]==2.0 {
+     s[DRILL]=1.0
+     say(mut s,51)
+    }
+   }
+   continue
+  }
+  alive=true
+  s[m+21]-=dt
+  if s[m+21]>0.0 { continue }
+  let flying=s[t+11]==1.0
+  let decoy=race(s)==0 && s[BUFF]>0.0 && dist(x-s[DECOY_X],y-s[DECOY_Y])<7.0
+  let dx=(if decoy { s[DECOY_X] } else { s[X] })-x
+  let dy=(if decoy { s[DECOY_Y] } else { s[Y] })-y
+  let d=dist(dx,dy)
+  let home=dist(s[m+4]-x,s[m+5]-y)
+  if run || (d<s[t+4] && home<=s[t+6]) { s[m+8]=s[t+7] }
+  else { s[m+8]-=dt }
+  let speed=if run && id==19 { 4.1 } else if run && id==10 { 2.4 } else { s[t+2] }
+  let floor=if run { ((s[Z].to_u64()-30)/3).to_f64() } else { 0.0 }
+  let pace=(speed+floor*0.15)*dt*(if s[m+13]>0.0 { 0.8 } else { 1.0 })
+  if s[m+8]<=0.0 {
+   let a=s[T]*0.66+i.to_f64()*7.1
+   let u=s[m+4]+a.cos()*0.84-x
+   let v=s[m+5]+a.sin()*0.68-y
+   if dist(u,v)>0.15 { chase(mut s,m,u,v,pace*0.35,flying) }
+   s[m+9]=0.0
+   s[m+20]=0.0
+   continue
+  }
+  s[ALERT]=1.0
+  if s[m+18]>0.0 {
+   s[m+19]-=dt
+   if s[m+19]<=0.0 {
+    let turn=s[m+27]
+    radial(mut s,x,y,5+2*floor.to_u64(),3,4.3+0.4*floor,turn)
+    s[m+27]=0.5-turn
+    s[m+19]=3.5
+   }
+  }
+  let dmg=if id==26 { 99.0 } else { 1.0 }
+  if s[m+20]>0.0 {
+   s[m+20]-=dt
+   let u=s[m+10]
+   let v=s[m+11]
+   chase(mut s,m,u,v,dt*9.5,flying)
+   if d<s[t+3]+0.53 && !decoy { hurt(mut s,dmg) }
+   continue
+  }
+  if s[m+9]>0.0 {
+   s[m+9]-=dt
+   if s[m+9]<=0.0 {
+    s[m+9]= -s[t+10]
+    let u=s[m+10]
+    let v=s[m+11]
+    if id==25 && s[m+28]<2.0 {
+     for j in 0..20 {
+      let a=MOB+j*40
+      if s[a+2]>0.0 && s[a+2]<s[a+6] && s[a+3]>=21.0 && dist(x-s[a],y-s[a+1])<5.0 {
+       s[a+2]=std.num.min(s[a+6],s[a+2]+2.0)
+       s[m+28]+=1.0
+       break
+      }
+     }
+    } else if id==18 {
+     field(mut s,x,y,true)
+    } else if s[t+12]>0.0 {
+     fire(mut s,x,y,u,v,if id==10 { 4 } else if id==15 { 5 } else { 3 },if id==10 { 6.25 } else { 7.15 },1.65,dmg)
+    } else if s[t+13]>0.0 {
+     s[m+20]=s[t+9]
+    } else if d<=s[t+5]+0.42 && !decoy && dx*u+dy*v> -0.2 {
+     hurt(mut s,dmg)
+    }
+   }
+  } else {
+   s[m+9]=std.num.min(0.0,s[m+9]+dt)
+   if s[m+9]==0.0 && d<=s[t+5] {
+    s[m+9]=s[t+8]
+    s[m+10]=dx/std.num.max(0.001,d)
+    s[m+11]=dy/std.num.max(0.001,d)
+   } else if d>0.76 && (s[t+12]==0.0 || d>4.0) {
+    let u=dx
+    let v=dy
+    for j in 0..20 {
+     let a=MOB+40*j
+     if a==m || s[a+2]<=0.0 { continue }
+     let e=dist(x-s[a],y-s[a+1])
+     if e<0.91 {
+      u+=(x-s[a])*d*1.6
+      v+=(y-s[a+1])*d*1.6
+     }
+    }
+    chase(mut s,m,u,v,pace,flying)
+   }
+   if d<0.62 && !decoy && (id==6 || id==19 || id==12) { hurt(mut s,dmg) }
+  }
+ }
+ if run && !alive && s[CLEAR]==0.0 && s[HP]>0.0 { offer(mut s) }
+}

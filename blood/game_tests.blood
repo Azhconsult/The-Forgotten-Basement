@@ -1,0 +1,66 @@
+namespace gold
+test "full chamber && loadout" {
+ let s: Vec<f64> = Vec.filled(72000,0.0)
+ s[SEED]=1.0
+ visit(mut s,30)
+ offer(mut s)
+ assert s[CHOICE]==2.0
+ choose(mut s)
+ assert s[WEAR+2]==1.0
+}
+test "craft needs materials" {
+ let s: Vec<f64> = Vec.filled(72000,0.0)
+ s[ORE]=1.0
+ trade(mut s,0)
+ assert s[ORE]==1.0 && s[BAR]==0.0
+ s[ORE]=2.0
+ trade(mut s,0)
+ assert s[ORE]==0.0 && s[BAR]==1.0
+}
+test "thermal reaction and delayed damage" {
+ let s: Vec<f64> = Vec.filled(72000,0.0)
+ spawn(mut s,0,1,1.0,1.0,3.0,0.0)
+ s[WEAR+12]=1.0
+ s[WEAR+13]=1.0
+ imbue(mut s,MOB,false)
+ assert s[MOB+2]==2.65 && s[MOB+13]==0.0 && s[MOB+12]==3.0
+ enemies(mut s,0.1)
+ assert s[MOB+2]<2.65
+}
+test "bomb opens breach only after fuse, no duplication" {
+ let s: Vec<f64> = Vec.filled(72000,0.0)
+ s[Z]=30.0
+ s[CLEAR]=1.0
+ s[X]= -9.3
+ s[BOMB]=1.0
+ s[COINS_LEFT]=3.0
+ s[HP]=7.0
+ place_bomb(mut s)
+ for _ in 0..68 { supplies(mut s) }
+ assert s[SECRET]==0.0
+ supplies(mut s)
+ assert s[SECRET]==1.0 && s[BOMB]==0.0 && s[HP]==6.0
+ assert hidden(mut s)
+ s[X]= -1.25
+ supplies(mut s)
+ supplies(mut s)
+ assert s[CASH]==3.0
+ s[X]=9.0
+ assert hidden(mut s)
+ assert s[SECRET]==1.0
+}
+test "six training exercises" {
+ let s: Vec<f64> = Vec.filled(72000,0.0)
+ s[LESSON]=64.0
+ for i in 0..6 { learn(mut s,1<<i) }
+ assert s[LESSON]==0.0 && s[MSG]==55.0
+}
+test "elemental blast transfers burn and deals area damage" {
+ let s: Vec<f64> = Vec.filled(72000,0.0)
+ spawn(mut s,0,1,1.0,1.0,3.0,0.0)
+ spawn(mut s,1,1,1.0,2.0,3.0,0.0)
+ s[WEAR+12]=1.0
+ s[WEAR+14]=1.0
+ imbue(mut s,MOB,false)
+ assert s[MOB+42]==2.7 && s[MOB+52]==3.0
+}

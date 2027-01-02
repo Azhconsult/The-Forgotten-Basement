@@ -1,0 +1,166 @@
+namespace gold
+// 40 values per enemy: position, life, species, home, max, unique key,
+// attention, wind/recovery, heading, status timers, boss && skill clocks.
+priv fn spawn(mut s: [f64], i: u64, id: u64, x: f64, y: f64, hp: f64, key: f64) {
+ let m=MOB+i*40
+ s[m]=x
+ s[m+1]=y
+ s[m+2]=hp
+ s[m+3]=id.to_f64()
+ s[m+4]=x
+ s[m+5]=y
+ s[m+6]=hp
+ s[m+7]=key
+ s[m+10]=1.0
+ s[m+19]=3.5
+}
+priv fn chamber(mut s: [f64], n: u64) {
+ let z=ROOMS+100*n
+ s[X]=0.0
+ s[Y]=4.17
+ s[CLEAR]=0.0
+ s[LOCK]=3.0
+ s[SECRET]=0.0
+ s[FUSE]=0.0
+ s[SUPPLY]=1.0
+ s[COINS_LEFT]=2.0+(s[SEED].to_u64()%3).to_f64()
+ let d=if rand(mut s,2)==0 { 1.0 } else { -1.0 }
+ s[FLIP]=d
+ for i in 0..s[z].to_u64() {
+  let a=z+2+i*3
+  let id=s[a].to_u64()
+  let x=d*s[a+1]
+  let y=s[a+2]
+  let hp=if i==0 && n%3==2 { if n==2 { 19.0 } else if n==5 { 27.0 } else { 38.0 } } else { (if id==10 { 7.0 } else { 4.0 })+2.0*(n/3).to_f64() }
+  spawn(mut s,i,id,x,y,hp,0.0)
+  if i==0 && n%3==2 { s[MOB+18]=1.0 }
+ }
+ for i in 0..s[z+1].to_u64() {
+  let p=PROP+i*5
+  let a=z+32+i*3
+  s[p]=s[a]*d
+  s[p+1]=s[a+1]
+  s[p+2]=if s[a+2]==0.0 { 4.0 } else { 2.0 }
+  s[p+3]=0.56
+  s[p+4]=s[a+2]
+ }
+}
+priv fn offer(mut s: [f64]) {
+ let n=s[Z].to_u64()-30
+ s[CLEAR]=1.0
+ s[CUR]=0.0
+ s[SOUND]=4.0
+ for i in BULLET..4400 { s[i]=0.0 }
+ if n==8 {
+  s[PAGE]=8.0
+  return
+ }
+ let count: u64=0
+ let part: u64=if n==0 { 2 } else if n==3 { 3 } else { 17 }
+ if n%3==0 && s[BAG+part]==0.0 {
+  s[CHOICE]=part.to_f64()
+  count=1
+ }
+ for pass in 0..2 {
+  let start=rand(mut s,18)
+  for i in 0..18 {
+   let k=(start+i)%18
+   if s[BAG+k]>0.0 || (pass==0 && (k<12 || k>16)) { continue }
+   let used=false
+   for j in 0..count {
+    if s[CHOICE+j]==k.to_f64() { used=true }
+   }
+   if !used {
+    s[CHOICE+count]=k.to_f64()
+    count+=1
+    if pass==0 || count==3 { break }
+   }
+  }
+ }
+ s[PAGE]=6.0
+}
+priv fn choose(mut s: [f64]) {
+ let k=s[CHOICE+s[CUR].to_u64()].to_u64()
+ s[BAG+k]=1.0
+ s[WEAR+k]=1.0
+ s[PAGE]=0.0
+ s[SOUND]=3.0
+ say(mut s,46)
+ if s[MORPH]==0.0 && s[BAG+2]+s[BAG+3]+s[BAG+17]==3.0 {
+  s[MORPH]=1.0
+  s[FLASH]=1.0
+  say(mut s,47)
+ }
+}
+
+// Optional breach from the earlier Casemates rules. Keep both rooms' state.
+priv fn hidden(mut s: [f64]) -> bool {
+ if s[SECRET]==0.0 || s[CLEAR]==0.0 { return false }
+ if s[SECRET]==1.0 && dist(s[X]+9.6,s[Y])<1.9 {
+  s[SECRET]=2.0
+  s[X]=8.4
+  s[Y]=0.0
+ } else if s[SECRET]==2.0 && dist(s[X]-9.6,s[Y])<1.9 {
+  s[SECRET]=1.0
+  s[X]= -8.4
+  s[Y]=0.0
+ } else { return false }
+ s[SOUND]=4.0
+ s[TTL]=0.0
+ return true
+}
+priv fn place_bomb(mut s: [f64]) {
+ if s[FUSE]>0.0 || s[SECRET]==2.0 || s[BOMB]<=0.0 { return }
+ s[BOMB]-=1.0
+ s[FUSE]=69.0
+ s[BX]=s[X]
+ s[BY]=s[Y]
+}
+priv fn debris(mut s: [f64], p: u64) {
+ let roll=rand(mut s,100)
+ let pot=s[p+4]==1.0 || s[p+4]==3.0
+ if (pot && roll>=55) || (!pot && roll>=90) { s[p+2]= -1.0 }
+ else { s[p+2]=0.0 }
+}
+priv fn supplies(mut s: [f64]) {
+ if s[SECRET]==2.0 {
+  if s[COINS_LEFT]>0.0 && dist(s[X]+1.25,s[Y])<1.0 {
+   s[CASH]+=s[COINS_LEFT]
+   s[COINS_LEFT]=0.0
+   s[SOUND]=3.0
+  }
+  if s[SUPPLY]>0.0 && dist(s[X]-1.25,s[Y])<1.0 {
+   s[BOMB]+=1.0
+   s[SUPPLY]=0.0
+   s[SOUND]=3.0
+  }
+  return
+ }
+ if s[FUSE]>0.0 {
+  s[FUSE]-=1.0
+  if s[FUSE]==0.0 {
+   let x=s[BX]
+   let y=s[BY]
+   s[SOUND]=5.0
+   burst(mut s,x,y,3)
+   if s[SECRET]==0.0 && dist(x+10.2,y)<2.2 { s[SECRET]=1.0 }
+   for i in 0..6 {
+    let p=PROP+5*i
+    if s[p+2]>0.0 && dist(x-s[p],y-s[p+1])<=2.2 { debris(mut s,p) }
+   }
+   for i in 0..20 {
+    let m=MOB+40*i
+    if s[m+2]>0.0 && dist(x-s[m],y-s[m+1])<=2.2 { strike(mut s,m,2.0,3) }
+   }
+   if dist(x-s[X],y-s[Y])<=2.2 { hurt(mut s,1.0) }
+  }
+ }
+ for i in 0..6 {
+  let p=PROP+5*i
+  if s[p+2]== -1.0 && dist(s[X]-s[p],s[Y]-s[p+1])<=0.83 {
+   s[p+2]=0.0
+   s[CASH]+=1.0
+   s[SOUND]=3.0
+  }
+ }
+}

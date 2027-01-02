@@ -1,0 +1,179 @@
+namespace gold
+priv fn action_id(s: [f64]) -> u64 {
+ let site=s[SITE].to_u64()
+ let n=s[CUR].to_u64()
+ if site==0 { return 0 }
+ if site==1 { return if n==0 { 1 } else { 3 } }
+ if site==2 { return if n==0 { 2 } else { n+3 } }
+ if site==6 { return 10 }
+ 6+n
+}
+priv fn input(mut s: [f64], code: u64) {
+ let page=s[PAGE].to_u64()
+ let run=arena(s)
+ if page==7 || page==8 {
+  if code==11 {
+   if run {
+    for i in BAG..160 { s[i]=0.0 }
+    s[MORPH]=0.0
+    s[KILLS]=0.0
+    s[BOMB]=1.0
+    s[CASH]=0.0
+    s[CD]=0.0
+   }
+   s[HP]=cap(s)
+   visit(mut s,if run { 30 } else if s[SEEN+3]>0.0 { 3 } else { 1 })
+  }
+  return
+ }
+ if code==0 { return }
+ if page!=6 && code>=4 && code<=8 {
+  let pane=if code==8 { 9 } else { code-3 }
+  s[PAGE]=if page==pane || (page!=0 && code==4) { 0.0 } else { pane.to_f64() }
+  s[CUR]=0.0
+  if code==5 { learn(mut s,16) }
+  return
+ }
+ if page>0 {
+  if code==16 && page==3 && s[ALERT]==0.0 && s[SEEN+3]>0.0 && !run {
+   visit(mut s,3)
+   return
+  }
+  let size: u64=if page==2 { 21 } else if page==5 { if s[SITE]<=2.0 { s[SITE].to_u64()+1 } else if s[SITE]==6.0 { 1 } else { 4 } } else if page==6 { 3 } else if page==9 { 2 } else { 6 }
+  if code==9 || code==10 { s[CUR]=((s[CUR].to_u64()+(if code==9 { size-1 } else { 1 }))%size).to_f64() }
+  if code==11 {
+   if page==2 {
+    let k=s[CUR].to_u64()
+    if s[BAG+k]>0.0 {
+     s[WEAR+k]=1.0-s[WEAR+k]
+     s[HP]=std.num.min(s[HP],cap(s))
+     s[SOUND]=3.0
+    } else { say(mut s,52) }
+   }
+   if page==5 {
+    let a=action_id(s)
+    trade(mut s,a)
+   }
+   if page==6 { choose(mut s) }
+  }
+  return
+ }
+ let yard=s[Z]==1.0 && s[X]>= -23.0 && s[X]<= -9.0 && s[Y]>=5.0 && s[Y]<=15.0
+ if s[Z]==1.0 && !yard && (code==12 || code==13) {
+  s[HERO]=if code==12 { ((s[HERO].to_u64()+2)%22).to_f64() } else { (s[HERO].to_u64() ^ 1).to_f64() }
+  s[BUFF]=0.0
+  say(mut s,53)
+ }
+ if code==1 {
+  if run && hidden(mut s) { return }
+  if !run { use_point(mut s) }
+  else if s[SECRET]!=2.0 && s[CLEAR]>0.0 && dist(s[X],s[Y]+4.1)<2.15 && s[Z]<38.0 {
+   let n=s[Z].to_u64()+1
+   s[HP]=std.num.min(cap(s),s[HP]+(if n%3==0 { 4.0 } else { 1.0 }))
+   visit(mut s,n)
+  }
+ }
+ if code==2 && s[REST]<=0.0 {
+  s[REST]=1.15
+  s[SAFE]=std.num.max(s[SAFE],0.26)
+  s[DASH]=0.16
+  s[PICK]=0.0
+  learn(mut s,4)
+ }
+ if code==14 && run && s[LOCK]<=0.0 {
+  place_bomb(mut s)
+  return
+ }
+ if (code==3 || code==14) && (run || yard || (s[Z]>1.0 && s[Z]!=3.0 && s[Z]<20.0)) && s[PICK]<=0.0 && (!run || (s[CLEAR]==0.0 && s[LOCK]<=0.0)) {
+  ability(mut s,code==14)
+ }
+}
+@export("start")
+pub fn start(mut s: [f64], hero: u32, seed: u32, run: bool) {
+ for i in 0..5200 { s[i]=0.0 }
+ s[HP]=7.0
+ if run { s[BOMB]=1.0 }
+ s[HERO]=(hero%22).to_f64()
+ s[SEED]=(1+seed%2147483646).to_f64()
+ s[AIMY]=1.0
+ visit(mut s,if run { 30 } else { 1 })
+}
+@export("frame")
+pub fn frame(mut s: [f64], code: u32, mx: f64, my: f64, ax: f64, ay: f64) {
+ let dt=1.0/60.0
+ s[SOUND]=0.0
+ s[TTL]-=dt
+ input(mut s,code.to_u64())
+ if s[PAGE]!=0.0 { return }
+ s[T]+=dt
+ s[LOCK]-=dt
+ if arena(s) && s[LOCK]>0.0 { return }
+ s[SAFE]-=dt
+ s[SHOT]-=dt
+ s[CD]-=dt
+ s[CAST]-=dt
+ s[REST]-=dt
+ s[SLOW]-=dt
+ s[DASH]-=dt
+ s[FLASH]-=dt
+ s[BLAST]-=dt
+ s[BOMB_CD]-=dt
+ if s[BUFF]>0.0 {
+  s[BUFF]-=dt
+  if s[BUFF]<=0.0 {
+   if race(s)==6 { s[HP]=std.num.min(cap(s),s[HP]+1.0) }
+   if race(s)==7 && solid(s,s[X],s[Y],0.36,false) {
+    s[X]=s[LAST_X]
+    s[Y]=s[LAST_Y]
+   }
+  }
+ }
+ let d=dist(mx,my)
+ let a=dist(ax,ay)
+ if d>0.0 {
+  s[PICK]=0.0
+  learn(mut s,1)
+  if race(s)==10 { learn(mut s,8) }
+ }
+ if a>0.0 || d>0.0 {
+  s[AIMX]=if a>0.0 { ax/a } else { mx/d }
+  s[AIMY]=if a>0.0 { ay/a } else { my/d }
+ }
+ let dash=s[DASH]>0.0
+ let speed=if dash { 16.0 } else { 5.6*(1.0+0.05*(s[WEAR+2]+s[WEAR+18]))*(if s[SLOW]>0.0 { 0.53 } else if race(s)==8 && s[BUFF]>0.0 { 1.5 } else { 1.0 }) }
+ let u=if d>0.0 { mx/d } else if dash { s[AIMX] } else { 0.0 }
+ let v=if d>0.0 { my/d } else if dash { s[AIMY] } else { 0.0 }
+ let x=s[X]
+ let y=s[Y]
+ if !solid(s,x+u*speed*dt,y,0.36,flight(s)) { s[X]+=u*speed*dt }
+ if !solid(s,s[X],y+v*speed*dt,0.36,flight(s)) { s[Y]+=v*speed*dt }
+ if !solid(s,s[X],s[Y],0.36,false) {
+  s[LAST_X]=s[X]
+  s[LAST_Y]=s[Y]
+ }
+ s[WALK]=dist(x-s[X],y-s[Y])
+ s[STEP]+=s[WALK]/std.num.max(0.1,s[RACE+race(s)*3+2])
+ if !arena(s) {
+  harvest(mut s,dt)
+  nearest(mut s)
+ }
+ let yard=s[Z]==1.0 && s[X]>= -23.0 && s[X]<= -9.0 && s[Y]>=5.0 && s[Y]<=15.0
+ if !dash && a>0.0 && s[SHOT]<=0.0 && s[PICK]<=0.0 && (arena(s) || yard || (s[Z]>1.0 && s[Z]!=3.0 && s[Z]<20.0)) {
+  let dmg=(1.0+0.05*(s[WEAR]+s[WEAR+4]+s[WEAR+17]+s[WEAR+19]))*(if race(s)==3 && s[BUFF]>0.0 { 2.0 } else { 1.0 })
+  let sp=15.5*(1.0+0.08*s[WEAR+6])
+  let life=38.75*(1.0+0.08*s[WEAR+7])/sp
+  let px=s[X]
+  let py=s[Y]
+  fire(mut s,px,py,ax,ay,0,sp,life,dmg)
+  s[SHOT]=std.num.max(-dt,s[SHOT])+0.21/(1.0+0.05*s[WEAR+1]+0.06*s[WEAR+5])
+  s[SOUND]=1.0
+ }
+ if arena(s) { supplies(mut s) }
+ floor_effects(mut s,dt)
+ bullets(mut s,dt)
+ enemies(mut s,dt)
+ if s[HP]<=0.0 {
+  s[HP]=0.0
+  s[PAGE]=7.0
+ }
+}

@@ -1,0 +1,7 @@
+Package {
+ name: "gold"
+ entry: "gold.main"
+ ffi: Ffi {
+   symbols: ["start","frame"]
+ }
+}

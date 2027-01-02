@@ -1,0 +1,323 @@
+namespace gold
+// Reuse the first expired slot. No heap allocations during movement || combat.
+priv fn burst(mut s: [f64], x: f64, y: f64, k: u64) {
+ for i in 0..64 {
+  let p=FX+i*5
+  if s[p+2]<=s[T] {
+   s[p]=x
+   s[p+1]=y
+   s[p+2]=s[T]+0.42
+   s[p+3]=k.to_f64()
+   return
+  }
+ }
+}
+priv fn fire(mut s: [f64], x: f64, y: f64, dx: f64, dy: f64, k: u64, speed: f64, life: f64, power: f64) {
+ for i in 0..96 {
+  let b=BULLET+i*14
+  if s[b+4]<=0.0 {
+   let u=speed/std.num.max(0.001,dist(dx,dy))
+   s[b]=x
+   s[b+1]=y
+   s[b+2]=dx*u
+   s[b+3]=dy*u
+   s[b+4]=life
+   s[b+5]=k.to_f64()
+   s[b+6]=power
+   s[b+7]=if k==0 { s[WEAR+10] } else { 0.0 }
+   s[b+8]=if k==0 { s[WEAR+11] } else { 0.0 }
+   s[b+9]=0.0
+   return
+  }
+ }
+}
+priv fn hurt(mut s: [f64], dmg: f64) {
+ if s[SAFE]>0.0 || s[DASH]>0.0 || (race(s)==1 && s[BUFF]>0.0) { return }
+ s[HP]-=dmg
+ s[SAFE]=0.92
+ s[PICK]=0.0
+ s[SOUND]=2.0
+ let x=s[X]
+ let y=s[Y]
+ burst(mut s,x,y,6)
+}
+priv fn strike(mut s: [f64], m: u64, dmg: f64, kind: u64) {
+ let x=s[m]
+ let y=s[m+1]
+ if s[m+3]==26.0 {
+  say(mut s,18)
+  return
+ }
+ let id=s[m+3].to_u64()
+ if id==0 { learn(mut s,2) }
+ else {
+  let factor=if (id==4 || id==21 || id==23) && s[m+9]>=0.0 { 0.55 } else if (id==11 || id==21 || id==22) && s[m+9]<0.0 { 1.5 } else { 1.0 }
+  s[m+2]-=dmg*factor
+ }
+ s[m+8]=2.0
+ s[m+16]=0.1
+ burst(mut s,x,y,kind)
+}
+priv fn imbue(mut s: [f64], m: u64, shard: bool) {
+ if s[m+3]==26.0 { return }
+ let x=s[m]
+ let y=s[m+1]
+ let flame=s[WEAR+12]>0.0
+ let ice=s[WEAR+13]>0.0
+ if flame { s[m+12]=3.0 }
+ if ice { s[m+13]=2.0 }
+ if shard { return }
+ let venom=s[WEAR+15]>0.0 && rand(mut s,5)==0
+ let hex=s[WEAR+16]>0.0
+ let boom=s[WEAR+14]>0.0 && s[BLAST]<=0.0
+ if venom {
+  s[m+14]=4.0
+  s[m+22]=std.num.min(3.0,s[m+22]+1.0)
+  s[m+2]-=0.08
+ }
+ if hex { s[m+15]=4.0 }
+ if boom {
+  s[BLAST]=1.25
+  s[m+2]-=0.3
+  burst(mut s,x,y,3)
+  s[SOUND]=5.0
+ }
+ let count: u64=0
+ let spread=flame && s[m+14]>0.0 && s[m+24]<=s[T] && !(ice && s[m+23]<=s[T])
+ if boom || spread {
+  for i in 0..20 {
+   let a=MOB+i*40
+   if m==a || s[a+2]<=0.0 || s[a+3]==26.0 || dist(x-s[a],y-s[a+1])>2.6 { continue }
+   if boom {
+    strike(mut s,a,0.3,3)
+    if flame { s[a+12]=3.0 }
+    else if ice { s[a+13]=2.0 }
+    else if venom {
+     s[a+14]=4.0
+     s[a+22]=1.0
+    } else if hex { s[a+15]=4.0 }
+   }
+   if spread && count<2 { strike(mut s,a,0.25,4) }
+   count+=1
+   if count==3 { break }
+  }
+ }
+ if flame && ice && s[m+23]<=s[T] {
+  s[m+23]=s[T]+2.0
+  s[m+13]=0.0
+  strike(mut s,m,0.35,2)
+ } else if spread && count>0 {
+  s[m+24]=s[T]+3.0
+  s[m+22]-=1.0
+ } else if ice && s[m+22]>0.0 && s[m+25]<=s[T] {
+  s[m+25]=s[T]+4.0
+  s[m+13]=0.0
+  s[m+22]-=1.0
+  s[m+21]=1.0
+ } else if flame && hex && s[m+26]<=s[T] {
+  s[m+26]=s[T]+3.0
+  s[m+15]=0.0
+  strike(mut s,m,0.30,5)
+ }
+ if s[m+22]<=0.0 { s[m+14]=0.0 }
+}
+priv fn closest(s: [f64], x: f64, y: f64, limit: f64, skip: f64) -> u64 {
+ let best=limit
+ let id: u64=0
+ for i in 0..20 {
+  let m=MOB+40*i
+  if s[m+2]<=0.0 || m.to_f64()==skip { continue }
+  let d=dist(x-s[m],y-s[m+1])
+  if d<best {
+   id=m
+   best=d
+  }
+ }
+ id
+}
+priv fn bullets(mut s: [f64], dt: f64) {
+ for i in 0..96 {
+  let b=BULLET+i*14
+  if s[b+4]<=0.0 { continue }
+  let k=s[b+5].to_u64()
+  s[b+4]-=dt
+  if k==0 && s[WEAR+9]>0.0 {
+   let t=closest(s,s[b],s[b+1],4.0,s[b+9])
+   if t>0 {
+    let dx=s[t]-s[b]
+    let dy=s[t+1]-s[b+1]
+    if dx*s[b+2]+dy*s[b+3]>0.0 {
+     let speed=dist(s[b+2],s[b+3])
+     let vx=s[b+2]+dx*dt*42.0
+     let vy=s[b+3]+dy*dt*42.0
+     let f=speed/std.num.max(0.001,dist(vx,vy))
+     s[b+2]=vx*f
+     s[b+3]=vy*f
+    }
+   }
+  }
+  let x=s[b]+dt*s[b+2]
+  let y=s[b+1]+dt*s[b+3]
+  if solid(s,x,y,0.07,!arena(s)) {
+   if k==4 { field(mut s,x,y,false) }
+   if arena(s) && k<3 {
+    for j in 0..6 {
+     let p=PROP+5*j
+     if s[p+2]>0.0 && dist(x-s[p],y-s[p+1])<=s[p+3]+0.1 {
+      s[p+2]-=1.0
+      if s[p+2]<=0.0 { debris(mut s,p) }
+      burst(mut s,x,y,0)
+     }
+    }
+   }
+   if s[b+8]>0.0 {
+    let c=if solid(s,x,s[b+1],0.07,!arena(s)) { b+2 } else { b+3 }
+    s[c]= -s[c]
+    s[b+8]=0.0
+   } else { s[b+4]=0.0 }
+   continue
+  }
+  s[b]=x
+  s[b+1]=y
+  if k>=3 {
+   if race(s)==0 && s[BUFF]>0.0 && dist(x-s[DECOY_X],y-s[DECOY_Y])<0.48 {
+    s[DECOY_HP]-=1.0
+    if s[DECOY_HP]<=0.0 { s[BUFF]=0.0 }
+    s[b+4]=0.0
+    continue
+   }
+   if dist(s[X]-x,s[Y]-y)<0.48 {
+    if k==4 { field(mut s,x,y,false) }
+    if k==5 && s[SAFE]<=0.0 { s[POISON]=1.3 }
+    if k==4 && !flight(s) && !(race(s)==8 && s[BUFF]>0.0) { s[SLOW]=1.55 }
+    let dmg=s[b+6]
+    hurt(mut s,dmg)
+    s[b+4]=0.0
+   }
+   continue
+  }
+  let m=closest(s,x,y,1.6,s[b+9])
+  if m==0 || dist(x-s[m],y-s[m+1])>s[TYPE+16*s[m+3].to_u64()+3]+0.19 { continue }
+  let dmg=s[b+6]*(if s[m+15]>0.0 { 1.08 } else { 1.0 })
+  strike(mut s,m,dmg,0)
+  if k!=2 { imbue(mut s,m,k==1) }
+  if k==0 && s[WEAR+8]>0.0 && s[b+9]==0.0 {
+   for j in 0..2 {
+    let u=if j==0 { 0.61 } else { -0.61 }
+    let dx=s[b+2]-s[b+3]*u
+    let dy=s[b+3]+s[b+2]*u
+    fire(mut s,x+dx*0.057,y+dy*0.057,dx,dy,1,12.0,0.44,dmg*0.2)
+   }
+  }
+  if s[b+7]>0.0 {
+   s[b+7]=0.0
+   s[b+9]=m.to_f64()
+  } else { s[b+4]=0.0 }
+ }
+}
+priv fn radial(mut s: [f64], x: f64,y: f64, n: u64, k: u64, speed: f64, shift: f64) {
+ for i in 0..n {
+  let a=6.283185307*(i.to_f64()+shift)/n.to_f64()
+  fire(mut s,x,y,a.cos(),a.sin(),k,speed,1.7,1.0)
+ }
+}
+priv fn ability(mut s: [f64], bomb: bool) {
+ let r=race(s)
+ let x=s[X]
+ let y=s[Y]
+ if bomb {
+  if s[BOMB_CD]>0.0 || s[BOMB]<1.0 || arena(s) {
+   say(mut s,48)
+   return
+  }
+ } else {
+  if s[CD]>0.0 || r==10 { return }
+  s[CD]=s[RACE+3*r]+(if r==7 { 4.0 } else { 0.0 })
+  s[BUFF]=s[RACE+3*r+1]
+  s[CAST]=0.45
+  s[SOUND]=5.0
+  learn(mut s,8)
+  if r==0 {
+   s[DECOY_HP]=4.0
+   let a=x+s[AIMX]*1.25
+   let b=y+s[AIMY]*1.25
+   let valid= !solid(s,a,b,0.35,false)
+   s[DECOY_X]=if valid { a } else { x }
+   s[DECOY_Y]=if valid { b } else { y }
+  }
+  if r==2 { radial(mut s,x,y,14,2,11.0,0.0) }
+  if r==4 {
+   for j in 0..32 {
+    let p=FIELD+4*j
+    if s[p+3]==0.0 { s[p+2]=0.0 }
+   }
+   for i in 0..96 {
+    let b=BULLET+14*i
+    if s[b+5]>=3.0 { s[b+4]=0.0 }
+   }
+   s[SLOW]=0.0
+  }
+  if r==8 { s[SLOW]=0.0 }
+  if r==6 { s[HP]=std.num.min(cap(s),s[HP]+1.0) }
+  if r!=5 && r!=9 { return }
+ }
+ let mut_hit=false
+ for i in 0..20 {
+  let m=MOB+40*i
+  let id=s[m+3].to_u64()
+  let dx=s[m]-x
+  let dy=s[m+1]-y
+  let d=dist(dx,dy)
+  if s[m+2]<=0.0 || d>(if r==5 && !bomb { 4.75 } else { 2.6 }) { continue }
+  if bomb && (id==0 || id==26) { continue }
+  if !bomb && r==5 && s[TYPE+16*id+11]>0.0 { continue }
+  mut_hit=true
+  strike(mut s,m,if bomb { 1.0 } else if r==5 && d>3.35 { 0.0 } else { 2.0 },3)
+  if r==5 && !bomb {
+   let a=1.0/std.num.max(0.1,d)
+   if !solid(s,s[m]+a*dx,s[m+1]+a*dy,0.4,false) {
+    s[m]+=a*dx
+    s[m+1]+=a*dy
+   }
+  }
+ }
+ if bomb {
+  if mut_hit {
+   s[BOMB]-=1.0
+   s[BOMB_CD]=1.25
+   s[SOUND]=5.0
+   burst(mut s,x,y,3)
+  } else { say(mut s,49) }
+ } else if r==9 && mut_hit { s[HP]=std.num.min(cap(s),s[HP]+1.0) }
+}
+
+// Patches remain on the floor after a web bolt hits, including a wall impact.
+priv fn field(mut s: [f64], x: f64, y: f64, cloud: bool) {
+ for j in 0..32 {
+  let p=FIELD+4*j
+  if s[p+2]<=0.0 {
+   s[p]=x
+   s[p+1]=y
+   s[p+2]=if cloud { 2.4 } else { 4.3 }
+   s[p+3]=if cloud { 1.0 } else { 0.0 }
+   return
+  }
+ }
+}
+priv fn floor_effects(mut s: [f64], dt: f64) {
+ if s[POISON]>0.0 {
+  s[POISON]-=dt
+  if s[POISON]<=0.0 { hurt(mut s,1.0) }
+ }
+ for j in 0..32 {
+  let p=FIELD+j*4
+  if s[p+2]<=0.0 { continue }
+  s[p+2]-=dt
+  let d=dist(s[p]-s[X],s[p+1]-s[Y])
+  if s[p+3]>0.0 {
+   if d<=2.1 { hurt(mut s,1.0) }
+  } else if d<=1.02 && !flight(s) && !(race(s)==8 && s[BUFF]>0.0) && s[DASH]<=0.0 {
+   s[SLOW]=0.18
+  }
+ }
+}

@@ -1,0 +1,39 @@
+blood 0.0.30 (#b47e811c, store vintage #0a10e4f8)
+ok: check
+ok: 0 lint findings
+ok listed=0 picked=7 executed=0 passed=7 failed=0 skipped=0 refused=0 cached=7
+ok: built gold -> web/core.wasm
+PASS world, doors, harvest, quests, transactions, both tools, 6 recipes
+PASS 22 forms plus ability dispatch
+PASS forced clears, offers, transitions, 20 seeds, Guard form
+36000 ticks ms: 93.32 wasm memory 1638400
+PASS letter, Old Road, capital, captain 2087 7
+PASS garden latch 4001 7
+PASS 4 ores, smelt, smith, bench 8210 6
+PASS mill and all three Harvest pieces 11970 5
+4 1 8 38 8 52 6945 1
+[8,38,8,52,6945,1,[[30,7,2],[31,7,12],[32,7,14],[33,7,3],[34,8,13],[35,6,15],[36,7,17],[37,7,9]]]
+12 1 8 38 7 52 6941 1
+[8,38,7,52,6941,1,[[30,7,2],[31,7,12],[32,6,3],[33,8,14],[34,8,13],[35,7,8],[36,8,17],[37,8,0]]]
+6 1 8 38 8 52 6080 1
+[8,38,8,52,6080,1,[[30,7,2],[31,7,10],[32,7,3],[33,8,12],[34,8,17],[35,7,14],[36,7,13],[37,7,15]]]
+2 1 8 38 7 52 6941 1
+[8,38,7,52,6941,1,[[30,7,2],[31,7,12],[32,6,3],[33,8,14],[34,8,13],[35,7,8],[36,8,17],[37,7,0]]]
+18 1 8 38 7 52 6941 1
+[8,38,7,52,6941,1,[[30,7,2],[31,7,12],[32,6,3],[33,8,14],[34,8,13],[35,7,8],[36,8,17],[37,7,0]]]
+20 1 8 38 8 52 7443 1
+[8,38,8,52,7443,1,[[30,7,2],[31,7,12],[32,7,3],[33,8,17],[34,7,14],[35,7,13],[36,8,0],[37,8,4]]]
+0 1 8 38 8 52 6444 1
+[8,38,8,52,6444,1,[[30,7,2],[31,7,10],[32,7,12],[33,7,3],[34,8,13],[35,8,14],[36,8,17],[37,7,0]]]
+village [1, 7, 0, 0, 13]
+inventory [1, 7, 2, 1, 13]
+map [1, 7, 3, 1, 13]
+descent [30, 7, 0, 0, 17]
+reward [30, 7, 6, 0, 15]
+cache [30, 6, 0, 0, 15]
+guardian [38, 7, 0, 0, 19]
+156.0.8078.159
+village fps 44.67 p95_ms 38.1 sum_rss_KiB 513780 processes 6
+market fps 59.14 p95_ms 21.8 sum_rss_KiB 548940 processes 6
+gardens fps 56.64 p95_ms 22.6 sum_rss_KiB 629692 processes 6
+forge fps 60.01 p95_ms 17.5 sum_rss_KiB 642572 processes 6

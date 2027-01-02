@@ -1,0 +1,222 @@
+namespace gold
+// Runtime point format: action, x, y, destination, resource. Timers use simulation time.
+priv fn nearest(mut s: [f64]) {
+ let z=zone(s)
+ let best=2.18
+ s[NEAR]= -1.0
+ for i in 0..s[z+1].to_u64() {
+  let p=z+1200+5*i
+  let dx=s[p+1]-s[X]
+  let dy=s[p+2]-s[Y]
+  let d=dist(dx,dy)
+  if d>best || s[NODE+32*s[Z].to_u64()+i]>s[T] { continue }
+  let clear=true
+  for j in 1..10 {
+   let a=j.to_f64()*0.1
+   if solid(s,s[X]+a*dx,s[Y]+a*dy,0.0,false) { clear=false }
+  }
+  if clear {
+   s[NEAR]=i.to_f64()
+   best=d
+  }
+ }
+}
+priv fn visit(mut s: [f64], dest: u64) {
+ let prev=s[Z]
+ s[Z]=dest.to_f64()
+ s[SEEN+dest]=1.0
+ s[VISIT]+=1.0
+ s[NEAR]= -1.0
+ s[PAGE]=0.0
+ s[SAFE]=0.85
+ s[BUFF]=0.0
+ s[LESSON]=0.0
+ s[SLOW]=0.0
+ s[POISON]=0.0
+ s[PICK]=0.0
+ s[DASH]=0.0
+ s[TTL]=0.0
+ s[ALERT]=0.0
+ s[SOUND]=4.0
+ for i in MOB..5100 { s[i]=0.0 }
+ if dest>=30 {
+  chamber(mut s,dest-30)
+ } else {
+  let z=zone(s)
+  s[X]=if dest==1 { -8.0 } else { 0.0 }
+  s[Y]=1.0
+  for i in 0..s[z+1].to_u64() {
+   let p=z+1200+i*5
+   if s[p]==1.0 && s[p+3]==prev {
+    s[X]=s[p+1]
+    s[Y]=s[p+2]
+    break
+   }
+  }
+  for i in 0..s[z+2].to_u64() {
+   let a=z+1400+4*i
+   if s[RESPAWN+dest*24+i]>s[T] || (s[a+3]==1.0 && s[SCYTHE]>0.0) || (s[a+3]==2.0 && s[DRILL]>0.0) { continue }
+   let id=s[a].to_u64()
+   let x=s[a+1]
+   let y=s[a+2]
+   let k=s[a+3]
+   let hp=s[TYPE+id*16+1]
+   spawn(mut s,i,id,x,y,hp,k)
+  }
+  nearest(mut s)
+ }
+ s[LAST_X]=s[X]
+ s[LAST_Y]=s[Y]
+}
+priv fn learn(mut s: [f64], bit: u64) {
+ if s[LESSON]==0.0 { return }
+ let a=s[LESSON].to_u64() | bit
+ s[LESSON]=a.to_f64()
+ if a==127 {
+  s[LESSON]=0.0
+  say(mut s,55)
+ }
+}
+priv fn harvest(mut s: [f64], dt: f64) {
+ if s[PICK]<=0.0 { return }
+ s[PICK]-=dt
+ if s[PICK]>0.0 { return }
+ let i=s[TARGET].to_u64()
+ let m=s[zone(s)+1204+5*i].to_u64()
+ s[ORE+m]+=1.0
+ if m==0 && s[AXE]>0.0 {
+  s[COUNT]+=1.0
+  if s[COUNT]>=3.0 {
+   s[COUNT]=0.0
+   s[ORE]+=1.0
+  }
+ }
+ s[NODE+32*s[Z].to_u64()+i]=s[T]+95.0
+ s[SOUND]=3.0
+ say(mut s,40+m)
+ learn(mut s,32)
+}
+priv fn use_point(mut s: [f64]) {
+ if s[NEAR]<0.0 || s[PICK]>0.0 { return }
+ let i=s[NEAR].to_u64()
+ let p=zone(s)+1200+5*i
+ let a=s[p].to_u64()
+ s[SOUND]=3.0
+ say(mut s,a)
+ if a==1 {
+  let dest=s[p+3].to_u64()
+  visit(mut s,dest)
+ } else if a==2 {
+  s[LETTER]=1.0
+  if s[CAPTAIN]>0.0 { say(mut s,36) }
+ } else if a==3 {
+  if s[LETTER]==0.0 { say(mut s,31) }
+  else if s[CAPTAIN]==0.0 {
+   s[CAPTAIN]=1.0
+   s[CASH]+=2.0
+  } else { say(mut s,36) }
+ } else if a==4 {
+  s[HP]=cap(s)
+ } else if a==5 {
+  s[LESSON]=if s[LESSON]>0.0 { 0.0 } else { 64.0 }
+ } else if a==6 {
+  s[PICK]=0.85
+  s[TARGET]=i.to_f64()
+  s[AIMX]=s[p+1]-s[X]
+  s[AIMY]=s[p+2]-s[Y]
+ } else if a==7 {
+  if s[MILL]>0.0 {
+   s[BAG+20]=1.0
+   say(mut s,32)
+  }
+ } else if a==8 {
+  if s[SCYTHE]>0.0 {
+   s[MILL]=1.0
+   say(mut s,33)
+  }
+ } else if a==9 {
+  s[COIL]=1.0
+ } else if a==10 {
+  s[GATE]=1.0
+ } else if a==11 {
+  if s[GATE]>0.0 {
+   s[LATCH]=1.0
+   say(mut s,34)
+  }
+ } else if a==12 {
+  if s[WEAR+19]>0.0 { say(mut s,35) }
+ } else if a==13 {
+  let k=NODE+32*s[Z].to_u64()+i
+  s[k]=100000000.0
+  s[CASH]+=2.0
+ } else if a==14 {
+  let tmp=s[ROCK]
+  s[ROCK]=s[STORE]
+  s[STORE]=tmp
+ } else if a>=20 && a<=26 {
+  s[SITE]=(a-20).to_f64()
+  s[CUR]=if a>=23 && a<=25 { (a-23).to_f64() } else { 0.0 }
+  s[PAGE]=5.0
+  s[TTL]=0.0
+ } else if a>=100 && a<120 {
+  if a==103 && s[DRILL]==0.0 { say(mut s,37) }
+  else { s[FACT+a-100]=1.0 }
+ } else if a>=120 && a<127 {
+  let j=a-120
+  if s[JOB+j]==2.0 { say(mut s,140+j) }
+  else {
+   s[JOB+j]=1.0
+   let done=true
+   for n in 0..3 {
+    let k=s[69500+j*3+n]
+    if k>=0.0 && s[FACT+k.to_u64()]==0.0 { done=false }
+   }
+   if done {
+    s[JOB+j]=2.0
+    if j!=5 && j!=6 { s[CASH]+=1.0 }
+    say(mut s,130+j)
+   }
+  }
+ }
+}
+// The five inventory costs are checked atomically before any debit.
+priv fn trade(mut s: [f64], id: u64) {
+ if (id==4 && s[JOB+1]!=2.0) || (id==5 && s[PLAN]==0.0) || (id==2 && s[COIL]==0.0) {
+  say(mut s,43)
+  return
+ }
+ if (id==1 && s[BAG+18]>0.0) || (id==2 && s[BAG+19]>0.0) || (id==3 && s[AXE]>0.0) || (id==4 && s[KEY]>0.0) || (id==9 && s[PLAN]>0.0) {
+  say(mut s,44)
+  return
+ }
+ let cost: Vec<f64> = [0.0,0.0,0.0,0.0,0.0]
+ if id==0 { cost[0]=2.0 }
+ if id>=1 && id<=4 { cost[3]=1.0 }
+ if id==3 || id==4 || id==7 { cost[1]=1.0 }
+ if id==5 {
+  cost[2]=1.0
+  cost[1]=2.0-s[KEY]
+ }
+ if id==6 { cost[4]=2.0 }
+ if id==8 { cost[4]=1.0 }
+ if id==9 { cost[4]=3.0 }
+ if id==10 { cost[2]=2.0 }
+ for i in 0..5 {
+  if s[ORE+i]<cost[i] {
+   say(mut s,45)
+   return
+  }
+ }
+ for i in 0..5 { s[ORE+i]-=cost[i] }
+ if id==0 { s[BAR]+=1.0 }
+ if id==1 || id==2 { s[BAG+17+id]=1.0 }
+ if id==3 { s[AXE]=1.0 }
+ if id==4 { s[KEY]=1.0 }
+ if id==5 { s[BOMB]+=2.0 }
+ if id==6 { s[ORE]+=1.0 }
+ if id==7 || id==10 { s[CASH]+=1.0 }
+ if id==8 { s[BOMB]+=1.0 }
+ if id==9 { s[PLAN]=1.0 }
+ s[SOUND]=3.0
+ say(mut s,150+id)
+}

@@ -1,0 +1,128 @@
+namespace gold
+pub fn main() {}
+priv const Z: u64 = 0
+priv const X: u64 = 1
+priv const Y: u64 = 2
+priv const HP: u64 = 3
+priv const HERO: u64 = 4
+priv const T: u64 = 5
+priv const SEED: u64 = 6
+priv const PAGE: u64 = 7
+priv const CUR: u64 = 8
+priv const NEAR: u64 = 9
+priv const MSG: u64 = 10
+priv const TTL: u64 = 11
+priv const AIMX: u64 = 12
+priv const AIMY: u64 = 13
+priv const WALK: u64 = 14
+priv const STEP: u64 = 15
+priv const SHOT: u64 = 16
+priv const SAFE: u64 = 17
+priv const DASH: u64 = 18
+priv const REST: u64 = 19
+priv const CD: u64 = 20
+priv const BUFF: u64 = 21
+priv const DECOY_X: u64 = 22
+priv const DECOY_Y: u64 = 23
+priv const LAST_X: u64 = 24
+priv const LAST_Y: u64 = 25
+priv const SLOW: u64 = 26
+priv const PICK: u64 = 27
+priv const ALERT: u64 = 28
+priv const SOUND: u64 = 29
+priv const ORE: u64 = 30
+priv const ROCK: u64 = 31
+priv const HERB: u64 = 32
+priv const BAR: u64 = 33
+priv const CASH: u64 = 34
+priv const BOMB: u64 = 35
+priv const STORE: u64 = 36
+priv const AXE: u64 = 37
+priv const KEY: u64 = 38
+priv const COUNT: u64 = 39
+priv const LETTER: u64 = 40
+priv const CAPTAIN: u64 = 41
+priv const SCYTHE: u64 = 42
+priv const MILL: u64 = 43
+priv const COIL: u64 = 44
+priv const DRILL: u64 = 45
+priv const GATE: u64 = 46
+priv const LATCH: u64 = 47
+priv const PLAN: u64 = 48
+priv const LESSON: u64 = 49
+priv const SITE: u64 = 50
+priv const FLASH: u64 = 51
+priv const CAST: u64 = 52
+priv const DEAD: u64 = 53
+priv const VISIT: u64 = 54
+priv const BLAST: u64 = 55
+priv const BOMB_CD: u64 = 56
+priv const MORPH: u64 = 57
+priv const NOISE: u64 = 58
+priv const TARGET: u64 = 59
+priv const CHOICE: u64 = 60
+priv const CLEAR: u64 = 63
+priv const LOCK: u64 = 64
+priv const KILLS: u64 = 65
+priv const SECRET: u64 = 66
+priv const HOME: u64 = 67
+priv const FLIP: u64 = 68
+priv const TALENT: u64 = 69
+priv const JOB: u64 = 70
+priv const FACT: u64 = 80
+priv const BAG: u64 = 100
+priv const WEAR: u64 = 130
+priv const SEEN: u64 = 160
+priv const NODE: u64 = 200
+priv const RESPAWN: u64 = 1100
+priv const MOB: u64 = 2000
+priv const BULLET: u64 = 3000
+priv const FX: u64 = 4400
+priv const PROP: u64 = 5000
+priv const FUSE: u64 = 185
+priv const BX: u64 = 186
+priv const BY: u64 = 187
+priv const COINS_LEFT: u64 = 188
+priv const SUPPLY: u64 = 189
+priv const FIELD: u64 = 4800
+priv const POISON: u64 = 191
+priv const DECOY_HP: u64 = 192
+priv const WORLD: u64 = 10000
+priv const TYPE: u64 = 68000
+priv const RACE: u64 = 69000
+priv const ROOMS: u64 = 70000
+
+priv fn zone(s: [f64]) -> u64 { WORLD + s[Z].to_u64() * 2000 }
+priv fn dist(x: f64, y: f64) -> f64 { (x*x+y*y).sqrt() }
+priv fn rand(mut s: [f64], n: u64) -> u64 {
+ let a = (s[SEED].to_u64() * 48271) % 2147483647
+ s[SEED] = a.to_f64()
+ a % n
+}
+priv fn say(mut s: [f64], id: u64) {
+ s[MSG] = id.to_f64()
+ s[TTL] = 5.0
+}
+priv fn cap(s: [f64]) -> f64 { 7.0+s[WEAR+3]+s[WEAR+20] }
+priv fn race(s: [f64]) -> u64 { s[HERO].to_u64()/2 }
+priv fn flight(s: [f64]) -> bool { race(s)==10 || (race(s)==7 && s[BUFF]>0.0) }
+priv fn clamp(x: f64, a: f64, b: f64) -> f64 { std.num.clamp(x,a,b) }
+priv fn arena(s: [f64]) -> bool { s[Z]>=30.0 }
+priv fn solid(s: [f64], x: f64, y: f64, r: f64, air: bool) -> bool {
+ if arena(s) {
+  if x.abs()+r>10.25 || y-r < -4.8 || y+r>5.9 { return true }
+  if air || s[SECRET]==2.0 { return false }
+  for i in 0..6 {
+   let p=PROP+i*5
+   if s[p+2]>0.0 && dist(x-s[p],y-s[p+1])<r+s[p+3] { return true }
+  }
+  return false
+ }
+ let z=zone(s)
+ for i in 0..s[z].to_u64() {
+  let b=z+10+i*5
+  if (!air || s[b+4]==1.0) && x>s[b]-r && x<s[b+2]+r && y>s[b+1]-r && y<s[b+3]+r { return true }
+ }
+ false
+}
+test "distance" { assert dist(3.0,4.0)==5.0 }
