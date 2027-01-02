@@ -1,3 +1,7 @@
+# H8.2 · Performance & Sprite Rendering · PLANNED · 02.01.2027
+
+Утверждено направление оптимизации H8.1 после пользовательской проверки Blood B1: предварительная отрисовка как постоянное правило, сохранение чёткости H8.1 и всех механик, плавность на слабой встроенной графике. [ТЗ H8.2](docs/development/WORK_H8_2_PERFORMANCE.md) · [TECH-RENDER-001](docs/development/TECH-RENDER-001.md). Реализация и тесты не начаты, игровая версия остаётся H8.1 CP61; H9 отложен. Blood B1 — отдельный эксперимент; миграция не утверждена. Следующая реализация — по команде пользователя.
+
 # H8.1 · Ремёсла и повседневная жизнь Златоземья · 0.11.0-hybrid.8.1 · REVIEW · 02.01.2027
 
 [Код CP60](https://github.com/Azhconsult/The-Forgotten-Basement/commit/aa8742db21db2618145d171a377a22667aa7d514) · [Проверки, кадры и сборка](docs/development/h81-review/README.md) · [Управление](godot4/Controls.txt)
