@@ -1,6 +1,8 @@
 extends Node3D
 # Each character is a stack of camera-parallel cutouts anchored to its
 # CharacterBody3D. Coordinates below are in the source artwork (Y down).
+var canvas
+var origin=Vector2.ZERO
 var pieces: Array[Sprite3D] = []
 var used := 0
 var ink := Color.WHITE
@@ -23,6 +25,11 @@ func pose(_actor):
 	pass
 
 func stamp(atlas: Texture2D, area: Rect2, pivot: Vector2, at: Vector2, angle:=0., stretch:=Vector2.ONE):
+	if canvas:
+		var ratio=scale.x
+		canvas.draw_set_transform(origin+at*ratio,angle,stretch*ratio)
+		canvas.draw_texture_rect_region(atlas,Rect2(-pivot,area.size),area,ink)
+		return
 	if used==pieces.size():
 		var piece := Sprite3D.new()
 		piece.region_enabled = true

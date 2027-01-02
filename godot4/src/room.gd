@@ -40,6 +40,8 @@ func end_descent():
 	restart(0)
 
 const EXIT := Vector2(480,134)
+var stage
+var meter=preload("res://render/meter.gd").new()
 var actors := SubViewport.new()
 
 func resize_actors():
@@ -112,6 +114,8 @@ func spawn(kind, point, life, pace, radius) -> Body:
 	return body
 
 func _ready():
+	meter.scene=self
+	add_child(meter)
 	var layer := CanvasLayer.new()
 	layer.layer = -2
 	add_child(layer)
@@ -178,6 +182,9 @@ func _ready():
 	interface.layer = 2
 	add_child(interface)
 	interface.add_child(hud)
+	if DisplayServer.get_name()!="headless" and not "--legacy" in OS.get_cmdline_user_args() and not "--check" in OS.get_cmdline_user_args():
+		stage=preload("res://render/stage.gd").new()
+		stage.bind(self,composite)
 	if "--descent" in OS.get_cmdline_user_args():
 		await preload("res://tests/descent_demo.gd").run(self)
 		return

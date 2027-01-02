@@ -38,7 +38,7 @@ archive=g/'out/Casemates-Godot4-win64.zip'
 if archive.exists():
     with zipfile.ZipFile(archive) as z:
         assert z.testzip() is None
-        assert set(z.namelist())=={'Casemates.exe','Controls.txt','Godot-Licenses.txt'}
+        assert set(z.namelist())=={'Casemates.exe','Controls.txt','Godot-Licenses.txt','Performance.cmd','Reference.cmd'}
         binary=z.read('Casemates.exe')
         assert binary[:2]==b'MZ' and binary[-4:]==b'GDPC'
         pe=struct.unpack_from('<I',binary,60)[0]

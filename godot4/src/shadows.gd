@@ -17,7 +17,8 @@ func _draw():
 		shadow(scene.screen(prop[0]),prop[1]*25)
 	for actor in scene.get_children():
 		if actor is CharacterBody3D:
-			var point: Vector2 = scene.screen(actor.position)
+			var point: Vector2 = scene.screen(scene.stage.interpolate(actor) if scene.stage else actor.position)
+			if not Rect2(-130,-130,1220,800).has_point(point): continue
 			shadow(point,actor.radius*48*actor.rig.size_ratio*(1.0+.19*actor.rig.lift))
 			if actor.rig.race=="Shark":
 				var skin: Skeleton3D = actor.rig.skeleton

@@ -82,6 +82,7 @@ func blade_dir(side:int)->Vector3:
 	return lock.rotated(Vector3.UP,side*angle)
 
 func walk(dt:float,movement:Vector3,aim:Vector3):
+	previous=position
 	var old=position
 	if native_art:
 		super.walk(dt,movement,aim)

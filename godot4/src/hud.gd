@@ -81,7 +81,7 @@ func _draw():
 	for event in fight.mix.events:
 		Art.impact(self,event,scene.screen(event.point),fight.mix.clock)
 	for p in fight.shots:
-		var xy := Vector2(scene.screen(p.pos))-Vector2(0,16)
+		var xy := Vector2(scene.screen(p.get("prev",p.pos).lerp(p.pos,scene.stage.alpha) if scene.stage else p.pos))-Vector2(0,16)
 		var age: float = p.get("lifetime",2.5)-p.life
 		if p.get("air",false):
 			xy.y -= 24.0*clampf((.28-age)/.28,0,1)
@@ -173,8 +173,6 @@ func _draw():
 	if fight.remaining_delay>0:
 		panel(300,466,360,46)
 		label_at("Далее    ·    %s    ·    %d" % [fight.Waves.NAMES[fight.wave+1],ceili(fight.remaining_delay)],480,495,18,GOLD)
-	if scene.show_fps:
-		label_at("%d FPS" % Engine.get_frames_per_second(),901,67,15,BLUE)
 	if hero.slow>0:
 		label_at("Паутина",480,453,15,BLUE)
 	if not fight.started and not fight.practice:
@@ -202,7 +200,7 @@ func _draw():
 
 const FX = preload("res://src/effects.gd")
 func effects(rig):
-	var scale_factor: float = 540./scene.camera.size*rig.size_ratio
+	var scale_factor: float = (540./scene.camera.size if scene.preview else 40.)*rig.size_ratio
 	var origin: Vector2 = scene.camera.unproject_position(rig.global_position)/scene.actors.size.x*960. if scene.preview else scene.screen(rig.global_position)
 	var target := Vector2(1.09,0)
 	if not scene.preview:

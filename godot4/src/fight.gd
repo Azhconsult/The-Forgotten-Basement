@@ -14,6 +14,22 @@ var foes: Array[Body] = []
 var shots := []
 var patches := []
 var sparks := []
+var spare=[]
+var grid=preload("res://render/neighbors.gd").new()
+var ray=PhysicsRayQueryParameters3D.new()
+func step_sparks(dt,gravity):
+	var n=0
+	for s in sparks:
+		s.ttl-=dt
+		if s.ttl<=0:
+			if spare.size()<1024: spare.append(s)
+			continue
+		s.pos+=s.vel*dt
+		s.vel.y+=gravity*dt
+		sparks[n]=s
+		n+=1
+	sparks.resize(n)
+
 var dash_dir := Vector3.ZERO
 var started := false
 var outcome := ""
@@ -105,7 +121,12 @@ func control(dt: float, move: Vector3, aim: Vector3, dash: bool):
 func burst(at: Vector3, color: Color, count: int):
 	for i in count:
 		var v := Vector2.RIGHT.rotated(rng.randf()*TAU)*rng.randf_range(24,105)
-		sparks.append({"pos":room.screen(at)+Vector2(0,-12),"vel":v,"color":color,"ttl":rng.randf_range(0.13,0.38)})
+		var particle={} if spare.is_empty() else spare.pop_back()
+		particle.pos=room.screen(at)+Vector2(0,-12)
+		particle.vel=v
+		particle.color=color
+		particle.ttl=rng.randf_range(.13,.38)
+		sparks.append(particle)
 
 func enemy_step(foe: Body,dt: float):
 	var diverted := power.diverted(foe)
@@ -123,9 +144,9 @@ func enemy_step(foe: Body,dt: float):
 			var dive := foe.cooldown>1.46 and dist<5.4
 			move = dir*(1.0 if dive else clampf((dist-3.05)*.89,-.64,1.0))
 			move += side*sweep*(.29 if dive else .91)
-			for other in foes:
+			for other in grid.query(foe,foes):
 				if other!=foe:
-					var apart := foe.position-other.position
+					var apart: Vector3 = foe.position-other.position
 					move += apart.normalized()*maxf(0,1.48-apart.length())*1.95
 			if foe.cooldown <= 0:
 				shoot(foe,(delta+pursuit.limit_length(5.6)*minf(.20,dist*.046)).normalized())
@@ -141,9 +162,9 @@ func enemy_step(foe: Body,dt: float):
 			move = lane*pace*clampf((dist-.56)/.52,0.,1.)
 	if foe.kind != "BlueFly":
 		var crowd := Vector3.ZERO
-		for other in foes:
+		for other in grid.query(foe,foes):
 			if other != foe and other.kind != "BlueFly":
-				var repel := foe.position-other.position
+				var repel: Vector3 = foe.position-other.position
 				crowd += repel.normalized()*maxf(0,1.14-repel.length())*1.6
 		# Separation cannot reverse a pursuing animal or pin it to a corner.
 		move += crowd.limit_length(.24 if not foe.route.is_empty() else .72)
@@ -194,6 +215,7 @@ func projectile_hit(target,shot):
 func advance_shots(dt: float):
 	var space := hero.get_world_3d().direct_space_state
 	for shot in shots.duplicate():
+		shot.prev=shot.pos
 		var friendly: bool = shot.kind == "Rogue"
 		var dest: Vector3 = shot.pos+shot.vel*minf(dt,shot.life)
 		var mask := 13 if friendly else 11
@@ -203,7 +225,10 @@ func advance_shots(dt: float):
 			if not gear.advance(self,shot,space,mask,dt):
 				shots.erase(shot)
 			continue
-		var query := PhysicsRayQueryParameters3D.create(shot.pos,dest,mask)
+		var query=ray
+		query.from=shot.pos
+		query.to=dest
+		query.collision_mask=mask
 		query.hit_from_inside = true
 		var impact := space.intersect_ray(query)
 		if not friendly and power.decoy_hp>0:
@@ -229,12 +254,7 @@ func advance_shots(dt: float):
 			shot.pos = dest
 
 func tick(dt: float,move: Vector3,aim: Vector3,dash: bool):
-	for spark in sparks.duplicate():
-		spark.ttl -= dt
-		spark.pos += spark.vel*dt
-		spark.vel.y += 230*dt
-		if spark.ttl <= 0:
-			sparks.erase(spark)
+	step_sparks(dt,230.)
 	if outcome != "":
 		return
 	mix.tick(self,dt)
@@ -257,12 +277,15 @@ func tick(dt: float,move: Vector3,aim: Vector3,dash: bool):
 			patches.erase(patch)
 		elif not flight.airborne and not power.active("Stag") and hero.position.distance_to(patch.pos)<1.02 and hero.dash<=0:
 			hero.slow = 0.18
+	grid.build(foes)
 	for foe in foes:
+		var old=foe.position
 		if practice:
 			foe.recoil = Vector3.ZERO
 			foe.walk(dt,Vector3.ZERO,foe.facing)
 		else:
 			enemy_step(foe,dt)
+		grid.moved(foe,old)
 	advance_shots(dt)
 	if hero.hp <= 0:
 		power.cancel()

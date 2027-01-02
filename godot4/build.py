@@ -67,3 +67,5 @@ with zipfile.ZipFile(out/'Casemates-Godot4-win64.zip','w',zipfile.ZIP_DEFLATED) 
     z.write(exe,exe.name)
     z.write(out/"Godot-Licenses.txt","Godot-Licenses.txt")
     z.write("Controls.txt","Controls.txt")
+    for script in ('Performance.cmd','Reference.cmd'):
+        z.write(script,script)

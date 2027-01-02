@@ -25,9 +25,9 @@ func attach(facade,active):
 	facade.get_parent().add_child(veil)
 	return material
 
-func project(w):
+func project(w,pan=w.pan):
 	veil.scale=w.backdrop.scale
-	veil.position=(w.CENTER+anchor-w.pan-Vector2(0,arch_height)-veil.size*.5)*veil.scale
+	veil.position=(w.CENTER+anchor-pan-Vector2(0,arch_height)-veil.size*.5)*veil.scale
 	veil.visible=w.at().y>=gate_z and Rect2(veil.position,veil.size*veil.scale).intersects(Rect2(0,0,1280,720))
 
 # Two brass fasteners and a sagging chain. After release the shackle stays on the right post.

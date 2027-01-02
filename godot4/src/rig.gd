@@ -22,6 +22,7 @@ var size_ratio := 1.
 var throw_time := 1.
 var throw_side := 1
 func setup(actor: String, gallery := false):
+	fast=false
 	if model:
 		model.free()
 	kind = actor
@@ -59,13 +60,20 @@ func setup(actor: String, gallery := false):
 	player.play(kind + "_Locomotion")
 	pose(0.0, 0.0)
 
-func pose(distance: float, dt: float):
+var fast=false
+var skipped=false
+func advance_phase(distance: float, dt: float):
 	clock += dt
 	if kind in HEROES:
 		stride = move_toward(stride,1.0 if distance>0.0001 else 0.0,dt*9.0)
 		phase = fposmod(phase+distance/Gait.METRES[race],1.0)
 	else:
 		phase = fposmod(phase+(dt*1.65 if kind=="BlueFly" else distance/1.9),1.0)
+
+func pose(distance: float,dt: float):
+	advance_phase(distance,dt)
+	skipped=fast and dt>0 and not wardrobe.form and action>=4.6 and throw_time>=.21 and (not lift or race=="Aether") and (stride==0 or stride>=.999) and not get_parent().get_parent().get("harvest")
+	if skipped: return
 	var sample := phase
 	if race=="Undead":
 		sample += sin(phase*TAU)*.091
@@ -130,13 +138,13 @@ func air_pose(index: int, rotation: Quaternion):
 # Trail sampled at fixed ground distance. Bend each of the five Grub rings
 # around the path, retaining the longitudinal compression from the GLB.
 var trail: Array[Vector3] = []
-func follow_path():
+func follow_path(only_trail=false):
 	var at := global_position
 	if trail.is_empty() or at.distance_squared_to(trail[0]) > 0.0036:
 		trail.push_front(at)
 		if trail.size() > 15:
 			trail.pop_back()
-	if trail.size() < 3:
+	if only_trail or trail.size() < 3:
 		return
 	var root_inverse := skeleton.get_bone_global_pose(0).basis.inverse()
 	var local_axis := global_basis.inverse()

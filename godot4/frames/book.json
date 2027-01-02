@@ -1,0 +1,389 @@
+{
+	"engine": "4.8",
+	"light": "hero.gdshader + line.gdshader, trim_light",
+	"pitch": 0.755,
+	"samples": {
+		"Aether": {
+			"cell": [
+				108,
+				137
+			],
+			"layer": "body",
+			"metres": 3.8,
+			"pivot": [
+				54,
+				127
+			],
+			"png": "45f2d7e74086e47f7041fe47de6c284a664d9835f24b721375873a9d45cfb62b",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "7f3b3f1db0c2d8a368ef504d3040130a526ae1b7706955e8b265754302c3bb7d",
+			"steps": 16
+		},
+		"AetherF": {
+			"cell": [
+				110,
+				127
+			],
+			"layer": "body",
+			"metres": 3.8,
+			"pivot": [
+				55,
+				118
+			],
+			"png": "6da7bde1f033697e9c60dcea3fb8f949d737b30b9f5592a260dc87491023616e",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "fc8318d14d7e1287b87f04933a5871470856c373c55c3f385bb97b9d848db6e4",
+			"steps": 16
+		},
+		"Demon": {
+			"cell": [
+				170,
+				168
+			],
+			"layer": "body",
+			"metres": 2.54,
+			"pivot": [
+				85,
+				127
+			],
+			"png": "9ae752ad1cd1be9e7c846e038f2e0c8585c9241fbf888ba95600c2a2c8770e37",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "e2d292a54baacd26ebb7c0b6aaae3c3c2d316bc62f0cb7d04dbfaa8fbdd25e8c",
+			"steps": 16
+		},
+		"DemonF": {
+			"cell": [
+				134,
+				148
+			],
+			"layer": "body",
+			"metres": 2.54,
+			"pivot": [
+				67,
+				118
+			],
+			"png": "9b462cb0440396c70509968100fda098d35c63420b174715eac47de314a632d6",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "b878e592c1f8c5f9a07bb45e0b97ee42044f3976cc71ccf0fbe9fce55d8f7554",
+			"steps": 16
+		},
+		"Elf": {
+			"cell": [
+				106,
+				145
+			],
+			"layer": "body",
+			"metres": 2.75,
+			"pivot": [
+				53,
+				115
+			],
+			"png": "bf83df4a88075f33fc6e6bff51a93cf8098bc171262d90d8e27984884492018b",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "dd99cb121c1d3c9fb38e7442e6f23a16cb21f4469572769995fd870570b5ce0c",
+			"steps": 16
+		},
+		"ElfF": {
+			"cell": [
+				100,
+				142
+			],
+			"layer": "body",
+			"metres": 2.75,
+			"pivot": [
+				50,
+				115
+			],
+			"png": "492a5179eaf293259d5df41cabe84f0ac0b45bcd2cc619d47605b96466c2035f",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "ecf1e6511c6260fa06c8ed3d0a47141d675e27c34e3a99723c736140287a8c18",
+			"steps": 16
+		},
+		"Goblin": {
+			"cell": [
+				128,
+				169
+			],
+			"layer": "body",
+			"metres": 1.64,
+			"pivot": [
+				64,
+				137
+			],
+			"png": "8ecea86219e38a16819461c6826d465a2d108ec7ccb9db7a40fc6f57dde92fb6",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "e7ce99ef37e24163b8b7850ddc4642edda488985bc08bef9cc5a4fb13c89f1d6",
+			"steps": 16
+		},
+		"GoblinF": {
+			"cell": [
+				122,
+				160
+			],
+			"layer": "body",
+			"metres": 1.64,
+			"pivot": [
+				61,
+				131
+			],
+			"png": "97bf7e6baa78a72f6d1c74ae99d9d690c9a5edfa6f9b1ee6c5f6c6fbb3431380",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "64726792203fb0e3180891b14b70020f6d886623f396f35e80efa2ee90e0d220",
+			"steps": 16
+		},
+		"Orc": {
+			"cell": [
+				147,
+				163
+			],
+			"layer": "body",
+			"metres": 2.94,
+			"pivot": [
+				73,
+				125
+			],
+			"png": "29d5628f901a9da988a79df0ee1a145597d2b29017651c3858f0c4d6a2238905",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "c844c33c7ea63b0d852a17860c21457e0f0345a505f73d38109a9889c47c2ba8",
+			"steps": 16
+		},
+		"OrcF": {
+			"cell": [
+				134,
+				153
+			],
+			"layer": "body",
+			"metres": 2.94,
+			"pivot": [
+				67,
+				119
+			],
+			"png": "c95d44c5407c3880e5918feea1e022604ba04ab95551b3e55daf921eead17dc2",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "2ee5a8b43e12761e33bba21c84369427dcc10dd4f0e4e35b38aad8ffe3e6ddf8",
+			"steps": 16
+		},
+		"Rogue": {
+			"cell": [
+				120,
+				157
+			],
+			"layer": "body",
+			"metres": 2.42,
+			"pivot": [
+				60,
+				125
+			],
+			"png": "87792e1289e29f1f304711c549e5ab668ef0089e6c7618a46c5e931751029907",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "b17614b1df56d0d443e9bcc413309b2f3621d3a07f3cd21f70442b955df3c4ff",
+			"steps": 16
+		},
+		"RogueF": {
+			"cell": [
+				112,
+				153
+			],
+			"layer": "body",
+			"metres": 2.42,
+			"pivot": [
+				56,
+				124
+			],
+			"png": "9f87251eca5eb7093296f4edad63be209a1e121c8ddaa478a2b3df26c2f75601",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "c27b3cb6a37ede7c5a3944c6890ca9d6a58fc7d0d08edb33e7ef4269dbd1f5e2",
+			"steps": 16
+		},
+		"Shark": {
+			"cell": [
+				292,
+				230
+			],
+			"layer": "body",
+			"metres": 3.54,
+			"pivot": [
+				146,
+				134
+			],
+			"png": "57a7ba4928d7392afc59769038ddfa573acc746e32d167de49e0abdffd72bb2b",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "1294d7ea2bccef4dce21877ea0c279e7b3f0bea6c6be76b2d95e7b53af956cce",
+			"steps": 16
+		},
+		"SharkF": {
+			"cell": [
+				288,
+				222
+			],
+			"layer": "body",
+			"metres": 3.54,
+			"pivot": [
+				144,
+				127
+			],
+			"png": "0c6794570f63ce6de48bd97da1c6520efa28821004911c741b68162e8011e86f",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "3e8eb7e01250ecff0935f4953a637a86397af4d9ad528d1c0ec3bbf3a79cd7b0",
+			"steps": 16
+		},
+		"Stag": {
+			"cell": [
+				118,
+				166
+			],
+			"layer": "body",
+			"metres": 3.37,
+			"pivot": [
+				59,
+				139
+			],
+			"png": "128ab95e4f304a406cda09fba86d752663b9cbfdab061b50c3c28442bd3a7e99",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "7f1e19ac28c70b4eba832e69d1a0780c12660d320aac34a3458690608c945306",
+			"steps": 16
+		},
+		"StagF": {
+			"cell": [
+				104,
+				153
+			],
+			"layer": "body",
+			"metres": 3.37,
+			"pivot": [
+				52,
+				129
+			],
+			"png": "2b503fec37b65aa07282392dd64c965208908eda6d3938eed4b24d290d10cd95",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "d9df676f0248767cefb809beabe81b5d05d4f6df25b3a4372d5077b6710eba4b",
+			"steps": 16
+		},
+		"Tauren": {
+			"cell": [
+				138,
+				156
+			],
+			"layer": "body",
+			"metres": 3.15,
+			"pivot": [
+				69,
+				121
+			],
+			"png": "c02d9d0479cf6b0dc9524259da06c7ee431af80cc45c8a6388d10e3ce2fe59d2",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "f64d699f8cb4a90fb020194979b880e80666167b55c9d79eaf0619fbc1a9756a",
+			"steps": 16
+		},
+		"TaurenF": {
+			"cell": [
+				108,
+				143
+			],
+			"layer": "body",
+			"metres": 3.15,
+			"pivot": [
+				54,
+				113
+			],
+			"png": "a05a08453ee314fd1251a5619f2bc698edc040a338643c45b6e84cf7e6c54909",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "c6a838fb4f6d80d152d31a93af3242d40977fbecea90cc5b67a53a2e428d9678",
+			"steps": 16
+		},
+		"Troll": {
+			"cell": [
+				158,
+				166
+			],
+			"layer": "body",
+			"metres": 2.84,
+			"pivot": [
+				79,
+				129
+			],
+			"png": "fc36e293e58151fe396803c797331beba35dc98dbdcbb55530db683604479a27",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "ea0a03e9921d561216def56ca2dcb82e601e1d865d1c4f751339f68e47c26917",
+			"steps": 16
+		},
+		"TrollF": {
+			"cell": [
+				144,
+				146
+			],
+			"layer": "body",
+			"metres": 2.84,
+			"pivot": [
+				72,
+				119
+			],
+			"png": "236297a9e52ae80eea71177cb22668d79619e90f3a62ef4ce9b141a0f60e721a",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "4536d3a1ca4c800f95755f9f16aa87717da0de734dc2c6f811f38bc52ba55392",
+			"steps": 16
+		},
+		"Undead": {
+			"cell": [
+				144,
+				159
+			],
+			"layer": "body",
+			"metres": 2.01,
+			"pivot": [
+				72,
+				127
+			],
+			"png": "9905cce51078d3cf8e79ebd362af7676eda52bf323f923076a6b55c0a2ba7720",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "197677f8f0f78c0173af3a954c99df9abf4b9b63880b6f6f00ad12f47a7aaa31",
+			"steps": 16
+		},
+		"UndeadF": {
+			"cell": [
+				130,
+				149
+			],
+			"layer": "body",
+			"metres": 2.01,
+			"pivot": [
+				65,
+				119
+			],
+			"png": "fe91f7f241cd3ac95682ce0cd8f4d2efcde08d48284211e3dc205c5c54d3071d",
+			"px_m": 80.0,
+			"rows": "idle, walk 0..steps-1. Distance clock. No gameplay events.",
+			"sha256": "aad7ec99b10a2bb2e984e31af3d4f104de418ca5d65c5305b24bf4678228e0cc",
+			"steps": 16
+		}
+	},
+	"schema": 1,
+	"source": {
+		"gait.gd": "d2f0086be4b16e1726755ea1d5fecc0b467f10d7bd42cf92bfb4a891fad59b43",
+		"hero.gdshader": "e99467ad9aaaaa117b431796a071a7fd35ae2216671d31f5a2fcb7943a66ee68",
+		"line.gdshader": "a45f5263fb8b21db0ded70e0b3d78a835b6075e778421169f146a1f5bbbd1e65",
+		"rig.gd": "e2807c48f12ce67dedf31dbde54ec3be2ead9deabe88c1b7fd7e04b3b7d7390f"
+	},
+	"yaw_step": 0.785398163397448
+}

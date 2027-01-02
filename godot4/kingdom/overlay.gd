@@ -66,7 +66,6 @@ static func paint(w,c):
 	c.label_at("Свободный путь" if w.combat_allowed() else "Безопасная зона",550,46,11,MINT)
 	c.panel(705,10,244,44)
 	c.label_at("M Карта   J Журнал   N Вещи   R Рецепты",827,37,11)
-	if w.show_fps: c.label_at("%d FPS  ·  %.2f мс  ·  %.0f МБ"%[Engine.get_frames_per_second(),w.frame_ms,OS.get_static_memory_usage()/1048576.],830,75,13)
 	if w.message_time>0:
 		banner(c,w.message,464,c.GOLD)
 	elif w.lesson:

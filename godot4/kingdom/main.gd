@@ -9,6 +9,9 @@ func _ready():
 		surface()
 		return
 	var args=OS.get_cmdline_user_args()
+	if "--lab" in args:
+		add_child(preload("res://render/lab.gd").new())
+		return
 	if not args.is_empty() and not "--kingdom" in args:
 		add_child(Room.instantiate())
 		return

@@ -19,6 +19,7 @@ func set_style(drawn: bool):
 		if show_paper:
 			paper.paint(self)
 
+var previous=Vector3.ZERO
 var kind: String
 var radius: float
 var route: Array[Vector3] = []
@@ -74,10 +75,11 @@ func hit(amount, impulse):
 	return true
 
 func _process(_dt):
-	if paper and paper.is_visible_in_tree():
+	if paper and paper.is_visible_in_tree() and (not get_parent().get("stage") or not get_parent().drawn):
 		paper.paint(self)
 
 func walk(dt: float, movement: Vector3, aim: Vector3):
+	previous=position
 	age += dt
 	cooldown -= dt
 	invulnerable -= dt
@@ -96,11 +98,15 @@ func walk(dt: float, movement: Vector3, aim: Vector3):
 	recoil = recoil.move_toward(Vector3.ZERO,dt*32)
 	var from := position
 	move_and_slide()
-	rig.pose(position.distance_to(from),dt)
+	var flat=kind!="Rogue" and not rig.visible and get_parent().get("stage")
+	if flat:
+		rig.advance_phase(position.distance_to(from),dt)
+	else:
+		rig.pose(position.distance_to(from),dt)
 	if kind == "Rogue":
 		rig.tilt((position-from)/(speed*dt) if dash<=0 else Vector3.ZERO,dt)
 	if kind == "Grub":
-		rig.follow_path()
+		rig.follow_path(flat)
 		paper.advance(self,position.distance_to(from),dt)
 	if kind == "BlueFly":
 		rig.position.y = 0.11*sin(age*7.0)

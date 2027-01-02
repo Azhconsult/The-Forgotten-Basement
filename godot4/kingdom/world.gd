@@ -9,6 +9,7 @@ const Overlay=preload("res://kingdom/overlay.gd")
 var record
 var area=1
 var district
+var old_pan=Vector2.ZERO
 var pan=Vector2.ZERO
 var floor_art
 var pages=""
@@ -69,6 +70,7 @@ func track():
 	var next=(at()*Vector2(40,30.2)).clamp(-limit,limit)
 	if area>=20: next.y=-34.
 	for s in fight.sparks: s.pos+=pan-next
+	old_pan=pan
 	pan=next
 	if district.entrance: district.entrance.project(self)
 	camera.position=camera.basis.z*28+world(pan+CENTER)
@@ -119,6 +121,8 @@ func visit(id,p):
 	floor_art.queue_redraw()
 	district.animate(0.,at())
 	track()
+	old_pan=pan
+	hero.previous=hero.position
 	harvest=null
 	lesson=false
 	message_time=0

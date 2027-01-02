@@ -175,7 +175,7 @@ func enemy_step(m:Body,dt:float):
 				v=dir
 				if id in [3,6,8,19]: v+=side*(.83 if id==8 else sin(m.age*3)*.65)
 				if id in [1,6,8]:
-					for other in foes:
+					for other in grid.query(m,foes):
 						if other==m: continue
 						var d=m.position-other.position
 						v+=d.normalized()*maxf(0,1.22-d.length())
@@ -226,10 +226,7 @@ func tick(dt:float,move:Vector3,aim:Vector3,dash:bool):
 		if not safe: clear_combat()
 		sparks.clear()
 		return
-	for spark in sparks.duplicate():
-		spark.ttl-=dt
-		spark.pos+=spark.vel*dt
-		if spark.ttl<=0: sparks.erase(spark)
+	step_sparks(dt,0.)
 	mix.tick(self,dt)
 	for patch in patches.duplicate():
 		patch.life-=dt
@@ -239,10 +236,13 @@ func tick(dt:float,move:Vector3,aim:Vector3,dash:bool):
 		c.life-=dt
 		if c.life<=0: clouds.erase(c)
 		elif c.at.distance_to(hero.position)<2.1: strike(hero,1,Vector3.ZERO)
+	grid.build(foes)
 	for m in foes:
+		var old=m.position
 		var visible=abs(m.position.x-hero.position.x)<25. and abs(m.position.z-hero.position.z)<19.
 		if m.visible!=visible: m.visible=visible
 		enemy_step(m,dt)
+		grid.moved(m,old)
 	if poison>0:
 		poison-=dt
 		if poison<=0: strike(hero,1,Vector3.ZERO)

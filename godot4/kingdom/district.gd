@@ -341,6 +341,7 @@ func animate(dt,hero):
 # Local detours only when the straight ground corridor is obstructed.
 # One lazy grid per clearance class and active district. No path query for patrols.
 var navigation={}
+var corridors={}
 func route_for(m,goal):
 	var pad=.6 if m.radius<=.55 else (.9 if m.radius<1. else 1.34)
 	if not navigation.has(pad):
@@ -368,9 +369,16 @@ func steering(m,target,dt):
 		m.route.clear()
 		var a=Vector2(m.position.x,m.position.z)
 		var b=Vector2(target.x,target.z)
-		for obstacle in blocks:
-			var r=obstacle[0].grow(m.radius+.05)
-			if AABB(place(r.position)-Vector3.UP,place(r.size)+2*Vector3.UP).intersects_segment(place(a),place(b))!=null:
+		if not corridors.has(m.radius):
+			var boxes=[]
+			for obstacle in blocks:
+				var r=obstacle[0].grow(m.radius+.05)
+				boxes.append(AABB(place(r.position)-Vector3.UP,place(r.size)+2*Vector3.UP))
+			corridors[m.radius]=boxes
+		var from=place(a)
+		var to=place(b)
+		for box3 in corridors[m.radius]:
+			if box3.intersects_segment(from,to)!=null:
 				route_for(m,target)
 				break
 	while m.route.size() and m.position.distance_to(m.route[0])<.32:
