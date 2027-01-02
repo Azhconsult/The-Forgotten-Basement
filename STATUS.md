@@ -1,3 +1,9 @@
+# H8.1 · Ремёсла и повседневная жизнь Златоземья · 0.11.0-hybrid.8.1 · REVIEW · 02.01.2027
+
+[Код CP60](https://github.com/Azhconsult/The-Forgotten-Basement/commit/aa8742db21db2618145d171a377a22667aa7d514) · [Проверки, кадры и сборка](docs/development/h81-review/README.md) · [Управление](godot4/Controls.txt)
+
+R открывает книгу рецептов. F у прилавка или станка открывает список, ↑ и ↓ меняют выбор, Enter подтверждает, Esc отменяет. В кузнице появились кирка и ключ. Марта продаёт редкий чертёж. Три рецепта H8 доступны сразу. Цены новых товаров и эффекты инструментов пробные. Внутренние Сады закрыты, границы H8 сохранены. Дальше — пользовательская приёмка H8.1.
+
 # H8 · Живое Златоземье · 0.11.0-hybrid.8 · REVIEW · 01.01.2027
 
 [Код CP57](https://github.com/Azhconsult/The-Forgotten-Basement/commit/53a7cf18936dd0c329b70fea63909b9bafd9f2d7) · [Протокол и воспроизведение](docs/development/h8-review/README.md) · [Управление](godot4/Controls.txt)

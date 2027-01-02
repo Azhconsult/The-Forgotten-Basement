@@ -1,0 +1,51 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+VISIT 1 Наставник • письмо -> 1 hp 7.0 tick 14
+VISIT 1 Луговая трава -> 1 hp 7.0 tick 75
+VISIT 1 Старая дорога -> 2 hp 7.0 tick 469
+VISIT 2 Глухая роща -> 9 hp 7.0 tick 843
+VISIT 9 Рябиновый лес -> 5 hp 7.0 tick 1402
+VISIT 5 Лесной тайник -> 5 hp 7.0 tick 2422
+VISIT 5 Каменный Венец -> 3 hp 7.0 tick 3101
+VISIT 3 Казарма -> 23 hp 7.0 tick 3840
+VISIT 23 Капитан Вельт -> 23 hp 7.0 tick 3939
+VISIT 23 Каменный Венец -> 3 hp 7.0 tick 4029
+VISIT 3 Таверна -> 24 hp 7.0 tick 4554
+VISIT 24 Рада • отдых -> 24 hp 7.0 tick 4654
+VISIT 24 Каменный Венец -> 3 hp 7.0 tick 4744
+VISIT 3 Хранилище -> 25 hp 7.0 tick 5087
+VISIT 25 Павел • склад -> 25 hp 7.0 tick 5182
+VISIT 25 Каменный Венец -> 3 hp 7.0 tick 5268
+VISIT 3 Часовня -> 26 hp 7.0 tick 5746
+VISIT 26 Хранитель летописей -> 26 hp 7.0 tick 5843
+VISIT 26 Каменный Венец -> 3 hp 7.0 tick 5935
+VISIT 3 Травник -> 22 hp 7.0 tick 6111
+VISIT 22 Лея • образцы -> 22 hp 7.0 tick 6206
+VISIT 22 Каменный Венец -> 3 hp 7.0 tick 6292
+VISIT 3 Старые руины -> 8 hp 7.0 tick 6708
+VISIT 8 Дозорный рубеж -> 10 hp 7.0 tick 7485
+VISIT 10 Медный кряж -> 6 hp 7.0 tick 7957
+VISIT 6 Медная руда -> 6 hp 7.0 tick 8896
+VISIT 6 Медная руда -> 6 hp 7.0 tick 8945
+VISIT 6 Камень -> 6 hp 7.0 tick 9326
+VISIT 6 Камень -> 6 hp 7.0 tick 9693
+VISIT 6 Камень -> 6 hp 7.0 tick 10459
+VISIT 6 Каменный Венец -> 3 hp 7.0 tick 11214
+VISIT 3 Лавка припасов -> 21 hp 7.0 tick 11674
+SELECT blueprint
+VISIT 21 Бомбы и чертёж -> 21 hp 7.0 tick 11744
+VISIT 21 Каменный Венец -> 3 hp 7.0 tick 11803
+VISIT 3 Кузница -> 20 hp 7.0 tick 11928
+SELECT forge
+VISIT 20 Горн • плавка -> 20 hp 7.0 tick 12039
+SELECT pick
+VISIT 20 Ученик • ковка -> 20 hp 7.0 tick 12091
+SELECT pair
+VISIT 20 Верстак • сборка -> 20 hp 7.0 tick 12209
+VISIT 20 Каменный Венец -> 3 hp 7.0 tick 12287
+VISIT 3 Золотые поля -> 4 hp 7.0 tick 12876
+VISIT 4 Сады заводной весны -> 4 hp 7.0 tick 14105
+VISIT 4 Заброшенная мельница -> 7 hp 7.0 tick 14838
+VISIT 7 Золотые поля -> 4 hp 7.0 tick 14838
+VISIT 4 Каменный Венец -> 3 hp 7.0 tick 15941
+H81_TOUR failed=false distance_m=1487.82846067846 buildings=7 areas=[1, 2, 9, 5, 3, 23, 24, 25, 26, 22, 8, 10, 6, 21, 20, 4, 7] hp=7.0
